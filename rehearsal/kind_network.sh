@@ -203,7 +203,7 @@ stable_revision="$(kubectl -n "$namespace" get "$deployment" -o jsonpath='{.meta
 
 start_sampler() {
   kubectl -n approved-client exec allowed -- env PYTHONPATH=/app/kind-data \
-    python -m rehearsal.rollout_probe "$service_ip" "$phase_file" "$ready_file" --scenario "$1" \
+    python -m rehearsal.rollout_probe "$service_ip" "$phase_file" "$ready_file" --scenario "$1" --workers "${3:-1}" \
     > "$2" &
   sampler_pid=$!
   trap 'kill "$sampler_pid" 2>/dev/null || true' EXIT
@@ -489,28 +489,29 @@ test "$(read_decision promotion-restored)" = allow
 snapshot_completion_counts restored
 trap - EXIT
 
-# Repeat the switch under continuous sampling after verifying per-pod routing above.
+# Repeat the switch with two concurrent callers after verifying per-pod routing above.
 phase_file=/tmp/kind-promotion-phases.json
 ready_file=/tmp/kind-promotion-sampler-ready
 mark_phase stable
-start_sampler promotion "$release_dir/promotion-caller-observations.json"
+start_sampler promotion "$release_dir/promotion-caller-observations.json" 2
 trap 'kill "$sampler_pid" 2>/dev/null || true; restore_route_on_exit' EXIT
-sleep 2
+sleep 5
 
 mark_phase promotion_requested
 retarget_service "$stable_service" "$candidate"
 wait_for_service_pod "$candidate_uid"
 snapshot_route "$stable_service" continuity-promoted "$candidate"
 mark_phase promotion_converged
-sleep 2
+sleep 5
 
 mark_phase switchback_requested
 retarget_service "$candidate" "$stable_service"
 wait_for_service_pod "$original_uid"
 snapshot_route "$stable_service" continuity-restored
 mark_phase switchback_converged
-sleep 2
+sleep 5
 stop_sampler
+snapshot_completion_counts concurrent
 
 # The original route has been verified before retiring the candidate Deployment and policy.
 kubectl -n "$namespace" delete deployment "$candidate" --timeout=60s
@@ -560,13 +561,14 @@ print(json.dumps({"route_restored": True, "service_uid_unchanged": True, "checks
                   "completed_request_deltas": increments}, indent=2))
 PY
 
-python3 - "$release_dir" <<'PY' | tee "$release_dir/promotion-caller-summary.json"
+python3 - "$release_dir" "$stable_service" "$candidate" <<'PY' | tee "$release_dir/promotion-caller-summary.json"
 import json
 import sys
 from collections import Counter
 from pathlib import Path
 
 directory = Path(sys.argv[1])
+apps = sys.argv[2:]
 
 def read(name):
     return json.loads((directory / f"{name}.json").read_text())
@@ -574,10 +576,26 @@ def read(name):
 assert read("route-continuity-promoted") == read("route-promotion-live")
 assert read("route-continuity-restored") == read("route-promotion-origin")
 trace = read("promotion-caller-observations")
-assert trace["scenario"] == "promotion"
+assert trace["scenario"] == "promotion" and trace["caller_loops"] == 2
 samples = trace["samples"]
 phases = trace["phase_elapsed_seconds"]
-outcomes = Counter(request["outcome"] for pair in samples for request in pair["requests"])
+requests = [request for pair in samples for request in pair["requests"]]
+outcomes = Counter(request["outcome"] for request in requests)
+workers = Counter(pair["worker"] for pair in samples)
+assert set(workers) == {1, 2}
+
+def maximum_in_flight(start, end):
+    events = []
+    for request in requests:
+        first = max(start, request["started_seconds"])
+        last = min(end, request["completed_seconds"])
+        if first < last:
+            events.extend(((first, 1), (last, -1)))
+    active = maximum = 0
+    for _, change in sorted(events):
+        active += change
+        maximum = max(maximum, active)
+    return maximum
 wrong = sum(request["outcome"] == "completed" and not request["exact_match"]
             for pair in samples for request in pair["requests"])
 def correct(pair):
@@ -598,13 +616,27 @@ for window, start_label, end_label in (
         "seconds_between_markers": round(end - start, 4),
         "overlapping_pairs": len(overlapping),
         "overlapping_correct_pairs": sum(correct(pair) for pair in overlapping),
+        "max_caller_requests_in_flight": maximum_in_flight(start, end),
     }
 for window in ("baseline", "promoted", "restored"):
     assert windows[window]["overlapping_correct_pairs"] > 0
+peak = maximum_in_flight(0, samples[-1]["completed_seconds"])
+assert peak == 2
 assert len(samples) == trace["summary"]["sample_pairs"]
 assert len(correct_pairs) == trace["summary"]["correct_pairs"]
 
+def completions(stage, app):
+    return int((directory / f"completions-{stage}-{app}.txt").read_text())
+
+pod_completions = {app: completions("concurrent", app) - completions("restored", app) for app in apps}
+assert all(count > 0 for count in pod_completions.values())
+assert sum(pod_completions.values()) == outcomes["completed"]
+
 print(json.dumps({
+    "caller_loops": trace["caller_loops"],
+    "pairs_per_worker": workers,
+    "max_caller_requests_in_flight": peak,
+    "pod_completed_requests": pod_completions,
     "request_count": sum(outcomes.values()),
     "request_outcomes": outcomes,
     "completed_wrong_answers": wrong,
