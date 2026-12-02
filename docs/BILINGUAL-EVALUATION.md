@@ -30,3 +30,15 @@ A small Qwen2.5-0.5B-Instruct Q4_K_M model ran in llama.cpp on a GitHub-hosted C
 | Arabic | 9/9 | 0/9 |
 
 Every HTTP request completed. This small model/configuration achieved **4/18 exact matches** on the frozen synthetic corpus. The run did not apply an approved quality threshold. It captures match outcomes and does not retain generated text, so the report cannot distinguish formatting from factual errors. Results apply to this model, settings and corpus. GPU inference and the planned 7B model remain untested.
+
+## Why the CPU model missed the Arabic cases
+
+The [diagnostic rerun](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46925313374) used the same model checksum, runtime image digest, corpus, two CPU threads, context size and 16-token response budget as the baseline. It reproduced **4/9 English and 0/9 Arabic** exact matches. The [verified synthetic-output trace](../evidence/cpu-model-diagnostics-46925313374.json) retains generated answers for this run alone.
+
+- **The prescribed format was often missing.** The model gave 12 days in a full English explanation for the Arabic delivery prompt. It also embedded the correct English supplier code in a sentence. Both fail the strict output contract even though the expected value appears.
+- **Some answers introduced unsupported content.** For the Arabic subtotal case, the model returned the number 850 but called it British pounds. The English conflict case selected five days instead of returning `UNKNOWN`.
+- **Some answers ended without a usable value.** Several Arabic outputs stopped in introductory prose or partway through a code. The trace does not capture upstream finish reasons, so it cannot establish why each output stopped.
+
+The optional diagnostic removes a narrow set of answer labels and quote wrappers and converts decimal digits for numeric-only answers. **Zero misses in this run qualified as recognized format variants.** This conservative diagnostic neither changes exact-match scoring nor attempts to infer semantic equivalence. Enable tracing with `--trace-synthetic-output` only in synthetic CPU or protocol-fixture mode. The default reports omit outputs, and the operator-approved endpoint mode rejects tracing.
+
+The [full CPU regression workflow](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46925313235) passed after this change. This run characterizes the small CPU model and its output settings. Any change to the model, prompt, or token budget needs a separately labelled comparison.

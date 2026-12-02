@@ -37,7 +37,7 @@ The deliberately regressed candidate reached Kubernetes readiness. The separate 
 
 ## Real-model CPU baseline
 
-A separate [CPU evaluation](BILINGUAL-EVALUATION.md#real-model-cpu-baseline) served a real 0.5B Qwen model through the gateway. All 18 requests completed, with exact matches of 4/9 in English and 0/9 in Arabic. This gives a baseline for the small model under test and shows why HTTP success and bilingual quality are recorded separately.
+A separate [CPU evaluation](BILINGUAL-EVALUATION.md#real-model-cpu-baseline) served a real 0.5B Qwen model through the gateway. All 18 requests completed, with exact matches of 4/9 in English and 0/9 in Arabic. This gives a baseline for the small model under test and shows why HTTP success and bilingual quality are recorded separately. A [pinned diagnostic rerun](BILINGUAL-EVALUATION.md#why-the-cpu-model-missed-the-arabic-cases) reproduced the result and found extra prose, unsupported details and incomplete values.
 
 ## Next boundary to verify
 
