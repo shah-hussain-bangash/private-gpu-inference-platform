@@ -523,8 +523,8 @@ snapshot_completion_counts concurrent
 
 # Check a request admitted before each selector switch while verifying fresh traffic on the new route.
 start_held_stream() {
-  local stage=$1 origin=$2
-  kubectl -n approved-client exec -i allowed -- python - "$service_ip" "$origin" "$ready_file" "$phase_file" \
+  local stage=$1 origin=$2 mode=${3:-complete}
+  kubectl -n approved-client exec -i allowed -- python - "$service_ip" "$origin" "$ready_file" "$phase_file" "$mode" \
     <<'PY' > "$release_dir/held-stream-$stage.json" &
 import asyncio
 import json
@@ -537,35 +537,53 @@ import httpx
 
 from platform_local.vllm_backend import event_data
 
-host, expected, ready_path, phase_path = sys.argv[1:]
+host, expected, ready_path, phase_path, mode = sys.argv[1:]
 payload = {"model": "local-test", "messages": [{"role": "user", "content": "Fixture: hold stream until release"}],
            "stream": True}
 
 
 async def run():
     observations = []
-    async with asyncio.timeout(23):
-        async with httpx.AsyncClient(
-            base_url=f"http://{host}:8000", trust_env=False, timeout=22,
-            headers={"Authorization": "Bearer " + os.environ["LOCAL_GATEWAY_TOKEN"]},
-        ) as client:
-            async with client.stream("POST", "/v1/chat/completions", json=payload) as response:
-                response.raise_for_status()
-                async for raw in event_data(response):
-                    event = json.loads(raw)
-                    observations.append({"at": time.monotonic(), "event": event})
-                    if len(observations) == 1:
-                        assert event["type"] == "delta" and event["delta"] == f"begin:{expected}"
-                        Path(ready_path).touch()
+    transport_interrupted = False
+    try:
+        async with asyncio.timeout(23):
+            async with httpx.AsyncClient(
+                base_url=f"http://{host}:8000", trust_env=False, timeout=22,
+                headers={"Authorization": "Bearer " + os.environ["LOCAL_GATEWAY_TOKEN"]},
+            ) as client:
+                async with client.stream("POST", "/v1/chat/completions", json=payload) as response:
+                    response.raise_for_status()
+                    async for raw in event_data(response):
+                        event = json.loads(raw)
+                        observations.append({"at": time.monotonic(), "event": event})
+                        if len(observations) == 1:
+                            assert event["type"] == "delta" and event["delta"] == f"begin:{expected}"
+                            Path(ready_path).touch()
+    except (httpx.NetworkError, httpx.RemoteProtocolError):
+        if mode != "interrupt":
+            raise
+        transport_interrupted = True
+    ended = time.monotonic()
     events = [row["event"] for row in observations]
-    assert [event["type"] for event in events] == ["delta", "delta", "completed"], events
-    assert events[1]["delta"] == f"end:{expected}"
+    kinds = [event["type"] for event in events]
     assert len({event["request_id"] for event in events}) == 1
     phases = json.loads(Path(phase_path).read_text())
     assert observations[0]["at"] < phases["switch_requested"] < phases["fresh_gate_passed"]
-    assert phases["fresh_gate_passed"] < observations[1]["at"] <= observations[2]["at"]
+    if mode == "interrupt":
+        assert kinds in (["delta"], ["delta", "backend_failure"]), kinds
+        assert phases["fresh_gate_passed"] < phases["fault_requested"] < ended
+        assert ended - observations[0]["at"] < 17.5, "The stream outlasted the pod-loss observation window."
+        interruption = ("backend_failure" if kinds[-1] == "backend_failure" else
+                        "transport_interrupted" if transport_interrupted else "eof_without_completion")
+    else:
+        assert kinds == ["delta", "delta", "completed"], kinds
+        assert events[1]["delta"] == f"end:{expected}"
+        assert phases["fresh_gate_passed"] < observations[1]["at"] <= observations[2]["at"]
+        interruption = None
     first = observations[0]["at"]
-    return {"stream_origin": expected,
+    return {"stream_origin": expected, "interruption": interruption,
+            "stream_end_seconds": round(ended - first, 4),
+            "fault_requested_seconds": (round(phases["fault_requested"] - first, 4) if interruption else None),
             "events": [{"type": row["event"]["type"], "elapsed_seconds": round(row["at"] - first, 4),
                         **({"delta": row["event"]["delta"]} if row["event"]["type"] == "delta" else {})}
                        for row in observations],
@@ -578,14 +596,8 @@ PY
   stream_pid=$!
 }
 
-exercise_held_stream() {
-  local stage=$1 origin=$2 from=$3 to=$4 destination_uid=$5 previous=$6
-  local observed=false destination_count
-  phase_file="/tmp/kind-held-$stage-phases.json"
-  ready_file="/tmp/kind-held-$stage-ready"
-  mark_phase stable
-  start_held_stream "$stage" "$origin"
-  trap 'kill "$stream_pid" 2>/dev/null || true; restore_route_on_exit' EXIT
+wait_for_held_stream() {
+  local observed=false attempt
   for attempt in {1..30}; do
     if kubectl -n approved-client exec allowed -- test -f "$ready_file" 2>/dev/null; then
       observed=true
@@ -595,6 +607,17 @@ exercise_held_stream() {
     sleep 0.25
   done
   test "$observed" = true
+}
+
+exercise_held_stream() {
+  local stage=$1 origin=$2 from=$3 to=$4 destination_uid=$5 previous=$6
+  local destination_count
+  phase_file="/tmp/kind-held-$stage-phases.json"
+  ready_file="/tmp/kind-held-$stage-ready"
+  mark_phase stable
+  start_held_stream "$stage" "$origin"
+  trap 'kill "$stream_pid" 2>/dev/null || true; restore_route_on_exit' EXIT
+  wait_for_held_stream
 
   destination_count="$(< "$release_dir/completions-$previous-$to.txt")"
   mark_phase switch_requested
@@ -659,7 +682,57 @@ snapshot_route "$stable_service" after-retirement
 mark_phase post_retirement_gate_passed
 kubectl -n approved-client exec allowed -- cat "$phase_file" > "$release_dir/retirement-markers.json"
 
-# Clean up the now-empty rehearsal Deployment and its policy.
+# Recreate the candidate in the disposable cluster and inject loss before its next stream drains.
+kubectl -n "$namespace" scale deployment "$candidate" --current-replicas=0 --replicas=1
+kubectl -n "$namespace" rollout status "deployment/$candidate" --timeout=90s
+fault_pod="$(kubectl -n "$namespace" get pods -l "app=$candidate" -o jsonpath='{.items[*].metadata.name}')"
+fault_uid="$(kubectl -n "$namespace" get "pod/$fault_pod" -o jsonpath='{.metadata.uid}')"
+test -n "$fault_uid" && test "$fault_uid" != "$candidate_uid"
+snapshot_completion_counts before-fault
+baseline_count="$(< "$release_dir/completions-before-fault-$stable_service.txt")"
+new_candidate_count="$(< "$release_dir/completions-before-fault-$candidate.txt")"
+test "$baseline_count" != "$new_candidate_count"
+trap restore_route_on_exit EXIT
+retarget_service "$stable_service" "$candidate"
+wait_for_service_pod "$fault_uid" "$new_candidate_count"
+observe_release fault-candidate-preflight
+test "$(read_decision fault-candidate-preflight)" = allow
+snapshot_route "$stable_service" fault-candidate "$candidate"
+
+phase_file=/tmp/kind-interrupted-stream-phases.json
+ready_file=/tmp/kind-interrupted-stream-ready
+mark_phase stable
+start_held_stream interruption candidate interrupt
+trap 'kill "$stream_pid" 2>/dev/null || true; restore_route_on_exit' EXIT
+wait_for_held_stream
+
+mark_phase switch_requested
+retarget_service "$candidate" "$stable_service"
+wait_for_service_pod "$original_uid" "$baseline_count"
+observe_release before-pod-loss
+test "$(read_decision before-pod-loss)" = allow
+mark_phase fresh_gate_passed
+gateway_metrics "$candidate" > "$release_dir/before-pod-loss-metrics.json"
+python3 -c 'import json,sys; assert json.load(sys.stdin)["active"] == 1' \
+  < "$release_dir/before-pod-loss-metrics.json"
+test "$(kubectl -n "$namespace" get "pod/$fault_pod" -o jsonpath='{.metadata.uid}')" = "$fault_uid"
+test "$(kubectl -n "$namespace" get service "$stable_service" -o jsonpath='{.spec.selector.app}')" = "$stable_service"
+mark_phase fault_requested
+kubectl -n "$namespace" delete "pod/$fault_pod" --grace-period=1 --wait=false
+wait "$stream_pid"
+deadline=$((SECONDS + 45))
+while (( SECONDS < deadline )); do
+  lost_pod="$(kubectl -n "$namespace" --request-timeout=6s get "pod/$fault_pod" --ignore-not-found -o name)"
+  if [[ -z "$lost_pod" ]]; then break; fi
+  sleep 0.5
+done
+test -z "$lost_pod"
+observe_release after-pod-loss
+test "$(read_decision after-pod-loss)" = allow
+snapshot_route "$stable_service" after-pod-loss
+trap - EXIT
+
+# Clean up the disposable candidate Deployment and its policy.
 
 kubectl -n "$namespace" delete deployment "$candidate" --timeout=60s
 kubectl delete -f "$RUNNER_TEMP/isolated-candidate-policy.json"
@@ -864,4 +937,35 @@ print(json.dumps({
     "post_retirement_stable_exact_matches": 24,
     "elapsed_seconds_since_switch_requested": {name: round(phases[name] - start, 4) for name in ordered},
 }, indent=2))
+PY
+
+python3 - "$release_dir" <<'PY' | tee "$release_dir/pod-loss-summary.json"
+import json
+import sys
+from pathlib import Path
+
+directory = Path(sys.argv[1])
+
+def read(name):
+    return json.loads((directory / f"{name}.json").read_text())
+
+interrupted = read("held-stream-interruption")
+assert interrupted["stream_origin"] == "candidate" and interrupted["interruption"]
+assert read("before-pod-loss-metrics")["active"] == 1
+candidate = read("route-fault-candidate")
+original = read("route-promotion-origin")
+assert candidate["ready_pod_uid"] != original["ready_pod_uid"]
+assert candidate["ready_pod_uid"] != read("route-promotion-candidate")["ready_pod_uid"]
+assert candidate["service_uid"] == original["service_uid"]
+assert read("route-after-pod-loss") == original
+for phase in ("fault-candidate-preflight", "before-pod-loss", "after-pod-loss"):
+    gate = read(f"release-{phase}")["gate"]
+    assert gate["decision"] == "allow"
+    assert all(row["attempted"] == row["completed"] == row["matched"] == 12
+               for row in gate["by_language"].values())
+print(json.dumps({**interrupted, "interrupted_pod_uid": candidate["ready_pod_uid"],
+                  "active_requests_before_delete": 1, "interrupted_pod_absent": True,
+                  "fresh_correct_after_pod_loss": 24,
+                  "fault_marker_to_interruption_seconds": round(
+                      interrupted["stream_end_seconds"] - interrupted["fault_requested_seconds"], 4)}, indent=2))
 PY
