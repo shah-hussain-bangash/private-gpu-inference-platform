@@ -71,3 +71,15 @@ The CPU workflow evaluates a second Deployment through its own ClusterIP Service
 The fixture uses two CPU workloads with a shared test token and distinct routing and network permissions. A real parallel GPU rehearsal would need enough capacity to keep the stable and candidate models loaded at the same time, along with separately scoped credentials.
 
 The [hosted run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46933051379) rejected the isolated candidate at 12/12 English and 11/12 Arabic. The evaluator reached the candidate, and the regular caller and wrong-namespace caller were blocked. The stable endpoint returned **94/94 exact probe responses** across 47 pairs, including 35 pairs while the candidate was being tested. The Service selector, Deployment revision and ready pod stayed the same across three snapshots. For comparison, the in-place replacement exercise earlier in the same run had 46 incomplete requests out of 78 probes. These are separate low-load samples within a single fixture run. The [verified evidence](../evidence/kubernetes-isolated-candidate-46933051379.json) covers the candidate rejection path.
+
+## Promote and restore an approved candidate
+
+The [hosted promotion rehearsal](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46933986247) evaluated a healthy CPU fixture through the evaluator-only Service. After a 24/24 pass, the script withdrew the evaluation Service, admitted approved callers to the candidate pod, and changed the stable Service selector with a JSON Patch that checked its previous value. It kept the original Deployment running.
+
+| Stage | Exact matches | Pod serving the requests |
+| --- | ---: | --- |
+| Candidate evaluation | 24/24 | Candidate |
+| Stable Service after cutover | 24/24 | Candidate |
+| Stable Service after restoration | 24/24 | Original |
+
+The stable Service UID stayed the same. EndpointSlice pod identities and gateway completion counters agreed on the destination. The regular caller was blocked from the evaluation endpoint before the gate passed. Requests without credentials returned HTTP 401 in all three stages. The [verified promotion evidence](../evidence/kubernetes-service-promotion-46933986247.json) contains the route snapshots, per-language results, and per-pod counter deltas. This was a planned switch and switchback in a CPU fixture. It validates routing and quality at the checkpoints. Measuring request continuity during the switch would require a separate load test.
