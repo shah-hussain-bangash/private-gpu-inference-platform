@@ -10,12 +10,13 @@ from rehearsal.evaluate import DATASET, classify_output, evaluate, load_dataset,
 
 class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
     async def score(self, *, wrong_id=None, wrong_output="wrong", failed_id=None,
-                    threshold=None, trace=False, environment="protocol-fixture"):
+                    threshold=None, trace=False, environment="protocol-fixture", max_output_tokens=16):
         _, _, cases = load_dataset()
         fixtures = {case["prompt"]: case for case in cases}
 
         def handler(request):
             payload = json.loads(request.content)
+            self.assertEqual(payload["max_tokens"], max_output_tokens)
             case = fixtures[payload["messages"][0]["content"]]
             if case["id"] == failed_id:
                 return httpx.Response(503)
@@ -29,7 +30,7 @@ class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
         ) as client:
             return await evaluate(
                 client, label="test", revision="a" * 40, environment=environment,
-                threshold=parse_threshold(threshold), trace=trace,
+                threshold=parse_threshold(threshold), trace=trace, max_output_tokens=max_output_tokens,
             )
 
     async def test_one_language_regression_fails_the_gate(self):
@@ -65,6 +66,13 @@ class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(classify_output("Answer: S2", "S2"), "recognized_format_variant")
         self.assertEqual(classify_output("12 or 30", "12"), "different_output")
         self.assertEqual(classify_output("Answer: S3", "S2"), "different_output")
+
+    async def test_output_budget_is_forwarded_and_recorded(self):
+        report = await self.score(max_output_tokens=64)
+        self.assertEqual(report["max_output_tokens"], 64)
+        self.assertEqual(report["by_language"]["ar"]["matched"], 9)
+        with self.assertRaisesRegex(ValueError, "token budget"):
+            await self.score(max_output_tokens=129)
 
     def test_dataset_requires_intact_pairs_and_threshold_is_bounded(self):
         incomplete = json.loads(DATASET.read_text())

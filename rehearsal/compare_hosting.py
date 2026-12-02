@@ -51,6 +51,9 @@ def inspect_side(session, quality, *, provenance, max_p95, min_throughput):
     quality_min = number(quality["min_exact_match_each_language"], "Quality threshold")
     if quality_min > 1:
         raise ValueError("Quality threshold must be between 0 and 1.")
+    budget = quality.get("max_output_tokens", 16)
+    if type(budget) is not int or not 1 <= budget <= 128:
+        raise ValueError("Quality output token budget must be an integer between 1 and 128.")
     langs = quality["by_language"]
     if set(langs) != {"en", "ar"} or any(
         not 0 <= row["matched"] <= row["completed"] <= row["attempted"] or row["attempted"] == 0
@@ -99,12 +102,13 @@ def compare(private, private_quality, managed, managed_quality, *, max_p95, min_
         or private["capture_id"] == managed["capture_id"]
         or profile_shape(private["profiles"]) != profile_shape(managed["profiles"])
         or private_quality["dataset_sha256"] != managed_quality["dataset_sha256"]
+        or private_quality.get("max_output_tokens", 16) != managed_quality.get("max_output_tokens", 16)
         or Decimal(private_quality["min_exact_match_each_language"])
         != Decimal(managed_quality["min_exact_match_each_language"])
         or any(private_quality["by_language"][lang]["attempted"]
                != managed_quality["by_language"][lang]["attempted"] for lang in ("ar", "en"))
     ):
-        raise ValueError("The runs must share the tested code, workload, load settings, evaluation corpus and thresholds.")
+        raise ValueError("The runs must share the tested code, workload, load settings, evaluation corpus, output budget and thresholds.")
     scope = None
     normalized_costs = None
     a, b = private.get("declared_session_cost"), managed.get("declared_session_cost")
@@ -134,6 +138,7 @@ def compare(private, private_quality, managed, managed_quality, *, max_p95, min_
     return {
         "schema_version": 1, "status": status, "git_revision": private["git_revision"],
         "dataset_sha256": private_quality["dataset_sha256"],
+        "quality_max_output_tokens": private_quality.get("max_output_tokens", 16),
         "max_concurrent_p95_first_delta_ms": str(max_p95),
         "minimum_concurrent_successes_per_second": str(min_throughput),
         "minimum_exact_match_each_language": private_quality["min_exact_match_each_language"],

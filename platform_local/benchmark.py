@@ -19,13 +19,13 @@ FIXTURES = (
 )
 
 
-async def sample(client, fixture, *, observe_output=None):
+async def sample(client, fixture, *, observe_output=None, max_tokens=16):
     language, prompt, expected = fixture
     started = perf_counter()
     first = None
     text = []
     payload = {
-        "model": "local-test", "stream": True, "max_tokens": 16,
+        "model": "local-test", "stream": True, "max_tokens": max_tokens,
         "messages": [{"role": "user", "content": prompt}],
     }
     try:

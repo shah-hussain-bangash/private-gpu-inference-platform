@@ -63,6 +63,7 @@ class HostingComparisonTests(unittest.TestCase):
             (0, "provenance", "protocol-fixture-no-gpu"),
             (1, "dataset_sha256", "e" * 64),
             (1, "declared_capture_id", "e" * 32),
+            (1, "max_output_tokens", 64),
         ):
             with self.subTest(key=key):
                 private, managed = example("private", "8"), example("managed", "12")

@@ -71,11 +71,13 @@ jobs:
           done
           curl --noproxy '*' --max-time 2 --fail --silent http://127.0.0.1:8090/readyz
           outcome=0
-          python -m rehearsal.evaluate --origin http://127.0.0.1:8090 --label real-model-cpu \
-            --revision "$GITHUB_SHA" --environment cpu-model --trace-synthetic-output \
-            > "$RUNNER_TEMP/cpu-model-evaluation.json" || outcome=$?
-          test -s "$RUNNER_TEMP/cpu-model-evaluation.json"
-          python - "$RUNNER_TEMP/cpu-model-evaluation.json" "$image_digest" "$model_sha" <<'PY'
+          for budget in 16 64; do
+            report="$RUNNER_TEMP/cpu-model-evaluation-$budget.json"
+            python -m rehearsal.evaluate --origin http://127.0.0.1:8090 --label "real-model-cpu-$budget-tokens" \
+              --revision "$GITHUB_SHA" --environment cpu-model --trace-synthetic-output \
+              --max-output-tokens "$budget" > "$report" || outcome=$?
+            test -s "$report"
+            python - "$report" "$image_digest" "$model_sha" "$budget" <<'PY'
           import json
           import sys
           from pathlib import Path
@@ -83,13 +85,15 @@ jobs:
           path = Path(sys.argv[1])
           report = json.loads(path.read_text())
           assert report["status"] in {"measured_only", "incomplete_serving"}
+          assert report["max_output_tokens"] == int(sys.argv[4])
           assert all(row["attempted"] == 9 for row in report["by_language"].values())
           report["runtime"] = {"device": "CPU", "llama_cpp_image": sys.argv[2],
                                "model": "Qwen2.5-0.5B-Instruct-GGUF Q4_K_M", "model_sha256": sys.argv[3],
                                "threads": 2, "context_tokens": 2048}
           path.write_text(json.dumps(report, indent=2) + "\n")
-          print(json.dumps(report["by_language"]))
+          print(json.dumps({"max_output_tokens": report["max_output_tokens"], "by_language": report["by_language"]}))
           PY
+          done
           exit "$outcome"
 
       - name: Retain CPU model evidence
@@ -97,6 +101,6 @@ jobs:
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: cpu-model-evaluation
-          path: ${{ runner.temp }}/cpu-model-evaluation.json
+          path: ${{ runner.temp }}/cpu-model-evaluation-*.json
           if-no-files-found: warn
           retention-days: 7
