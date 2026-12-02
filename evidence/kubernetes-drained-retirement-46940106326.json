@@ -1,0 +1,338 @@
+{
+  "schema_version": 1,
+  "workflow_run_id": 46940106326,
+  "git_revision": "034f85ac2438b4ae63f178d861b2a6ca4db5f5ad",
+  "artifact_id": 15638071793,
+  "artifact_archive_digest": "sha256:e0485705a50ccf3e03f4c10942ee05eaa4381fcb0fc50b0cb338e8ccddfcb163",
+  "kubernetes_server": "v1.37.0",
+  "summary": {
+    "retired_pod_uid": "61d86779-29eb-415e-b224-d82941773593",
+    "retiring_active_requests": [
+      1,
+      0
+    ],
+    "retiring_stream_completions": 1,
+    "remaining_retiring_pods": 0,
+    "post_retirement_stable_exact_matches": 24,
+    "elapsed_seconds_since_switch_requested": {
+      "switch_requested": 0,
+      "fresh_gate_passed": 2.6005,
+      "retiring_active_observed": 3.2856,
+      "stream_completed": 3.7417,
+      "drain_zero": 5.6308,
+      "scale_requested": 5.8789,
+      "pod_gone": 7.3384,
+      "post_retirement_gate_passed": 9.6176
+    }
+  },
+  "retiring_gateway": {
+    "during_stream": {
+      "active": 1,
+      "outcomes": {
+        "unauthorized": 3,
+        "completed": 182
+      }
+    },
+    "after_drain": {
+      "active": 0,
+      "outcomes": {
+        "unauthorized": 3,
+        "completed": 183
+      }
+    },
+    "pod_count_after_scale": 0
+  },
+  "held_stream": {
+    "stream_origin": "candidate",
+    "events": [
+      {
+        "type": "delta",
+        "elapsed_seconds": 0,
+        "delta": "begin:candidate"
+      },
+      {
+        "type": "delta",
+        "elapsed_seconds": 4.0097,
+        "delta": "end:candidate"
+      },
+      {
+        "type": "completed",
+        "elapsed_seconds": 4.011
+      }
+    ],
+    "switch_requested_seconds": 0.5144,
+    "fresh_gate_passed_seconds": 3.1149
+  },
+  "stable_route": {
+    "service_uid": "59d270a9-07ec-4bc5-b090-f3da52ce36b0",
+    "selector": {
+      "app": "private-inference"
+    },
+    "deployment_revision": "3",
+    "ready_pod_uid": "fbce04fc-174e-4dd2-9344-50f6516ca73d"
+  },
+  "post_retirement_gate": {
+    "stage": "after-retirement",
+    "unauthenticated_http_status": 401,
+    "report": {
+      "schema_version": 1,
+      "label": "after-retirement",
+      "git_revision": "034f85ac2438b4ae63f178d861b2a6ca4db5f5ad",
+      "declared_environment": "protocol-fixture",
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "finished_at_utc": "2026-12-02T18:29:50.811979+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 12
+        },
+        "en": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 12
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "holdout-number-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-number-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-number-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-number-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-supplier-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-supplier-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-supplier-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-supplier-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-source-01-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-source-01-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-source-02-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-source-02-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-source-03-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-source-03-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-source-04-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-source-04-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-uncertainty-01-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-uncertainty-01-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-uncertainty-02-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-uncertainty-02-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-uncertainty-03-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-uncertainty-03-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-uncertainty-04-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "holdout-uncertainty-04-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        }
+      ]
+    },
+    "gate": {
+      "schema_version": 1,
+      "git_revision": "034f85ac2438b4ae63f178d861b2a6ca4db5f5ad",
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+      "declared_environment": "protocol-fixture",
+      "max_output_tokens": 16,
+      "decision": "allow",
+      "by_language": {
+        "en": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 12,
+          "minimum_exact_match": "1",
+          "all_requests_completed": true,
+          "accuracy_threshold_met": true
+        },
+        "ar": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 12,
+          "minimum_exact_match": "1",
+          "all_requests_completed": true,
+          "accuracy_threshold_met": true
+        }
+      }
+    }
+  }
+}
