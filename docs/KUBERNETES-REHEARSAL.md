@@ -126,4 +126,20 @@ The candidate pod disappeared **1.46 seconds** after the scale marker. The origi
 
 The [hosted pod-loss rehearsal](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46942506651) started a synthetic stream on a fresh candidate pod and switched the Service back to the original pod. After the original route passed 24/24 bilingual checks, the retiring candidate still reported one active request. The script then deleted that specific pod with a one-second grace period. [Kubernetes delete reference](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_delete/).
 
-The held stream ended with a transport interruption **2.13 seconds** after the deletion marker. The client saw the opening fragment and received no completion event. After the old pod disappeared, the original route retained the same Service and pod identities and returned **24/24 exact answers** again. The [verified evidence](../evidence/kubernetes-pod-loss-stream-46942506651.json) contains the stream observations, authenticated activity count, route snapshots, and three full gate results. This is one controlled CPU fixture interruption with a healthy destination already accepting traffic. Unplanned loss of the live serving pod and GPU recovery require separate measurements.
+The held stream ended with a transport interruption **2.13 seconds** after the deletion marker. The client saw the opening fragment and received no completion event. After the old pod disappeared, the original route retained the same Service and pod identities and returned **24/24 exact answers** again. The [verified evidence](../evidence/kubernetes-pod-loss-stream-46942506651.json) contains the stream observations, authenticated activity count, route snapshots, and three full gate results. This is one controlled CPU fixture interruption with a healthy destination already accepting traffic. The following rehearsal measures loss of the live serving pod.
+
+## Recover after loss of the active pod
+
+The [hosted active-pod-loss run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46945078086) deleted the only pod serving the stable endpoint after the spare Deployment had been removed. The normal Deployment reconciliation brought up a replacement pod. The Service UID and selector and the Deployment revision stayed the same. [Kubernetes ReplicaSet reference](https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/).
+
+| Measurement | Observed result |
+| --- | ---: |
+| Sampled requests completed | 25/40 |
+| Incomplete requests | 15/40 |
+| Completed responses with a wrong answer | 0 |
+| First incomplete pair to first correct pair | 6.36 s |
+| Deletion marker to first correct pair | 6.71 s |
+| Deletion marker to full gate pass | 10.01 s |
+| Exact answers in recovered full gate | 24/24 |
+
+The incomplete requests included 11 transport or protocol errors and four client timeouts. The first attempt exposed an empty EndpointSlice shape that the observation script did not handle. The corrected poll treats both empty and null endpoint lists as having no ready pod. The [verified trace](../evidence/kubernetes-live-pod-recovery-46945078086.json) comes from the successful rerun. These are sample-based timings from a single-replica CPU fixture, with one caller and a 250 ms pause after each pair. Recovery under production load and GPU startup require separate measurements.
