@@ -88,4 +88,19 @@ The stable Service UID stayed the same. EndpointSlice pod identities and gateway
 
 The [hosted continuity run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46934383140) kept both CPU fixture pods available and sent the two bilingual citation probes through the stable Service while its selector changed. The caller paused 100 ms after completing each sequential pair. All **84 requests completed with exact answers** across 42 pairs. Four pairs overlapped the promotion window and three overlapped switchback. The longest observed interval between completed correct pairs was **307.4 ms**. Endpoint snapshots verified the candidate and original pod after their respective switches.
 
-The [verified trace](../evidence/kubernetes-cutover-continuity-46934383140.json) retains every request outcome and the transition markers. A pair can overlap two windows, so the window counts can sum to more than the number of distinct pairs. This was one low-load, single-client CPU run. The inter-pair interval includes the sampling cadence and request time. Sustained concurrency, long-running streams, GPU behavior, and a production availability objective require separate evidence.
+The [verified trace](../evidence/kubernetes-cutover-continuity-46934383140.json) retains every request outcome and the transition markers. A pair can overlap two windows, so the window counts can sum to more than the number of distinct pairs. This was one low-load, single-client CPU run. The inter-pair interval includes the sampling cadence and request time. The next run exercised two concurrent callers. Long-running streams, GPU behavior, and a production availability objective require separate evidence.
+
+## Two concurrent callers across cutover
+
+The [hosted concurrent run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46934819093) used two caller loops in the approved client pod. Each loop sent the bilingual citation cases sequentially, then paused 100 ms between pairs. Each settled stage held for at least five seconds. The trace showed two requests in flight from the caller's perspective during both promotion and switchback.
+
+| Measurement | Result |
+| --- | ---: |
+| Correct requests | 406/406 |
+| HTTP 429, timeouts, and incomplete requests | 0 |
+| Bilingual pairs overlapping promotion | 5 |
+| Bilingual pairs overlapping switchback | 5 |
+| Completed requests on original pod | 260 |
+| Completed requests on candidate pod | 146 |
+
+The per-pod completion counts summed to the caller count and confirmed both pods served requests. The longest observed interval between completed correct pairs was 214.8 ms, including sampling cadence and request time. The [verified trace](../evidence/kubernetes-concurrent-cutover-46934819093.json) preserves each request outcome and interval. These are short requests from one client pod in a single CPU fixture run. They do not measure backend execution overlap or the behavior of long-lived streams during a GPU release.
