@@ -42,3 +42,64 @@ jobs:
           path: ${{ runner.temp }}/loopback-fixture.json
           if-no-files-found: error
           retention-days: 7
+
+      - name: Build and smoke-test the gateway container
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_tag=docker.io/library/python:3.12-slim-bookworm
+          docker pull "$base_tag"
+          base_digest="$(docker image inspect --format '{{index .RepoDigests 0}}' "$base_tag")"
+          [[ "$base_digest" =~ @sha256:[0-9a-f]{64}$ ]]
+          image="private-inference-gateway:$GITHUB_SHA"
+          docker build --build-arg "PYTHON_BASE=$base_digest" --tag "$image" .
+          image_id="$(docker image inspect --format '{{.Id}}' "$image")"
+
+          fixture=
+          gateway=
+          cleanup() {
+            if [[ -n "$gateway" ]]; then docker rm -f "$gateway" >/dev/null || true; fi
+            if [[ -n "$fixture" ]]; then docker rm -f "$fixture" >/dev/null || true; fi
+          }
+          trap cleanup EXIT
+          fixture="$(docker run -d --read-only -p 127.0.0.1::8000 \
+            --mount "type=bind,source=$GITHUB_WORKSPACE/rehearsal/protocol_fixture.py,target=/app/protocol_fixture.py,readonly" \
+            --entrypoint python "$image" -m uvicorn protocol_fixture:app --host 127.0.0.1 --port 8001)"
+          export LOCAL_GATEWAY_TOKEN="$(openssl rand -hex 24)"
+          gateway="$(docker run -d --read-only --network "container:$fixture" \
+            -e LOCAL_GATEWAY_TOKEN -e VLLM_ORIGIN=http://127.0.0.1:8001 -e VLLM_MODEL=fixture "$image")"
+          binding="$(docker port "$fixture" 8000/tcp)"
+          [[ "$binding" =~ ^127\.0\.0\.1:[0-9]+$ ]]
+          origin="http://$binding"
+          for attempt in {1..30}; do
+            if curl --noproxy '*' --max-time 2 --fail --silent "$origin/readyz" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --noproxy '*' --max-time 2 --fail --silent "$origin/readyz"
+          gateway_uid="$(docker exec "$gateway" id -u)"
+          test "$gateway_uid" = 10001
+
+          python -m platform_local.session --fixture --origin "$origin" --label container-fixture \
+            --revision "$GITHUB_SHA" --model-revision fixture --runtime-revision "$image_id" \
+            --requests 8 --warmup 2 > "$RUNNER_TEMP/container-fixture.json"
+          python - "$RUNNER_TEMP/container-fixture.json" "$base_digest" "$image_id" "$gateway_uid" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          report_path, base, image, uid = sys.argv[1:]
+          path = Path(report_path)
+          report = json.loads(path.read_text())
+          for profile in report["profiles"]:
+              assert profile["outcomes"] == {"completed": 8}
+              assert all(group["matched"] == group["attempted"] == 4 for group in profile["exact_match"].values())
+          report["container"] = {"python_base": base, "gateway_image_id": image, "gateway_uid": int(uid)}
+          path.write_text(json.dumps(report, indent=2) + "\n")
+          PY
+
+      - name: Retain container fixture evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: container-fixture-evidence
+          path: ${{ runner.temp }}/container-fixture.json
+          if-no-files-found: error
+          retention-days: 7
