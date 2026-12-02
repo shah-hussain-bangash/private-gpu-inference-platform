@@ -171,3 +171,18 @@ The [hosted worker-loss rehearsal](https://github.com/shah-hussain-bangash/priva
 | Restart marker to exact passes on the recovered pod and stable Service | 18.97 s |
 
 In the [initial run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46951865584), a request timed out after Kubernetes showed both endpoints ready. The updated rehearsal retains each gate attempt and requires a full pass directly on the restarted worker's pod and through the stable Service. Both checks passed on their first attempts in the rerun. The [verified evidence](../evidence/kubernetes-worker-loss-46952969026.json) preserves the endpoint snapshots, probe timings, and release-gate reports. This test used a single Docker host, one control plane, two virtual workers, and short CPU fixture traffic. It measures a stopped worker container with a manual restart.
+
+## Measure one bounded retry during worker loss
+
+The [hosted retry rehearsal](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46954772156) used a single caller loop with fresh connections. A synthetic probe can make one retry after a network error, a timeout, or an HTTP 502, 503, or 504 received before any stream fragment. The caller waits 100 ms before retrying and limits each attempt to one second. It never retries after observing a fragment.
+
+| Detection-window result | Observed |
+| --- | ---: |
+| Exact on first attempt | 21/50 |
+| Exact after the retry policy | 41/50 |
+| Additional attempts | 29 |
+| Exact answers recovered by retry | 20 |
+| Still incomplete | 9/50 |
+| Slowest logical request | 2.105 s |
+
+These counts pair the first and final outcomes of the same 50 logical probes entirely within the 46.93-second detection window. The retry policy changes actual request pacing, so this is a within-run comparison of attempts. After only the surviving endpoint was ready, all 14 sampled probes and the full bilingual gate passed. The restarted pod required two full gate attempts. The Service passed its first full gate after restart. The [verified attempt-level evidence](../evidence/kubernetes-worker-loss-retries-46954772156.json) is scoped to short CPU fixture probes.
