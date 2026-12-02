@@ -200,3 +200,16 @@ The [hosted matrix run](https://github.com/shah-hussain-bangash/private-gpu-infe
 | Restart marker to both recovery gates passing | 20.31 s | 19.58 s |
 
 The faster profile cut the observed routing detection window by **20.34 seconds (41.7%)**. Probe counts reflect the different window lengths and retry pacing. The [verified comparison](../evidence/kubernetes-node-detection-comparison-46956269313.json) records both traces and their controller settings. Each profile was measured once. The experiment did not evaluate false node-failure detection during delayed heartbeats or loaded GPU clusters.
+
+## Compare delayed node heartbeats
+
+In a separate `heartbeat-pause` exercise, each disposable kind CPU cluster paused only the kubelet process for 36 seconds on a worker serving one of two inference pods. The container runtime and both pods kept running. The exercise sampled the worker's Node Ready condition, ready Service endpoints, and Lease renewal. It then sent the same 24 authenticated English and Arabic checks directly to the affected pod before resuming kubelet. Use **Actions → Worker-loss CPU rehearsal → Run workflow**, then choose `heartbeat-pause` to reproduce both profiles.
+
+| Controller profile | Node Ready during the direct check | First observed withdrawal from ready endpoints | Exact answers from the paused worker's pod | Exact answers through the Service after resume |
+| --- | --- | --- | --- | --- |
+| Kubernetes defaults | True | No withdrawal observed during the 36-second pause | 24/24 | 24/24 |
+| Faster overrides | Unknown | 31 seconds into the pause | 24/24 | 24/24 |
+
+The same pod endpoints returned in both runs. Together with the earlier worker-stop test, this shows the trade-off: the faster configuration shortened the observed worker-loss detection window from 48.75 to 28.40 seconds and also withdrew a serving pod during a brief loss of heartbeats. Each profile was exercised once with the deterministic CPU fixture. Timings are sampled observations for these clusters.
+
+[GitHub Actions run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46971937906) · [Archived observations and gate results](../evidence/kubernetes-heartbeat-pause-46971937906.json) · [Kubernetes node heartbeats](https://kubernetes.io/docs/concepts/architecture/nodes/#heartbeats)
