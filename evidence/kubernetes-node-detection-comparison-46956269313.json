@@ -1,0 +1,7432 @@
+{
+  "schema_version": 1,
+  "workflow_run_id": 46956269313,
+  "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+  "survivor_only_seconds_reduction": 20.3434,
+  "survivor_only_relative_reduction_percent": 41.73,
+  "profiles": {
+    "defaults": {
+      "artifact_id": 15646896868,
+      "artifact_archive_digest": "sha256:dbfc9aafafe6d66531d67ee14e0536e484ee7e8615da87264fca324866862ca6",
+      "kubernetes_server": "v1.37.0",
+      "kind_version": "kind v0.33.0 go1.26.7 linux/amd64",
+      "effective_controller_settings": {
+        "profile": "defaults",
+        "controller_override_flags": [],
+        "controller_http2_environment": {},
+        "controller_image": "registry.k8s.io/kube-controller-manager:v1.37.0",
+        "gateway_base_digest": "python@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64"
+      },
+      "summary": {
+        "victim_worker": "inference-cpu-workers-worker",
+        "survivor_worker": "inference-cpu-workers-worker2",
+        "victim_ready_status_after_stop": "Unknown",
+        "fault_marker_to_node_unready_seconds": 48.3432,
+        "fault_marker_to_survivor_only_seconds": 48.7479,
+        "restart_marker_to_two_ready_seconds": 12.13,
+        "probes_during_detection": {
+          "requests": 58,
+          "outcomes": {
+            "transport_or_protocol_error": 1,
+            "completed": 42,
+            "client_timeout": 15
+          },
+          "exact_completed": 42
+        },
+        "detection_window_retry_comparison": {
+          "logical_probes": 58,
+          "first_attempt_exact": 35,
+          "final_exact": 42,
+          "extra_retry_attempts": 23,
+          "exact_answers_recovered_by_retry": 7,
+          "first_attempt_outcomes": {
+            "transport_or_protocol_error": 1,
+            "completed": 35,
+            "client_timeout": 22
+          },
+          "max_logical_request_seconds": 2.1043
+        },
+        "probes_while_only_survivor_ready_and_worker_stopped": {
+          "requests": 16,
+          "outcomes": {
+            "completed": 16
+          },
+          "exact_completed": 16
+        },
+        "probes_across_entire_observation": {
+          "requests": 170,
+          "outcomes": {
+            "completed": 153,
+            "transport_or_protocol_error": 1,
+            "client_timeout": 16
+          },
+          "exact_completed": 153
+        },
+        "restart_marker_to_quality_verified_seconds": 20.3101,
+        "restored_pod_gate_attempts": 1,
+        "restored_service_gate_attempts": 1,
+        "exact_gate_while_worker_stopped": 24,
+        "exact_gate_restarted_pod": 24,
+        "exact_gate_after_restart": 24
+      },
+      "ready_endpoint_snapshots": {
+        "before": {
+          "inference-cpu-workers-worker": [
+            "e1b83a65-05f3-416d-8b9c-91fa526b012d"
+          ],
+          "inference-cpu-workers-worker2": [
+            "20098089-8305-4491-abca-838e4388409a"
+          ]
+        },
+        "during": {
+          "inference-cpu-workers-worker2": [
+            "20098089-8305-4491-abca-838e4388409a"
+          ]
+        },
+        "after": {
+          "inference-cpu-workers-worker": [
+            "e1b83a65-05f3-416d-8b9c-91fa526b012d"
+          ],
+          "inference-cpu-workers-worker2": [
+            "20098089-8305-4491-abca-838e4388409a"
+          ]
+        }
+      },
+      "gate_checks": {
+        "stable": {
+          "stage": "stable",
+          "unauthenticated_http_status": 401,
+          "report": {
+            "schema_version": 1,
+            "label": "stable",
+            "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+            "declared_environment": "protocol-fixture",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_capture_id": null,
+            "max_output_tokens": 16,
+            "finished_at_utc": "2026-12-02T19:50:53.350075+00:00",
+            "min_exact_match_each_language": null,
+            "status": "measured_only",
+            "by_language": {
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12
+              },
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12
+              }
+            },
+            "by_category": {
+              "abstention": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              },
+              "citation": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              },
+              "extraction": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              }
+            },
+            "cases": [
+              {
+                "id": "holdout-number-01-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-01-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-02-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-02-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-01-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-01-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-02-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-02-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-01-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-01-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-02-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-02-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-03-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-03-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-04-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-04-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-01-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-01-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-02-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-02-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-03-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-03-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-04-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-04-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              }
+            ]
+          },
+          "gate": {
+            "schema_version": 1,
+            "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_environment": "protocol-fixture",
+            "max_output_tokens": 16,
+            "decision": "allow",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              }
+            }
+          }
+        },
+        "worker-survivor": {
+          "stage": "worker-survivor",
+          "unauthenticated_http_status": 401,
+          "report": {
+            "schema_version": 1,
+            "label": "worker-survivor",
+            "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+            "declared_environment": "protocol-fixture",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_capture_id": null,
+            "max_output_tokens": 16,
+            "finished_at_utc": "2026-12-02T19:51:47.589014+00:00",
+            "min_exact_match_each_language": null,
+            "status": "measured_only",
+            "by_language": {
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12
+              },
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12
+              }
+            },
+            "by_category": {
+              "abstention": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              },
+              "citation": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              },
+              "extraction": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              }
+            },
+            "cases": [
+              {
+                "id": "holdout-number-01-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-01-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-02-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-02-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-01-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-01-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-02-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-02-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-01-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-01-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-02-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-02-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-03-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-03-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-04-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-04-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-01-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-01-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-02-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-02-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-03-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-03-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-04-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-04-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              }
+            ]
+          },
+          "gate": {
+            "schema_version": 1,
+            "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_environment": "protocol-fixture",
+            "max_output_tokens": 16,
+            "decision": "allow",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              }
+            }
+          }
+        },
+        "worker-restored-pod": {
+          "stage": "worker-restored-pod-1",
+          "unauthenticated_http_status": 401,
+          "report": {
+            "schema_version": 1,
+            "label": "worker-restored-pod-1",
+            "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+            "declared_environment": "protocol-fixture",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_capture_id": null,
+            "max_output_tokens": 16,
+            "finished_at_utc": "2026-12-02T19:52:05.147595+00:00",
+            "min_exact_match_each_language": null,
+            "status": "measured_only",
+            "by_language": {
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12
+              },
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12
+              }
+            },
+            "by_category": {
+              "abstention": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              },
+              "citation": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              },
+              "extraction": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              }
+            },
+            "cases": [
+              {
+                "id": "holdout-number-01-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-01-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-02-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-02-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-01-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-01-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-02-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-02-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-01-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-01-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-02-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-02-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-03-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-03-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-04-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-04-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-01-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-01-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-02-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-02-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-03-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-03-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-04-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-04-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              }
+            ]
+          },
+          "gate": {
+            "schema_version": 1,
+            "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_environment": "protocol-fixture",
+            "max_output_tokens": 16,
+            "decision": "allow",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              }
+            }
+          }
+        },
+        "worker-restored": {
+          "stage": "worker-restored-1",
+          "unauthenticated_http_status": 401,
+          "report": {
+            "schema_version": 1,
+            "label": "worker-restored-1",
+            "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+            "declared_environment": "protocol-fixture",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_capture_id": null,
+            "max_output_tokens": 16,
+            "finished_at_utc": "2026-12-02T19:52:07.898921+00:00",
+            "min_exact_match_each_language": null,
+            "status": "measured_only",
+            "by_language": {
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12
+              },
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12
+              }
+            },
+            "by_category": {
+              "abstention": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              },
+              "citation": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              },
+              "extraction": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              }
+            },
+            "cases": [
+              {
+                "id": "holdout-number-01-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-01-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-02-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-02-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-01-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-01-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-02-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-02-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-01-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-01-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-02-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-02-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-03-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-03-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-04-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-04-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-01-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-01-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-02-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-02-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-03-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-03-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-04-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-04-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              }
+            ]
+          },
+          "gate": {
+            "schema_version": 1,
+            "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_environment": "protocol-fixture",
+            "max_output_tokens": 16,
+            "decision": "allow",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              }
+            }
+          }
+        }
+      },
+      "caller_trace": {
+        "schema_version": 1,
+        "scenario": "worker_loss",
+        "caller_loops": 1,
+        "dataset": "synthetic-procurement-bilingual-holdout-v1",
+        "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+        "probed_case_ids": [
+          "holdout-source-01-ar",
+          "holdout-source-01-en"
+        ],
+        "pause_between_pairs_seconds": 0.25,
+        "request_timeout_seconds": 1,
+        "retry_delay_seconds": 0.1,
+        "max_probe_attempts": 2,
+        "phase_elapsed_seconds": {
+          "stable": 0,
+          "loss_requested": 1.7972,
+          "node_unready": 50.1404,
+          "survivor_only": 50.5451,
+          "restart_requested": 53.9057,
+          "replicas_restored": 66.0357,
+          "quality_verified": 74.2158,
+          "finished": 74.5198
+        },
+        "summary": {
+          "sample_pairs": 85,
+          "incomplete_pairs": 15,
+          "incorrect_pairs": 0,
+          "correct_pairs": 70,
+          "request_outcomes": {
+            "completed": 153,
+            "transport_or_protocol_error": 1,
+            "client_timeout": 16
+          },
+          "rollback_marker_to_correct_pair_seconds": null
+        },
+        "request_fields": [
+          "language",
+          "outcome",
+          "exact_match",
+          "started_seconds",
+          "completed_seconds",
+          "attempts"
+        ],
+        "attempt_fields": [
+          "outcome",
+          "exact_match",
+          "delta_seen",
+          "elapsed_seconds"
+        ],
+        "requests": [
+          [
+            "en",
+            "completed",
+            true,
+            1.3199,
+            1.3659,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.046
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            1.3659,
+            1.4083,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0424
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            1.6595,
+            1.7137,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0542
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            1.7138,
+            1.7778,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.064
+              ]
+            ]
+          ],
+          [
+            "en",
+            "transport_or_protocol_error",
+            false,
+            2.029,
+            2.135,
+            [
+              [
+                "transport_or_protocol_error",
+                false,
+                false,
+                0.0038
+              ],
+              [
+                "transport_or_protocol_error",
+                false,
+                false,
+                0.0019
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            2.135,
+            2.2255,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0905
+              ]
+            ]
+          ],
+          [
+            "en",
+            "client_timeout",
+            false,
+            2.4765,
+            4.5803,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0016
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0019
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            4.5803,
+            4.6109,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0305
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            4.8618,
+            4.8942,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0323
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            4.8942,
+            4.934,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0398
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            5.1852,
+            5.2198,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0346
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            5.2198,
+            5.2514,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0316
+              ]
+            ]
+          ],
+          [
+            "en",
+            "client_timeout",
+            false,
+            5.5023,
+            7.6061,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0017
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0017
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            7.6061,
+            8.7546,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0015
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.0468
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            9.0056,
+            10.1419,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0014
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.0347
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            10.1419,
+            10.1731,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0311
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            10.4242,
+            10.4581,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0339
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            10.4581,
+            10.624,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1659
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            10.8754,
+            10.9087,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0333
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "client_timeout",
+            false,
+            10.9087,
+            13.012,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0016
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0014
+              ]
+            ]
+          ],
+          [
+            "en",
+            "client_timeout",
+            false,
+            13.2625,
+            15.3668,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.002
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.002
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            15.3668,
+            15.4015,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0347
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            15.6523,
+            15.7059,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0535
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            15.7059,
+            15.7794,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0735
+              ]
+            ]
+          ],
+          [
+            "en",
+            "client_timeout",
+            false,
+            16.0302,
+            18.1345,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0019
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0021
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "client_timeout",
+            false,
+            18.1346,
+            20.238,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0014
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0018
+              ]
+            ]
+          ],
+          [
+            "en",
+            "client_timeout",
+            false,
+            20.4885,
+            22.5928,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0022
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0017
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "client_timeout",
+            false,
+            22.5928,
+            24.6969,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0018
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.002
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            24.9474,
+            26.084,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.002
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.0343
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            26.084,
+            27.2158,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0019
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.0297
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            27.4666,
+            28.6069,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0018
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.0382
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            28.6069,
+            28.65,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0431
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            28.9009,
+            28.9311,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0302
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            28.9311,
+            29.0275,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0963
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            29.2785,
+            29.3107,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0322
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            29.3107,
+            29.3405,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0298
+              ]
+            ]
+          ],
+          [
+            "en",
+            "client_timeout",
+            false,
+            29.5913,
+            31.695,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0015
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0019
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            31.695,
+            31.7524,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0574
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            32.0031,
+            32.0347,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0316
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            32.0347,
+            32.0636,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0288
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            32.3145,
+            32.3486,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.034
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            32.3486,
+            32.4203,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0717
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            32.6711,
+            32.7015,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0304
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            32.7015,
+            32.7381,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0366
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            32.9889,
+            33.0371,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0482
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "client_timeout",
+            false,
+            33.0371,
+            35.14,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0008
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0018
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            35.3906,
+            36.5416,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0022
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.0486
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "client_timeout",
+            false,
+            36.5416,
+            38.645,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0014
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0015
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            38.8955,
+            38.9265,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0309
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "client_timeout",
+            false,
+            38.9265,
+            41.03,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0016
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0016
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            41.2805,
+            42.4185,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0015
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.0362
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "client_timeout",
+            false,
+            42.4185,
+            44.5221,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0015
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0018
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            44.7726,
+            44.8071,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0345
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            44.8071,
+            44.836,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0289
+              ]
+            ]
+          ],
+          [
+            "en",
+            "client_timeout",
+            false,
+            45.087,
+            47.1908,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0014
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0021
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            47.1908,
+            47.2209,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0301
+              ]
+            ]
+          ],
+          [
+            "en",
+            "client_timeout",
+            false,
+            47.4716,
+            49.5749,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0016
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0015
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            49.5749,
+            49.6046,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0296
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            49.8608,
+            49.9623,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1015
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            49.9623,
+            50.0562,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0939
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            50.307,
+            50.3671,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.06
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            50.3671,
+            50.4608,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0937
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            50.7121,
+            50.7779,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0659
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            50.778,
+            50.87,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0921
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            51.1211,
+            51.1807,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0596
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            51.1807,
+            51.2748,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0941
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            51.5262,
+            51.5857,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0595
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            51.5857,
+            51.6801,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0944
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            51.9308,
+            52.0212,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0904
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            52.0212,
+            52.1244,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1032
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            52.3762,
+            52.5258,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1496
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            52.5258,
+            52.6298,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.104
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            52.8806,
+            52.958,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0774
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            52.958,
+            53.0635,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1055
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            53.3143,
+            53.3534,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0391
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            53.3534,
+            53.4549,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1015
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            53.7061,
+            53.772,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.066
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            53.772,
+            53.8641,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0921
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            54.1154,
+            54.2269,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1115
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            54.2269,
+            54.2986,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0716
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            54.5495,
+            54.6377,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0882
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            54.6377,
+            54.7017,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0639
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            54.9525,
+            54.9841,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0316
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            54.9841,
+            55.0291,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.045
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            55.28,
+            55.3142,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0342
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            55.3142,
+            55.3427,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0285
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            55.5936,
+            55.6232,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0295
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            55.6232,
+            55.6595,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0363
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            55.9105,
+            55.946,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0354
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            55.946,
+            56.0239,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0779
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            56.2759,
+            56.3328,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0569
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            56.3328,
+            56.4299,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0971
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            56.681,
+            56.7123,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0313
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            56.7123,
+            56.7579,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0457
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            57.0087,
+            57.048,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0393
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            57.048,
+            57.1401,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0921
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            57.3916,
+            57.4551,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0635
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            57.4551,
+            57.5562,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.101
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            57.8072,
+            57.8912,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.084
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            57.8912,
+            58.0066,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1154
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            58.2574,
+            58.3639,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1065
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            58.3639,
+            58.4738,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1099
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            58.7249,
+            58.8276,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1027
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            58.8276,
+            58.9319,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1043
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            59.183,
+            59.2453,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0623
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            59.2453,
+            59.3758,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1305
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            59.6266,
+            59.6928,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0662
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            59.6928,
+            59.7932,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1004
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            60.0443,
+            60.1372,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0929
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            60.1372,
+            60.2443,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1071
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            60.4957,
+            60.6882,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1926
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            60.6883,
+            60.7835,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0952
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            61.0347,
+            61.1337,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0989
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            61.1337,
+            61.2382,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1045
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            61.4893,
+            61.5557,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0663
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            61.5557,
+            61.6657,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.11
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            61.9167,
+            61.9531,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0364
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            61.9531,
+            62.0303,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0772
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            62.2812,
+            62.3157,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0344
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            62.3157,
+            62.3455,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0298
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            62.5964,
+            62.6275,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0311
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            62.6275,
+            62.6638,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0362
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            62.9146,
+            62.9453,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0307
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            62.9453,
+            62.975,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0296
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            63.2259,
+            63.2597,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0338
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            63.2597,
+            63.3241,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0643
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            63.575,
+            63.6147,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0396
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            63.6147,
+            63.6887,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.074
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            63.9396,
+            63.9698,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0302
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            63.9699,
+            64.0284,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0585
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            64.2796,
+            64.3452,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0656
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            64.3452,
+            64.4368,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0916
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            64.6876,
+            64.7293,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0417
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            64.7293,
+            64.7593,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0299
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            65.0102,
+            65.0889,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0787
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            65.0889,
+            65.1908,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1019
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            65.4418,
+            65.4795,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0376
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            65.4795,
+            65.5307,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0512
+              ]
+            ]
+          ],
+          [
+            "en",
+            "client_timeout",
+            false,
+            65.7816,
+            67.885,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0015
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0016
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            67.885,
+            69.0178,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.002
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.0305
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            69.2689,
+            69.3686,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0996
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            69.3686,
+            69.4259,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0574
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            69.6768,
+            69.7797,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1029
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            69.7797,
+            69.8245,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0447
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            70.0754,
+            70.1631,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0876
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            70.1631,
+            70.2139,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0508
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            70.4649,
+            70.5171,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0522
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            70.5171,
+            70.5845,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0674
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            70.8355,
+            70.887,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0515
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            70.887,
+            70.9407,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0537
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            71.1917,
+            71.2535,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0618
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            71.2535,
+            71.3231,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0695
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            71.5741,
+            71.6381,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.064
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            71.6382,
+            71.6973,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0591
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            71.9482,
+            72.0071,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0589
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            72.0071,
+            72.0851,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0779
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            72.3361,
+            72.3905,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0544
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            72.3905,
+            72.4478,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0573
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            72.6987,
+            72.8251,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1263
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            72.8251,
+            72.8864,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0613
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            73.1375,
+            73.2473,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1098
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            73.2473,
+            73.3011,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0538
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            73.5521,
+            73.6035,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0514
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            73.6035,
+            73.6765,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0729
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            73.9273,
+            73.9836,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0562
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            73.9836,
+            74.0336,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.05
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            74.284,
+            74.3436,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0596
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            74.3436,
+            74.4223,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0787
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            74.6733,
+            74.7039,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0306
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            74.7039,
+            74.7421,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0381
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "faster": {
+      "artifact_id": 15645198325,
+      "artifact_archive_digest": "sha256:65c61b92e6da6b2ed4bed4b29b81e406a6926386a66ccb2cd406eea08250b6c1",
+      "kubernetes_server": "v1.37.0",
+      "kind_version": "kind v0.33.0 go1.26.7 linux/amd64",
+      "effective_controller_settings": {
+        "profile": "faster",
+        "controller_override_flags": [
+          "--node-monitor-grace-period=30s",
+          "--node-monitor-period=2s"
+        ],
+        "controller_http2_environment": {
+          "HTTP2_PING_TIMEOUT_SECONDS": "5",
+          "HTTP2_READ_IDLE_TIMEOUT_SECONDS": "15"
+        },
+        "controller_image": "registry.k8s.io/kube-controller-manager:v1.37.0",
+        "gateway_base_digest": "python@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64"
+      },
+      "summary": {
+        "victim_worker": "inference-cpu-workers-worker",
+        "survivor_worker": "inference-cpu-workers-worker2",
+        "victim_ready_status_after_stop": "Unknown",
+        "fault_marker_to_node_unready_seconds": 27.968,
+        "fault_marker_to_survivor_only_seconds": 28.4045,
+        "restart_marker_to_two_ready_seconds": 12.8195,
+        "probes_during_detection": {
+          "requests": 35,
+          "outcomes": {
+            "completed": 28,
+            "client_timeout": 7
+          },
+          "exact_completed": 28
+        },
+        "detection_window_retry_comparison": {
+          "logical_probes": 35,
+          "first_attempt_exact": 20,
+          "final_exact": 28,
+          "extra_retry_attempts": 15,
+          "exact_answers_recovered_by_retry": 8,
+          "first_attempt_outcomes": {
+            "completed": 20,
+            "transport_or_protocol_error": 1,
+            "client_timeout": 14
+          },
+          "max_logical_request_seconds": 2.1045
+        },
+        "probes_while_only_survivor_ready_and_worker_stopped": {
+          "requests": 14,
+          "outcomes": {
+            "completed": 14
+          },
+          "exact_completed": 14
+        },
+        "probes_across_entire_observation": {
+          "requests": 148,
+          "outcomes": {
+            "completed": 141,
+            "client_timeout": 7
+          },
+          "exact_completed": 141
+        },
+        "restart_marker_to_quality_verified_seconds": 19.5798,
+        "restored_pod_gate_attempts": 1,
+        "restored_service_gate_attempts": 1,
+        "exact_gate_while_worker_stopped": 24,
+        "exact_gate_restarted_pod": 24,
+        "exact_gate_after_restart": 24
+      },
+      "ready_endpoint_snapshots": {
+        "before": {
+          "inference-cpu-workers-worker": [
+            "313cb8ff-26aa-47c7-9faa-a159aae39a77"
+          ],
+          "inference-cpu-workers-worker2": [
+            "c57468e9-3332-48cf-aa83-c82c98187bb8"
+          ]
+        },
+        "during": {
+          "inference-cpu-workers-worker2": [
+            "c57468e9-3332-48cf-aa83-c82c98187bb8"
+          ]
+        },
+        "after": {
+          "inference-cpu-workers-worker": [
+            "313cb8ff-26aa-47c7-9faa-a159aae39a77"
+          ],
+          "inference-cpu-workers-worker2": [
+            "c57468e9-3332-48cf-aa83-c82c98187bb8"
+          ]
+        }
+      },
+      "gate_checks": {
+        "stable": {
+          "stage": "stable",
+          "unauthenticated_http_status": 401,
+          "report": {
+            "schema_version": 1,
+            "label": "stable",
+            "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+            "declared_environment": "protocol-fixture",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_capture_id": null,
+            "max_output_tokens": 16,
+            "finished_at_utc": "2026-12-02T19:50:59.592271+00:00",
+            "min_exact_match_each_language": null,
+            "status": "measured_only",
+            "by_language": {
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12
+              },
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12
+              }
+            },
+            "by_category": {
+              "abstention": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              },
+              "citation": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              },
+              "extraction": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              }
+            },
+            "cases": [
+              {
+                "id": "holdout-number-01-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-01-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-02-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-02-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-01-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-01-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-02-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-02-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-01-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-01-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-02-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-02-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-03-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-03-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-04-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-04-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-01-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-01-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-02-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-02-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-03-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-03-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-04-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-04-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              }
+            ]
+          },
+          "gate": {
+            "schema_version": 1,
+            "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_environment": "protocol-fixture",
+            "max_output_tokens": 16,
+            "decision": "allow",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              }
+            }
+          }
+        },
+        "worker-survivor": {
+          "stage": "worker-survivor",
+          "unauthenticated_http_status": 401,
+          "report": {
+            "schema_version": 1,
+            "label": "worker-survivor",
+            "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+            "declared_environment": "protocol-fixture",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_capture_id": null,
+            "max_output_tokens": 16,
+            "finished_at_utc": "2026-12-02T19:51:33.537145+00:00",
+            "min_exact_match_each_language": null,
+            "status": "measured_only",
+            "by_language": {
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12
+              },
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12
+              }
+            },
+            "by_category": {
+              "abstention": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              },
+              "citation": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              },
+              "extraction": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              }
+            },
+            "cases": [
+              {
+                "id": "holdout-number-01-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-01-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-02-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-02-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-01-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-01-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-02-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-02-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-01-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-01-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-02-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-02-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-03-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-03-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-04-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-04-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-01-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-01-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-02-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-02-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-03-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-03-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-04-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-04-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              }
+            ]
+          },
+          "gate": {
+            "schema_version": 1,
+            "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_environment": "protocol-fixture",
+            "max_output_tokens": 16,
+            "decision": "allow",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              }
+            }
+          }
+        },
+        "worker-restored-pod": {
+          "stage": "worker-restored-pod-1",
+          "unauthenticated_http_status": 401,
+          "report": {
+            "schema_version": 1,
+            "label": "worker-restored-pod-1",
+            "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+            "declared_environment": "protocol-fixture",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_capture_id": null,
+            "max_output_tokens": 16,
+            "finished_at_utc": "2026-12-02T19:51:50.573968+00:00",
+            "min_exact_match_each_language": null,
+            "status": "measured_only",
+            "by_language": {
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12
+              },
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12
+              }
+            },
+            "by_category": {
+              "abstention": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              },
+              "citation": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              },
+              "extraction": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              }
+            },
+            "cases": [
+              {
+                "id": "holdout-number-01-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-01-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-02-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-02-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-01-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-01-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-02-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-02-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-01-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-01-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-02-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-02-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-03-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-03-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-04-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-04-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-01-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-01-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-02-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-02-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-03-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-03-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-04-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-04-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              }
+            ]
+          },
+          "gate": {
+            "schema_version": 1,
+            "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_environment": "protocol-fixture",
+            "max_output_tokens": 16,
+            "decision": "allow",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              }
+            }
+          }
+        },
+        "worker-restored": {
+          "stage": "worker-restored-1",
+          "unauthenticated_http_status": 401,
+          "report": {
+            "schema_version": 1,
+            "label": "worker-restored-1",
+            "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+            "declared_environment": "protocol-fixture",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_capture_id": null,
+            "max_output_tokens": 16,
+            "finished_at_utc": "2026-12-02T19:51:53.105961+00:00",
+            "min_exact_match_each_language": null,
+            "status": "measured_only",
+            "by_language": {
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12
+              },
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12
+              }
+            },
+            "by_category": {
+              "abstention": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              },
+              "citation": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              },
+              "extraction": {
+                "ar": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                },
+                "en": {
+                  "attempted": 4,
+                  "completed": 4,
+                  "matched": 4
+                }
+              }
+            },
+            "cases": [
+              {
+                "id": "holdout-number-01-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-01-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-02-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-number-02-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-01-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-01-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-02-en",
+                "language": "en",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-supplier-02-ar",
+                "language": "ar",
+                "category": "extraction",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-01-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-01-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-02-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-02-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-03-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-03-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-04-en",
+                "language": "en",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-source-04-ar",
+                "language": "ar",
+                "category": "citation",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-01-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-01-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-02-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-02-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-03-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-03-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-04-en",
+                "language": "en",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              },
+              {
+                "id": "holdout-uncertainty-04-ar",
+                "language": "ar",
+                "category": "abstention",
+                "outcome": "completed",
+                "exact_match": true
+              }
+            ]
+          },
+          "gate": {
+            "schema_version": 1,
+            "git_revision": "3ea3bd7f141151cd707c7e3b7bcc006da247c0ce",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_environment": "protocol-fixture",
+            "max_output_tokens": 16,
+            "decision": "allow",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              }
+            }
+          }
+        }
+      },
+      "caller_trace": {
+        "schema_version": 1,
+        "scenario": "worker_loss",
+        "caller_loops": 1,
+        "dataset": "synthetic-procurement-bilingual-holdout-v1",
+        "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+        "probed_case_ids": [
+          "holdout-source-01-ar",
+          "holdout-source-01-en"
+        ],
+        "pause_between_pairs_seconds": 0.25,
+        "request_timeout_seconds": 1,
+        "retry_delay_seconds": 0.1,
+        "max_probe_attempts": 2,
+        "phase_elapsed_seconds": {
+          "stable": 0,
+          "loss_requested": 1.7762,
+          "node_unready": 29.7442,
+          "survivor_only": 30.1807,
+          "restart_requested": 33.58,
+          "replicas_restored": 46.3995,
+          "quality_verified": 53.1598,
+          "finished": 53.4442
+        },
+        "summary": {
+          "sample_pairs": 74,
+          "incomplete_pairs": 6,
+          "incorrect_pairs": 0,
+          "correct_pairs": 68,
+          "request_outcomes": {
+            "completed": 141,
+            "client_timeout": 7
+          },
+          "rollback_marker_to_correct_pair_seconds": null
+        },
+        "request_fields": [
+          "language",
+          "outcome",
+          "exact_match",
+          "started_seconds",
+          "completed_seconds",
+          "attempts"
+        ],
+        "attempt_fields": [
+          "outcome",
+          "exact_match",
+          "delta_seen",
+          "elapsed_seconds"
+        ],
+        "requests": [
+          [
+            "en",
+            "completed",
+            true,
+            1.2571,
+            1.303,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0459
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            1.303,
+            1.3412,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0382
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            1.5922,
+            1.6539,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0617
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            1.6539,
+            1.7117,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0578
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            1.9628,
+            2.0625,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0997
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            2.0626,
+            2.2599,
+            [
+              [
+                "transport_or_protocol_error",
+                false,
+                false,
+                0.0038
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.0928
+              ]
+            ]
+          ],
+          [
+            "en",
+            "client_timeout",
+            false,
+            2.5109,
+            4.6153,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.002
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.002
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "client_timeout",
+            false,
+            4.6153,
+            6.7188,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0018
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0015
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            6.9694,
+            7.0005,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0311
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            7.0005,
+            7.1016,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1011
+              ]
+            ]
+          ],
+          [
+            "en",
+            "client_timeout",
+            false,
+            7.3525,
+            9.4563,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0014
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0021
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            9.4563,
+            10.5895,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0013
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.0315
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            10.8405,
+            10.8717,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0311
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "client_timeout",
+            false,
+            10.8717,
+            12.9762,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0023
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0019
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            13.2267,
+            13.2568,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0301
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            13.2568,
+            13.3002,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0434
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            13.5511,
+            13.586,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0349
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            13.586,
+            14.723,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0019
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.0348
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            14.9738,
+            16.1066,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0017
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.0309
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "client_timeout",
+            false,
+            16.1066,
+            18.2096,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0009
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0019
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            18.4602,
+            19.6025,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0013
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.0407
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            19.6025,
+            20.7362,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0014
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.032
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            20.9871,
+            21.0172,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0301
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            21.0172,
+            21.0464,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0292
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            21.2973,
+            21.3477,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0503
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            21.3477,
+            22.5037,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0008
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.055
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            22.7548,
+            22.7864,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0316
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            22.7864,
+            22.817,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0306
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            23.068,
+            23.123,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.055
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            23.123,
+            23.2053,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0822
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            23.456,
+            23.5091,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0531
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            23.5091,
+            23.5461,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.037
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            23.7967,
+            23.8276,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0309
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            23.8276,
+            23.8981,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0705
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            24.1492,
+            25.2809,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0013
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.0301
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "client_timeout",
+            false,
+            25.2809,
+            27.3852,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0021
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.002
+              ]
+            ]
+          ],
+          [
+            "en",
+            "client_timeout",
+            false,
+            27.6357,
+            29.7396,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0014
+              ],
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0021
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            29.7396,
+            29.8025,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0629
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            30.0533,
+            30.1078,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0544
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            30.1078,
+            30.2112,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1034
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            30.4622,
+            30.5319,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0697
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            30.5319,
+            30.6185,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0865
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            30.8704,
+            30.9298,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0593
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            30.9298,
+            31.0312,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1014
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            31.2837,
+            31.3351,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0513
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            31.3351,
+            31.4949,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1598
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            31.7458,
+            31.9036,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1578
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            31.9036,
+            32.0102,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1065
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            32.2612,
+            32.3371,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0758
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            32.3371,
+            32.4986,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1615
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            32.7495,
+            32.8318,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0823
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            32.8318,
+            32.9385,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1068
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            33.1893,
+            33.2317,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0424
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            33.2317,
+            33.3313,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0995
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            33.5821,
+            33.6467,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0646
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            33.6467,
+            33.753,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1062
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            34.004,
+            34.0578,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0537
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            34.0578,
+            34.1526,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0948
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            34.4037,
+            34.4943,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0906
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            34.4943,
+            34.6047,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1104
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            34.8558,
+            34.9091,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0533
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            34.9091,
+            34.94,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0309
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            35.1909,
+            35.2269,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.036
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            35.2269,
+            35.3064,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0796
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            35.5571,
+            35.5909,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0337
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            35.5909,
+            35.6388,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0479
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            35.89,
+            35.9512,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0612
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            35.9512,
+            36.0736,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1224
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            36.3248,
+            36.3563,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0315
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            36.3563,
+            36.4042,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0479
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            36.6552,
+            36.6854,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0302
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            36.6854,
+            36.7147,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0293
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            36.9657,
+            37.0223,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0565
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            37.0223,
+            37.1252,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1029
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            37.3762,
+            37.4902,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.114
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            37.4902,
+            37.6292,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.139
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            37.8802,
+            37.9622,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0821
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            37.9622,
+            38.0593,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.097
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            38.3102,
+            38.4038,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0936
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            38.4038,
+            38.4832,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0794
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            38.7344,
+            38.8368,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1024
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            38.8369,
+            38.9197,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0828
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            39.1722,
+            39.2788,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1066
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            39.2788,
+            39.3686,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0898
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            39.6197,
+            39.7013,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0816
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            39.7013,
+            39.7978,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0965
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            40.049,
+            40.1516,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1025
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            40.1516,
+            40.2923,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1406
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            40.5442,
+            40.6609,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1167
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            40.6609,
+            40.7691,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1081
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            41.0204,
+            41.1107,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0903
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            41.1107,
+            41.2024,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0917
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            41.4535,
+            41.6007,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1472
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            41.6007,
+            41.678,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0772
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            41.929,
+            41.9589,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.03
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            41.959,
+            41.9963,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0374
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            42.2471,
+            42.2932,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.046
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            42.2932,
+            42.3227,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0295
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            42.5735,
+            42.6111,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0376
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            42.6111,
+            42.6404,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0293
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            42.8914,
+            42.9268,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0354
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            42.9268,
+            42.9997,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0729
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            43.2506,
+            43.2827,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0321
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            43.2827,
+            43.3157,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.033
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            43.5668,
+            43.599,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0321
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            43.599,
+            43.6292,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0302
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            43.8801,
+            43.915,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0349
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            43.915,
+            43.9453,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0303
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            44.1962,
+            44.2463,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0501
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            44.2463,
+            44.3118,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0656
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            44.5627,
+            44.5961,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0333
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            44.5961,
+            44.6266,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0305
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            44.8775,
+            44.9195,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.042
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            44.9195,
+            45.0152,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0957
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            45.2661,
+            45.3942,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1281
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            45.3942,
+            45.4688,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0746
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            45.72,
+            46.8811,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0021
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.0587
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            46.8811,
+            48.0146,
+            [
+              [
+                "client_timeout",
+                false,
+                false,
+                1.0017
+              ],
+              [
+                "completed",
+                true,
+                true,
+                0.0315
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            48.2654,
+            48.3019,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0365
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            48.3019,
+            48.3398,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0378
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            48.5906,
+            48.6556,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.065
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            48.6556,
+            48.7436,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.088
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            48.9946,
+            49.0387,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0441
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            49.0387,
+            49.1327,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.094
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            49.3836,
+            49.4595,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0759
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            49.4595,
+            49.4966,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0371
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            49.7475,
+            49.7857,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0381
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            49.7857,
+            49.8231,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0374
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            50.074,
+            50.1513,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0773
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            50.1513,
+            50.1928,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0415
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            50.4441,
+            50.5079,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0637
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            50.5079,
+            50.5885,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0806
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            50.8397,
+            50.8957,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.056
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            50.8957,
+            51.0207,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.125
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            51.2717,
+            51.3341,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0624
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            51.3341,
+            51.4418,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1077
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            51.6931,
+            51.7535,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0604
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            51.7535,
+            51.8154,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0619
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            52.0666,
+            52.102,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0354
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            52.102,
+            52.2319,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1299
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            52.4829,
+            52.5735,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0906
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            52.5735,
+            52.6998,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.1263
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            52.9509,
+            53.0228,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0719
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            53.0228,
+            53.0844,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0616
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            53.3359,
+            53.39,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0541
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            53.39,
+            53.4596,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0696
+              ]
+            ]
+          ],
+          [
+            "en",
+            "completed",
+            true,
+            53.7106,
+            53.7459,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0353
+              ]
+            ]
+          ],
+          [
+            "ar",
+            "completed",
+            true,
+            53.7459,
+            53.8223,
+            [
+              [
+                "completed",
+                true,
+                true,
+                0.0763
+              ]
+            ]
+          ]
+        ]
+      }
+    }
+  }
+}
