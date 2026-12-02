@@ -19,6 +19,8 @@ PHASES = {
     "replacement": ("stable", "candidate_requested", "rollback_requested", "finished"),
     "isolated": ("stable", "candidate_requested", "candidate_rejected", "finished"),
     "live_loss": ("stable", "loss_requested", "recovery_verified", "finished"),
+    "worker_loss": ("stable", "loss_requested", "node_unready", "survivor_only",
+                    "restart_requested", "replicas_restored", "finished"),
     "replicated_loss": ("stable", "loss_requested", "survivor_only", "replicas_restored",
                         "recovery_verified", "finished"),
     "promotion": ("stable", "promotion_requested", "promotion_converged",
@@ -133,7 +135,7 @@ async def capture(client, *, phase_file, ready_file, scenario="replacement", wor
 
 async def run(host, phase_file, ready_file, scenario, workers):
     token = os.environ["LOCAL_GATEWAY_TOKEN"]
-    fresh_connections = scenario in {"live_loss", "replicated_loss"}
+    fresh_connections = scenario in {"live_loss", "replicated_loss", "worker_loss"}
     limits = httpx.Limits(max_keepalive_connections=0) if fresh_connections else httpx.Limits()
     async with httpx.AsyncClient(
         base_url=f"http://{host}:8000", headers={"Authorization": f"Bearer {token}"},
