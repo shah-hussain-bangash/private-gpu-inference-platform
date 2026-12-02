@@ -103,3 +103,61 @@ jobs:
           path: ${{ runner.temp }}/container-fixture.json
           if-no-files-found: error
           retention-days: 7
+
+      - name: Verify Kubernetes server-side admission
+        shell: bash
+        run: |
+          set -euo pipefail
+          export KUBECONFIG="$RUNNER_TEMP/inference-kind.kubeconfig"
+          cluster=inference-cpu-admission
+          cleanup() {
+            kind delete cluster --name "$cluster" || true
+          }
+          trap cleanup EXIT
+          kind create cluster --name "$cluster" --kubeconfig "$KUBECONFIG" --wait 120s
+          kubectl wait --for=condition=Ready node --all --timeout=30s
+          kubectl create namespace gpu-rehearsal
+          kubectl label namespace gpu-rehearsal pod-security.kubernetes.io/enforce=restricted
+          kubectl create namespace approved-client
+          manifest="$RUNNER_TEMP/admission-fixture.json"
+          python -m deploy.render --namespace gpu-rehearsal --client-namespace approved-client \
+            --model-pvc admission-fixture-model --secret admission-fixture-secret \
+            --gateway-image "example.invalid/gateway@sha256:$(printf '%064d' 1)" \
+            --vllm-image "example.invalid/vllm@sha256:$(printf '%064d' 2)" > "$manifest"
+
+          evidence="$RUNNER_TEMP/kubernetes-admission"
+          mkdir -p "$evidence"
+          kubectl version -o json > "$evidence/kubernetes-version.json"
+          kubectl apply --server-side --dry-run=server --validate=strict -f "$manifest" \
+            | tee "$evidence/workload-admission.txt"
+          # Pod Security admission enforces restrictions when a Pod is created.
+          # Submit the exact Deployment pod template as a separate dry-run Pod.
+          python - "$manifest" "$RUNNER_TEMP/admission-pod.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          source, output = map(Path, sys.argv[1:])
+          deployment = next(obj for obj in json.loads(source.read_text())["items"] if obj["kind"] == "Deployment")
+          template = deployment["spec"]["template"]
+          pod = {
+              "apiVersion": "v1",
+              "kind": "Pod",
+              "metadata": {**template["metadata"], "name": "inference-admission-probe",
+                           "namespace": deployment["metadata"]["namespace"]},
+              "spec": template["spec"],
+          }
+          output.write_text(json.dumps(pod))
+          PY
+          kubectl create --dry-run=server --validate=strict -f "$RUNNER_TEMP/admission-pod.json" \
+            | tee "$evidence/pod-admission.txt"
+          kubectl -n gpu-rehearsal get deployment,service,networkpolicy,pod -o json \
+            | python -c 'import json, sys; assert json.load(sys.stdin)["items"] == []; print("No workload objects persisted after dry run.")' \
+            | tee "$evidence/no-persisted-workloads.txt"
+
+      - name: Retain Kubernetes admission evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: kubernetes-admission-evidence
+          path: ${{ runner.temp }}/kubernetes-admission/
+          if-no-files-found: error
+          retention-days: 7
