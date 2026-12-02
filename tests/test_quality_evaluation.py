@@ -1,11 +1,14 @@
 import json
 import tempfile
 import unittest
+from copy import deepcopy
+from decimal import Decimal
 from pathlib import Path
 
 import httpx
 
 from rehearsal.evaluate import DATASET, DATASETS, classify_output, evaluate, load_dataset, parse_threshold
+from rehearsal.release_gate import assess
 
 
 class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
@@ -87,6 +90,40 @@ class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report["dataset_sha256"], digest)
         self.assertEqual(report["by_language"]["ar"], {"attempted": 12, "completed": 12, "matched": 11})
         self.assertEqual(report["by_category"]["abstention"]["ar"]["attempted"], 4)
+
+    async def test_release_gate_blocks_valid_looking_arabic_error(self):
+        good = await self.score()
+        bad = await self.score(wrong_id="cite-02-ar", wrong_output="S4")
+        strict = {"en": Decimal("1"), "ar": Decimal("1")}
+        args = dict(dataset_path=DATASET, revision="a" * 40, environment="protocol-fixture",
+                    max_output_tokens=16, minima=strict)
+        self.assertEqual(assess(good, **args)["decision"], "allow")
+        decision = assess(bad, **args)
+        self.assertEqual(decision["decision"], "block")
+        self.assertTrue(decision["by_language"]["en"]["accuracy_threshold_met"])
+        self.assertFalse(decision["by_language"]["ar"]["accuracy_threshold_met"])
+        args["minima"] = {**strict, "ar": Decimal("0.88")}
+        self.assertEqual(assess(bad, **args)["decision"], "allow")
+        args["minima"] = {**strict, "ar": Decimal("-0.01")}
+        with self.assertRaisesRegex(ValueError, "threshold"):
+            assess(bad, **args)
+
+    async def test_release_gate_requires_complete_and_consistent_evidence(self):
+        args = dict(dataset_path=DATASET, revision="a" * 40, environment="protocol-fixture",
+                    max_output_tokens=16, minima={"en": Decimal("0"), "ar": Decimal("0")})
+        bad = await self.score(failed_id="abstain-01-en")
+        self.assertEqual(assess(bad, **args)["decision"], "block")
+        for key, value in (("git_revision", "b" * 40), ("max_output_tokens", 64),
+                           ("dataset_sha256", "b" * 64), ("declared_environment", "cpu-model")):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, key):
+                assess({**bad, key: value}, **args)
+        false_summary = deepcopy(bad)
+        false_summary["by_language"]["en"]["completed"] = 9
+        with self.assertRaisesRegex(ValueError, "summary"):
+            assess(false_summary, **args)
+        duplicate = {**bad, "cases": [bad["cases"][1], *bad["cases"][1:]]}
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            assess(duplicate, **args)
 
     def test_dataset_requires_intact_pairs_and_threshold_is_bounded(self):
         incomplete = json.loads(DATASET.read_text())

@@ -32,6 +32,48 @@ jobs:
       - name: Run automated tests
         run: python -m unittest discover -s tests -v
 
+      - name: Replay bilingual release decision
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - "$RUNNER_TEMP/model-quality.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          source = Path("evidence/cpu-model-size-46929358288.json")
+          reports = json.loads(source.read_text())["reports"]
+          constrained, = (report for report in reports if report["output_constraint"]["mode"] == "grammar")
+          Path(sys.argv[1]).write_text(json.dumps(constrained, indent=2) + "\n")
+          PY
+          revision=bd60ec7d66cc725d4de6a451beba0b87f40d3eea
+          outcome=0
+          python -m rehearsal.release_gate "$RUNNER_TEMP/model-quality.json" \
+            --dataset bilingual-holdout-v1 --revision "$revision" --environment cpu-model \
+            --max-output-tokens 64 --minimum-english 0.60 --minimum-arabic 0.60 \
+            > "$RUNNER_TEMP/bilingual-release-decision.json" || outcome=$?
+          test "$outcome" = 1
+          python - "$RUNNER_TEMP/bilingual-release-decision.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          decision = json.loads(Path(sys.argv[1]).read_text())
+          assert decision["decision"] == "block"
+          en, ar = (decision["by_language"][language] for language in ("en", "ar"))
+          assert en["all_requests_completed"] and ar["all_requests_completed"]
+          assert en["accuracy_threshold_met"] and not ar["accuracy_threshold_met"]
+          print(json.dumps(decision, indent=2))
+          PY
+
+      - name: Retain bilingual release decision
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: bilingual-release-decision
+          path: ${{ runner.temp }}/bilingual-release-decision.json
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Run fixture benchmark and recovery
         run: python -m rehearsal.loopback > "$RUNNER_TEMP/loopback-fixture.json"
 

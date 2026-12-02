@@ -94,3 +94,9 @@ The [1.5B hosted run](https://github.com/shah-hussain-bangash/private-gpu-infere
 All 24 requests completed per profile. With the grammar, the larger model improved Arabic extraction from 0/4 to 2/4 and citation from 0/4 to 3/4. It still returned the reserved quantity of `230` in both languages when the confirmed amount was `184`. Nine answers were incorrect even under the strongest configuration tested here.
 
 The evaluation used the retained 0.5B baseline from its earlier successful run. The repeated 0.5B job encountered a transient image registry error and its retry was queued when these results were recorded. The runs measure synthetic task accuracy. They do not establish statistically robust quality, production readiness, or GPU latency and capacity.
+
+## Release decision from recorded evidence
+
+`python -m rehearsal.release_gate` consumes a standalone evaluator report. Supply the expected dataset, tested Git revision, environment, token budget, and separate English and Arabic thresholds. The command checks the frozen case inventory, recomputes completion and exact-match totals, and blocks if any request is incomplete or either language misses its threshold. The output includes the input report checksum and uses exit code 0 for allow, 1 for block, and 2 for invalid evidence.
+
+The hosted CPU rehearsal replays the recorded 1.5B constrained result with an illustrative 60% minimum per language. English meets it at 8/12 and Arabic falls short at 7/12, so the command exits with code 1. The workflow expects that rejection and retains the decision as an artifact. These thresholds demonstrate the release workflow. A deployment owner must supply approved thresholds and evidence collected for the exact candidate. The command reads local evidence and makes no deployment changes. Its checksum identifies the input bytes. Keep the evaluator and its artifacts in a trusted release pipeline.
