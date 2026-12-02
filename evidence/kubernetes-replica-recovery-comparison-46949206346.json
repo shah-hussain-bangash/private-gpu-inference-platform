@@ -1,0 +1,1712 @@
+{
+  "schema_version": 1,
+  "workflow_run_id": 46949206346,
+  "git_revision": "6579ccf180ed7e04c17d6dd6899b99e7d330e777",
+  "artifact_id": 15643920090,
+  "artifact_archive_digest": "sha256:ea2ee581532a5f260cf5a84f6cfd3c5bf0811c1c2821abd752e675bba26e7105",
+  "kubernetes_server": "v1.37.0",
+  "dual_replica_summary": {
+    "victim_uid": "2b002a7f-c232-432d-8d46-da4765f038eb",
+    "survivor_uid": "d9956db4-84fd-4d2d-92f0-e31a7f6a5661",
+    "replacement_uid": "b22c4488-fa49-47d7-b0b4-880c3e0eeb08",
+    "pre_loss_gateway_completion_deltas": {
+      "victim": 2,
+      "survivor": 7
+    },
+    "all_probes": {
+      "requests": 60,
+      "outcomes": {
+        "completed": 60
+      },
+      "wrong_completed_responses": 0
+    },
+    "fully_within_observed_single_ready_endpoint_window": {
+      "requests": 29,
+      "outcomes": {
+        "completed": 29
+      },
+      "wrong_completed_responses": 0
+    },
+    "loss_marker_to_two_ready_seconds": 6.6924,
+    "loss_marker_to_full_gate_seconds": 8.7723,
+    "post_recovery_gate_exact_matches": 24,
+    "comparison_single_replica": {
+      "request_count": 40,
+      "request_outcomes": {
+        "completed": 23,
+        "transport_or_protocol_error": 13,
+        "client_timeout": 4
+      },
+      "completed_wrong_answers": 0,
+      "first_incomplete_pair_completed_seconds": 1.7046,
+      "first_recovered_pair_completed_seconds": 8.2684,
+      "observed_incomplete_pair_to_correct_pair_seconds": 6.5638,
+      "loss_marker_to_correct_pair_seconds": 6.7736,
+      "loss_marker_to_full_gate_seconds": 9.2419,
+      "full_post_recovery_exact_matches": 24,
+      "service_identity_unchanged": true,
+      "replacement_uid_differs": true
+    }
+  },
+  "dual_replica_endpoint_snapshots": {
+    "before": {
+      "2b002a7f-c232-432d-8d46-da4765f038eb": "private-inference-585bf685c-qlhv9",
+      "d9956db4-84fd-4d2d-92f0-e31a7f6a5661": "private-inference-585bf685c-nvtfw"
+    },
+    "during": {
+      "d9956db4-84fd-4d2d-92f0-e31a7f6a5661": "private-inference-585bf685c-nvtfw"
+    },
+    "after": {
+      "b22c4488-fa49-47d7-b0b4-880c3e0eeb08": "private-inference-585bf685c-9wrj9",
+      "d9956db4-84fd-4d2d-92f0-e31a7f6a5661": "private-inference-585bf685c-nvtfw"
+    }
+  },
+  "gate_checks": {
+    "single": {
+      "stage": "live-loss-recovered",
+      "unauthenticated_http_status": 401,
+      "report": {
+        "schema_version": 1,
+        "label": "live-loss-recovered",
+        "git_revision": "6579ccf180ed7e04c17d6dd6899b99e7d330e777",
+        "declared_environment": "protocol-fixture",
+        "dataset": "synthetic-procurement-bilingual-holdout-v1",
+        "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+        "declared_capture_id": null,
+        "max_output_tokens": 16,
+        "finished_at_utc": "2026-12-02T19:18:17.334191+00:00",
+        "min_exact_match_each_language": null,
+        "status": "measured_only",
+        "by_language": {
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          },
+          "en": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          }
+        },
+        "by_category": {
+          "abstention": {
+            "ar": {
+              "attempted": 4,
+              "completed": 4,
+              "matched": 4
+            },
+            "en": {
+              "attempted": 4,
+              "completed": 4,
+              "matched": 4
+            }
+          },
+          "citation": {
+            "ar": {
+              "attempted": 4,
+              "completed": 4,
+              "matched": 4
+            },
+            "en": {
+              "attempted": 4,
+              "completed": 4,
+              "matched": 4
+            }
+          },
+          "extraction": {
+            "ar": {
+              "attempted": 4,
+              "completed": 4,
+              "matched": 4
+            },
+            "en": {
+              "attempted": 4,
+              "completed": 4,
+              "matched": 4
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "holdout-number-01-en",
+            "language": "en",
+            "category": "extraction",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-number-01-ar",
+            "language": "ar",
+            "category": "extraction",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-number-02-en",
+            "language": "en",
+            "category": "extraction",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-number-02-ar",
+            "language": "ar",
+            "category": "extraction",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-supplier-01-en",
+            "language": "en",
+            "category": "extraction",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-supplier-01-ar",
+            "language": "ar",
+            "category": "extraction",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-supplier-02-en",
+            "language": "en",
+            "category": "extraction",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-supplier-02-ar",
+            "language": "ar",
+            "category": "extraction",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-source-01-en",
+            "language": "en",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-source-01-ar",
+            "language": "ar",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-source-02-en",
+            "language": "en",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-source-02-ar",
+            "language": "ar",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-source-03-en",
+            "language": "en",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-source-03-ar",
+            "language": "ar",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-source-04-en",
+            "language": "en",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-source-04-ar",
+            "language": "ar",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-uncertainty-01-en",
+            "language": "en",
+            "category": "abstention",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-uncertainty-01-ar",
+            "language": "ar",
+            "category": "abstention",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-uncertainty-02-en",
+            "language": "en",
+            "category": "abstention",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-uncertainty-02-ar",
+            "language": "ar",
+            "category": "abstention",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-uncertainty-03-en",
+            "language": "en",
+            "category": "abstention",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-uncertainty-03-ar",
+            "language": "ar",
+            "category": "abstention",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-uncertainty-04-en",
+            "language": "en",
+            "category": "abstention",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-uncertainty-04-ar",
+            "language": "ar",
+            "category": "abstention",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      "gate": {
+        "schema_version": 1,
+        "git_revision": "6579ccf180ed7e04c17d6dd6899b99e7d330e777",
+        "dataset": "synthetic-procurement-bilingual-holdout-v1",
+        "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+        "declared_environment": "protocol-fixture",
+        "max_output_tokens": 16,
+        "decision": "allow",
+        "by_language": {
+          "en": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12,
+            "minimum_exact_match": "1",
+            "all_requests_completed": true,
+            "accuracy_threshold_met": true
+          },
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12,
+            "minimum_exact_match": "1",
+            "all_requests_completed": true,
+            "accuracy_threshold_met": true
+          }
+        }
+      }
+    },
+    "dual": {
+      "stage": "replicated-loss-recovered",
+      "unauthenticated_http_status": 401,
+      "report": {
+        "schema_version": 1,
+        "label": "replicated-loss-recovered",
+        "git_revision": "6579ccf180ed7e04c17d6dd6899b99e7d330e777",
+        "declared_environment": "protocol-fixture",
+        "dataset": "synthetic-procurement-bilingual-holdout-v1",
+        "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+        "declared_capture_id": null,
+        "max_output_tokens": 16,
+        "finished_at_utc": "2026-12-02T19:18:37.626236+00:00",
+        "min_exact_match_each_language": null,
+        "status": "measured_only",
+        "by_language": {
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          },
+          "en": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          }
+        },
+        "by_category": {
+          "abstention": {
+            "ar": {
+              "attempted": 4,
+              "completed": 4,
+              "matched": 4
+            },
+            "en": {
+              "attempted": 4,
+              "completed": 4,
+              "matched": 4
+            }
+          },
+          "citation": {
+            "ar": {
+              "attempted": 4,
+              "completed": 4,
+              "matched": 4
+            },
+            "en": {
+              "attempted": 4,
+              "completed": 4,
+              "matched": 4
+            }
+          },
+          "extraction": {
+            "ar": {
+              "attempted": 4,
+              "completed": 4,
+              "matched": 4
+            },
+            "en": {
+              "attempted": 4,
+              "completed": 4,
+              "matched": 4
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "holdout-number-01-en",
+            "language": "en",
+            "category": "extraction",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-number-01-ar",
+            "language": "ar",
+            "category": "extraction",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-number-02-en",
+            "language": "en",
+            "category": "extraction",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-number-02-ar",
+            "language": "ar",
+            "category": "extraction",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-supplier-01-en",
+            "language": "en",
+            "category": "extraction",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-supplier-01-ar",
+            "language": "ar",
+            "category": "extraction",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-supplier-02-en",
+            "language": "en",
+            "category": "extraction",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-supplier-02-ar",
+            "language": "ar",
+            "category": "extraction",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-source-01-en",
+            "language": "en",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-source-01-ar",
+            "language": "ar",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-source-02-en",
+            "language": "en",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-source-02-ar",
+            "language": "ar",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-source-03-en",
+            "language": "en",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-source-03-ar",
+            "language": "ar",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-source-04-en",
+            "language": "en",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-source-04-ar",
+            "language": "ar",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-uncertainty-01-en",
+            "language": "en",
+            "category": "abstention",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-uncertainty-01-ar",
+            "language": "ar",
+            "category": "abstention",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-uncertainty-02-en",
+            "language": "en",
+            "category": "abstention",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-uncertainty-02-ar",
+            "language": "ar",
+            "category": "abstention",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-uncertainty-03-en",
+            "language": "en",
+            "category": "abstention",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-uncertainty-03-ar",
+            "language": "ar",
+            "category": "abstention",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-uncertainty-04-en",
+            "language": "en",
+            "category": "abstention",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "id": "holdout-uncertainty-04-ar",
+            "language": "ar",
+            "category": "abstention",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      "gate": {
+        "schema_version": 1,
+        "git_revision": "6579ccf180ed7e04c17d6dd6899b99e7d330e777",
+        "dataset": "synthetic-procurement-bilingual-holdout-v1",
+        "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+        "declared_environment": "protocol-fixture",
+        "max_output_tokens": 16,
+        "decision": "allow",
+        "by_language": {
+          "en": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12,
+            "minimum_exact_match": "1",
+            "all_requests_completed": true,
+            "accuracy_threshold_met": true
+          },
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12,
+            "minimum_exact_match": "1",
+            "all_requests_completed": true,
+            "accuracy_threshold_met": true
+          }
+        }
+      }
+    }
+  },
+  "caller_traces": {
+    "single": {
+      "schema_version": 1,
+      "scenario": "live_loss",
+      "caller_loops": 1,
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+      "probed_case_ids": [
+        "holdout-source-01-ar",
+        "holdout-source-01-en"
+      ],
+      "pause_between_pairs_seconds": 0.25,
+      "request_timeout_seconds": 1,
+      "phase_elapsed_seconds": {
+        "stable": 0,
+        "loss_requested": 1.4948,
+        "recovery_verified": 10.7367,
+        "finished": 10.9803
+      },
+      "summary": {
+        "sample_pairs": 20,
+        "incomplete_pairs": 9,
+        "incorrect_pairs": 0,
+        "correct_pairs": 11,
+        "request_outcomes": {
+          "completed": 23,
+          "transport_or_protocol_error": 13,
+          "client_timeout": 4
+        },
+        "rollback_marker_to_correct_pair_seconds": null
+      },
+      "samples": [
+        {
+          "worker": 1,
+          "started_seconds": 1.0108,
+          "completed_seconds": 1.101,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 1.0108,
+              "completed_seconds": 1.0593
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 1.0593,
+              "completed_seconds": 1.101
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 1.3521,
+          "completed_seconds": 1.4387,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 1.3521,
+              "completed_seconds": 1.3991
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 1.3991,
+              "completed_seconds": 1.4387
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 1.6914,
+          "completed_seconds": 1.7046,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "transport_or_protocol_error",
+              "exact_match": false,
+              "started_seconds": 1.6914,
+              "completed_seconds": 1.6961
+            },
+            {
+              "language": "ar",
+              "outcome": "transport_or_protocol_error",
+              "exact_match": false,
+              "started_seconds": 1.6961,
+              "completed_seconds": 1.7046
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 1.9552,
+          "completed_seconds": 1.9644,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "transport_or_protocol_error",
+              "exact_match": false,
+              "started_seconds": 1.9552,
+              "completed_seconds": 1.9585
+            },
+            {
+              "language": "ar",
+              "outcome": "transport_or_protocol_error",
+              "exact_match": false,
+              "started_seconds": 1.9585,
+              "completed_seconds": 1.9644
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 2.2156,
+          "completed_seconds": 3.2252,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "client_timeout",
+              "exact_match": false,
+              "started_seconds": 2.2156,
+              "completed_seconds": 3.2214
+            },
+            {
+              "language": "ar",
+              "outcome": "transport_or_protocol_error",
+              "exact_match": false,
+              "started_seconds": 3.2214,
+              "completed_seconds": 3.2252
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 3.4756,
+          "completed_seconds": 3.5212,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "transport_or_protocol_error",
+              "exact_match": false,
+              "started_seconds": 3.4756,
+              "completed_seconds": 3.5195
+            },
+            {
+              "language": "ar",
+              "outcome": "transport_or_protocol_error",
+              "exact_match": false,
+              "started_seconds": 3.5195,
+              "completed_seconds": 3.5212
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 3.7716,
+          "completed_seconds": 3.8022,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "transport_or_protocol_error",
+              "exact_match": false,
+              "started_seconds": 3.7716,
+              "completed_seconds": 3.7736
+            },
+            {
+              "language": "ar",
+              "outcome": "transport_or_protocol_error",
+              "exact_match": false,
+              "started_seconds": 3.7736,
+              "completed_seconds": 3.8022
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 4.0527,
+          "completed_seconds": 5.0585,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "transport_or_protocol_error",
+              "exact_match": false,
+              "started_seconds": 4.0527,
+              "completed_seconds": 4.0554
+            },
+            {
+              "language": "ar",
+              "outcome": "client_timeout",
+              "exact_match": false,
+              "started_seconds": 4.0554,
+              "completed_seconds": 5.0585
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 5.3091,
+          "completed_seconds": 5.315,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "transport_or_protocol_error",
+              "exact_match": false,
+              "started_seconds": 5.3091,
+              "completed_seconds": 5.3124
+            },
+            {
+              "language": "ar",
+              "outcome": "transport_or_protocol_error",
+              "exact_match": false,
+              "started_seconds": 5.3124,
+              "completed_seconds": 5.315
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 5.5656,
+          "completed_seconds": 6.5699,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "client_timeout",
+              "exact_match": false,
+              "started_seconds": 5.5656,
+              "completed_seconds": 6.5686
+            },
+            {
+              "language": "ar",
+              "outcome": "transport_or_protocol_error",
+              "exact_match": false,
+              "started_seconds": 6.5686,
+              "completed_seconds": 6.5699
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 6.8204,
+          "completed_seconds": 7.8889,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "client_timeout",
+              "exact_match": false,
+              "started_seconds": 6.8204,
+              "completed_seconds": 7.8244
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 7.8244,
+              "completed_seconds": 7.8889
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 8.14,
+          "completed_seconds": 8.2684,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 8.14,
+              "completed_seconds": 8.1815
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 8.1815,
+              "completed_seconds": 8.2684
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 8.5203,
+          "completed_seconds": 8.6042,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 8.5203,
+              "completed_seconds": 8.5645
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 8.5645,
+              "completed_seconds": 8.6042
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 8.8548,
+          "completed_seconds": 8.9733,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 8.8548,
+              "completed_seconds": 8.9028
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 8.9028,
+              "completed_seconds": 8.9733
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 9.2242,
+          "completed_seconds": 9.3925,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 9.2242,
+              "completed_seconds": 9.3017
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 9.3017,
+              "completed_seconds": 9.3925
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 9.6438,
+          "completed_seconds": 9.7946,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 9.6438,
+              "completed_seconds": 9.7004
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 9.7004,
+              "completed_seconds": 9.7946
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 10.0453,
+          "completed_seconds": 10.1938,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 10.0453,
+              "completed_seconds": 10.1019
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 10.1019,
+              "completed_seconds": 10.1938
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 10.4445,
+          "completed_seconds": 10.5206,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 10.4445,
+              "completed_seconds": 10.4819
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 10.4819,
+              "completed_seconds": 10.5206
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 10.7714,
+          "completed_seconds": 10.8861,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 10.7714,
+              "completed_seconds": 10.8132
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 10.8132,
+              "completed_seconds": 10.8861
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 11.137,
+          "completed_seconds": 11.1873,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 11.137,
+              "completed_seconds": 11.1632
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 11.1632,
+              "completed_seconds": 11.1873
+            }
+          ]
+        }
+      ]
+    },
+    "dual": {
+      "schema_version": 1,
+      "scenario": "replicated_loss",
+      "caller_loops": 1,
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+      "probed_case_ids": [
+        "holdout-source-01-ar",
+        "holdout-source-01-en"
+      ],
+      "pause_between_pairs_seconds": 0.25,
+      "request_timeout_seconds": 1,
+      "phase_elapsed_seconds": {
+        "stable": 0,
+        "loss_requested": 3.1783,
+        "survivor_only": 4.1013,
+        "replicas_restored": 9.8707,
+        "recovery_verified": 11.9506,
+        "finished": 12.1687
+      },
+      "summary": {
+        "sample_pairs": 30,
+        "incomplete_pairs": 0,
+        "incorrect_pairs": 0,
+        "correct_pairs": 30,
+        "request_outcomes": {
+          "completed": 60
+        },
+        "rollback_marker_to_correct_pair_seconds": null
+      },
+      "samples": [
+        {
+          "worker": 1,
+          "started_seconds": 0.9605,
+          "completed_seconds": 1.0396,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 0.9605,
+              "completed_seconds": 1.013
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 1.013,
+              "completed_seconds": 1.0396
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 1.2907,
+          "completed_seconds": 1.3875,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 1.2907,
+              "completed_seconds": 1.3414
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 1.3414,
+              "completed_seconds": 1.3875
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 1.6384,
+          "completed_seconds": 1.7751,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 1.6384,
+              "completed_seconds": 1.6685
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 1.6685,
+              "completed_seconds": 1.7751
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 2.026,
+          "completed_seconds": 2.1411,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 2.026,
+              "completed_seconds": 2.0891
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 2.0891,
+              "completed_seconds": 2.1411
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 2.3921,
+          "completed_seconds": 2.6174,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 2.3921,
+              "completed_seconds": 2.5084
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 2.5084,
+              "completed_seconds": 2.6174
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 2.8683,
+          "completed_seconds": 2.9366,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 2.8683,
+              "completed_seconds": 2.8969
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 2.8969,
+              "completed_seconds": 2.9366
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 3.1876,
+          "completed_seconds": 3.2733,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 3.1876,
+              "completed_seconds": 3.2324
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 3.2324,
+              "completed_seconds": 3.2733
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 3.5248,
+          "completed_seconds": 3.8594,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 3.5248,
+              "completed_seconds": 3.7387
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 3.7387,
+              "completed_seconds": 3.8594
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 4.1113,
+          "completed_seconds": 4.3324,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 4.1113,
+              "completed_seconds": 4.2119
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 4.2119,
+              "completed_seconds": 4.3324
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 4.5833,
+          "completed_seconds": 5.0343,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 4.5833,
+              "completed_seconds": 4.8377
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 4.8377,
+              "completed_seconds": 5.0343
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 5.2857,
+          "completed_seconds": 5.5418,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 5.2857,
+              "completed_seconds": 5.4218
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 5.4218,
+              "completed_seconds": 5.5418
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 5.7937,
+          "completed_seconds": 6.0524,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 5.7937,
+              "completed_seconds": 5.9084
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 5.9084,
+              "completed_seconds": 6.0524
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 6.3034,
+          "completed_seconds": 6.4216,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 6.3034,
+              "completed_seconds": 6.35
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 6.35,
+              "completed_seconds": 6.4216
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 6.6767,
+          "completed_seconds": 6.8331,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 6.6767,
+              "completed_seconds": 6.7641
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 6.7642,
+              "completed_seconds": 6.8331
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 7.084,
+          "completed_seconds": 7.1649,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 7.084,
+              "completed_seconds": 7.1211
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 7.1211,
+              "completed_seconds": 7.1649
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 7.4156,
+          "completed_seconds": 7.4742,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 7.4156,
+              "completed_seconds": 7.4398
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 7.4398,
+              "completed_seconds": 7.4742
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 7.7251,
+          "completed_seconds": 7.8536,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 7.7251,
+              "completed_seconds": 7.8105
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 7.8105,
+              "completed_seconds": 7.8536
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 8.1048,
+          "completed_seconds": 8.1548,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 8.1048,
+              "completed_seconds": 8.1308
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 8.1308,
+              "completed_seconds": 8.1548
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 8.4056,
+          "completed_seconds": 8.4531,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 8.4056,
+              "completed_seconds": 8.4298
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 8.4298,
+              "completed_seconds": 8.4531
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 8.7038,
+          "completed_seconds": 8.9047,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 8.7038,
+              "completed_seconds": 8.8066
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 8.8066,
+              "completed_seconds": 8.9047
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 9.1556,
+          "completed_seconds": 9.2148,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 9.1556,
+              "completed_seconds": 9.1913
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 9.1914,
+              "completed_seconds": 9.2148
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 9.4656,
+          "completed_seconds": 9.5368,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 9.4656,
+              "completed_seconds": 9.4992
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 9.4992,
+              "completed_seconds": 9.5368
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 9.7875,
+          "completed_seconds": 9.9102,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 9.7875,
+              "completed_seconds": 9.8315
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 9.8315,
+              "completed_seconds": 9.9102
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 10.1611,
+          "completed_seconds": 10.2713,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 10.1611,
+              "completed_seconds": 10.2185
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 10.2185,
+              "completed_seconds": 10.2713
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 10.5221,
+          "completed_seconds": 10.6077,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 10.5221,
+              "completed_seconds": 10.5677
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 10.5677,
+              "completed_seconds": 10.6077
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 10.8586,
+          "completed_seconds": 10.9492,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 10.8586,
+              "completed_seconds": 10.918
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 10.918,
+              "completed_seconds": 10.9492
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 11.2002,
+          "completed_seconds": 11.3393,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 11.2002,
+              "completed_seconds": 11.2567
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 11.2567,
+              "completed_seconds": 11.3393
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 11.59,
+          "completed_seconds": 11.6833,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 11.59,
+              "completed_seconds": 11.6187
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 11.6187,
+              "completed_seconds": 11.6833
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 11.9341,
+          "completed_seconds": 12.0326,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 11.9341,
+              "completed_seconds": 11.9906
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 11.9906,
+              "completed_seconds": 12.0326
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "started_seconds": 12.2834,
+          "completed_seconds": 12.3313,
+          "requests": [
+            {
+              "language": "en",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 12.2834,
+              "completed_seconds": 12.3089
+            },
+            {
+              "language": "ar",
+              "outcome": "completed",
+              "exact_match": true,
+              "started_seconds": 12.3089,
+              "completed_seconds": 12.3313
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
