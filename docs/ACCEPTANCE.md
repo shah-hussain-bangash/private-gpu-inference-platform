@@ -1,6 +1,6 @@
 # Acceptance and benchmark protocol
 
-Local evidence for A1–A3 is recorded in [local gateway verification](LOCAL-VERIFICATION.md). Target-environment acceptance, GPU timings, quality scores and costs remain pending.
+Local evidence for A1–A3 is recorded in [local gateway verification](LOCAL-VERIFICATION.md). The local control path for A6 is recorded in [local model release](LOCAL-RELEASE.md). Target-environment acceptance, GPU timings, quality scores and costs remain pending.
 
 ## Test matrix
 

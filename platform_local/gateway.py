@@ -5,6 +5,8 @@ import logging
 import os
 from collections import Counter
 from collections.abc import AsyncIterator, Callable
+from contextlib import aclosing
+from dataclasses import dataclass
 from typing import Literal
 from uuid import uuid4
 
@@ -39,6 +41,43 @@ Backend = Callable[[GenerationRequest], AsyncIterator[str]]
 async def deterministic_backend(request: GenerationRequest) -> AsyncIterator[str]:
     for word in ("local", "test", "response")[:request.max_tokens]:
         yield word
+
+
+async def candidate_test_backend(request: GenerationRequest) -> AsyncIterator[str]:
+    for word in ("candidate", "test", "response")[:request.max_tokens]:
+        yield word
+
+
+@dataclass(frozen=True)
+class Revision:
+    name: str
+    backend: Backend
+
+
+@dataclass
+class LocalRelease:
+    active: Revision
+    generation: int = 0
+    candidate_check: str = "pending"
+
+    def snapshot(self) -> dict[str, str | int]:
+        return {
+            "active_revision": self.active.name,
+            "generation": self.generation,
+            "candidate_check": self.candidate_check,
+        }
+
+
+async def probe_revision(revision: Revision) -> bool:
+    for prompt in ("Local release check", "اختبار الإصدار المحلي"):
+        request = GenerationRequest(
+            model="local-test", messages=[Message(role="user", content=prompt)], max_tokens=1,
+        )
+        async with aclosing(revision.backend(request)) as source:
+            first = await anext(source, "")
+            if not isinstance(first, str) or not first.strip():
+                return False
+    return True
 
 
 class BodyTooLarge(Exception):
@@ -76,6 +115,8 @@ def create_app(
     *,
     max_concurrent: int = 2,
     timeout_seconds: float = 5,
+    release_token: str | None = None,
+    candidate_backend: Backend = candidate_test_backend,
 ) -> FastAPI:
     secret = token if token is not None else os.environ.get("LOCAL_GATEWAY_TOKEN", "")
     if not secret:
@@ -84,6 +125,13 @@ def create_app(
         raise ValueError("Concurrency and timeout must be positive.")
 
     expected_authorization = f"Bearer {secret}".encode()
+    operator_secret = release_token if release_token is not None else os.environ.get("LOCAL_RELEASE_TOKEN", "")
+    if operator_secret and operator_secret == secret:
+        raise ValueError("Use different tokens for application requests and release operations.")
+    operator_authorization = f"Bearer {operator_secret}".encode()
+    stable = Revision("local-stable", backend)
+    candidate = Revision("local-candidate", candidate_backend)
+    release_state = LocalRelease(stable)
     app = FastAPI(title="Private Inference Local Gateway", docs_url=None, redoc_url=None, openapi_url=None)
     active = 0
     outcomes: Counter[str] = Counter()
@@ -117,6 +165,59 @@ def create_app(
             return error(uuid4().hex, 401, "unauthorized")
         return {"active": active, "outcomes": dict(outcomes)}
 
+    if operator_secret:
+        def is_operator(request: Request) -> bool:
+            return hmac.compare_digest(request.headers.get("Authorization", "").encode(), operator_authorization)
+
+        @app.get("/internal/releases")
+        async def release_status(request: Request):
+            if not is_operator(request):
+                return error(uuid4().hex, 401, "unauthorized")
+            return release_state.snapshot()
+
+        @app.post("/internal/releases/{action}")
+        async def change_release(action: Literal["validate", "promote", "rollback"], request: Request):
+            nonlocal active
+            request_id = uuid4().hex
+            if not is_operator(request):
+                return error(request_id, 401, "unauthorized")
+            generation = release_state.generation
+            if request.headers.get("X-Release-Generation") != str(generation):
+                return error(request_id, 409, "release_generation_conflict")
+
+            if action == "validate":
+                if release_state.active is not stable:
+                    return error(request_id, 409, "candidate_already_active")
+                if active >= max_concurrent:
+                    return error(request_id, 429, "capacity_exceeded")
+                active += 1
+                try:
+                    passed = await asyncio.wait_for(probe_revision(candidate), timeout_seconds)
+                except Exception:
+                    passed = False
+                finally:
+                    active -= 1
+                if release_state.generation != generation:
+                    return error(request_id, 409, "release_generation_conflict")
+                release_state.candidate_check = "passed" if passed else "failed"
+            elif action == "promote":
+                if release_state.active is not stable or release_state.candidate_check != "passed":
+                    return error(request_id, 409, "candidate_not_approved")
+                release_state.active = candidate
+            else:
+                if release_state.active is not candidate:
+                    return error(request_id, 409, "no_active_candidate")
+                release_state.active = stable
+                release_state.candidate_check = "pending"
+
+            release_state.generation += 1
+            LOG.info(
+                "request_id=%s release_action=%s active_revision=%s generation=%s candidate_check=%s",
+                request_id, action, release_state.active.name, release_state.generation,
+                release_state.candidate_check,
+            )
+            return release_state.snapshot()
+
     @app.post("/v1/chat/completions")
     async def generate(request: Request):
         nonlocal active
@@ -135,6 +236,8 @@ def create_app(
         if active >= max_concurrent:
             return error(request_id, 429, "capacity_exceeded")
         active += 1
+        revision = release_state.active
+        response_headers = {"X-Request-ID": request_id, "X-Model-Revision": revision.name}
 
         def release() -> None:
             nonlocal active
@@ -146,7 +249,7 @@ def create_app(
             terminal = "cancelled"
             source = None
             try:
-                source = aiter(backend(generation))
+                source = aiter(revision.backend(generation))
                 for _ in range(generation.max_tokens):
                     remaining = deadline - loop.time()
                     if remaining <= 0:
@@ -184,7 +287,7 @@ def create_app(
                     await iterator.aclose()
 
             return AdmittedStream(
-                stream(), release, media_type="text/event-stream", headers={"X-Request-ID": request_id}
+                stream(), release, media_type="text/event-stream", headers=response_headers
             )
 
         deltas = []
@@ -199,11 +302,11 @@ def create_app(
             return JSONResponse(
                 {"error": {"category": kind, "request_id": request_id}},
                 status_code=status,
-                headers={"X-Request-ID": request_id},
+                headers=response_headers,
             )
         return JSONResponse(
             {"request_id": request_id, "model": generation.model, "result": " ".join(deltas)},
-            headers={"X-Request-ID": request_id},
+            headers=response_headers,
         )
 
     return app

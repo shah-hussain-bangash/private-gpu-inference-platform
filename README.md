@@ -2,7 +2,7 @@
 
 Architecture and production delivery plan for privately serving an open-weight language model. The first workload is bilingual Arabic–English document evaluation using synthetic data. The objective is to measure service quality, GPU capacity, cost and recovery, then make an evidence-backed hosting decision.
 
-**Status** · Local gateway foundation implemented and tested. Controlled model release, GPU validation, hosted staging and production acceptance are pending. All thresholds are proposed until agreed and tested.
+**Status** · Local gateway and model release rehearsal implemented and tested. GPU validation, hosted staging and production acceptance are pending. All thresholds are proposed until agreed and tested.
 
 ## Run locally
 
@@ -28,6 +28,8 @@ curl --fail-with-body http://127.0.0.1:8000/v1/chat/completions \
 Set `stream` to `false` to get a single JSON result. The local response schema is specific to this gateway. `/healthz` and `/readyz` expose local status, and `/metrics` requires the local token. Keep the dev server on loopback and use synthetic inputs.
 
 Run checks with `python3 -m unittest discover -s tests -v`. See [local verification](docs/LOCAL-VERIFICATION.md) for the test scope and remaining checks.
+
+To rehearse a model release, follow [local validation, promotion and rollback](docs/LOCAL-RELEASE.md).
 
 | Document | What it covers |
 | --- | --- |
