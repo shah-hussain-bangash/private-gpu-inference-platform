@@ -50,7 +50,7 @@ mark_phase stable
 start_sampler worker_loss "$release_dir/worker-loss-observations.json"
 trap 'kill "$sampler_pid" 2>/dev/null || true; docker start "$victim_node" >/dev/null 2>&1 || true' EXIT
 mark_phase loss_requested
-docker stop --time 1 "$victim_node"
+docker stop --timeout 1 "$victim_node"
 test "$(docker inspect -f '{{.State.Running}}' "$victim_node")" = false
 
 deadline=$((SECONDS + 85))
@@ -76,8 +76,29 @@ docker start "$victim_node"
 kubectl wait --for=condition=Ready "node/$victim_node" --timeout=75s
 wait_worker_endpoints 2 worker-endpoints-after
 mark_phase replicas_restored
-observe_release worker-restored
-test "$(read_decision worker-restored)" = allow
+restored_pod_ip="$(kubectl -n "$namespace" get pods -l app=private-inference \
+  --field-selector "spec.nodeName=$victim_node" -o jsonpath='{.items[*].status.podIP}')"
+test -n "$restored_pod_ip"
+
+# Retain failed checks while the node returns to service. Each gate still needs an exact pass.
+verify_restored_gate() {
+  local stage=$1 host=$2 attempt
+  for attempt in {1..4}; do
+    if observe_release "$stage-$attempt" "$host" &&
+        [[ "$(read_decision "$stage-$attempt")" == allow ]]; then
+      cp "$release_dir/release-$stage-$attempt.json" "$release_dir/release-$stage.json"
+      printf '%s\n' "$attempt" > "$release_dir/$stage-attempts.txt"
+      return
+    fi
+    sleep 1
+  done
+  echo "The $stage gate did not pass after restart." >&2
+  return 1
+}
+
+verify_restored_gate worker-restored-pod "$restored_pod_ip"
+verify_restored_gate worker-restored "$service_ip"
+mark_phase quality_verified
 stop_sampler
 
 python3 - "$release_dir" "$victim_node" "$survivor_node" <<'PY' | tee "$release_dir/worker-loss-summary.json"
@@ -94,7 +115,7 @@ def read(name):
 before, during, after = (read(f"worker-endpoints-{stage}") for stage in ("before", "during", "after"))
 assert set(before) == set(after) == {victim, survivor}
 assert during == {survivor: before[survivor]} and after[survivor] == before[survivor]
-for stage in ("stable", "worker-survivor", "worker-restored"):
+for stage in ("stable", "worker-survivor", "worker-restored-pod", "worker-restored"):
     report = read(f"release-{stage}")
     assert report["unauthenticated_http_status"] == 401 and report["gate"]["decision"] == "allow"
     assert all(row["attempted"] == row["completed"] == row["matched"] == 12
@@ -122,6 +143,9 @@ print(json.dumps({
     "probes_during_detection": summarize(start, phases["survivor_only"]),
     "probes_while_only_survivor_ready_and_worker_stopped": survivor_probes,
     "probes_across_entire_observation": summarize(0, float("inf")),
-    "exact_gate_while_worker_stopped": 24, "exact_gate_after_restart": 24,
+    "restart_marker_to_quality_verified_seconds": round(phases["quality_verified"] - phases["restart_requested"], 4),
+    "restored_pod_gate_attempts": int((directory / "worker-restored-pod-attempts.txt").read_text()),
+    "restored_service_gate_attempts": int((directory / "worker-restored-attempts.txt").read_text()),
+    "exact_gate_while_worker_stopped": 24, "exact_gate_restarted_pod": 24, "exact_gate_after_restart": 24,
 }, indent=2))
 PY
