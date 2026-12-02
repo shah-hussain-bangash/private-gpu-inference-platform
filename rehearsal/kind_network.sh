@@ -410,12 +410,13 @@ print(json.dumps([{"op": "test", "path": path, "value": {"app": previous}},
 }
 
 wait_for_service_pod() {
-  local expected_uid=$1 expected_count=$2 ready_uids observed_count
+  local expected_uid=$1 expected_count=${2:-} ready_uids observed_count
   for attempt in {1..30}; do
     ready_uids="$(kubectl -n "$namespace" get endpointslice \
       -l "kubernetes.io/service-name=$stable_service" \
       -o jsonpath='{range .items[*].endpoints[?(@.conditions.ready==true)]}{.targetRef.uid}{" "}{end}')"
     if [[ "$ready_uids" == "$expected_uid " ]]; then
+      if [[ -z "$expected_count" ]]; then return; fi
       if observed_count="$(kubectl -n approved-client exec allowed -- python -c '
 import json
 import os
@@ -488,6 +489,29 @@ test "$(read_decision promotion-restored)" = allow
 snapshot_completion_counts restored
 trap - EXIT
 
+# Repeat the switch under continuous sampling after verifying per-pod routing above.
+phase_file=/tmp/kind-promotion-phases.json
+ready_file=/tmp/kind-promotion-sampler-ready
+mark_phase stable
+start_sampler promotion "$release_dir/promotion-caller-observations.json"
+trap 'kill "$sampler_pid" 2>/dev/null || true; restore_route_on_exit' EXIT
+sleep 2
+
+mark_phase promotion_requested
+retarget_service "$stable_service" "$candidate"
+wait_for_service_pod "$candidate_uid"
+snapshot_route "$stable_service" continuity-promoted "$candidate"
+mark_phase promotion_converged
+sleep 2
+
+mark_phase switchback_requested
+retarget_service "$candidate" "$stable_service"
+wait_for_service_pod "$original_uid"
+snapshot_route "$stable_service" continuity-restored
+mark_phase switchback_converged
+sleep 2
+stop_sampler
+
 # The original route has been verified before retiring the candidate Deployment and policy.
 kubectl -n "$namespace" delete deployment "$candidate" --timeout=60s
 kubectl delete -f "$RUNNER_TEMP/isolated-candidate-policy.json"
@@ -534,4 +558,61 @@ for label, prior, next_stage, expected in (
 
 print(json.dumps({"route_restored": True, "service_uid_unchanged": True, "checks": checks,
                   "completed_request_deltas": increments}, indent=2))
+PY
+
+python3 - "$release_dir" <<'PY' | tee "$release_dir/promotion-caller-summary.json"
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+directory = Path(sys.argv[1])
+
+def read(name):
+    return json.loads((directory / f"{name}.json").read_text())
+
+assert read("route-continuity-promoted") == read("route-promotion-live")
+assert read("route-continuity-restored") == read("route-promotion-origin")
+trace = read("promotion-caller-observations")
+assert trace["scenario"] == "promotion"
+samples = trace["samples"]
+phases = trace["phase_elapsed_seconds"]
+outcomes = Counter(request["outcome"] for pair in samples for request in pair["requests"])
+wrong = sum(request["outcome"] == "completed" and not request["exact_match"]
+            for pair in samples for request in pair["requests"])
+def correct(pair):
+    return all(request["outcome"] == "completed" and request["exact_match"] for request in pair["requests"])
+
+correct_pairs = [pair for pair in samples if correct(pair)]
+windows = {}
+for window, start_label, end_label in (
+    ("baseline", "stable", "promotion_requested"),
+    ("promotion", "promotion_requested", "promotion_converged"),
+    ("promoted", "promotion_converged", "switchback_requested"),
+    ("switchback", "switchback_requested", "switchback_converged"),
+    ("restored", "switchback_converged", "finished"),
+):
+    start, end = phases[start_label], phases[end_label]
+    overlapping = [pair for pair in samples if pair["started_seconds"] < end and pair["completed_seconds"] > start]
+    windows[window] = {
+        "seconds_between_markers": round(end - start, 4),
+        "overlapping_pairs": len(overlapping),
+        "overlapping_correct_pairs": sum(correct(pair) for pair in overlapping),
+    }
+for window in ("baseline", "promoted", "restored"):
+    assert windows[window]["overlapping_correct_pairs"] > 0
+assert len(samples) == trace["summary"]["sample_pairs"]
+assert len(correct_pairs) == trace["summary"]["correct_pairs"]
+
+print(json.dumps({
+    "request_count": sum(outcomes.values()),
+    "request_outcomes": outcomes,
+    "completed_wrong_answers": wrong,
+    "correct_pairs": len(correct_pairs),
+    "longest_observed_gap_between_correct_pairs_seconds": (round(max(
+        following["completed_seconds"] - previous["completed_seconds"]
+        for previous, following in zip(correct_pairs, correct_pairs[1:])
+    ), 4) if len(correct_pairs) > 1 else None),
+    "windows": windows,
+}, indent=2))
 PY
