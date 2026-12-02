@@ -28,6 +28,8 @@ python3 -m platform_local.session --gpu-uuid "$GPU_UUID" --label approved-gpu-se
 
 The command exits with a nonzero status for an incomplete measured profile. Retain the JSON for failure analysis. It does not elevate a fixture result to GPU evidence. Record a separate [recovery drill](RECOVERY-DRILL.md) using the same environment and cross-reference the session capture ID.
 
+A compatible approved managed endpoint uses the same command with `--managed` instead of a GPU UUID. For comparable attributable charges, see the [hosting comparison](HOSTING-COMPARISON.md) and set `--cost-scope` together with amount, currency and basis.
+
 ## Interpret the report
 
 GPU readings include the device model, driver, total memory, pre- and post-profile snapshots, sampled peak memory and utilization, sample count and errors. Sampling pauses up to half a second between queries. Short runs may complete before an in-window sample is collected, in which case in-window peaks stay empty. Observed peaks are sampled values, and telemetry is aggregate for the selected device. Record GPU isolation and actual serving allocation separately.

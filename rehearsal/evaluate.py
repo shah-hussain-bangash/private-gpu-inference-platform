@@ -60,9 +60,11 @@ def parse_threshold(value):
     return number
 
 
-async def evaluate(client, *, label, revision, environment, threshold=None):
+async def evaluate(client, *, label, revision, environment, threshold=None, capture_id=None):
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("Provide a full lowercase Git SHA.")
+    if capture_id is not None and not re.fullmatch(r"[0-9a-f]{32}", capture_id):
+        raise ValueError("Provide the session report's 32-character capture ID.")
     dataset, digest, cases = load_dataset()
     results = []
     groups = defaultdict(Counter)
@@ -95,6 +97,7 @@ async def evaluate(client, *, label, revision, environment, threshold=None):
     return {
         "schema_version": 1, "label": label, "git_revision": revision,
         "declared_environment": environment, "dataset": dataset, "dataset_sha256": digest,
+        "declared_capture_id": capture_id,
         "finished_at_utc": datetime.now(timezone.utc).isoformat(),
         "min_exact_match_each_language": str(threshold) if threshold is not None else None,
         "status": status, "by_language": by_language, "by_category": by_category, "cases": results,
@@ -111,7 +114,7 @@ async def run_cli(args):
     ) as client:
         return await evaluate(
             client, label=args.label, revision=args.revision, environment=args.environment,
-            threshold=parse_threshold(args.min_exact_match),
+            threshold=parse_threshold(args.min_exact_match), capture_id=args.capture_id,
         )
 
 
@@ -122,6 +125,7 @@ def main():
     parser.add_argument("--revision", required=True)
     parser.add_argument("--environment", required=True, choices=("protocol-fixture", "operator-approved-endpoint"))
     parser.add_argument("--min-exact-match")
+    parser.add_argument("--capture-id")
     try:
         report = asyncio.run(run_cli(parser.parse_args()))
     except (OSError, ValueError) as error:

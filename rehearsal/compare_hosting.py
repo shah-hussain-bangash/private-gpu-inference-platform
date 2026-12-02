@@ -1,0 +1,166 @@
+"""Review attributable private GPU and managed hosting results."""
+
+import argparse
+import json
+import re
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+
+def number(value, name, *, positive=False):
+    try:
+        converted = Decimal(str(value))
+    except InvalidOperation as error:
+        raise ValueError(f"{name} must be numeric.") from error
+    if not converted.is_finite() or converted < 0 or (positive and converted == 0):
+        raise ValueError(f"{name} must be finite and within range.")
+    return converted
+
+
+def profile_shape(profiles):
+    return [
+        (p["run_label"], p["workload"], p["requests"], p["concurrency"], sum(p["warmup_outcomes"].values()))
+        for p in profiles
+    ]
+
+
+def inspect_side(session, quality, *, provenance, max_p95, min_throughput):
+    if session["provenance"] != provenance or quality["declared_environment"] != "operator-approved-endpoint":
+        raise ValueError("Use one private-GPU capture and one approved managed capture. Fixture evidence is excluded.")
+    capture_id = session["capture_id"]
+    if (
+        not re.fullmatch(r"[0-9a-f]{32}", capture_id)
+        or not re.fullmatch(r"[0-9a-f]{40}", session["git_revision"])
+        or not re.fullmatch(r"[0-9a-f]{64}", quality["dataset_sha256"])
+        or quality["declared_capture_id"] != capture_id
+        or quality["git_revision"] != session["git_revision"]
+    ):
+        raise ValueError("Link each quality report to its session capture ID and tested Git revision.")
+    if provenance == "operator-selected-gpu" and not session.get("gpu_telemetry"):
+        raise ValueError("Private GPU evidence must include device telemetry.")
+    profiles = session["profiles"]
+    if [p["run_label"] for p in profiles] != ["baseline", "concurrent"]:
+        raise ValueError("Require baseline and concurrent profiles, in that order.")
+    baseline, concurrent = profiles
+    if (
+        baseline["concurrency"] != 1 or concurrent["concurrency"] < 2
+        or any(p["requests"] < 1 for p in profiles)
+    ):
+        raise ValueError("Profile request counts or concurrency are invalid.")
+
+    quality_min = number(quality["min_exact_match_each_language"], "Quality threshold")
+    if quality_min > 1:
+        raise ValueError("Quality threshold must be between 0 and 1.")
+    langs = quality["by_language"]
+    if set(langs) != {"en", "ar"} or any(
+        not 0 <= row["matched"] <= row["completed"] <= row["attempted"] or row["attempted"] == 0
+        for row in langs.values()
+    ):
+        raise ValueError("Require valid English and Arabic evaluation counts.")
+    quality_ok = all(
+        row["completed"] == row["attempted"] and row["matched"] >= quality_min * row["attempted"]
+        for row in langs.values()
+    )
+    load_complete = all(p["outcomes"] == {"completed": p["requests"]} for p in profiles)
+    throughput = number(concurrent["successful_requests_per_second"], "Concurrent throughput")
+    latency = concurrent["p95_time_to_first_delta_ms"]
+    observed_p95 = number(latency, "Concurrent p95 latency") if latency is not None else None
+    latency_ok = observed_p95 is not None and observed_p95 <= max_p95
+    total_completed = sum(p["outcomes"].get("completed", 0) for p in profiles)
+    return {
+        "capture_id": capture_id,
+        "model_revision": session["declared_model_revision"],
+        "runtime_revision": session["declared_runtime_revision"],
+        "bilingual_quality_threshold_met": quality_ok,
+        "load_completed": load_complete,
+        "p95_threshold_met": latency_ok,
+        "throughput_threshold_met": throughput >= min_throughput,
+        "technically_eligible": quality_ok and load_complete and latency_ok and throughput >= min_throughput,
+        "concurrent_p95_first_delta_ms": latency,
+        "concurrent_successful_requests_per_second": concurrent["successful_requests_per_second"],
+        "quality_by_language": langs,
+        "total_measured_completed": total_completed,
+    }
+
+
+def compare(private, private_quality, managed, managed_quality, *, max_p95, min_throughput):
+    max_p95 = number(max_p95, "Maximum p95 latency", positive=True)
+    min_throughput = number(min_throughput, "Minimum throughput", positive=True)
+    left = inspect_side(
+        private, private_quality, provenance="operator-selected-gpu",
+        max_p95=max_p95, min_throughput=min_throughput,
+    )
+    right = inspect_side(
+        managed, managed_quality, provenance="operator-declared-managed",
+        max_p95=max_p95, min_throughput=min_throughput,
+    )
+    if (
+        private["git_revision"] != managed["git_revision"]
+        or private["capture_id"] == managed["capture_id"]
+        or profile_shape(private["profiles"]) != profile_shape(managed["profiles"])
+        or private_quality["dataset_sha256"] != managed_quality["dataset_sha256"]
+        or Decimal(private_quality["min_exact_match_each_language"])
+        != Decimal(managed_quality["min_exact_match_each_language"])
+        or any(private_quality["by_language"][lang]["attempted"]
+               != managed_quality["by_language"][lang]["attempted"] for lang in ("ar", "en"))
+    ):
+        raise ValueError("The runs must share the tested code, workload, load settings, evaluation corpus and thresholds.")
+    scope = None
+    normalized_costs = None
+    a, b = private.get("declared_session_cost"), managed.get("declared_session_cost")
+    if (
+        a and b and a["basis"] == b["basis"] == "actual"
+        and a["currency"] == b["currency"] and a.get("scope") and a["scope"] == b.get("scope")
+        and left["load_completed"] and right["load_completed"]
+    ):
+        scope = a["scope"]
+        left_cost = number(a["amount"], "Private cost") * 1000 / left["total_measured_completed"]
+        right_cost = number(b["amount"], "Managed cost") * 1000 / right["total_measured_completed"]
+        normalized_costs = {
+            "currency": a["currency"],
+            "private": str(round(left_cost, 4)),
+            "managed": str(round(right_cost, 4)),
+        }
+    eligible = [name for name, side in (("private", left), ("managed", right)) if side["technically_eligible"]]
+    if len(eligible) == 2:
+        if normalized_costs is None:
+            status = "both_eligible_cost_unverified"
+        elif left_cost == right_cost:
+            status = "both_eligible_equal_cost"
+        else:
+            status = "lower_measured_cost_private" if left_cost < right_cost else "lower_measured_cost_managed"
+    else:
+        status = f"only_{eligible[0]}_meets_thresholds" if eligible else "neither_meets_thresholds"
+    return {
+        "schema_version": 1, "status": status, "git_revision": private["git_revision"],
+        "dataset_sha256": private_quality["dataset_sha256"],
+        "max_concurrent_p95_first_delta_ms": str(max_p95),
+        "minimum_concurrent_successes_per_second": str(min_throughput),
+        "minimum_exact_match_each_language": private_quality["min_exact_match_each_language"],
+        "private_gpu": left, "managed": right,
+        "operator_declared_cost_scope": scope, "cost_per_1000_measured_successes": normalized_costs,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for option in ("private-session", "private-quality", "managed-session", "managed-quality"):
+        parser.add_argument(f"--{option}", required=True, type=Path)
+    parser.add_argument("--max-p95-first-delta-ms", required=True)
+    parser.add_argument("--min-throughput", required=True)
+    args = parser.parse_args()
+    try:
+        report = compare(
+            *(json.loads(p.read_text()) for p in (
+                args.private_session, args.private_quality, args.managed_session, args.managed_quality,
+            )),
+            max_p95=args.max_p95_first_delta_ms, min_throughput=args.min_throughput,
+        )
+    except (OSError, TypeError, ValueError, KeyError) as error:
+        parser.exit(2, f"Evidence comparison failed: {error}\n")
+    print(json.dumps(report, indent=2))
+    return int(report["status"] == "neither_meets_thresholds")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

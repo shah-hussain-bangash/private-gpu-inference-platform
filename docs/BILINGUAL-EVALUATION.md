@@ -14,7 +14,7 @@ python3 -m rehearsal.evaluate --label private-model-baseline --revision "$(git r
 
 Agree the exact-match threshold before running the comparison. Use a decimal from 0 to 1. Omit the threshold to collect measurements without a passing grade. Use `--origin` for an approved gateway other than the default loopback address. Reports record the corpus SHA-256, revision, per-language and per-category counts, and each case's outcome. They exclude prompts and generated text.
 
-Scoring strips surrounding whitespace and otherwise requires the instructed exact output. A quality gate passes only when **each language** meets the threshold and **all requests complete**. Failures remain in the denominator. For nine cases per language, one mismatch gives 8/9, about 88.9%. Run the same pinned corpus, output settings and threshold on both approved endpoints when comparing hosting options.
+Scoring strips surrounding whitespace and otherwise requires the instructed exact output. A quality gate passes only when **each language** meets the threshold and **all requests complete**. Failures remain in the denominator. For nine cases per language, one mismatch gives 8/9, about 88.9%. Run the same pinned corpus, output settings and threshold on both approved endpoints when comparing hosting options. Pass the matching session's `--capture-id` to link the quality report for the [hosting comparison](HOSTING-COMPARISON.md).
 
 ## Verified fixture evidence
 

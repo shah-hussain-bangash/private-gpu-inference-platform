@@ -96,13 +96,16 @@ async def capture(
     warmup: int,
     gpu_query: Callable[[], Awaitable[dict]] | None,
     cost: dict | None = None,
+    managed: bool = False,
 ) -> dict:
     if not COMMIT.fullmatch(revision) or not model_revision.strip() or not runtime_revision.strip():
         raise ValueError("Provide a full lowercase Git SHA and nonempty model and runtime revisions.")
     if not 2 <= concurrency <= requests <= 1_000 or not 0 <= warmup <= 100:
         raise ValueError("Require 2 <= concurrency <= requests <= 1000 and 0 <= warmup <= 100.")
-    if cost is not None and gpu_query is None:
-        raise ValueError("GPU costs require GPU telemetry mode.")
+    if managed and gpu_query:
+        raise ValueError("Use separate private-GPU and managed sessions.")
+    if cost is not None and gpu_query is None and not managed:
+        raise ValueError("Cost requires a private-GPU or managed session.")
     response = await client.get("/readyz")
     if not response.is_success or response.json().get("status") != "upstream-healthy":
         raise ValueError("The gateway must report an upstream-healthy serving path.")
@@ -166,7 +169,10 @@ async def capture(
         "schema_version": 1,
         "capture_id": uuid4().hex,
         "label": label,
-        "provenance": "operator-selected-gpu" if initial else "protocol-fixture-no-gpu",
+        "provenance": (
+            "operator-declared-managed" if managed else
+            "operator-selected-gpu" if initial else "protocol-fixture-no-gpu"
+        ),
         "git_revision": revision,
         "declared_model_revision": model_revision,
         "declared_runtime_revision": runtime_revision,
@@ -192,6 +198,10 @@ async def run_cli(args):
             return await read_gpu(executable, args.gpu_uuid)
 
     cost = declared_cost(args.cost_amount, args.cost_currency, args.cost_basis)
+    if args.cost_scope:
+        if cost is None or not re.fullmatch(r"[a-z0-9-]{1,64}", args.cost_scope):
+            raise ValueError("Cost scope needs a declared amount and a lowercase scope identifier.")
+        cost["scope"] = args.cost_scope
     async with httpx.AsyncClient(
         base_url=validated_origin(args.origin), headers={"Authorization": f"Bearer {token}"},
         timeout=30, trust_env=False, follow_redirects=False,
@@ -199,7 +209,7 @@ async def run_cli(args):
         return await capture(
             client, label=args.label, revision=args.revision, model_revision=args.model_revision,
             runtime_revision=args.runtime_revision, requests=args.requests,
-            concurrency=args.concurrency, warmup=args.warmup, gpu_query=query, cost=cost,
+            concurrency=args.concurrency, warmup=args.warmup, gpu_query=query, cost=cost, managed=args.managed,
         )
 
 
@@ -208,6 +218,7 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--fixture", action="store_true")
     mode.add_argument("--gpu-uuid")
+    mode.add_argument("--managed", action="store_true")
     parser.add_argument("--origin", default="http://127.0.0.1:8000")
     for option in ("label", "revision", "model-revision", "runtime-revision"):
         parser.add_argument(f"--{option}", required=True)
@@ -217,6 +228,7 @@ def main() -> int:
     parser.add_argument("--cost-amount")
     parser.add_argument("--cost-currency")
     parser.add_argument("--cost-basis", choices=("actual", "estimate"))
+    parser.add_argument("--cost-scope")
     args = parser.parse_args()
     try:
         report = asyncio.run(run_cli(args))
