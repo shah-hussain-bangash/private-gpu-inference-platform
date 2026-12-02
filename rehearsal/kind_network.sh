@@ -445,10 +445,8 @@ stage_uid() {
   python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["ready_pod_uid"])' "$release_dir/route-$1.json"
 }
 
-snapshot_completion_counts() {
-  local stage=$1 app
-  for app in "$stable_service" "$candidate"; do
-    kubectl -n "$namespace" exec "deployment/$app" -c gateway -- python -c '
+gateway_metrics() {
+  kubectl -n "$namespace" --request-timeout=6s exec "deployment/$1" -c gateway -- python -c '
 import json
 import os
 from urllib.request import Request, urlopen
@@ -456,9 +454,16 @@ from urllib.request import Request, urlopen
 request = Request("http://127.0.0.1:8000/metrics", headers={
     "Authorization": "Bearer " + os.environ["LOCAL_GATEWAY_TOKEN"],
 })
-with urlopen(request, timeout=5) as response:
-    print(json.load(response)["outcomes"].get("completed", 0))
-' > "$release_dir/completions-$stage-$app.txt"
+with urlopen(request, timeout=3) as response:
+    print(json.dumps(json.load(response)))
+'
+}
+
+snapshot_completion_counts() {
+  local stage=$1 app
+  for app in "$stable_service" "$candidate"; do
+    gateway_metrics "$app" | python3 -c 'import json, sys; print(json.load(sys.stdin)["outcomes"].get("completed", 0))' \
+      > "$release_dir/completions-$stage-$app.txt"
   done
 }
 
@@ -599,10 +604,17 @@ exercise_held_stream() {
   test "$(read_decision "stream-$stage")" = allow
   snapshot_route "$stable_service" "stream-$stage" "$to"
   mark_phase fresh_gate_passed
+  if [[ "$stage" == switchback ]]; then
+    gateway_metrics "$from" > "$release_dir/retiring-gateway-open-stream.json"
+    python3 -c 'import json,sys; assert json.load(sys.stdin)["active"] == 1' \
+      < "$release_dir/retiring-gateway-open-stream.json"
+    mark_phase retiring_active_observed
+  fi
 
   kubectl -n "$namespace" exec "deployment/$from" -c vllm -- \
     python -c 'from pathlib import Path; Path("/tmp/kind-resume-stream").touch()'
   wait "$stream_pid"
+  if [[ "$stage" == switchback ]]; then mark_phase stream_completed; fi
   snapshot_completion_counts "stream-$stage"
   trap - EXIT
 }
@@ -610,7 +622,45 @@ exercise_held_stream() {
 exercise_held_stream promotion original "$stable_service" "$candidate" "$candidate_uid" concurrent
 exercise_held_stream switchback candidate "$candidate" "$stable_service" "$original_uid" stream-promotion
 
-# The original route has been verified before retiring the candidate Deployment and policy.
+# Wait for the retired route's gateway to drain before asking Kubernetes to remove its pod.
+retiring_uid="$(kubectl -n "$namespace" get pods -l "app=$candidate" -o jsonpath='{.items[*].metadata.uid}')"
+test "$retiring_uid" = "$candidate_uid"
+deadline=$((SECONDS + 15))
+drained=false
+while (( SECONDS < deadline )); do
+  if gateway_metrics "$candidate" > "$release_dir/retiring-gateway-drained.json" &&
+      python3 -c 'import json,sys; assert json.load(sys.stdin)["active"] == 0' \
+        < "$release_dir/retiring-gateway-drained.json"; then
+    drained=true
+    break
+  fi
+  sleep 0.25
+done
+if [[ "$drained" != true ]]; then
+  echo "The retiring gateway never reported zero active requests." >&2
+  exit 1
+fi
+mark_phase drain_zero
+test "$(kubectl -n "$namespace" get service "$stable_service" -o jsonpath='{.spec.selector.app}')" = "$stable_service"
+mark_phase scale_requested
+kubectl -n "$namespace" scale deployment "$candidate" --current-replicas=1 --replicas=0
+deadline=$((SECONDS + 60))
+while (( SECONDS < deadline )); do
+  remaining="$(kubectl -n "$namespace" --request-timeout=6s get pods -l "app=$candidate" -o name)"
+  if [[ -z "$remaining" ]]; then break; fi
+  sleep 0.5
+done
+test -z "$remaining"
+mark_phase pod_gone
+kubectl -n "$namespace" get pods -l "app=$candidate" -o json > "$release_dir/retiring-pods-after-scale.json"
+observe_release after-retirement
+test "$(read_decision after-retirement)" = allow
+snapshot_route "$stable_service" after-retirement
+mark_phase post_retirement_gate_passed
+kubectl -n approved-client exec allowed -- cat "$phase_file" > "$release_dir/retirement-markers.json"
+
+# Clean up the now-empty rehearsal Deployment and its policy.
+
 kubectl -n "$namespace" delete deployment "$candidate" --timeout=60s
 kubectl delete -f "$RUNNER_TEMP/isolated-candidate-policy.json"
 
@@ -779,4 +829,39 @@ for stage, prior, origin, source, destination, route in (
     assert increments == {source: 1, destination: 24}, increments
     summary[stage] = {**held, "fresh_exact_answers": 24, "completed_request_deltas": increments}
 print(json.dumps(summary, indent=2))
+PY
+
+python3 - "$release_dir" <<'PY' | tee "$release_dir/pod-retirement-summary.json"
+import json
+import sys
+from pathlib import Path
+
+directory = Path(sys.argv[1])
+
+def read(name):
+    return json.loads((directory / f"{name}.json").read_text())
+
+busy = read("retiring-gateway-open-stream")
+idle = read("retiring-gateway-drained")
+assert busy["active"] == 1 and idle["active"] == 0
+assert idle["outcomes"]["completed"] - busy["outcomes"]["completed"] == 1
+assert read("retiring-pods-after-scale")["items"] == []
+assert read("route-after-retirement") == read("route-promotion-origin")
+gate = read("release-after-retirement")["gate"]
+assert gate["decision"] == "allow"
+assert all(row["attempted"] == row["completed"] == row["matched"] == 12
+           for row in gate["by_language"].values())
+phases = read("retirement-markers")
+ordered = ("switch_requested", "fresh_gate_passed", "retiring_active_observed", "stream_completed",
+           "drain_zero", "scale_requested", "pod_gone", "post_retirement_gate_passed")
+assert all(phases[a] < phases[b] for a, b in zip(ordered, ordered[1:]))
+start = phases["switch_requested"]
+print(json.dumps({
+    "retired_pod_uid": read("route-promotion-candidate")["ready_pod_uid"],
+    "retiring_active_requests": [busy["active"], idle["active"]],
+    "retiring_stream_completions": 1,
+    "remaining_retiring_pods": 0,
+    "post_retirement_stable_exact_matches": 24,
+    "elapsed_seconds_since_switch_requested": {name: round(phases[name] - start, 4) for name in ordered},
+}, indent=2))
 PY
