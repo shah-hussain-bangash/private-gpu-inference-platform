@@ -155,3 +155,19 @@ The [hosted comparison](https://github.com/shah-hussain-bangash/private-gpu-infe
 | Exact answers in the full gate after recovery | 24/24 | 24/24 |
 
 With two replicas, **29/29** probes that started and finished in the observed single-ready-endpoint window were exact. Both ready endpoints were restored **6.69 seconds** after the deletion marker. These runs used a disposable, single-node CPU cluster. The observation windows and denominators reflect their respective recovery sequences. The experiment covers one pod loss and short synthetic requests. The [verified evidence](../evidence/kubernetes-replica-recovery-comparison-46949206346.json) contains both request traces and the endpoint snapshots.
+
+## Stop and recover a serving worker
+
+The [hosted worker-loss rehearsal](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46952969026) used two CPU fixture replicas on separate kind workers and pinned the approved caller to the control-plane node. It stopped one worker container, waited for the Kubernetes Node and ready endpoints to reflect the loss, and tested the surviving route before restarting the worker. [Kubernetes node monitoring reference](https://kubernetes.io/docs/concepts/architecture/nodes/).
+
+| Measurement | Observed result |
+| --- | ---: |
+| Stop marker to the worker's Ready status becoming Unknown | 50.23 s |
+| Stop marker to observing only the surviving ready endpoint | 50.63 s |
+| Incomplete probes during that detection window | 41/88 |
+| Exact probes with only the survivor ready and the failed worker stopped | 14/14 |
+| Full bilingual gate with the failed worker stopped | 24/24 |
+| Restart marker to two ready endpoints | 10.04 s |
+| Restart marker to exact passes on the recovered pod and stable Service | 18.97 s |
+
+In the [initial run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46951865584), a request timed out after Kubernetes showed both endpoints ready. The updated rehearsal retains each gate attempt and requires a full pass directly on the restarted worker's pod and through the stable Service. Both checks passed on their first attempts in the rerun. The [verified evidence](../evidence/kubernetes-worker-loss-46952969026.json) preserves the endpoint snapshots, probe timings, and release-gate reports. This test used a single Docker host, one control plane, two virtual workers, and short CPU fixture traffic. It measures a stopped worker container with a manual restart.
