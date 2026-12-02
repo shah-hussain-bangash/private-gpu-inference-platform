@@ -18,6 +18,8 @@ from rehearsal.evaluate import DATASETS, load_dataset
 PHASES = {
     "replacement": ("stable", "candidate_requested", "rollback_requested", "finished"),
     "isolated": ("stable", "candidate_requested", "candidate_rejected", "finished"),
+    "promotion": ("stable", "promotion_requested", "promotion_converged",
+                  "switchback_requested", "switchback_converged", "finished"),
 }
 POLL_INTERVAL = 0.25
 REQUEST_TIMEOUT = 1.0
@@ -62,6 +64,7 @@ async def capture(client, *, phase_file, ready_file, scenario="replacement"):
     probes = [(case["language"], case["prompt"], case["expected"]) for case in cases if case["id"] in ids]
     if {probe[0] for probe in probes} != {"en", "ar"} or len(probes) != 2:
         raise ValueError("Require one English and one Arabic probe.")
+    pause = 0.10 if scenario == "promotion" else POLL_INTERVAL
     samples = []
     try:
         async with asyncio.timeout(OBSERVATION_TIMEOUT):
@@ -77,12 +80,12 @@ async def capture(client, *, phase_file, ready_file, scenario="replacement"):
                     ready_file.touch()
                 if "finished" in phases:
                     break
-                await asyncio.sleep(POLL_INTERVAL)
+                await asyncio.sleep(pause)
     except TimeoutError as error:
         raise RuntimeError("The rehearsal did not finish before the probe deadline.") from error
 
     if tuple(phases) != PHASES[scenario] or list(phases.values()) != sorted(phases.values()):
-        raise ValueError("The rehearsal did not record its four phases in order.")
+        raise ValueError("The rehearsal did not record the expected phases in order.")
     summary = summarize(phases, samples)
     if scenario == "replacement" and summary["rollback_marker_to_correct_pair_seconds"] is None:
         raise ValueError("No correct bilingual sample followed the rollback marker.")
@@ -93,7 +96,7 @@ async def capture(client, *, phase_file, ready_file, scenario="replacement"):
         "dataset": dataset,
         "dataset_sha256": digest,
         "probed_case_ids": sorted(ids),
-        "pause_between_pairs_seconds": POLL_INTERVAL,
+        "pause_between_pairs_seconds": pause,
         "request_timeout_seconds": REQUEST_TIMEOUT,
         "phase_elapsed_seconds": {name: round(value - origin, 4) for name, value in phases.items()},
         "summary": summary,
