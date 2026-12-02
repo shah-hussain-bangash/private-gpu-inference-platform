@@ -5,13 +5,14 @@ from pathlib import Path
 
 import httpx
 
-from rehearsal.evaluate import DATASET, classify_output, evaluate, load_dataset, parse_threshold
+from rehearsal.evaluate import DATASET, DATASETS, classify_output, evaluate, load_dataset, parse_threshold
 
 
 class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
     async def score(self, *, wrong_id=None, wrong_output="wrong", failed_id=None,
-                    threshold=None, trace=False, environment="protocol-fixture", max_output_tokens=16):
-        _, _, cases = load_dataset()
+                    threshold=None, trace=False, environment="protocol-fixture", max_output_tokens=16,
+                    dataset_path=DATASET):
+        _, _, cases = load_dataset(dataset_path)
         fixtures = {case["prompt"]: case for case in cases}
 
         def handler(request):
@@ -31,6 +32,7 @@ class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
             return await evaluate(
                 client, label="test", revision="a" * 40, environment=environment,
                 threshold=parse_threshold(threshold), trace=trace, max_output_tokens=max_output_tokens,
+                dataset_path=dataset_path,
             )
 
     async def test_one_language_regression_fails_the_gate(self):
@@ -73,6 +75,18 @@ class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report["by_language"]["ar"]["matched"], 9)
         with self.assertRaisesRegex(ValueError, "token budget"):
             await self.score(max_output_tokens=129)
+
+    async def test_holdout_is_disjoint_and_uses_the_same_scoring(self):
+        path = DATASETS["bilingual-holdout-v1"]
+        _, baseline_digest, baseline = load_dataset()
+        _, digest, holdout = load_dataset(path)
+        for field in ("id", "prompt"):
+            self.assertTrue({row[field] for row in baseline}.isdisjoint(row[field] for row in holdout))
+        self.assertNotEqual(digest, baseline_digest)
+        report = await self.score(dataset_path=path, wrong_id="holdout-uncertainty-03-ar", wrong_output="UNKNOWN")
+        self.assertEqual(report["dataset_sha256"], digest)
+        self.assertEqual(report["by_language"]["ar"], {"attempted": 12, "completed": 12, "matched": 11})
+        self.assertEqual(report["by_category"]["abstention"]["ar"]["attempted"], 4)
 
     def test_dataset_requires_intact_pairs_and_threshold_is_bounded(self):
         incomplete = json.loads(DATASET.read_text())

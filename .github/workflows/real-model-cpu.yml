@@ -2,6 +2,14 @@ name: Real model CPU rehearsal
 
 on:
   workflow_dispatch:
+    inputs:
+      corpus:
+        description: Synthetic bilingual corpus
+        type: choice
+        default: bilingual-holdout-v1
+        options:
+          - bilingual-holdout-v1
+          - bilingual-v1
   push:
     branches: [main]
     paths:
@@ -10,6 +18,7 @@ on:
       - 'rehearsal/cpu_gateway.py'
       - 'platform_local/vllm_backend.py'
       - 'evaluation/bilingual-v1.json'
+      - 'evaluation/bilingual-holdout-v1.json'
 
 permissions:
   contents: read
@@ -34,6 +43,8 @@ jobs:
 
       - name: Score a real quantized model on CPU
         shell: bash
+        env:
+          EVALUATION_CORPUS: ${{ inputs.corpus || 'bilingual-holdout-v1' }}
         run: |
           set -euo pipefail
           model_dir="$(mktemp -d)"
@@ -78,12 +89,12 @@ jobs:
             report="$RUNNER_TEMP/cpu-model-evaluation-$mode.json"
             python -m rehearsal.evaluate --origin http://127.0.0.1:8090 --label "real-model-cpu-$mode" \
               --revision "$GITHUB_SHA" --environment cpu-model --trace-synthetic-output \
-              --max-output-tokens "$budget" > "$report" || outcome=$?
+              --max-output-tokens "$budget" --dataset "$EVALUATION_CORPUS" > "$report" || outcome=$?
             kill "$gateway_pid"
             wait "$gateway_pid" || true
             gateway_pid=
             test -s "$report"
-            python - "$report" "$image_digest" "$model_sha" "$budget" "$mode" <<'PY'
+            python - "$report" "$image_digest" "$model_sha" "$budget" "$mode" "$EVALUATION_CORPUS" <<'PY'
           import hashlib
           import json
           import sys
@@ -96,7 +107,9 @@ jobs:
           mode = sys.argv[5]
           assert report["status"] in {"measured_only", "incomplete_serving"}
           assert report["max_output_tokens"] == int(sys.argv[4])
-          assert all(row["attempted"] == 9 for row in report["by_language"].values())
+          expected_per_language = {"bilingual-v1": 9, "bilingual-holdout-v1": 12}[sys.argv[6]]
+          assert set(report["by_language"]) == {"en", "ar"}
+          assert all(row["attempted"] == expected_per_language for row in report["by_language"].values())
           report["runtime"] = {"device": "CPU", "llama_cpp_image": sys.argv[2],
                                "model": "Qwen2.5-0.5B-Instruct-GGUF Q4_K_M", "model_sha256": sys.argv[3],
                                "threads": 2, "context_tokens": 2048}

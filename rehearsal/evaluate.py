@@ -19,6 +19,7 @@ from platform_local.vllm_backend import validated_origin
 
 
 DATASET = Path(__file__).resolve().parents[1] / "evaluation" / "bilingual-v1.json"
+DATASETS = {"bilingual-v1": DATASET, "bilingual-holdout-v1": DATASET.with_name("bilingual-holdout-v1.json")}
 LANGUAGES = {"ar", "en"}
 CATEGORIES = {"extraction", "citation", "abstention"}
 ANSWER_LABEL = re.compile(r"^(?:answer|الإجابة|الإجابه|الجواب)\s*[:：]\s*", re.IGNORECASE)
@@ -77,7 +78,7 @@ def classify_output(observed, expected):
 
 
 async def evaluate(client, *, label, revision, environment, threshold=None, capture_id=None,
-                   trace=False, max_output_tokens=16):
+                   trace=False, max_output_tokens=16, dataset_path=DATASET):
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("Provide a full lowercase Git SHA.")
     if capture_id is not None and not re.fullmatch(r"[0-9a-f]{32}", capture_id):
@@ -86,7 +87,7 @@ async def evaluate(client, *, label, revision, environment, threshold=None, capt
         raise ValueError("Output tracing is limited to approved synthetic CPU and protocol fixture runs.")
     if not 1 <= max_output_tokens <= 128:
         raise ValueError("Output token budget must be between 1 and 128.")
-    dataset, digest, cases = load_dataset()
+    dataset, digest, cases = load_dataset(dataset_path)
     results = []
     groups = defaultdict(Counter)
     for case in cases:
@@ -153,6 +154,7 @@ async def run_cli(args):
             client, label=args.label, revision=args.revision, environment=args.environment,
             threshold=parse_threshold(args.min_exact_match), capture_id=args.capture_id,
             trace=args.trace_synthetic_output, max_output_tokens=args.max_output_tokens,
+            dataset_path=DATASETS[args.dataset],
         )
 
 
@@ -166,6 +168,7 @@ def main():
     parser.add_argument("--capture-id")
     parser.add_argument("--trace-synthetic-output", action="store_true")
     parser.add_argument("--max-output-tokens", type=int, default=16)
+    parser.add_argument("--dataset", choices=tuple(DATASETS), default="bilingual-v1")
     try:
         report = asyncio.run(run_cli(parser.parse_args()))
     except (OSError, ValueError) as error:
