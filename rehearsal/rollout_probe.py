@@ -18,6 +18,7 @@ from rehearsal.evaluate import DATASETS, load_dataset
 PHASES = {
     "replacement": ("stable", "candidate_requested", "rollback_requested", "finished"),
     "isolated": ("stable", "candidate_requested", "candidate_rejected", "finished"),
+    "live_loss": ("stable", "loss_requested", "recovery_verified", "finished"),
     "promotion": ("stable", "promotion_requested", "promotion_converged",
                   "switchback_requested", "switchback_converged", "finished"),
 }
