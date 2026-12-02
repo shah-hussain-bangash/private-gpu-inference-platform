@@ -446,7 +446,7 @@ stage_uid() {
 }
 
 gateway_metrics() {
-  kubectl -n "$namespace" --request-timeout=6s exec "deployment/$1" -c gateway -- python -c '
+  kubectl -n "$namespace" --request-timeout=6s exec "${2:-deployment/$1}" -c gateway -- python -c '
 import json
 import os
 from urllib.request import Request, urlopen
@@ -782,6 +782,106 @@ test "$(read_decision live-loss-recovered)" = allow
 mark_phase recovery_verified
 stop_sampler
 
+# Repeat active pod loss with two ready replicas and fresh caller connections.
+ready_replica_routes() {
+  kubectl -n "$namespace" --request-timeout=6s get endpointslice \
+    -l "kubernetes.io/service-name=$stable_service" -o json | python3 -c '
+import json
+import sys
+
+routes = {}
+for item in json.load(sys.stdin)["items"]:
+    for endpoint in (item.get("endpoints") or []):
+        pod = endpoint.get("targetRef") or {}
+        if endpoint.get("conditions", {}).get("ready") is True and pod.get("kind") == "Pod" and pod.get("uid"):
+            routes[pod["uid"]] = pod["name"]
+print(json.dumps(routes, sort_keys=True))
+'
+}
+
+kubectl -n "$namespace" scale deployment "$stable_service" --current-replicas=1 --replicas=2
+kubectl -n "$namespace" rollout status "deployment/$stable_service" --timeout=90s
+deadline=$((SECONDS + 30))
+while (( SECONDS < deadline )); do
+  ready_replica_routes > "$release_dir/replicas-before-loss.json"
+  if python3 -c 'import json,sys; raise SystemExit(len(json.load(sys.stdin)) != 2)' \
+    < "$release_dir/replicas-before-loss.json"; then
+    break
+  fi
+  sleep 0.25
+done
+read -r victim_uid victim_name survivor_uid survivor_name < <(python3 - "$release_dir/replicas-before-loss.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+victim, survivor = sorted(json.loads(Path(sys.argv[1]).read_text()).items())
+print(*victim, *survivor)
+PY
+)
+test "$(kubectl -n "$namespace" get "pod/$victim_name" -o jsonpath='{.metadata.uid}')" = "$victim_uid"
+replica_completion_count() {
+  gateway_metrics "$stable_service" "pod/$1" |
+    python3 -c 'import json,sys; print(json.load(sys.stdin)["outcomes"].get("completed", 0))'
+}
+victim_start="$(replica_completion_count "$victim_name")"
+survivor_start="$(replica_completion_count "$survivor_name")"
+phase_file=/tmp/kind-replicated-loss-phases.json
+ready_file=/tmp/kind-replicated-loss-ready
+mark_phase stable
+start_sampler replicated_loss "$release_dir/replicated-loss-observations.json"
+
+baseline_deadline=$((SECONDS + 15))
+both_sampled=false
+while (( SECONDS < baseline_deadline )); do
+  victim_sampled="$(replica_completion_count "$victim_name")"
+  survivor_sampled="$(replica_completion_count "$survivor_name")"
+  if (( victim_sampled > victim_start && survivor_sampled > survivor_start )); then
+    both_sampled=true
+    break
+  fi
+  sleep 0.25
+done
+test "$both_sampled" = true
+printf '%s\t%s\n' "$((victim_sampled - victim_start))" "$((survivor_sampled - survivor_start))" \
+  > "$release_dir/replica-baseline-probe-deltas.tsv"
+
+mark_phase loss_requested
+kubectl -n "$namespace" delete "pod/$victim_name" --grace-period=1 --wait=false
+sole_survivor=false
+replicas_restored=false
+deadline=$((SECONDS + 90))
+while (( SECONDS < deadline )); do
+  routes="$(ready_replica_routes)"
+  if [[ "$sole_survivor" == false ]] && python3 -c '
+import json,sys
+raise SystemExit(list(json.loads(sys.argv[1])) != [sys.argv[2]])
+' "$routes" "$survivor_uid"; then
+    printf '%s\n' "$routes" > "$release_dir/replicas-during-loss.json"
+    mark_phase survivor_only
+    sole_survivor=true
+  fi
+  if python3 -c '
+import json,sys
+routes = json.loads(sys.argv[1])
+raise SystemExit(not (len(routes) == 2 and sys.argv[2] in routes and sys.argv[3] not in routes))
+' "$routes" "$survivor_uid" "$victim_uid"; then
+    printf '%s\n' "$routes" > "$release_dir/replicas-after-loss.json"
+    replicas_restored=true
+    break
+  fi
+  sleep 0.25
+done
+test "$sole_survivor" = true
+test "$replicas_restored" = true
+mark_phase replicas_restored
+test -z "$(kubectl -n "$namespace" get "pod/$victim_name" --ignore-not-found -o name)"
+observe_release replicated-loss-recovered
+test "$(read_decision replicated-loss-recovered)" = allow
+mark_phase recovery_verified
+stop_sampler
+kubectl -n "$namespace" get service "$stable_service" -o json > "$release_dir/replicated-service.json"
+
 python3 - "$release_dir" "$stable_service" "$candidate" <<'PY' | tee "$release_dir/promotion-summary.json"
 import json
 import sys
@@ -1067,5 +1167,59 @@ print(json.dumps({
     "full_post_recovery_exact_matches": 24,
     "service_identity_unchanged": True,
     "replacement_uid_differs": True,
+}, indent=2))
+PY
+
+python3 - "$release_dir" <<'PY' | tee "$release_dir/replicated-pod-loss-summary.json"
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+directory = Path(sys.argv[1])
+
+def read(name):
+    return json.loads((directory / f"{name}.json").read_text())
+
+before = set(read("replicas-before-loss"))
+during = set(read("replicas-during-loss"))
+after = set(read("replicas-after-loss"))
+baseline_deltas = [int(value) for value in (directory / "replica-baseline-probe-deltas.tsv").read_text().split()]
+assert len(before) == len(after) == 2 and len(during) == 1 and before & after == during
+assert len(baseline_deltas) == 2 and all(delta > 0 for delta in baseline_deltas)
+service = read("replicated-service")
+single_route = read("route-after-live-loss")
+assert service["metadata"]["uid"] == single_route["service_uid"]
+assert service["spec"]["selector"] == single_route["selector"]
+
+trace = read("replicated-loss-observations")
+assert trace["scenario"] == "replicated_loss" and trace["caller_loops"] == 1
+phases = trace["phase_elapsed_seconds"]
+assert phases["loss_requested"] < phases["survivor_only"] < phases["replicas_restored"] < phases["recovery_verified"]
+requests = [row for pair in trace["samples"] for row in pair["requests"]]
+def summarize(items):
+    return {
+        "requests": len(items),
+        "outcomes": dict(Counter(r["outcome"] for r in items)),
+        "wrong_completed_responses": sum(r["outcome"] == "completed" and not r["exact_match"] for r in items),
+    }
+one_replica_window = [r for r in requests
+                      if r["started_seconds"] >= phases["survivor_only"]
+                      and r["completed_seconds"] <= phases["replicas_restored"]]
+assert any(r["outcome"] == "completed" and r["exact_match"] for r in one_replica_window)
+gate = read("release-replicated-loss-recovered")["gate"]
+assert gate["decision"] == "allow"
+assert all(row["attempted"] == row["completed"] == row["matched"] == 12
+           for row in gate["by_language"].values())
+print(json.dumps({
+    "victim_uid": next(iter(before - during)), "survivor_uid": next(iter(during)),
+    "replacement_uid": next(iter(after - during)),
+    "pre_loss_gateway_completion_deltas": dict(zip(("victim", "survivor"), baseline_deltas)),
+    "all_probes": summarize(requests),
+    "fully_within_observed_single_ready_endpoint_window": summarize(one_replica_window),
+    "loss_marker_to_two_ready_seconds": round(phases["replicas_restored"] - phases["loss_requested"], 4),
+    "loss_marker_to_full_gate_seconds": round(phases["recovery_verified"] - phases["loss_requested"], 4),
+    "post_recovery_gate_exact_matches": 24,
+    "comparison_single_replica": read("live-pod-loss-summary"),
 }, indent=2))
 PY
