@@ -2,6 +2,12 @@ name: Worker-loss CPU rehearsal
 
 on:
   workflow_dispatch:
+    inputs:
+      exercise:
+        type: choice
+        description: Worker stopped or kubelet heartbeats paused
+        options: [worker-loss, heartbeat-pause]
+        default: worker-loss
 
 permissions:
   contents: read
@@ -40,6 +46,7 @@ jobs:
         shell: bash
         env:
           DETECTION_PROFILE: ${{ matrix.profile }}
+          WORKER_EXERCISE: ${{ inputs.exercise }}
         run: |
           set -euo pipefail
           export KUBECONFIG="$RUNNER_TEMP/worker-loss.kubeconfig"
