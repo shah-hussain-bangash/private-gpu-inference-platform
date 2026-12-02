@@ -1,6 +1,6 @@
 # Acceptance and benchmark protocol
 
-Local evidence for A1–A3 is recorded in [local gateway verification](LOCAL-VERIFICATION.md). The local control path for A6 is recorded in [local model release](LOCAL-RELEASE.md). The [vLLM rehearsal guide](GPU-REHEARSAL.md) records HTTP integration evidence for A4–A5 tooling. Real model quality, GPU timings, costs and target-environment acceptance remain pending.
+Local evidence for A1–A3 is recorded in [local gateway verification](LOCAL-VERIFICATION.md). The local control path for A6 is recorded in [local model release](LOCAL-RELEASE.md). The [vLLM rehearsal guide](GPU-REHEARSAL.md) records HTTP integration evidence for A4–A5 tooling. The [recovery drill](RECOVERY-DRILL.md) records local HTTP evidence for the A7 observation path. Real model quality, GPU timings, costs and target-environment acceptance remain pending.
 
 ## Test matrix
 

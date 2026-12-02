@@ -33,6 +33,6 @@ The normal local factory still supports the deterministic promotion and rollback
    ```
 
    Reports provide successful requests per second, p95 time to first streamed text delta and p95 completion time for completed requests, outcome counts, and exact matches against all attempts by language. The exit code is nonzero if measured transport or generation requests fail. Record GPU utilization and memory with the environment's GPU telemetry, plus actual session cost and workload parameters separately.
-5. In the disposable rehearsal environment, stop the serving process and confirm gateway readiness fails. Restore approved serving, verify a completed inference, and record elapsed recovery time. Rehearse sequential rollback to the prior approved model revision only if time and approval permit. Record test gaps and tear down billable resources promptly.
+5. Use the [serving recovery drill](RECOVERY-DRILL.md) to verify baseline inference, observe the serving process becoming unavailable, and capture the first completed inference after restart. Rehearse sequential rollback to the prior approved model revision only if time and approval permit. Record test gaps and tear down billable resources promptly.
 
 Reference · [vLLM OpenAI-compatible server](https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/)
