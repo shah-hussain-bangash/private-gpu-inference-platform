@@ -8,7 +8,12 @@ permissions:
 
 jobs:
   worker-loss:
+    name: Worker detection (${{ matrix.profile }})
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [defaults, faster]
     timeout-minutes: 9
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -30,8 +35,11 @@ jobs:
           digest="$(docker image inspect --format '{{index .RepoDigests 0}}' "$tag")"
           [[ "$digest" =~ @sha256:[0-9a-f]{64}$ ]]
           docker build --build-arg "PYTHON_BASE=$digest" -t "private-inference-gateway:$GITHUB_SHA" .
+          printf '%s\n' "$digest" > "$RUNNER_TEMP/worker-gateway-base-digest.txt"
       - name: Verify worker loss and recovery
         shell: bash
+        env:
+          DETECTION_PROFILE: ${{ matrix.profile }}
         run: |
           set -euo pipefail
           export KUBECONFIG="$RUNNER_TEMP/worker-loss.kubeconfig"
@@ -51,6 +59,25 @@ jobs:
               labels:
                 rehearsal-role: serving
           YAML
+          if [[ "$DETECTION_PROFILE" == faster ]]; then
+            cat >> "$RUNNER_TEMP/kind-workers.yaml" <<'YAML'
+          kubeadmConfigPatches:
+            - |
+              apiVersion: kubeadm.k8s.io/v1beta4
+              kind: ClusterConfiguration
+              controllerManager:
+                extraArgs:
+                  - name: node-monitor-grace-period
+                    value: "30s"
+                  - name: node-monitor-period
+                    value: "2s"
+                extraEnvs:
+                  - name: HTTP2_READ_IDLE_TIMEOUT_SECONDS
+                    value: "15"
+                  - name: HTTP2_PING_TIMEOUT_SECONDS
+                    value: "5"
+          YAML
+          fi
           kind create cluster --name "$cluster" --config "$RUNNER_TEMP/kind-workers.yaml" --kubeconfig "$KUBECONFIG" --wait 120s
           kubectl wait --for=condition=Ready node --all --timeout=45s
           kubectl create namespace gpu-rehearsal
@@ -59,6 +86,29 @@ jobs:
           evidence="$RUNNER_TEMP/worker-loss-evidence"
           mkdir -p "$evidence"
           kubectl version -o json > "$evidence/kubernetes-version.json"
+          kubectl -n kube-system get pod "kube-controller-manager-$cluster-control-plane" -o json \
+            | python3 -c '
+          import json
+          import sys
+          from pathlib import Path
+
+          profile, base_path = sys.argv[1:]
+          pod = json.load(sys.stdin)
+          container = next(c for c in pod["spec"]["containers"] if c["name"] == "kube-controller-manager")
+          flag_prefixes = ("--node-monitor-grace-period=", "--node-monitor-period=")
+          override_flags = [arg for arg in container["command"] if arg.startswith(flag_prefixes)]
+          override_env = {e["name"]: e["value"] for e in container.get("env", [])
+                          if e["name"] in {"HTTP2_READ_IDLE_TIMEOUT_SECONDS", "HTTP2_PING_TIMEOUT_SECONDS"}}
+          if profile == "faster":
+              assert sorted(override_flags) == ["--node-monitor-grace-period=30s", "--node-monitor-period=2s"]
+              assert override_env == {"HTTP2_READ_IDLE_TIMEOUT_SECONDS": "15", "HTTP2_PING_TIMEOUT_SECONDS": "5"}
+          else:
+              assert profile == "defaults" and not override_flags and not override_env
+          print(json.dumps({"profile": profile, "controller_override_flags": override_flags,
+                            "controller_http2_environment": override_env, "controller_image": container["image"],
+                            "gateway_base_digest": Path(base_path).read_text().strip()}, indent=2))
+          ' "$DETECTION_PROFILE" "$RUNNER_TEMP/worker-gateway-base-digest.txt" > "$evidence/detection-profile.json"
+          kind version > "$evidence/kind-version.txt"
           manifest="$RUNNER_TEMP/worker-loss-rendered.json"
           python -m deploy.render --namespace gpu-rehearsal --client-namespace approved-client \
             --model-pvc worker-loss-fixture --secret admission-fixture-secret \
@@ -70,7 +120,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: worker-loss-evidence
+          name: worker-loss-evidence-${{ matrix.profile }}
           path: ${{ runner.temp }}/worker-loss-evidence/
           if-no-files-found: warn
           retention-days: 7
