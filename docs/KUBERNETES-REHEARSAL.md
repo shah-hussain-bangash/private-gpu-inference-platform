@@ -55,3 +55,9 @@ The [hosted Kubernetes run](https://github.com/shah-hussain-bangash/private-gpu-
 | Restored stable | 12/12 | 12/12 | Allow |
 
 All 24 requests completed at each stage. Unauthenticated requests returned HTTP 401 throughout. The single failed case was `holdout-source-01-ar`. The authorized client retained access while the tested cross-namespace, wrong-label, direct-serving, and outbound paths remained blocked under the applied policy.
+
+## Caller disruption measurement
+
+A sampler in the approved client pod starts with a successful bilingual pair, continues through the candidate rollout and rollback, and ends after the restored release passes the full gate. It sends the two citation requests from the held-out corpus sequentially. After each pair it pauses 250 ms, with a one-second network timeout per request. The sampler retains outcomes and exact-match flags.
+
+The caller report separates incomplete requests from completed but incorrect bilingual pairs. The rollback timing starts at a monotonic marker recorded immediately before the rollback command and ends when a correct pair that started after the marker finishes. This measurement includes command dispatch, Kubernetes replacement and sampling delay. It is a measurement from the disposable CPU cluster and covers one bilingual pair at low load.

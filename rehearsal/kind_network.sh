@@ -18,6 +18,7 @@ kubectl -n "$namespace" create configmap protocol-fixture \
   --from-file=rehearsal/protocol_fixture.py --from-file=evaluation/bilingual-holdout-v1.json
 kubectl -n approved-client create configmap release-evaluation \
   --from-file=rehearsal/evaluate.py --from-file=rehearsal/release_gate.py \
+  --from-file=rehearsal/rollout_probe.py \
   --from-file=evaluation/bilingual-holdout-v1.json
 gateway_token="$(openssl rand -hex 24)"
 kubectl -n "$namespace" create secret generic admission-fixture-secret \
@@ -58,7 +59,7 @@ client() {
   local -a env_flags=()
   if [[ "$name" == allowed ]]; then
     env_flags+=("--env=LOCAL_GATEWAY_TOKEN=$gateway_token" --override-type=strategic
-      --overrides='{"apiVersion":"v1","spec":{"containers":[{"name":"allowed","volumeMounts":[{"name":"release-evaluation","mountPath":"/app/kind-data","readOnly":true}]}],"volumes":[{"name":"release-evaluation","configMap":{"name":"release-evaluation","items":[{"key":"evaluate.py","path":"rehearsal/evaluate.py"},{"key":"release_gate.py","path":"rehearsal/release_gate.py"},{"key":"bilingual-holdout-v1.json","path":"evaluation/bilingual-holdout-v1.json"}]}}]}}')
+      --overrides='{"apiVersion":"v1","spec":{"containers":[{"name":"allowed","volumeMounts":[{"name":"release-evaluation","mountPath":"/app/kind-data","readOnly":true}]}],"volumes":[{"name":"release-evaluation","configMap":{"name":"release-evaluation","items":[{"key":"evaluate.py","path":"rehearsal/evaluate.py"},{"key":"release_gate.py","path":"rehearsal/release_gate.py"},{"key":"rollout_probe.py","path":"rehearsal/rollout_probe.py"},{"key":"bilingual-holdout-v1.json","path":"evaluation/bilingual-holdout-v1.json"}]}}]}}')
   fi
   kubectl -n "$ns" run "$name" --image="$image" --image-pull-policy=Never --restart=Never \
     --labels="private-inference-client=$label" "${env_flags[@]}" --command -- python -c 'import time; time.sleep(480)'
@@ -173,23 +174,64 @@ print(decision)
 PY
 }
 
+phase_file=/tmp/kind-release-phases.json
+ready_file=/tmp/kind-release-sampler-ready
+
+mark_phase() {
+  kubectl -n approved-client exec -i allowed -- python - "$phase_file" "$1" <<'PY'
+import json
+import sys
+import time
+from pathlib import Path
+
+path, phase = Path(sys.argv[1]), sys.argv[2]
+phases = json.loads(path.read_text()) if path.exists() else {}
+phases[phase] = time.monotonic()
+temporary = path.with_suffix(".tmp")
+temporary.write_text(json.dumps(phases))
+temporary.replace(path)
+PY
+}
+
 observe_release stable
 test "$(read_decision stable)" = allow
 stable_revision="$(kubectl -n "$namespace" get "$deployment" -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}')"
 [[ "$stable_revision" =~ ^[1-9][0-9]*$ ]]
 
+mark_phase stable
+kubectl -n approved-client exec allowed -- env PYTHONPATH=/app/kind-data \
+  python -m rehearsal.rollout_probe "$service_ip" "$phase_file" "$ready_file" \
+  > "$release_dir/rollout-client-observations.json" &
+sampler_pid=$!
+trap 'kill "$sampler_pid" 2>/dev/null || true' EXIT
+sampler_ready=false
+for attempt in {1..30}; do
+  if kubectl -n approved-client exec allowed -- test -f "$ready_file" 2>/dev/null; then
+    sampler_ready=true
+    break
+  fi
+  kill -0 "$sampler_pid"
+  sleep 0.25
+done
+test "$sampler_ready" = true
+
+mark_phase candidate_requested
 kubectl -n "$namespace" set env "$deployment" --containers=vllm FIXTURE_FAULT=arabic-citation
 candidate_decision=invalid
 if kubectl -n "$namespace" rollout status "$deployment" --timeout=90s && observe_release candidate; then
   candidate_decision="$(read_decision candidate)" || candidate_decision=invalid
 fi
 if [[ "$candidate_decision" != allow ]]; then
+  mark_phase rollback_requested || echo "Could not record the rollback timing marker." >&2
   kubectl -n "$namespace" rollout undo "$deployment" --to-revision="$stable_revision"
   kubectl -n "$namespace" rollout status "$deployment" --timeout=90s
   observe_release rollback
   test "$(read_decision rollback)" = allow
 fi
 test "$candidate_decision" = block
+mark_phase finished
+wait "$sampler_pid"
+trap - EXIT
 
 python3 - "$release_dir" <<'PY' | tee "$release_dir/fixture-rollout-checks.tsv"
 import json
