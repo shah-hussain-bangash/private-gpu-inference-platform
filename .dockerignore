@@ -1,0 +1,4 @@
+*
+!requirements.txt
+!platform_local/
+!platform_local/*.py

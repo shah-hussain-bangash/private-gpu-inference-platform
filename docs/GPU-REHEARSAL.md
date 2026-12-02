@@ -8,6 +8,8 @@ The normal local factory still supports the deterministic promotion and rollback
 
 ## Prepare one approved GPU session
 
+The steps below cover a single host. Use the [Kubernetes rehearsal](KUBERNETES-REHEARSAL.md) when you have access to an approved cluster.
+
 1. Record the spending ceiling, time window, teardown owner, GPU and memory size, runtime and driver versions, pinned vLLM release, model and tokenizer revision, model license, test revision and approved processing environment. Select a model that fits the GPU and supports chat completions.
 2. On the same host, bind the vLLM server to loopback and start it with the approved model and pinned revision. Set `VLLM_API_KEY` in the vLLM process environment if using an upstream token.
 

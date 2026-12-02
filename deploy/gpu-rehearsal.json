@@ -1,0 +1,125 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {"name": "private-inference", "namespace": "$namespace"},
+      "spec": {
+        "replicas": 1,
+        "strategy": {"type": "Recreate"},
+        "selector": {"matchLabels": {"app": "private-inference"}},
+        "template": {
+          "metadata": {"labels": {"app": "private-inference"}},
+          "spec": {
+            "automountServiceAccountToken": false,
+            "enableServiceLinks": false,
+            "terminationGracePeriodSeconds": 30,
+            "securityContext": {
+              "runAsNonRoot": true,
+              "fsGroup": 2000,
+              "seccompProfile": {"type": "RuntimeDefault"}
+            },
+            "containers": [
+              {
+                "name": "gateway",
+                "image": "$gateway_image",
+                "ports": [{"name": "gateway", "containerPort": 8000}],
+                "env": [
+                  {"name": "VLLM_ORIGIN", "value": "http://127.0.0.1:8001"},
+                  {"name": "VLLM_MODEL", "value": "private-rehearsal"},
+                  {"name": "GATEWAY_MAX_CONCURRENT", "value": "2"},
+                  {"name": "GATEWAY_TIMEOUT_SECONDS", "value": "20"},
+                  {"name": "LOCAL_GATEWAY_TOKEN", "valueFrom": {"secretKeyRef": {"name": "$secret", "key": "gateway-token"}}},
+                  {"name": "VLLM_UPSTREAM_TOKEN", "valueFrom": {"secretKeyRef": {"name": "$secret", "key": "upstream-token"}}}
+                ],
+                "readinessProbe": {
+                  "httpGet": {"path": "/readyz", "port": "gateway"},
+                  "periodSeconds": 5, "timeoutSeconds": 3
+                },
+                "livenessProbe": {
+                  "httpGet": {"path": "/healthz", "port": "gateway"},
+                  "periodSeconds": 10, "timeoutSeconds": 2
+                },
+                "resources": {
+                  "requests": {"cpu": "100m", "memory": "128Mi"},
+                  "limits": {"cpu": "500m", "memory": "512Mi"}
+                },
+                "securityContext": {
+                  "runAsUser": 10001, "runAsGroup": 10001,
+                  "readOnlyRootFilesystem": true, "allowPrivilegeEscalation": false,
+                  "capabilities": {"drop": ["ALL"]}
+                }
+              },
+              {
+                "name": "vllm",
+                "image": "$vllm_image",
+                "args": [
+                  "/model", "--served-model-name", "private-rehearsal",
+                  "--host", "127.0.0.1", "--port", "8001", "--max-model-len", "2048"
+                ],
+                "env": [
+                  {"name": "HF_HUB_OFFLINE", "value": "1"},
+                  {"name": "TRANSFORMERS_OFFLINE", "value": "1"},
+                  {"name": "HOME", "value": "/runtime"},
+                  {"name": "XDG_CACHE_HOME", "value": "/runtime/cache"},
+                  {"name": "VLLM_API_KEY", "valueFrom": {"secretKeyRef": {"name": "$secret", "key": "upstream-token"}}}
+                ],
+                "startupProbe": {
+                  "exec": {"command": ["python3", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8001/health', timeout=2).close()"]},
+                  "periodSeconds": 5, "timeoutSeconds": 3, "failureThreshold": 60
+                },
+                "resources": {
+                  "requests": {"cpu": "2", "memory": "8Gi"},
+                  "limits": {"cpu": "4", "memory": "16Gi", "nvidia.com/gpu": 1}
+                },
+                "securityContext": {
+                  "runAsUser": 2000, "runAsGroup": 0,
+                  "allowPrivilegeEscalation": false, "capabilities": {"drop": ["ALL"]}
+                },
+                "volumeMounts": [
+                  {"name": "model", "mountPath": "/model", "readOnly": true},
+                  {"name": "runtime", "mountPath": "/runtime"},
+                  {"name": "shm", "mountPath": "/dev/shm"}
+                ]
+              }
+            ],
+            "volumes": [
+              {"name": "model", "persistentVolumeClaim": {"claimName": "$model_pvc", "readOnly": true}},
+              {"name": "runtime", "emptyDir": {"sizeLimit": "4Gi"}},
+              {"name": "shm", "emptyDir": {"medium": "Memory", "sizeLimit": "2Gi"}}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {"name": "private-inference", "namespace": "$namespace"},
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {"app": "private-inference"},
+        "ports": [{"name": "gateway", "port": 8000, "targetPort": "gateway"}]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {"name": "private-inference-boundary", "namespace": "$namespace"},
+      "spec": {
+        "podSelector": {"matchLabels": {"app": "private-inference"}},
+        "policyTypes": ["Ingress", "Egress"],
+        "ingress": [{
+          "from": [{
+            "namespaceSelector": {"matchLabels": {"kubernetes.io/metadata.name": "$client_namespace"}},
+            "podSelector": {"matchLabels": {"private-inference-client": "approved"}}
+          }],
+          "ports": [{"protocol": "TCP", "port": 8000}]
+        }],
+        "egress": []
+      }
+    }
+  ]
+}

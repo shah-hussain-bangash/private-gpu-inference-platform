@@ -1,0 +1,41 @@
+# Kubernetes GPU rehearsal
+
+## What is packaged
+
+A single pod contains the gateway and one vLLM container with one NVIDIA GPU. The gateway exposes the internal ClusterIP service on port 8000. vLLM binds to pod-local loopback on port 8001. NetworkPolicy permits access to the gateway only from approved client-labelled pods in the named namespace and declares no pod egress. Kubernetes NetworkPolicy requires a compatible network plugin. Node traffic, policy exceptions and privileged access such as port-forwarding need separate cluster checks. This rehearsal uses synthetic inputs over the approved private path.
+
+The model is staged on a read-only claim. The deployment uses two immutable image references and two existing Kubernetes Secret keys. It configures no model download, external provider fallback, public ingress or cloud provisioning. One pod and the Recreate strategy mean replacement can interrupt service. This deployment is intended for a bounded rehearsal.
+
+## Before provisioning
+
+- Obtain approval for a Kubernetes namespace, a client namespace, duration and spend. Confirm a schedulable `nvidia.com/gpu` device, compatible driver and container runtime, compatible network policy enforcement and sufficient CPU, RAM, GPU memory and storage. Resource and context limits in the template are starting values for a small model.
+- Confirm the gateway base image and vLLM image digests and GPU architecture support. The vLLM container runs with UID 2000 and GID 0, following the compatible official CUDA image's non-root configuration. Verify that the chosen pinned image accepts the configured entrypoint, can write its runtime cache, and can read the model volume in the target cluster.
+- Stage approved model and tokenizer files at the root of the existing persistent volume claim. Record their revisions, checksums and license. Preserve the previous approved model claim and manifest for rollback. The service does not pull weights at startup.
+- Use the cluster's approved secret provisioning method to create keys `gateway-token` and `upstream-token`. Do not write values into the manifest or repository. Restrict who can label client pods, change NetworkPolicies and port-forward to the workload.
+- Prepare one approved client pod labelled `private-inference-client=approved`. Use an independently managed test caller for denied-path checks.
+
+## Build and review the deployment
+
+Use approved image references and registry credentials in your deployment environment. Build the gateway, push to the approved registry, then resolve the resulting immutable digest. Verify both images and model artifacts before applying.
+
+```bash
+docker build --build-arg "PYTHON_BASE=$APPROVED_PYTHON_BASE" -t "$GATEWAY_BUILD_TAG" .
+python3 -m deploy.render --namespace "$REHEARSAL_NAMESPACE" --client-namespace "$CLIENT_NAMESPACE" \
+  --model-pvc "$MODEL_PVC" --secret "$INFERENCE_SECRET" \
+  --gateway-image "$GATEWAY_IMAGE_DIGEST" --vllm-image "$VLLM_IMAGE_DIGEST" > rehearsal.json
+kubectl apply --dry-run=server -f rehearsal.json
+```
+
+Verify the current cluster context, the rendered object names and the server dry-run before applying. Once approved, apply `rehearsal.json` and wait for the Deployment to become available. Check that model serving becomes ready, the approved client can generate with its application token, and an unapproved client cannot reach the service. From an authorized cluster test workload, also verify the raw serving port cannot be reached and disallowed outbound traffic is blocked.
+
+## Benchmark, recover and clean up
+
+Run the [benchmark](GPU-REHEARSAL.md) and [recovery observer](RECOVERY-DRILL.md) against the approved gateway. For the observer's upstream-only restart scenario, use an authorized pod-level port-forward on the gateway port. A normal Service can remove an unready pod from its endpoints, so observing through the Service can lose gateway liveness while the pod is still running. Use port-forward only for the operator drill and use separate client pods to verify NetworkPolicy.
+
+Reapply the previous reviewed manifest to rehearse a version rollback and verify the restored model with synthetic inference. Record workload availability during the change and any failure to schedule replacement capacity. In the disposable environment, remove only the rehearsal objects after collecting the results and confirm termination of any rented GPU capacity through the provider. PVC, Secret and namespaces are externally managed prerequisites.
+
+## Evidence status
+
+Twenty-one automated tests passed, including three deployment checks for immutable image references, selectors, the serving boundary and secret references. The render CLI produced a Deployment, Service and NetworkPolicy. This environment did not have a container engine, kubectl, a Kubernetes cluster or GPU access. Image build, Kubernetes admission, network enforcement, real model readiness, benchmark and GPU recovery measurements are pending.
+
+References · [Kubernetes GPU scheduling](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/) · [Kubernetes NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) · [vLLM Docker deployment](https://docs.vllm.ai/en/latest/deployment/docker/)
