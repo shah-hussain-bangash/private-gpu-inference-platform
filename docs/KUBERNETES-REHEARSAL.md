@@ -186,3 +186,17 @@ The [hosted retry rehearsal](https://github.com/shah-hussain-bangash/private-gpu
 | Slowest logical request | 2.105 s |
 
 These counts pair the first and final outcomes of the same 50 logical probes entirely within the 46.93-second detection window. The retry policy changes actual request pacing, so this is a within-run comparison of attempts. After only the surviving endpoint was ready, all 14 sampled probes and the full bilingual gate passed. The restarted pod required two full gate attempts. The Service passed its first full gate after restart. The [verified attempt-level evidence](../evidence/kubernetes-worker-loss-retries-46954772156.json) is scoped to short CPU fixture probes.
+
+## Compare worker failure detection profiles
+
+The [hosted matrix run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46956269313) exercised worker loss once per profile on separate kind clusters. Both jobs used the same Kubernetes version, controller image, gateway base digest, topology, bilingual dataset, and retry policy. The default job left node monitoring and HTTP/2 health checks at their built-in settings. The faster job set the controller monitor grace period to 30 seconds and the monitor period to two seconds. It set HTTP/2 idle and ping limits to 15 and five seconds respectively so their sum stayed below the grace period. The workflow checked the effective flags and environment in the running controller pod. [Kubernetes controller reference](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-controller-manager/).
+
+| Measurement | Defaults | Faster profile |
+| --- | ---: | ---: |
+| Stop marker to worker marked unready | 48.34 s | 27.97 s |
+| Stop marker to only the survivor ready | 48.75 s | 28.40 s |
+| Incomplete probes in the detection window | 16/58 | 7/35 |
+| Full bilingual gate while the stopped worker was offline | 24/24 | 24/24 |
+| Restart marker to both recovery gates passing | 20.31 s | 19.58 s |
+
+The faster profile cut the observed routing detection window by **20.34 seconds (41.7%)**. Probe counts reflect the different window lengths and retry pacing. The [verified comparison](../evidence/kubernetes-node-detection-comparison-46956269313.json) records both traces and their controller settings. Each profile was measured once. The experiment did not evaluate false node-failure detection during delayed heartbeats or loaded GPU clusters.
