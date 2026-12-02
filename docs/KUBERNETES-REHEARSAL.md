@@ -114,4 +114,10 @@ The [hosted streaming rehearsal](https://github.com/shah-hussain-bangash/private
 | Promotion | Original | 24/24 | 4.501 s |
 | Switchback | Candidate | 24/24 | 4.509 s |
 
-The gateway counters recorded one completion on the old pod and 24 on the new pod in each direction. The [verified evidence](../evidence/kubernetes-in-flight-streams-46935777711.json) preserves event order, route snapshots, and gate outcomes. Both pods stayed running for the exercise. These are two bounded CPU fixture streams. Behavior on pod termination, longer-running production streams, and GPU serving still needs measurement.
+The gateway counters recorded one completion on the old pod and 24 on the new pod in each direction. The [verified evidence](../evidence/kubernetes-in-flight-streams-46935777711.json) preserves event order, route snapshots, and gate outcomes. Both pods stayed running for the exercise. These are two bounded CPU fixture streams. The next rehearsal validates pod removal after the stream has drained.
+
+## Retire a pod after its stream drains
+
+The [hosted retirement rehearsal](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46940106326) switched traffic back to the original pod while the candidate held an open stream. The candidate's authenticated metrics reported one active request after the original route passed its bilingual checks. The candidate completed that stream and then reported zero active requests. The script checked that the original pod was still selected before scaling the candidate Deployment from one replica to zero, with a replica-count precondition.
+
+The candidate pod disappeared **1.46 seconds** after the scale marker. The original Service retained its original pod and passed **24/24 exact matches** after removal. The [verified evidence](../evidence/kubernetes-drained-retirement-46940106326.json) contains the active-request snapshots, stream events, route identity, and gate results. This was a planned retirement with a single held CPU fixture stream. Forced interruption, production traffic, and GPU timing require separate verification.
