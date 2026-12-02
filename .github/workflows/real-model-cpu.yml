@@ -7,6 +7,8 @@ on:
     paths:
       - '.github/workflows/real-model-cpu.yml'
       - 'rehearsal/evaluate.py'
+      - 'rehearsal/cpu_gateway.py'
+      - 'platform_local/vllm_backend.py'
       - 'evaluation/bilingual-v1.json'
 
 permissions:
@@ -61,37 +63,57 @@ jobs:
           export VLLM_ORIGIN="http://$binding"
           export VLLM_MODEL=rehearsal-cpu
           export LOCAL_GATEWAY_TOKEN="$(openssl rand -hex 24)"
-          python -m uvicorn platform_local.vllm_backend:create_vllm_app --factory \
-            --host 127.0.0.1 --port 8090 --log-level error &
-          gateway_pid=$!
-          for attempt in {1..60}; do
-            if curl --noproxy '*' --max-time 2 --fail --silent http://127.0.0.1:8090/readyz >/dev/null; then break; fi
-            if ! kill -0 "$gateway_pid"; then exit 1; fi
-            sleep 1
-          done
-          curl --noproxy '*' --max-time 2 --fail --silent http://127.0.0.1:8090/readyz
+          budget=64
           outcome=0
-          for budget in 16 64; do
-            report="$RUNNER_TEMP/cpu-model-evaluation-$budget.json"
-            python -m rehearsal.evaluate --origin http://127.0.0.1:8090 --label "real-model-cpu-$budget-tokens" \
+          for mode in unconstrained grammar; do
+            CPU_OUTPUT_MODE="$mode" python -m uvicorn rehearsal.cpu_gateway:create_cpu_app --factory \
+              --host 127.0.0.1 --port 8090 --log-level error &
+            gateway_pid=$!
+            for attempt in {1..60}; do
+              if curl --noproxy '*' --max-time 2 --fail --silent http://127.0.0.1:8090/readyz >/dev/null; then break; fi
+              if ! kill -0 "$gateway_pid"; then exit 1; fi
+              sleep 1
+            done
+            curl --noproxy '*' --max-time 2 --fail --silent http://127.0.0.1:8090/readyz
+            report="$RUNNER_TEMP/cpu-model-evaluation-$mode.json"
+            python -m rehearsal.evaluate --origin http://127.0.0.1:8090 --label "real-model-cpu-$mode" \
               --revision "$GITHUB_SHA" --environment cpu-model --trace-synthetic-output \
               --max-output-tokens "$budget" > "$report" || outcome=$?
+            kill "$gateway_pid"
+            wait "$gateway_pid" || true
+            gateway_pid=
             test -s "$report"
-            python - "$report" "$image_digest" "$model_sha" "$budget" <<'PY'
+            python - "$report" "$image_digest" "$model_sha" "$budget" "$mode" <<'PY'
+          import hashlib
           import json
           import sys
           from pathlib import Path
 
+          from rehearsal.cpu_gateway import ANSWER_FORMAT, ANSWER_GRAMMAR
+
           path = Path(sys.argv[1])
           report = json.loads(path.read_text())
+          mode = sys.argv[5]
           assert report["status"] in {"measured_only", "incomplete_serving"}
           assert report["max_output_tokens"] == int(sys.argv[4])
           assert all(row["attempted"] == 9 for row in report["by_language"].values())
           report["runtime"] = {"device": "CPU", "llama_cpp_image": sys.argv[2],
                                "model": "Qwen2.5-0.5B-Instruct-GGUF Q4_K_M", "model_sha256": sys.argv[3],
                                "threads": 2, "context_tokens": 2048}
+          valid = {"en": 0, "ar": 0}
+          for row in report["cases"]:
+              output = row["synthetic_observed_output"]
+              if output is not None and ANSWER_FORMAT.fullmatch(output):
+                  valid[row["language"]] += 1
+          report["output_constraint"] = {
+              "mode": mode,
+              "grammar_sha256": hashlib.sha256(ANSWER_GRAMMAR.encode()).hexdigest() if mode == "grammar" else None,
+              "format_valid_by_language": valid,
+          }
           path.write_text(json.dumps(report, indent=2) + "\n")
-          print(json.dumps({"max_output_tokens": report["max_output_tokens"], "by_language": report["by_language"]}))
+          print(json.dumps({"mode": mode, "by_language": report["by_language"], "format_valid": valid}))
+          if mode == "grammar" and any(valid[lang] != row["completed"] for lang, row in report["by_language"].items()):
+              sys.exit("The constrained server returned output outside the declared grammar.")
           PY
           done
           exit "$outcome"

@@ -50,13 +50,14 @@ async def event_data(response: httpx.Response) -> AsyncIterator[str]:
 
 class VllmBackend:
     def __init__(
-        self, origin: str, model: str, token: str | None = None, *, transport=None,
+        self, origin: str, model: str, token: str | None = None, *, grammar: str | None = None, transport=None,
     ):
         self.origin = validated_origin(origin)
         self.model = model.strip()
         if not self.model:
             raise ValueError("Specify the operator-approved vLLM model name.")
         self.headers = {"Authorization": f"Bearer {token}"} if token else {}
+        self.grammar = grammar
         self.transport = transport
 
     def client(self) -> httpx.AsyncClient:
@@ -77,6 +78,8 @@ class VllmBackend:
             "temperature": 0,
             "stream": True,
         }
+        if self.grammar is not None:
+            payload["grammar"] = self.grammar
         finished = False
         async with self.client() as client, client.stream("POST", "/v1/chat/completions", json=payload) as response:
             response.raise_for_status()

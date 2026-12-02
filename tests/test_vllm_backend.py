@@ -6,6 +6,7 @@ import httpx
 from platform_local.benchmark import run
 from platform_local.gateway import create_app
 from platform_local.vllm_backend import VllmBackend, validated_origin
+from rehearsal.cpu_gateway import ANSWER_FORMAT, ANSWER_GRAMMAR
 from test_gateway import HEADERS, PAYLOAD, TOKEN, client_for
 
 
@@ -38,6 +39,7 @@ class VllmTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(request.url.path, "/v1/chat/completions")
             self.assertEqual(request.headers["Authorization"], "Bearer upstream-fixture")
             self.assertEqual(json.loads(request.content)["model"], "approved")
+            self.assertNotIn("grammar", json.loads(request.content))
             self.assertEqual(json.loads(request.content)["max_tokens"], 1)
             self.assertEqual(json.loads(request.content)["messages"], PAYLOAD["messages"])
             return httpx.Response(200, headers={"Content-Type": "text/event-stream"}, stream=stream)
@@ -51,6 +53,26 @@ class VllmTests(unittest.IsolatedAsyncioTestCase):
             )
             self.assertEqual(result.json()["result"], "نعم بالتأكيد")
             self.assertTrue(stream.closed)
+
+    async def test_operator_grammar_is_forwarded_without_rewriting_output(self):
+        def upstream(request):
+            self.assertEqual(json.loads(request.content)["grammar"], ANSWER_GRAMMAR)
+            return httpx.Response(
+                200, headers={"Content-Type": "text/event-stream"},
+                content=frame("P-08") + frame(finished="stop") + b"data: [DONE]\n\n",
+            )
+
+        backend = VllmBackend(
+            "http://127.0.0.1:8001", "approved", grammar=ANSWER_GRAMMAR,
+            transport=httpx.MockTransport(upstream),
+        )
+        async with client_for(create_app(TOKEN, backend)) as client:
+            response = await client.post("/v1/chat/completions", json=PAYLOAD, headers=HEADERS)
+        self.assertEqual(response.json()["result"], "P-08")
+        for answer in ("999999", "P-08", "S123", "UNKNOWN"):
+            self.assertIsNotNone(ANSWER_FORMAT.fullmatch(answer))
+        for answer in ("850 AED", "٨٥٠", "P-", "0000000", "UNKNOWN."):
+            self.assertIsNone(ANSWER_FORMAT.fullmatch(answer))
 
     async def test_truncated_upstream_is_a_failed_request(self):
         upstream = httpx.MockTransport(
