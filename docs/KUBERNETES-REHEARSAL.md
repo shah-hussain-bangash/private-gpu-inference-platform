@@ -143,3 +143,15 @@ The [hosted active-pod-loss run](https://github.com/shah-hussain-bangash/private
 | Exact answers in recovered full gate | 24/24 |
 
 The incomplete requests included 11 transport or protocol errors and four client timeouts. The first attempt exposed an empty EndpointSlice shape that the observation script did not handle. The corrected poll treats both empty and null endpoint lists as having no ready pod. The [verified trace](../evidence/kubernetes-live-pod-recovery-46945078086.json) comes from the successful rerun. These are sample-based timings from a single-replica CPU fixture, with one caller and a 250 ms pause after each pair. Recovery under production load and GPU startup require separate measurements.
+
+## Compare pod loss with one and two replicas
+
+The [hosted comparison](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46949206346) deleted one live pod in each configuration. Both scenarios reused the same Service, 24-case bilingual release gate, and one caller sampling the same bilingual pair with a fresh connection per request. Gateway counters confirmed that both pods handled baseline probes before the two-replica failure. The EndpointSlices then showed one surviving pod and subsequently the survivor plus a new replacement. [Kubernetes EndpointSlice reference](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/).
+
+| Measurement | One replica | Two replicas |
+| --- | ---: | ---: |
+| Sampled requests completed with exact answers | 23/40 | 60/60 |
+| Incomplete sampled requests | 17 | 0 |
+| Exact answers in the full gate after recovery | 24/24 | 24/24 |
+
+With two replicas, **29/29** probes that started and finished in the observed single-ready-endpoint window were exact. Both ready endpoints were restored **6.69 seconds** after the deletion marker. These runs used a disposable, single-node CPU cluster. The observation windows and denominators reflect their respective recovery sequences. The experiment covers one pod loss and short synthetic requests. The [verified evidence](../evidence/kubernetes-replica-recovery-comparison-46949206346.json) contains both request traces and the endpoint snapshots.
