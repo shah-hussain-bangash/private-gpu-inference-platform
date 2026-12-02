@@ -1,0 +1,1350 @@
+{
+  "schema_version": 1,
+  "exercise": "heartbeat-pause",
+  "test_revision": "e671127e14b40fd3f9f0eba15f44152f542af8a2",
+  "workflow_run_id": 46971937906,
+  "previous_worker_stop_run_id": 46956269313,
+  "environment": "Two disposable kind CPU clusters, one run per controller profile, deterministic inference fixture",
+  "profiles": {
+    "defaults": {
+      "job_id": 143788771663,
+      "artifact": {
+        "id": 15656180545,
+        "name": "worker-loss-evidence-defaults",
+        "archive_digest": "sha256:188aff632751b0e0cdd277e4e68022c7d5c765889265550b6d1740cb43428ee0"
+      },
+      "configuration": {
+        "profile": "defaults",
+        "controller_override_flags": [],
+        "controller_http2_environment": {},
+        "controller_image": "registry.k8s.io/kube-controller-manager:v1.37.0",
+        "gateway_base_digest": "python@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64"
+      },
+      "kubernetes_version": {
+        "major": "1",
+        "minor": "37",
+        "emulationMajor": "1",
+        "emulationMinor": "37",
+        "minCompatibilityMajor": "1",
+        "minCompatibilityMinor": "36",
+        "gitVersion": "v1.37.0",
+        "gitCommit": "f54c212e3a2f75d674b717a9b29052b20b60aefc",
+        "gitTreeState": "clean",
+        "buildDate": "2026-08-26T10:44:25Z",
+        "goVersion": "go1.26.6",
+        "compiler": "gc",
+        "platform": "linux/amd64"
+      },
+      "kind_version": "kind v0.33.0 go1.26.7 linux/amd64",
+      "summary": {
+        "paused_worker": "inference-cpu-workers-worker",
+        "kubelet_pause_seconds": 36,
+        "observed_lease_unchanged_while_paused": true,
+        "first_observed_unready_seconds": null,
+        "first_observed_endpoint_withdrawal_seconds": null,
+        "node_ready_around_direct_gate": [
+          "True",
+          "True"
+        ],
+        "victim_endpoint_ready_around_direct_gate": [
+          true,
+          true
+        ],
+        "direct_pod_gate_exact_matches": 24,
+        "post_resume_service_gate_exact_matches": 24,
+        "same_pod_endpoints_after_resume": true
+      },
+      "endpoints_before_pause": {
+        "inference-cpu-workers-worker": [
+          "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+        ],
+        "inference-cpu-workers-worker2": [
+          "95a55887-8b38-4050-831d-0c8cb90c06b4"
+        ]
+      },
+      "endpoints_after_resume": {
+        "inference-cpu-workers-worker": [
+          "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+        ],
+        "inference-cpu-workers-worker2": [
+          "95a55887-8b38-4050-831d-0c8cb90c06b4"
+        ]
+      },
+      "heartbeat_observations": [
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 0
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 1
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 2
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 3
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 4
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 5
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 6
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 7
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 8
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 9
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 10
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 11
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 12
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 13
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 14
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 15
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 16
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 17
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 18
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 19
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 20
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 21
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 22
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 22
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 23
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 24
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 25
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 26
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 27
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 28
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 29
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 30
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 31
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 32
+        },
+        {
+          "stage": "direct_gate_started",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 33
+        },
+        {
+          "stage": "direct_gate_passed",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 35
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 35
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "f6446661-63e2-42dc-bd86-b4e1edaaafb8"
+            ],
+            "inference-cpu-workers-worker2": [
+              "95a55887-8b38-4050-831d-0c8cb90c06b4"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:15.620676Z",
+          "elapsed_seconds": 35
+        }
+      ],
+      "gates": {
+        "stable": {
+          "stage": "stable",
+          "unauthenticated_http_status": 401,
+          "gate": {
+            "schema_version": 1,
+            "git_revision": "e671127e14b40fd3f9f0eba15f44152f542af8a2",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_environment": "protocol-fixture",
+            "max_output_tokens": 16,
+            "decision": "allow",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              }
+            }
+          }
+        },
+        "heartbeat-paused-pod": {
+          "stage": "heartbeat-paused-pod",
+          "unauthenticated_http_status": 401,
+          "gate": {
+            "schema_version": 1,
+            "git_revision": "e671127e14b40fd3f9f0eba15f44152f542af8a2",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_environment": "protocol-fixture",
+            "max_output_tokens": 16,
+            "decision": "allow",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              }
+            }
+          }
+        },
+        "heartbeat-restored-service": {
+          "stage": "heartbeat-restored-service",
+          "unauthenticated_http_status": 401,
+          "gate": {
+            "schema_version": 1,
+            "git_revision": "e671127e14b40fd3f9f0eba15f44152f542af8a2",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_environment": "protocol-fixture",
+            "max_output_tokens": 16,
+            "decision": "allow",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "faster": {
+      "job_id": 143788771076,
+      "artifact": {
+        "id": 15654993389,
+        "name": "worker-loss-evidence-faster",
+        "archive_digest": "sha256:05bddb2c0b8e84bdd47f80ef0115a672a4cf5b92da34feb5b50d6ea2386f41d8"
+      },
+      "configuration": {
+        "profile": "faster",
+        "controller_override_flags": [
+          "--node-monitor-grace-period=30s",
+          "--node-monitor-period=2s"
+        ],
+        "controller_http2_environment": {
+          "HTTP2_PING_TIMEOUT_SECONDS": "5",
+          "HTTP2_READ_IDLE_TIMEOUT_SECONDS": "15"
+        },
+        "controller_image": "registry.k8s.io/kube-controller-manager:v1.37.0",
+        "gateway_base_digest": "python@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64"
+      },
+      "kubernetes_version": {
+        "major": "1",
+        "minor": "37",
+        "emulationMajor": "1",
+        "emulationMinor": "37",
+        "minCompatibilityMajor": "1",
+        "minCompatibilityMinor": "36",
+        "gitVersion": "v1.37.0",
+        "gitCommit": "f54c212e3a2f75d674b717a9b29052b20b60aefc",
+        "gitTreeState": "clean",
+        "buildDate": "2026-08-26T10:44:25Z",
+        "goVersion": "go1.26.6",
+        "compiler": "gc",
+        "platform": "linux/amd64"
+      },
+      "kind_version": "kind v0.33.0 go1.26.7 linux/amd64",
+      "summary": {
+        "paused_worker": "inference-cpu-workers-worker",
+        "kubelet_pause_seconds": 36,
+        "observed_lease_unchanged_while_paused": true,
+        "first_observed_unready_seconds": 31,
+        "first_observed_endpoint_withdrawal_seconds": 31,
+        "node_ready_around_direct_gate": [
+          "Unknown",
+          "Unknown"
+        ],
+        "victim_endpoint_ready_around_direct_gate": [
+          false,
+          false
+        ],
+        "direct_pod_gate_exact_matches": 24,
+        "post_resume_service_gate_exact_matches": 24,
+        "same_pod_endpoints_after_resume": true
+      },
+      "endpoints_before_pause": {
+        "inference-cpu-workers-worker": [
+          "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+        ],
+        "inference-cpu-workers-worker2": [
+          "87f6666f-87f6-4962-b44f-934948aad158"
+        ]
+      },
+      "endpoints_after_resume": {
+        "inference-cpu-workers-worker": [
+          "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+        ],
+        "inference-cpu-workers-worker2": [
+          "87f6666f-87f6-4962-b44f-934948aad158"
+        ]
+      },
+      "heartbeat_observations": [
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 0
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 1
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 2
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 3
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 4
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 5
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 6
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 7
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 8
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 9
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 10
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 11
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 12
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 13
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 14
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 15
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 16
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 17
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 18
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 19
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 20
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 21
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 22
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 23
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 24
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 25
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 26
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 27
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 28
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 29
+        },
+        {
+          "stage": "pause",
+          "node_ready": "True",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker": [
+              "770b5d92-5184-4c19-bdf5-b0bd234fe2c5"
+            ],
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 30
+        },
+        {
+          "stage": "pause",
+          "node_ready": "Unknown",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 31
+        },
+        {
+          "stage": "pause",
+          "node_ready": "Unknown",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 32
+        },
+        {
+          "stage": "direct_gate_started",
+          "node_ready": "Unknown",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 33
+        },
+        {
+          "stage": "direct_gate_passed",
+          "node_ready": "Unknown",
+          "ready_endpoints": {
+            "inference-cpu-workers-worker2": [
+              "87f6666f-87f6-4962-b44f-934948aad158"
+            ]
+          },
+          "lease_renew_time": "2026-12-02T21:15:12.486912Z",
+          "elapsed_seconds": 36
+        }
+      ],
+      "gates": {
+        "stable": {
+          "stage": "stable",
+          "unauthenticated_http_status": 401,
+          "gate": {
+            "schema_version": 1,
+            "git_revision": "e671127e14b40fd3f9f0eba15f44152f542af8a2",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_environment": "protocol-fixture",
+            "max_output_tokens": 16,
+            "decision": "allow",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              }
+            }
+          }
+        },
+        "heartbeat-paused-pod": {
+          "stage": "heartbeat-paused-pod",
+          "unauthenticated_http_status": 401,
+          "gate": {
+            "schema_version": 1,
+            "git_revision": "e671127e14b40fd3f9f0eba15f44152f542af8a2",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_environment": "protocol-fixture",
+            "max_output_tokens": 16,
+            "decision": "allow",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              }
+            }
+          }
+        },
+        "heartbeat-restored-service": {
+          "stage": "heartbeat-restored-service",
+          "unauthenticated_http_status": 401,
+          "gate": {
+            "schema_version": 1,
+            "git_revision": "e671127e14b40fd3f9f0eba15f44152f542af8a2",
+            "dataset": "synthetic-procurement-bilingual-holdout-v1",
+            "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+            "declared_environment": "protocol-fixture",
+            "max_output_tokens": 16,
+            "decision": "allow",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
