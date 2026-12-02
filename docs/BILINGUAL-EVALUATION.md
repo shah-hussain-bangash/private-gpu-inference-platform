@@ -19,3 +19,14 @@ Scoring strips surrounding whitespace and otherwise requires the instructed exac
 ## Verified fixture evidence
 
 All 36 local tests passed. In a separate loopback HTTP test, the protocol fixture returned one deliberate Arabic citation error. All requests completed, English matched 9/9 and Arabic matched 8/9, and the 1.0 test threshold rejected the run. That exercise validates the evaluator's behavior. Real model results and an application-owner-approved threshold are pending.
+
+## Real-model CPU baseline
+
+A small Qwen2.5-0.5B-Instruct Q4_K_M model ran in llama.cpp on a GitHub-hosted CPU runner with two threads and a 2,048-token context. Requests passed through this project's gateway. The model file matched its published SHA-256 and the runner recorded the serving image digest. See the [hosted CPU run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46924206266) and [retained evaluation report](../evidence/cpu-model-evaluation-46924206266.json).
+
+| Language | Completed | Exact match |
+| --- | ---: | ---: |
+| English | 9/9 | 4/9 |
+| Arabic | 9/9 | 0/9 |
+
+Every HTTP request completed. This small model/configuration achieved **4/18 exact matches** on the frozen synthetic corpus. The run did not apply an approved quality threshold. It captures match outcomes and does not retain generated text, so the report cannot distinguish formatting from factual errors. Results apply to this model, settings and corpus. GPU inference and the planned 7B model remain untested.

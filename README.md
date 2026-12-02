@@ -2,7 +2,7 @@
 
 Architecture and production delivery plan for privately serving an open-weight language model. The first workload is bilingual Arabic–English document evaluation using synthetic data. The objective is to measure service quality, GPU capacity, cost and recovery, then make an evidence-backed hosting decision.
 
-**Status** · CPU fixture serving, container build, Kubernetes admission, live network enforcement and release rollback verified in [GitHub Actions](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46917399142). Real GPU validation and production acceptance are pending.
+**Status** · CPU fixture serving, container build, Kubernetes admission, live network enforcement and release rollback verified in [GitHub Actions](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46917399142). A separate [real-model CPU baseline](docs/BILINGUAL-EVALUATION.md#real-model-cpu-baseline) completed all 18 requests. Real GPU validation and production acceptance are pending.
 
 **Start here:** [Architecture case study and verified evidence](docs/CASE-STUDY.md).
 

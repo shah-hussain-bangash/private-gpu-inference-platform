@@ -35,6 +35,10 @@ The [hosted CI run](https://github.com/shah-hussain-bangash/private-gpu-inferenc
 
 The deliberately regressed candidate reached Kubernetes readiness. The separate application check caught the Arabic failure. Kubernetes then restored the prior release and the same caller verified both languages again. This demonstrates the quality check and rollback procedure in a CPU fixture environment.
 
+## Real-model CPU baseline
+
+A separate [CPU evaluation](BILINGUAL-EVALUATION.md#real-model-cpu-baseline) served a real 0.5B Qwen model through the gateway. All 18 requests completed, with exact matches of 4/9 in English and 0/9 in Arabic. This gives a baseline for the small model under test and shows why HTTP success and bilingual quality are recorded separately.
+
 ## Next boundary to verify
 
 For an approved GPU session, pin model, container and driver versions and follow the [hardware rehearsal](GPU-REHEARSAL.md). Record a successful real inference, assess the frozen bilingual dataset, measure throughput and tail latency under the same workload, capture GPU telemetry and run a timed restart. Record the actual attributable cost and use the [hosting decision review](HOSTING-COMPARISON.md) to compare with an approved managed endpoint. Production acceptance also requires an agreed availability objective, a named operator and an approved data boundary.
