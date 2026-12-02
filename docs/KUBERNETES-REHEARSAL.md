@@ -103,4 +103,15 @@ The [hosted concurrent run](https://github.com/shah-hussain-bangash/private-gpu-
 | Completed requests on original pod | 260 |
 | Completed requests on candidate pod | 146 |
 
-The per-pod completion counts summed to the caller count and confirmed both pods served requests. The longest observed interval between completed correct pairs was 214.8 ms, including sampling cadence and request time. The [verified trace](../evidence/kubernetes-concurrent-cutover-46934819093.json) preserves each request outcome and interval. These are short requests from one client pod in a single CPU fixture run. They do not measure backend execution overlap or the behavior of long-lived streams during a GPU release.
+The per-pod completion counts summed to the caller count and confirmed both pods served requests. The longest observed interval between completed correct pairs was 214.8 ms, including sampling cadence and request time. The [verified trace](../evidence/kubernetes-concurrent-cutover-46934819093.json) preserves each request outcome and interval. These are short requests from one client pod in a single CPU fixture run. The next rehearsal checks an already-open stream during both route changes.
+
+## In-flight streams during route changes
+
+The [hosted streaming rehearsal](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46935777711) started a synthetic server-sent event stream through the stable Service before each switch. The fixture emitted the serving pod's identity and kept the stream open. After Kubernetes selected the new pod and that pod passed the complete bilingual gate, the rehearsal released the older stream. It completed with the same pod identity and a terminal completion event.
+
+| Route change | Pod that finished the open stream | New route exact answers | First fragment to completion |
+| --- | --- | ---: | ---: |
+| Promotion | Original | 24/24 | 4.501 s |
+| Switchback | Candidate | 24/24 | 4.509 s |
+
+The gateway counters recorded one completion on the old pod and 24 on the new pod in each direction. The [verified evidence](../evidence/kubernetes-in-flight-streams-46935777711.json) preserves event order, route snapshots, and gate outcomes. Both pods stayed running for the exercise. These are two bounded CPU fixture streams. Behavior on pod termination, longer-running production streams, and GPU serving still needs measurement.
