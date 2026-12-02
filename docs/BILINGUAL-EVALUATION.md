@@ -79,3 +79,18 @@ The [held-out CPU run](https://github.com/shah-hussain-bangash/private-gpu-infer
 | Grammar constrained | 5/12 | 2/12 | 24/24 | 24/24 |
 
 The constraint recovered two English supplier-code answers and the Arabic inventory count `57`. The Arabic extraction and citation categories each scored 0/4 even with the grammar. For example, the model returned `1840` for a confirmed quantity of `184`. Both synthetic corpora showed higher format compliance and a small gain in exact answers. Seventeen held-out answers remained wrong with constrained decoding. This measurement supports keeping the format check separate from the bilingual release gate. Application-owner thresholds, real workflows, and GPU performance remain unverified.
+
+## Comparing 0.5B and 1.5B models on CPU
+
+The [1.5B hosted run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46929358288) tested the same 24 held-out cases as the [verified 0.5B baseline](../evidence/cpu-bilingual-holdout-46928478901.json). Both used official Qwen2.5-Instruct Q4_K_M GGUF weights, the same pinned llama.cpp image, two CPU threads, a 2,048-token context, the same 64-token response limit, and the same scoring. The grammar digest matched across both constrained runs. The [1.5B reports](../evidence/cpu-model-size-46929358288.json) retain all case outcomes and the verified archive checksum.
+
+| Model | Decoding | English exact match | Arabic exact match | Valid format |
+| --- | --- | ---: | ---: | ---: |
+| Qwen2.5 0.5B | Unconstrained | 3/12 | 1/12 | 7/24 |
+| Qwen2.5 0.5B | Grammar constrained | 5/12 | 2/12 | 24/24 |
+| Qwen2.5 1.5B | Unconstrained | 5/12 | 3/12 | 11/24 |
+| Qwen2.5 1.5B | Grammar constrained | 8/12 | 7/12 | 24/24 |
+
+All 24 requests completed per profile. With the grammar, the larger model improved Arabic extraction from 0/4 to 2/4 and citation from 0/4 to 3/4. It still returned the reserved quantity of `230` in both languages when the confirmed amount was `184`. Nine answers were incorrect even under the strongest configuration tested here.
+
+The evaluation used the retained 0.5B baseline from its earlier successful run. The repeated 0.5B job encountered a transient image registry error and its retry was queued when these results were recorded. The runs measure synthetic task accuracy. They do not establish statistically robust quality, production readiness, or GPU latency and capacity.
