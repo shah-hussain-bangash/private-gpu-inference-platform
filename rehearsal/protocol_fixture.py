@@ -2,6 +2,7 @@
 
 import json
 import os
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.responses import StreamingResponse
@@ -11,6 +12,12 @@ from platform_local.benchmark import FIXTURES
 
 app = FastAPI()
 ANSWERS = {prompt: expected for _, prompt, expected in FIXTURES}
+if dataset := os.environ.get("FIXTURE_DATASET"):
+    cases = json.loads(Path(dataset).read_text())["cases"]
+    ANSWERS.update({case["prompt"]: case["expected"] for case in cases})
+    if os.environ.get("FIXTURE_FAULT") == "arabic-citation":
+        case, = (case for case in cases if case["id"] == "holdout-source-01-ar")
+        ANSWERS[case["prompt"]] = "S14"
 
 
 @app.get("/health")
@@ -23,8 +30,6 @@ async def complete(request: Request):
     payload = await request.json()
     prompt = payload["messages"][0]["content"]
     answer = ANSWERS.get(prompt, "fixture")
-    if os.environ.get("FIXTURE_FAULT") == "arabic" and not prompt.isascii():
-        answer = "fixture regression"
 
     async def stream():
         for delta, reason in (({"content": answer}, None), ({}, "stop")):
