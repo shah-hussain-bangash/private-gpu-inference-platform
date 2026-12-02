@@ -1,0 +1,76 @@
+name: Worker-loss CPU rehearsal
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  worker-loss:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Install dependencies and run tests
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements.txt
+          python -m unittest discover -s tests -v
+      - name: Build the gateway fixture image
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=docker.io/library/python:3.12-slim-bookworm
+          docker pull "$tag"
+          digest="$(docker image inspect --format '{{index .RepoDigests 0}}' "$tag")"
+          [[ "$digest" =~ @sha256:[0-9a-f]{64}$ ]]
+          docker build --build-arg "PYTHON_BASE=$digest" -t "private-inference-gateway:$GITHUB_SHA" .
+      - name: Verify worker loss and recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          export KUBECONFIG="$RUNNER_TEMP/worker-loss.kubeconfig"
+          cluster=inference-cpu-workers
+          trap 'kind delete cluster --name "$cluster" || true' EXIT
+          cat > "$RUNNER_TEMP/kind-workers.yaml" <<'YAML'
+          kind: Cluster
+          apiVersion: kind.x-k8s.io/v1alpha4
+          nodes:
+            - role: control-plane
+              labels:
+                rehearsal-role: client
+            - role: worker
+              labels:
+                rehearsal-role: serving
+            - role: worker
+              labels:
+                rehearsal-role: serving
+          YAML
+          kind create cluster --name "$cluster" --config "$RUNNER_TEMP/kind-workers.yaml" --kubeconfig "$KUBECONFIG" --wait 120s
+          kubectl wait --for=condition=Ready node --all --timeout=45s
+          kubectl create namespace gpu-rehearsal
+          kubectl label namespace gpu-rehearsal pod-security.kubernetes.io/enforce=restricted
+          kubectl create namespace approved-client
+          evidence="$RUNNER_TEMP/worker-loss-evidence"
+          mkdir -p "$evidence"
+          kubectl version -o json > "$evidence/kubernetes-version.json"
+          manifest="$RUNNER_TEMP/worker-loss-rendered.json"
+          python -m deploy.render --namespace gpu-rehearsal --client-namespace approved-client \
+            --model-pvc worker-loss-fixture --secret admission-fixture-secret \
+            --gateway-image "example.invalid/gateway@sha256:$(printf '%064d' 1)" \
+            --vllm-image "example.invalid/vllm@sha256:$(printf '%064d' 2)" > "$manifest"
+          bash rehearsal/kind_network.sh "$manifest" "$evidence/network-checks.tsv" \
+            "private-inference-gateway:$GITHUB_SHA" worker-loss
+      - name: Retain worker loss evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: worker-loss-evidence
+          path: ${{ runner.temp }}/worker-loss-evidence/
+          if-no-files-found: warn
+          retention-days: 7
