@@ -20,7 +20,7 @@ PHASES = {
     "isolated": ("stable", "candidate_requested", "candidate_rejected", "finished"),
     "live_loss": ("stable", "loss_requested", "recovery_verified", "finished"),
     "worker_loss": ("stable", "loss_requested", "node_unready", "survivor_only",
-                    "restart_requested", "replicas_restored", "finished"),
+                    "restart_requested", "replicas_restored", "quality_verified", "finished"),
     "replicated_loss": ("stable", "loss_requested", "survivor_only", "replicas_restored",
                         "recovery_verified", "finished"),
     "promotion": ("stable", "promotion_requested", "promotion_converged",
