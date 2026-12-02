@@ -58,7 +58,9 @@ def summarize(phases, samples):
     }
 
 
-async def capture(client, *, phase_file, ready_file, scenario="replacement"):
+async def capture(client, *, phase_file, ready_file, scenario="replacement", workers=1):
+    if workers not in (1, 2) or (workers == 2 and scenario != "promotion"):
+        raise ValueError("The promotion probe supports one or two concurrent caller loops.")
     dataset, digest, cases = load_dataset(DATASETS["bilingual-holdout-v1"])
     ids = {"holdout-source-01-en", "holdout-source-01-ar"}
     probes = [(case["language"], case["prompt"], case["expected"]) for case in cases if case["id"] in ids]
@@ -66,33 +68,51 @@ async def capture(client, *, phase_file, ready_file, scenario="replacement"):
         raise ValueError("Require one English and one Arabic probe.")
     pause = 0.10 if scenario == "promotion" else POLL_INTERVAL
     samples = []
+    ready_workers = set()
+    origin = json.loads(phase_file.read_text())["stable"]
+
+    async def observe(worker):
+        while True:
+            phases = json.loads(phase_file.read_text())
+            started = time.monotonic()
+            requests = []
+            for probe in probes:
+                request_started = time.monotonic()
+                language, outcome, _, _, matched = await sample(client, probe)
+                requests.append({
+                    "language": language, "outcome": outcome, "exact_match": matched,
+                    "started_seconds": round(request_started - origin, 4),
+                    "completed_seconds": round(time.monotonic() - origin, 4),
+                })
+            samples.append({"worker": worker, "started": started, "completed": time.monotonic(),
+                            "requests": requests})
+            if all(request["exact_match"] for request in requests):
+                ready_workers.add(worker)
+                if len(ready_workers) == workers and not ready_file.exists():
+                    ready_file.touch()
+            if "finished" in phases:
+                return
+            await asyncio.sleep(pause)
+
     try:
         async with asyncio.timeout(OBSERVATION_TIMEOUT):
-            while True:
-                phases = json.loads(phase_file.read_text())
-                started = time.monotonic()
-                requests = []
-                for probe in probes:
-                    language, outcome, _, _, matched = await sample(client, probe)
-                    requests.append({"language": language, "outcome": outcome, "exact_match": matched})
-                samples.append({"started": started, "completed": time.monotonic(), "requests": requests})
-                if not ready_file.exists() and all(request["exact_match"] for request in requests):
-                    ready_file.touch()
-                if "finished" in phases:
-                    break
-                await asyncio.sleep(pause)
+            async with asyncio.TaskGroup() as group:
+                for worker in range(1, workers + 1):
+                    group.create_task(observe(worker))
     except TimeoutError as error:
         raise RuntimeError("The rehearsal did not finish before the probe deadline.") from error
 
+    phases = json.loads(phase_file.read_text())
+    samples.sort(key=lambda row: row["completed"])
     if tuple(phases) != PHASES[scenario] or list(phases.values()) != sorted(phases.values()):
         raise ValueError("The rehearsal did not record the expected phases in order.")
     summary = summarize(phases, samples)
     if scenario == "replacement" and summary["rollback_marker_to_correct_pair_seconds"] is None:
         raise ValueError("No correct bilingual sample followed the rollback marker.")
-    origin = phases["stable"]
     return {
         "schema_version": 1,
         "scenario": scenario,
+        "caller_loops": workers,
         "dataset": dataset,
         "dataset_sha256": digest,
         "probed_case_ids": sorted(ids),
@@ -101,20 +121,20 @@ async def capture(client, *, phase_file, ready_file, scenario="replacement"):
         "phase_elapsed_seconds": {name: round(value - origin, 4) for name, value in phases.items()},
         "summary": summary,
         "samples": [
-            {"started_seconds": round(row["started"] - origin, 4),
+            {"worker": row["worker"], "started_seconds": round(row["started"] - origin, 4),
              "completed_seconds": round(row["completed"] - origin, 4), "requests": row["requests"]}
             for row in samples
         ],
     }
 
 
-async def run(host, phase_file, ready_file, scenario):
+async def run(host, phase_file, ready_file, scenario, workers):
     token = os.environ["LOCAL_GATEWAY_TOKEN"]
     async with httpx.AsyncClient(
         base_url=f"http://{host}:8000", headers={"Authorization": f"Bearer {token}"},
         timeout=REQUEST_TIMEOUT, trust_env=False, follow_redirects=False,
     ) as client:
-        return await capture(client, phase_file=phase_file, ready_file=ready_file, scenario=scenario)
+        return await capture(client, phase_file=phase_file, ready_file=ready_file, scenario=scenario, workers=workers)
 
 
 def main():
@@ -123,8 +143,9 @@ def main():
     parser.add_argument("phase_file", type=Path)
     parser.add_argument("ready_file", type=Path)
     parser.add_argument("--scenario", choices=PHASES, default="replacement")
+    parser.add_argument("--workers", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
-    print(json.dumps(asyncio.run(run(args.host, args.phase_file, args.ready_file, args.scenario)), indent=2))
+    print(json.dumps(asyncio.run(run(args.host, args.phase_file, args.ready_file, args.scenario, args.workers)), indent=2))
 
 
 if __name__ == "__main__":
