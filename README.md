@@ -37,7 +37,7 @@ For cluster preparation, see [Kubernetes GPU rehearsal](docs/KUBERNETES-REHEARSA
 
 To reproduce the full GPU-free workflow from a checkout, see the [one-command loopback rehearsal](docs/LOOPBACK-REHEARSAL.md).
 
-For operating the rehearsal, see [health transition monitoring](docs/HEALTH-MONITORING.md).
+For operating the rehearsal, see [health transition monitoring and incident acknowledgement](docs/HEALTH-MONITORING.md).
 
 | Document | What it covers |
 | --- | --- |

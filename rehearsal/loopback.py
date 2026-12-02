@@ -8,11 +8,14 @@ import secrets
 import socket
 import subprocess
 import sys
+import tempfile
 from contextlib import AsyncExitStack
+from pathlib import Path
 
 import httpx
 
 from platform_local.health_watch import watch
+from platform_local.incident_journal import IncidentJournal
 from platform_local.recovery import observe_recovery, status_code
 from platform_local.session import capture
 
@@ -52,6 +55,9 @@ async def rehearse(revision, revision_source):
     token = secrets.token_urlsafe(24)
     fixture_app = "rehearsal.protocol_fixture:app"
     async with AsyncExitStack() as stack:
+        journal_dir = stack.enter_context(tempfile.TemporaryDirectory(prefix="inference-rehearsal-"))
+        journal_path = Path(journal_dir) / "incidents.sqlite3"
+        journal = IncidentJournal(journal_path)
         upstream, upstream_address = await start_server(
             stack, fixture_app, socket.create_server(("127.0.0.1", 0)),
         )
@@ -94,6 +100,7 @@ async def rehearse(revision, revision_source):
                 signals[name].set()
 
         def record(event):
+            journal.record(event)
             health_events.append(event)
             if event["state"] == "upstream_unready":
                 alert.set()
@@ -112,11 +119,15 @@ async def rehearse(revision, revision_source):
                     await stop_process(upstream)
                     await unready.wait()
                     await alert.wait()
+                    IncidentJournal(journal_path, create=False).acknowledge(
+                        health_events[-1]["event_id"], "fixture-operator",
+                    )
                     await start_server(stack, fixture_app, socket.create_server(upstream_address))
                     await restored.wait()
             finally:
                 monitor_stop.set()
         recovery = observer.result()
+        incident_journal = IncidentJournal(journal_path, create=False).entries()
         return {
             "schema_version": 1,
             "provenance": "protocol-fixture-no-gpu",
@@ -124,6 +135,7 @@ async def rehearse(revision, revision_source):
             "session": session,
             "recovery": recovery,
             "health_events": health_events,
+            "incident_journal": incident_journal,
         }
 
 
@@ -139,6 +151,8 @@ def verified(report):
         and report["recovery"]["gateway_unavailable_polls"] == 0
         and [(event["event"], event["state"]) for event in report["health_events"]]
         == [("unhealthy", "upstream_unready"), ("recovered", "healthy")]
+        and [(event["event"], event["acknowledged_by"]) for event in report["incident_journal"]]
+        == [("recovered", None), ("unhealthy", "fixture-operator")]
     )
 
 

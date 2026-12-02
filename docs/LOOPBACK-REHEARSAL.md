@@ -19,10 +19,11 @@ The command records the checkout commit and whether there were local changes. Ou
 | `session` | Eight measured requests per profile, with concurrency 1 and 2. Reports warm-up outcomes, request outcomes, latency, throughput and exact matches to the fixture responses. |
 | `recovery` | Baseline, observed upstream unavailability, restored readiness and the first completed post-restart inference. |
 | `health_events` | Confirmed outage and recovery events from [health polling](HEALTH-MONITORING.md). |
+| `incident_journal` | Reopened SQLite journal containing the outage, fixture operator acknowledgement and recovery. |
 | `provenance` | Always `protocol-fixture-no-gpu`. GPU telemetry and declared session cost remain empty. |
 
-A zero exit status requires every measured inference to complete and match its fixture response, recovery to complete with no gateway-unavailable polls, and exactly one upstream-unready event followed by one healthy recovery event. Fixture timing characterizes this loopback process restart. GPU model load, production availability and cost require the [hardware rehearsal](GPU-REHEARSAL.md).
+A zero exit status requires every measured inference to complete and match its fixture response, recovery to complete with no gateway-unavailable polls, and exactly one upstream-unready event followed by one healthy recovery event, plus a durable fixture acknowledgement in the reopened journal. Fixture timing characterizes this loopback process restart. GPU model load, production availability and cost require the [hardware rehearsal](GPU-REHEARSAL.md).
 
 ## Verified run
 
-The automated suite passed 28 tests. A separate end-to-end run completed 16 of 16 measured requests, split evenly between Arabic and English. The gateway remained live while the fixture was restarted and returned a matching post-restart response. The report contained no GPU utilization or cost values.
+The automated suite passed 32 tests. A separate end-to-end run completed 16 of 16 measured requests, split evenly between Arabic and English. The gateway remained live while the fixture was restarted and returned a matching post-restart response. The report contained no GPU utilization or cost values.

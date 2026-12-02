@@ -21,6 +21,18 @@ python3 -m platform_local.health_watch --interval 2 --failures 2 --recoveries 2 
 
 Use an approved HTTPS origin when observing a remote gateway. Evaluate network routing and service endpoint behavior before attributing failures. A Kubernetes Service can remove an unready endpoint, so a monitor configured against that Service can observe gateway unavailability during a pod-level serving failure.
 
+## Persist and acknowledge incidents
+
+Use a restricted local directory. The journal is created with owner-only permissions on platforms that honor POSIX file modes. Access to the existing file and parent directory is managed by the local operating system. Use one journal per observed gateway.
+
+```bash
+python3 -m platform_local.health_watch --journal "$JOURNAL_PATH" --duration 60
+python3 -m platform_local.incident_journal --journal "$JOURNAL_PATH" list
+python3 -m platform_local.incident_journal --journal "$JOURNAL_PATH" ack "$EVENT_ID" --operator rehearsal-operator
+```
+
+The acknowledgement records the first operator label and timestamp. Repeating the same acknowledgement returns the existing receipt. A different label cannot overwrite it. Replaying the same event ID with identical content keeps one row, while conflicting content is rejected. Recovery records are listed independently. The operator label is locally supplied and has no organization identity enforcement.
+
 ## Evidence and remaining work
 
-Twenty-eight tests passed. In a local HTTP rehearsal with separate processes, the watcher emitted one upstream-unready event and one recovery event, each after two consecutive polls. The separate recovery observer verified successful inference after restart. Production alert delivery, durable event retention, escalation, and acknowledgement by a named operator still require integration and validation.
+Thirty-two tests passed. In a local HTTP rehearsal with separate processes, the watcher emitted one upstream-unready event and one recovery event, each after two consecutive polls. The separate recovery observer verified successful inference after restart. The loopback report verified persisted outage and recovery events and a fixture operator acknowledgement after reopening the SQLite file. A separate command-line smoke test verified acknowledgement and readback from different processes. Restarting a watcher resets health transition detection. Production alert delivery, retention policy, escalation, and named operator identity still require integration and validation.
