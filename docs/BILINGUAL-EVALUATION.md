@@ -53,3 +53,16 @@ The [paired CPU workflow](https://github.com/shah-hussain-bangash/private-gpu-in
 | 64 | 4/9 | 0/9 | 18/18 |
 
 Twelve outputs changed. Zero cases changed exact-match outcome. For example, the higher limit let the model complete supplier code `P-13` within an Arabic sentence. The task required the code alone. Another answer continued to use an unsupported currency after extending its explanation. The higher budget gave some answers more room to complete their text and made no improvement in strict accuracy on this corpus. Both runs were measurement only. GPU serving and the planned 7B model remain untested.
+
+## Constrained decoding at 64 output tokens
+
+The [paired CPU workflow](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46927730026) sent the same 18 prompts through the gateway to one pinned llama.cpp server. The second pass added a fixed [answer grammar](../rehearsal/cpu_gateway.py) for all cases. The grammar permits an ASCII integer, a supplier code, a source ID, or `UNKNOWN`. It does not receive case IDs, category labels, or expected answers. Prompts, token budget, model, and strict scoring stayed fixed. The [paired reports](../evidence/cpu-constrained-output-46927730026.json) preserve the synthetic outputs, grammar checksum and verified artifact checksum.
+
+| Decoding | English exact match | Arabic exact match | Format valid | Completed |
+| --- | ---: | ---: | ---: | ---: |
+| Unconstrained | 4/9 | 0/9 | 5/18 | 18/18 |
+| Grammar constrained | 5/9 | 1/9 | 18/18 | 18/18 |
+
+The grammar recovered the English supplier-code case and one Arabic abstention case. It still produced wrong answers in 12 cases. The Arabic subtotal, for example, came back as `185000` when the supported value was `850`. The format validator checked the shape of the trimmed response separately from exact-match scoring.
+
+This was one paired run on a small synthetic corpus. The unconstrained pass reproduced the exact-match outcomes of the earlier 64-token run, with different response text in 10 cases. The observed gain needs replication on a held-out set before it informs a release decision. GPU serving, real procurement inputs, and an application-owner-approved threshold remain pending.
