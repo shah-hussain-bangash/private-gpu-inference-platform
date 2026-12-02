@@ -199,9 +199,10 @@ jobs:
           bash rehearsal/kind_network.sh "$manifest" "$evidence/network-policy-checks.tsv" "private-inference-gateway:$GITHUB_SHA"
 
       - name: Retain Kubernetes rehearsal evidence
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: kubernetes-admission-evidence
           path: ${{ runner.temp }}/kubernetes-admission/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
