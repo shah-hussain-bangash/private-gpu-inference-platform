@@ -26,7 +26,16 @@ permissions:
 jobs:
   evaluate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    name: Evaluate Qwen ${{ matrix.model.size }}B
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        model:
+          - size: '0.5'
+            sha256: 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
+          - size: '1.5'
+            sha256: 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e
     steps:
       - name: Check out code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -41,15 +50,18 @@ jobs:
       - name: Install dependencies
         run: python -m pip install --disable-pip-version-check -r requirements.txt
 
-      - name: Score a real quantized model on CPU
+      - name: Score the pinned quantized model on CPU
         shell: bash
         env:
+          MODEL_SIZE: ${{ matrix.model.size }}
+          MODEL_SHA256: ${{ matrix.model.sha256 }}
           EVALUATION_CORPUS: ${{ inputs.corpus || 'bilingual-holdout-v1' }}
         run: |
           set -euo pipefail
           model_dir="$(mktemp -d)"
-          model_file=qwen2.5-0.5b-instruct-q4_k_m.gguf
-          model_sha=74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
+          model_repository="Qwen/Qwen2.5-${MODEL_SIZE}B-Instruct-GGUF"
+          model_file="qwen2.5-${MODEL_SIZE}b-instruct-q4_k_m.gguf"
+          model_sha="$MODEL_SHA256"
           image=ghcr.io/ggml-org/llama.cpp@sha256:7749304db2a3d77d469eaebd7c7d094a54e132ad3e060955531bca4cdcba0373
           serving=
           gateway_pid=
@@ -60,7 +72,7 @@ jobs:
           trap cleanup EXIT
           curl --fail --location --silent --show-error --retry 2 --max-time 300 \
             --output "$model_dir/$model_file" \
-            "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/$model_file"
+            "https://huggingface.co/$model_repository/resolve/main/$model_file"
           printf '%s  %s\n' "$model_sha" "$model_dir/$model_file" | sha256sum --check --status
           docker pull "$image"
           image_digest="$(docker image inspect --format '{{index .RepoDigests 0}}' "$image")"
@@ -87,14 +99,14 @@ jobs:
             done
             curl --noproxy '*' --max-time 2 --fail --silent http://127.0.0.1:8090/readyz
             report="$RUNNER_TEMP/cpu-model-evaluation-$mode.json"
-            python -m rehearsal.evaluate --origin http://127.0.0.1:8090 --label "real-model-cpu-$mode" \
+            python -m rehearsal.evaluate --origin http://127.0.0.1:8090 --label "real-model-cpu-${MODEL_SIZE}b-$mode" \
               --revision "$GITHUB_SHA" --environment cpu-model --trace-synthetic-output \
               --max-output-tokens "$budget" --dataset "$EVALUATION_CORPUS" > "$report" || outcome=$?
             kill "$gateway_pid"
             wait "$gateway_pid" || true
             gateway_pid=
             test -s "$report"
-            python - "$report" "$image_digest" "$model_sha" "$budget" "$mode" "$EVALUATION_CORPUS" <<'PY'
+            python - "$report" "$image_digest" "$model_sha" "$budget" "$mode" "$EVALUATION_CORPUS" "$model_repository" <<'PY'
           import hashlib
           import json
           import sys
@@ -111,7 +123,7 @@ jobs:
           assert set(report["by_language"]) == {"en", "ar"}
           assert all(row["attempted"] == expected_per_language for row in report["by_language"].values())
           report["runtime"] = {"device": "CPU", "llama_cpp_image": sys.argv[2],
-                               "model": "Qwen2.5-0.5B-Instruct-GGUF Q4_K_M", "model_sha256": sys.argv[3],
+                               "model": f"{sys.argv[7].split('/', 1)[1]} Q4_K_M", "model_sha256": sys.argv[3],
                                "threads": 2, "context_tokens": 2048}
           valid = {"en": 0, "ar": 0}
           for row in report["cases"]:
@@ -124,7 +136,8 @@ jobs:
               "format_valid_by_language": valid,
           }
           path.write_text(json.dumps(report, indent=2) + "\n")
-          print(json.dumps({"mode": mode, "by_language": report["by_language"], "format_valid": valid}))
+          print(json.dumps({"model": report["runtime"]["model"], "mode": mode,
+                            "by_language": report["by_language"], "format_valid": valid}))
           if mode == "grammar" and any(valid[lang] != row["completed"] for lang, row in report["by_language"].items()):
               sys.exit("The constrained server returned output outside the declared grammar.")
           PY
@@ -135,7 +148,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: cpu-model-evaluation
+          name: cpu-model-evaluation-${{ matrix.model.size }}b
           path: ${{ runner.temp }}/cpu-model-evaluation-*.json
           if-no-files-found: warn
           retention-days: 7
