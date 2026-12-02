@@ -33,6 +33,8 @@ Run checks with `python3 -m unittest discover -s tests -v`. See [local verificat
 
 To rehearse a model release, follow [local validation, promotion and rollback](docs/LOCAL-RELEASE.md).
 
+For model response quality, see the [frozen bilingual evaluation](docs/BILINGUAL-EVALUATION.md).
+
 For the next hardware session, see [vLLM serving and benchmark rehearsal](docs/GPU-REHEARSAL.md), [serving recovery drill](docs/RECOVERY-DRILL.md) and [session evidence capture](docs/SESSION-EVIDENCE.md).
 
 For cluster preparation, see [Kubernetes GPU rehearsal](docs/KUBERNETES-REHEARSAL.md).

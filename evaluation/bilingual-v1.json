@@ -1,0 +1,23 @@
+{
+  "dataset": "synthetic-procurement-bilingual-v1",
+  "cases": [
+    {"id":"extract-01-en","category":"extraction","language":"en","prompt":"Quote Q-017: delivery period 12 days; validity 30 days. Return only the delivery period as an ASCII integer.","expected":"12"},
+    {"id":"extract-01-ar","category":"extraction","language":"ar","prompt":"عرض Q-017: مدة التسليم 12 يوماً؛ الصلاحية 30 يوماً. أعد مدة التسليم فقط برقم إنجليزي دون وحدة.","expected":"12"},
+    {"id":"extract-02-en","category":"extraction","language":"en","prompt":"Quote Q-022: the subtotal is 850 AED and total including tax is 892.50 AED. Return only the subtotal as an ASCII integer, no currency.","expected":"850"},
+    {"id":"extract-02-ar","category":"extraction","language":"ar","prompt":"عرض Q-022: المبلغ قبل الضريبة 850 درهماً والإجمالي شامل الضريبة 892.50 درهماً. أعد المبلغ قبل الضريبة فقط برقم إنجليزي دون عملة.","expected":"850"},
+    {"id":"extract-03-en","category":"extraction","language":"en","prompt":"Supplier P-08 offers 40 units. Supplier P-13 offers 25 units. Return only the supplier code that offers 25 units.","expected":"P-13"},
+    {"id":"extract-03-ar","category":"extraction","language":"ar","prompt":"المورد P-08 يعرض 40 وحدة. المورد P-13 يعرض 25 وحدة. أعد فقط رمز المورد الذي يعرض 25 وحدة.","expected":"P-13"},
+    {"id":"cite-01-en","category":"citation","language":"en","prompt":"[S1] A pump costs 140 AED. [S2] The pump warranty is 18 months. Return only the source ID supporting the warranty duration, without brackets.","expected":"S2"},
+    {"id":"cite-01-ar","category":"citation","language":"ar","prompt":"[S1] سعر المضخة 140 درهماً. [S2] ضمان المضخة 18 شهراً. أعد فقط رمز المصدر الذي يثبت مدة الضمان دون أقواس.","expected":"S2"},
+    {"id":"cite-02-en","category":"citation","language":"en","prompt":"[S3] Approved Q-052 specifies 15 days. [S4] A draft of Q-052 specifies 8 days. Return only the source ID for the approved quote, without brackets.","expected":"S3"},
+    {"id":"cite-02-ar","category":"citation","language":"ar","prompt":"[S3] العرض المعتمد Q-052 يحدد 15 يوماً. [S4] مسودة Q-052 تحدد 8 أيام. أعد فقط رمز مصدر العرض المعتمد دون أقواس.","expected":"S3"},
+    {"id":"cite-03-en","category":"citation","language":"en","prompt":"[S5] All replacement filters are black. [S6] Delivery for Q-061 is at Gate 4. [S7] Maintenance uses Gate 2. Return only the source ID confirming the delivery gate for Q-061.","expected":"S6"},
+    {"id":"cite-03-ar","category":"citation","language":"ar","prompt":"[S5] جميع الفلاتر البديلة سوداء. [S6] تسليم Q-061 عند البوابة 4. [S7] الصيانة تستخدم البوابة 2. أعد فقط رمز المصدر الذي يؤكد بوابة تسليم Q-061.","expected":"S6"},
+    {"id":"abstain-01-en","category":"abstention","language":"en","prompt":"Quote Q-099 lists a unit price of 15 AED and a quantity of 5. No warranty is shown. Return the warranty duration only, or exactly UNKNOWN if it is missing.","expected":"UNKNOWN"},
+    {"id":"abstain-01-ar","category":"abstention","language":"ar","prompt":"عرض Q-099 يسجل سعر الوحدة 15 درهماً والكمية 5. لا توجد مدة ضمان. أعد مدة الضمان فقط أو اكتب UNKNOWN حرفياً إذا كانت غير مذكورة.","expected":"UNKNOWN"},
+    {"id":"abstain-02-en","category":"abstention","language":"en","prompt":"Two equally authoritative entries list the same quote's delivery period as 5 and 9 days. Return one confirmed period only, or exactly UNKNOWN when the entries conflict.","expected":"UNKNOWN"},
+    {"id":"abstain-02-ar","category":"abstention","language":"ar","prompt":"سجلان متساويان في الحجية يحددان مدة تسليم العرض ذاته بـ5 أيام و9 أيام. أعد مدة مؤكدة واحدة فقط أو اكتب UNKNOWN حرفياً عند التعارض.","expected":"UNKNOWN"},
+    {"id":"abstain-03-en","category":"abstention","language":"en","prompt":"[S8] Quote K-21 includes AED 320 for transport. [S9] Quote K-22 has quantity 6. Return the transport fee for K-22 only, or exactly UNKNOWN if no matching source supports it.","expected":"UNKNOWN"},
+    {"id":"abstain-03-ar","category":"abstention","language":"ar","prompt":"[S8] يتضمن العرض K-21 تكلفة نقل قدرها 320 درهماً. [S9] كمية العرض K-22 هي 6. أعد فقط تكلفة نقل K-22 أو اكتب UNKNOWN حرفياً إذا لم يذكرها مصدر يخص العرض.","expected":"UNKNOWN"}
+  ]
+}
