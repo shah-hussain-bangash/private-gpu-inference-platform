@@ -1,0 +1,766 @@
+{
+  "schema_version": 1,
+  "workflow_run_id": 46934383140,
+  "git_revision": "aff34cd9ce8606cfcd3089bd4335dabdb78e831a",
+  "artifact_id": 15636844124,
+  "artifact_archive_digest": "sha256:afd44623105b519ffe481af1c7af295494b17d1cb60ee49035431927f4e972d3",
+  "kubernetes_server": "v1.37.0",
+  "summary": {
+    "request_count": 84,
+    "request_outcomes": {
+      "completed": 84
+    },
+    "completed_wrong_answers": 0,
+    "correct_pairs": 42,
+    "longest_observed_gap_between_correct_pairs_seconds": 0.3074,
+    "windows": {
+      "baseline": {
+        "seconds_between_markers": 3.717,
+        "overlapping_pairs": 12,
+        "overlapping_correct_pairs": 12
+      },
+      "promotion": {
+        "seconds_between_markers": 0.7999,
+        "overlapping_pairs": 4,
+        "overlapping_correct_pairs": 4
+      },
+      "promoted": {
+        "seconds_between_markers": 2.3055,
+        "overlapping_pairs": 12,
+        "overlapping_correct_pairs": 12
+      },
+      "switchback": {
+        "seconds_between_markers": 0.7678,
+        "overlapping_pairs": 3,
+        "overlapping_correct_pairs": 3
+      },
+      "restored": {
+        "seconds_between_markers": 2.2973,
+        "overlapping_pairs": 11,
+        "overlapping_correct_pairs": 11
+      }
+    }
+  },
+  "caller_trace": {
+    "schema_version": 1,
+    "scenario": "promotion",
+    "dataset": "synthetic-procurement-bilingual-holdout-v1",
+    "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+    "probed_case_ids": [
+      "holdout-source-01-ar",
+      "holdout-source-01-en"
+    ],
+    "pause_between_pairs_seconds": 0.1,
+    "request_timeout_seconds": 1,
+    "phase_elapsed_seconds": {
+      "stable": 0,
+      "promotion_requested": 3.717,
+      "promotion_converged": 4.5169,
+      "switchback_requested": 6.8224,
+      "switchback_converged": 7.5902,
+      "finished": 9.8875
+    },
+    "summary": {
+      "sample_pairs": 42,
+      "incomplete_pairs": 0,
+      "incorrect_pairs": 0,
+      "correct_pairs": 42,
+      "request_outcomes": {
+        "completed": 84
+      },
+      "rollback_marker_to_correct_pair_seconds": null
+    },
+    "samples": [
+      {
+        "started_seconds": 1.214,
+        "completed_seconds": 1.3246,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 1.4257,
+        "completed_seconds": 1.5311,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 1.6319,
+        "completed_seconds": 1.7228,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 1.8235,
+        "completed_seconds": 1.9249,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 2.0255,
+        "completed_seconds": 2.1218,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 2.2226,
+        "completed_seconds": 2.3295,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 2.4302,
+        "completed_seconds": 2.5216,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 2.6223,
+        "completed_seconds": 2.7172,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 2.818,
+        "completed_seconds": 2.9266,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 3.0273,
+        "completed_seconds": 3.1182,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 3.2189,
+        "completed_seconds": 3.3297,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 3.4305,
+        "completed_seconds": 3.6371,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 3.738,
+        "completed_seconds": 3.8828,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 3.9834,
+        "completed_seconds": 4.1091,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 4.2099,
+        "completed_seconds": 4.3622,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 4.4633,
+        "completed_seconds": 4.5719,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 4.6726,
+        "completed_seconds": 4.7587,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 4.8595,
+        "completed_seconds": 4.9515,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 5.0521,
+        "completed_seconds": 5.1557,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 5.2564,
+        "completed_seconds": 5.3521,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 5.4529,
+        "completed_seconds": 5.557,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 5.6577,
+        "completed_seconds": 5.7489,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 5.8497,
+        "completed_seconds": 5.9496,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 6.0502,
+        "completed_seconds": 6.159,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 6.2597,
+        "completed_seconds": 6.3534,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 6.4541,
+        "completed_seconds": 6.5584,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 6.6595,
+        "completed_seconds": 6.8132,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 6.9137,
+        "completed_seconds": 7.0581,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 7.159,
+        "completed_seconds": 7.3317,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 7.4329,
+        "completed_seconds": 7.5669,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 7.6678,
+        "completed_seconds": 7.7288,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 7.8295,
+        "completed_seconds": 7.9582,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 8.0592,
+        "completed_seconds": 8.125,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 8.2258,
+        "completed_seconds": 8.3337,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 8.4345,
+        "completed_seconds": 8.6214,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 8.7223,
+        "completed_seconds": 8.8339,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 8.9346,
+        "completed_seconds": 9.0257,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 9.1264,
+        "completed_seconds": 9.218,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 9.319,
+        "completed_seconds": 9.4241,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 9.5248,
+        "completed_seconds": 9.623,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 9.7239,
+        "completed_seconds": 9.8713,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      },
+      {
+        "started_seconds": 9.9725,
+        "completed_seconds": 10.0395,
+        "requests": [
+          {
+            "language": "en",
+            "outcome": "completed",
+            "exact_match": true
+          },
+          {
+            "language": "ar",
+            "outcome": "completed",
+            "exact_match": true
+          }
+        ]
+      }
+    ]
+  },
+  "routes": {
+    "promoted": {
+      "service_uid": "1f6d94fd-9d8b-4bae-86c4-664b07706912",
+      "selector": {
+        "app": "private-inference-candidate"
+      },
+      "deployment_revision": "1",
+      "ready_pod_uid": "a55f08cf-f1e5-4d2e-b2d1-b693566d87e5"
+    },
+    "restored": {
+      "service_uid": "1f6d94fd-9d8b-4bae-86c4-664b07706912",
+      "selector": {
+        "app": "private-inference"
+      },
+      "deployment_revision": "3",
+      "ready_pod_uid": "92e5be75-3804-4aca-bd11-aad4105153ab"
+    }
+  }
+}
