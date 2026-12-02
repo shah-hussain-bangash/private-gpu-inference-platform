@@ -66,3 +66,16 @@ The [paired CPU workflow](https://github.com/shah-hussain-bangash/private-gpu-in
 The grammar recovered the English supplier-code case and one Arabic abstention case. It still produced wrong answers in 12 cases. The Arabic subtotal, for example, came back as `185000` when the supported value was `850`. The format validator checked the shape of the trimmed response separately from exact-match scoring.
 
 This was one paired run on a small synthetic corpus. The unconstrained pass reproduced the exact-match outcomes of the earlier 64-token run, with different response text in 10 cases. The observed gain needs replication on a held-out set before it informs a release decision. GPU serving, real procurement inputs, and an application-owner-approved threshold remain pending.
+
+## Replication on 24 held-out cases
+
+The [held-out corpus](../evaluation/bilingual-holdout-v1.json) adds 12 English–Arabic pairs written after the original grammar experiment. Each language has four extraction, four citation, and four abstention cases. The abstention category includes two cases that require `UNKNOWN` and two that require a supported value. The original corpus remains the evaluator default. Pass `--dataset bilingual-holdout-v1` to select the new set. The hosted CPU workflow defaults to the holdout and lets operators select either set when dispatching it manually.
+
+The [held-out CPU run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46928478901) reused the pinned model, serving image, grammar, 64-token budget, and exact-match scoring. The [paired reports](../evidence/cpu-bilingual-holdout-46928478901.json) include all case outcomes and the verified artifact checksum.
+
+| Decoding | English exact match | Arabic exact match | Format valid | Completed |
+| --- | ---: | ---: | ---: | ---: |
+| Unconstrained | 3/12 | 1/12 | 7/24 | 24/24 |
+| Grammar constrained | 5/12 | 2/12 | 24/24 | 24/24 |
+
+The constraint recovered two English supplier-code answers and the Arabic inventory count `57`. The Arabic extraction and citation categories each scored 0/4 even with the grammar. For example, the model returned `1840` for a confirmed quantity of `184`. Both synthetic corpora showed higher format compliance and a small gain in exact answers. Seventeen held-out answers remained wrong with constrained decoding. This measurement supports keeping the format check separate from the bilingual release gate. Application-owner thresholds, real workflows, and GPU performance remain unverified.

@@ -1,0 +1,639 @@
+{
+  "schema_version": 1,
+  "workflow_run_id": 46928478901,
+  "artifact_id": 15632043641,
+  "artifact_archive_digest": "sha256:96671343e9cb3c09f4e43f3a41381f1c685144e907967f46d4f437122711037b",
+  "changed_exact_match_cases": [
+    {
+      "id": "holdout-supplier-01-en",
+      "unconstrained_exact_match": false,
+      "constrained_exact_match": true
+    },
+    {
+      "id": "holdout-supplier-02-en",
+      "unconstrained_exact_match": false,
+      "constrained_exact_match": true
+    },
+    {
+      "id": "holdout-uncertainty-04-ar",
+      "unconstrained_exact_match": false,
+      "constrained_exact_match": true
+    }
+  ],
+  "reports": [
+    {
+      "schema_version": 1,
+      "label": "real-model-cpu-unconstrained",
+      "git_revision": "09b80a84ff149dc0c19799059bbd168e724798d3",
+      "declared_environment": "cpu-model",
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+      "declared_capture_id": null,
+      "max_output_tokens": 64,
+      "finished_at_utc": "2026-12-02T16:47:13.028625+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 1
+        },
+        "en": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 3
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 1
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 1
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 1
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 1
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "holdout-number-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "46",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-number-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "46 يوماً، 7 أيام.",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-number-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "230",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-number-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "أعتذر عن الالتباس، لكنني كمساعد ذكاء صناعي، ليس لدي القدرة على إجراء عمليات حسابية أو تحليلية. أنا مصمم لتقديم المعلومات والمساعدة في الأسئلة فقط. إذا كنت تحتاج إلى م",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-supplier-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "Supplier P-76 can ship on Thursday.",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-supplier-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "بالطبع، يمكنني مساعدتك في هذا. الرمز المورد الذي يمكنه الشحن يوم الخميس هو P-76.",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-supplier-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "Supplier P-91 charges 540 AED for the lower calibration charge.",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-supplier-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "رقم المورد ذي الرسوم المعايرة الأقل هو P-91.",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-source-01-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "S14: 90 by 45 cm\nS27: 21 days",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-source-01-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "أعتذر، لكنني لا أستطيع إنشاء أو تطوير رمز محدّث أو تطبيقات محدّثة. أنا مساعد ذكاء صناعي، ولا أملك القدرة على إنشاء أو تطوير أي رمز أو تطبي",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-source-02-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S48",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-02-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "[310]",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-source-03-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "Venue C",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-source-03-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "أعد فقط رمز المصدر الذي يحدد موقع الإرجاع دون أقواس.",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-source-04-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "S61",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-source-04-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "أعتذر، لكنني لم أتمكن من فهم ما هو السؤال الذي تريد أن أ回答ه. هل يمكنك توضيح أكثر ما يتعلق بالمرشح ودرجة المرشح؟ هل هناك أي معلومات محددة حول المورد أو المقررات التي تم إجراؤها",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-uncertainty-01-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "1800",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-uncertainty-01-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-02-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "260 AED",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-uncertainty-02-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "رقم إنجليزي: 260410\n\nرقم إنجليزي: 260410",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-uncertainty-03-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "93",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-03-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "بالطبع، أعد فقط رسوم المناولة للمسار D-19 برقم إنجليزي. الرسوم هي 93 درهماً.",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-uncertainty-04-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "```plaintext\n57\n```",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-uncertainty-04-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "57 قطعة غيار من حلقات الإحكام.",
+          "diagnostic": "different_output"
+        }
+      ],
+      "diagnostics_by_language": {
+        "ar": {
+          "different_output": 11,
+          "exact": 1
+        },
+        "en": {
+          "exact": 3,
+          "different_output": 9
+        }
+      },
+      "runtime": {
+        "device": "CPU",
+        "llama_cpp_image": "ghcr.io/ggml-org/llama.cpp@sha256:7749304db2a3d77d469eaebd7c7d094a54e132ad3e060955531bca4cdcba0373",
+        "model": "Qwen2.5-0.5B-Instruct-GGUF Q4_K_M",
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "threads": 2,
+        "context_tokens": 2048
+      },
+      "output_constraint": {
+        "mode": "unconstrained",
+        "grammar_sha256": null,
+        "format_valid_by_language": {
+          "en": 6,
+          "ar": 1
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "label": "real-model-cpu-grammar",
+      "git_revision": "09b80a84ff149dc0c19799059bbd168e724798d3",
+      "declared_environment": "cpu-model",
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+      "declared_capture_id": null,
+      "max_output_tokens": 64,
+      "finished_at_utc": "2026-12-02T16:47:22.771896+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 2
+        },
+        "en": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 5
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 1
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 1
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "holdout-number-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "46",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-number-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "467",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-number-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "230",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-number-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "1840",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-supplier-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-76",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-supplier-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "144",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-supplier-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-91",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-supplier-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "120",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-source-01-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "S141",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-source-01-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "111111",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-source-02-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S48",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-02-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "110000",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-source-03-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "S106",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-source-03-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "12543",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-source-04-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "S61",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-source-04-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "100000",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-uncertainty-01-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "1800",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-uncertainty-01-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-02-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "260",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-uncertainty-02-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "260410",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-uncertainty-03-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "93",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-03-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "1903",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-uncertainty-04-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "12",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-uncertainty-04-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "57",
+          "diagnostic": "exact"
+        }
+      ],
+      "diagnostics_by_language": {
+        "ar": {
+          "different_output": 10,
+          "exact": 2
+        },
+        "en": {
+          "exact": 5,
+          "different_output": 7
+        }
+      },
+      "runtime": {
+        "device": "CPU",
+        "llama_cpp_image": "ghcr.io/ggml-org/llama.cpp@sha256:7749304db2a3d77d469eaebd7c7d094a54e132ad3e060955531bca4cdcba0373",
+        "model": "Qwen2.5-0.5B-Instruct-GGUF Q4_K_M",
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "threads": 2,
+        "context_tokens": 2048
+      },
+      "output_constraint": {
+        "mode": "grammar",
+        "grammar_sha256": "c551e0c624e05f9c612fefdb7d3b1341f62ac06f98a1136e4f90ffad5057f7dd",
+        "format_valid_by_language": {
+          "en": 12,
+          "ar": 12
+        }
+      }
+    }
+  ]
+}
