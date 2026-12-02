@@ -12,6 +12,7 @@ from contextlib import AsyncExitStack
 
 import httpx
 
+from platform_local.health_watch import watch
 from platform_local.recovery import observe_recovery, status_code
 from platform_local.session import capture
 
@@ -85,21 +86,36 @@ async def rehearse(revision, revision_source):
 
         baseline, unready = asyncio.Event(), asyncio.Event()
         signals = {"baseline_inference_completed": baseline, "upstream_unready": unready}
+        alert, restored, monitor_stop = asyncio.Event(), asyncio.Event(), asyncio.Event()
+        health_events = []
 
         def signal(name):
             if name in signals:
                 signals[name].set()
 
+        def record(event):
+            health_events.append(event)
+            if event["state"] == "upstream_unready":
+                alert.set()
+            elif event["event"] == "recovered":
+                restored.set()
+
         async with asyncio.TaskGroup() as group:
+            group.create_task(watch(client, stop=monitor_stop, emit=record, interval=0.05))
             observer = group.create_task(observe_recovery(
                 client, label="loopback-fixture-restart", timeout=12, interval=0.05,
                 announce=lambda message: print(message, file=sys.stderr), on_checkpoint=signal,
             ))
-            async with asyncio.timeout(10):
-                await baseline.wait()
-                await stop_process(upstream)
-                await unready.wait()
-                await start_server(stack, fixture_app, socket.create_server(upstream_address))
+            try:
+                async with asyncio.timeout(10):
+                    await baseline.wait()
+                    await stop_process(upstream)
+                    await unready.wait()
+                    await alert.wait()
+                    await start_server(stack, fixture_app, socket.create_server(upstream_address))
+                    await restored.wait()
+            finally:
+                monitor_stop.set()
         recovery = observer.result()
         return {
             "schema_version": 1,
@@ -107,6 +123,7 @@ async def rehearse(revision, revision_source):
             "revision_source": revision_source,
             "session": session,
             "recovery": recovery,
+            "health_events": health_events,
         }
 
 
@@ -120,6 +137,8 @@ def verified(report):
         and report["recovery"]["status"] == "recovered"
         and report["recovery"]["recovery_probe_exact_match"] is True
         and report["recovery"]["gateway_unavailable_polls"] == 0
+        and [(event["event"], event["state"]) for event in report["health_events"]]
+        == [("unhealthy", "upstream_unready"), ("recovered", "healthy")]
     )
 
 

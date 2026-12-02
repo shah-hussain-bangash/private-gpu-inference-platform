@@ -20,6 +20,8 @@
 
 ## Monitoring and incident response
 
+The [local health watcher](HEALTH-MONITORING.md) emits outage and recovery transitions as JSON lines during a rehearsal.
+
 Measure end-to-end availability, accepted-request success, p95 time to first token, p95 total latency, queue age, token throughput, active revision, GPU utilization, GPU memory pressure and test spend. Separate rejected, timed-out, cancelled and completed requests. Track telemetry freshness. Alert the designated owner when the agreed service threshold is breached. Preserve the baseline measurements and alert acknowledgement as evidence.
 
 | Incident | Operator response | Recovery evidence |
