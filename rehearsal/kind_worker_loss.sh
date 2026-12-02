@@ -131,6 +131,29 @@ def summarize(start, end):
     return {"requests": len(requests), "outcomes": dict(Counter(r["outcome"] for r in requests)),
             "exact_completed": sum(r["outcome"] == "completed" and r["exact_match"] for r in requests)}
 
+detection = [r for r in all_requests if r["started_seconds"] >= phases["loss_requested"]
+             and r["completed_seconds"] <= phases["survivor_only"]]
+def exact(attempt):
+    return attempt["outcome"] == "completed" and attempt["exact_match"]
+
+for request in all_requests:
+    attempts = request["attempts"]
+    assert 1 <= len(attempts) <= 2
+    if len(attempts) == 2:
+        assert not attempts[0]["delta_seen"] and attempts[0]["outcome"] != "completed"
+    assert request["outcome"] == attempts[-1]["outcome"] and request["exact_match"] == attempts[-1]["exact_match"]
+assert detection
+comparison = {
+    "logical_probes": len(detection),
+    "first_attempt_exact": sum(exact(r["attempts"][0]) for r in detection),
+    "final_exact": sum(exact(r["attempts"][-1]) for r in detection),
+    "extra_retry_attempts": sum(len(r["attempts"]) - 1 for r in detection),
+    "exact_answers_recovered_by_retry": sum(len(r["attempts"]) == 2 and exact(r["attempts"][-1])
+                                           for r in detection),
+    "first_attempt_outcomes": dict(Counter(r["attempts"][0]["outcome"] for r in detection)),
+    "max_logical_request_seconds": round(max(r["completed_seconds"] - r["started_seconds"] for r in detection), 4),
+}
+
 survivor_probes = summarize(phases["survivor_only"], phases["restart_requested"])
 assert survivor_probes["exact_completed"] >= 1
 start = phases["loss_requested"]
@@ -141,6 +164,7 @@ print(json.dumps({
     "fault_marker_to_survivor_only_seconds": round(phases["survivor_only"] - start, 4),
     "restart_marker_to_two_ready_seconds": round(phases["replicas_restored"] - phases["restart_requested"], 4),
     "probes_during_detection": summarize(start, phases["survivor_only"]),
+    "detection_window_retry_comparison": comparison,
     "probes_while_only_survivor_ready_and_worker_stopped": survivor_probes,
     "probes_across_entire_observation": summarize(0, float("inf")),
     "restart_marker_to_quality_verified_seconds": round(phases["quality_verified"] - phases["restart_requested"], 4),
