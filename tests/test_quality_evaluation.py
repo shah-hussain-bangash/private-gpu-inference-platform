@@ -5,11 +5,12 @@ from pathlib import Path
 
 import httpx
 
-from rehearsal.evaluate import DATASET, evaluate, load_dataset, parse_threshold
+from rehearsal.evaluate import DATASET, classify_output, evaluate, load_dataset, parse_threshold
 
 
 class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
-    async def score(self, *, wrong_id=None, failed_id=None, threshold=None):
+    async def score(self, *, wrong_id=None, wrong_output="wrong", failed_id=None,
+                    threshold=None, trace=False, environment="protocol-fixture"):
         _, _, cases = load_dataset()
         fixtures = {case["prompt"]: case for case in cases}
 
@@ -18,7 +19,7 @@ class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
             case = fixtures[payload["messages"][0]["content"]]
             if case["id"] == failed_id:
                 return httpx.Response(503)
-            answer = "wrong" if case["id"] == wrong_id else case["expected"]
+            answer = wrong_output if case["id"] == wrong_id else case["expected"]
             frames = ({"type": "delta", "delta": answer}, {"type": "completed"})
             body = "".join("data: " + json.dumps(frame) + "\n\n" for frame in frames)
             return httpx.Response(200, headers={"Content-Type": "text/event-stream"}, text=body)
@@ -27,8 +28,8 @@ class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
             base_url="http://test", transport=httpx.MockTransport(handler),
         ) as client:
             return await evaluate(
-                client, label="test", revision="a" * 40, environment="protocol-fixture",
-                threshold=parse_threshold(threshold),
+                client, label="test", revision="a" * 40, environment=environment,
+                threshold=parse_threshold(threshold), trace=trace,
             )
 
     async def test_one_language_regression_fails_the_gate(self):
@@ -47,6 +48,23 @@ class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
     async def test_perfect_fixture_distinguishes_measurement_and_gate(self):
         self.assertEqual((await self.score())["status"], "measured_only")
         self.assertEqual((await self.score(threshold="1"))["status"], "threshold_met")
+
+    async def test_diagnostics_keep_strict_score_and_are_opt_in(self):
+        default = await self.score(wrong_id="extract-01-ar", wrong_output="١٢", threshold="1")
+        traced = await self.score(wrong_id="extract-01-ar", wrong_output="١٢", threshold="1", trace=True)
+        self.assertEqual(default["by_language"], traced["by_language"])
+        self.assertEqual(traced["status"], "threshold_missed")
+        self.assertNotIn("diagnostics_by_language", default)
+        self.assertNotIn("synthetic_observed_output", default["cases"][0])
+        self.assertEqual(traced["diagnostics_by_language"]["ar"], {"recognized_format_variant": 1, "exact": 8})
+        with self.assertRaisesRegex(ValueError, "limited"):
+            await self.score(trace=True, environment="operator-approved-endpoint")
+
+    def test_format_classification_is_conservative(self):
+        self.assertEqual(classify_output("الإجابة: «١٢»", "12"), "recognized_format_variant")
+        self.assertEqual(classify_output("Answer: S2", "S2"), "recognized_format_variant")
+        self.assertEqual(classify_output("12 or 30", "12"), "different_output")
+        self.assertEqual(classify_output("Answer: S3", "S2"), "different_output")
 
     def test_dataset_requires_intact_pairs_and_threshold_is_bounded(self):
         incomplete = json.loads(DATASET.read_text())

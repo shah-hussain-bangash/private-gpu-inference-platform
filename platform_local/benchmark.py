@@ -19,7 +19,7 @@ FIXTURES = (
 )
 
 
-async def sample(client, fixture):
+async def sample(client, fixture, *, observe_output=None):
     language, prompt, expected = fixture
     started = perf_counter()
     first = None
@@ -42,9 +42,12 @@ async def sample(client, fixture):
                 elif kind == "completed":
                     if first is None:
                         return language, "empty_output", None, None, False
+                    output = "".join(text).strip()
+                    if observe_output is not None:
+                        observe_output(output)
                     return (
                         language, "completed", first, perf_counter() - started,
-                        "".join(text).strip() == expected,
+                        output == expected,
                     )
                 else:
                     terminal = kind if kind in {"generation_timeout", "backend_failure"} else "unexpected_event"

@@ -10,6 +10,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from unicodedata import decimal
 
 import httpx
 
@@ -20,6 +21,8 @@ from platform_local.vllm_backend import validated_origin
 DATASET = Path(__file__).resolve().parents[1] / "evaluation" / "bilingual-v1.json"
 LANGUAGES = {"ar", "en"}
 CATEGORIES = {"extraction", "citation", "abstention"}
+ANSWER_LABEL = re.compile(r"^(?:answer|الإجابة|الإجابه|الجواب)\s*[:：]\s*", re.IGNORECASE)
+OUTER_QUOTES = (('"', '"'), ("'", "'"), ("`", "`"), ("“", "”"), ("«", "»"))
 
 
 def load_dataset(path=DATASET):
@@ -60,27 +63,50 @@ def parse_threshold(value):
     return number
 
 
-async def evaluate(client, *, label, revision, environment, threshold=None, capture_id=None):
+def classify_output(observed, expected):
+    if observed == expected:
+        return "exact"
+    candidate = ANSWER_LABEL.sub("", observed).strip()
+    for left, right in OUTER_QUOTES:
+        if candidate.startswith(left) and candidate.endswith(right) and len(candidate) >= 2:
+            candidate = candidate[len(left):-len(right)].strip()
+            break
+    if expected.isdecimal() and candidate.isdecimal():
+        candidate = "".join(str(decimal(char)) for char in candidate)
+    return "recognized_format_variant" if candidate == expected else "different_output"
+
+
+async def evaluate(client, *, label, revision, environment, threshold=None, capture_id=None, trace=False):
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("Provide a full lowercase Git SHA.")
     if capture_id is not None and not re.fullmatch(r"[0-9a-f]{32}", capture_id):
         raise ValueError("Provide the session report's 32-character capture ID.")
+    if trace and environment not in {"cpu-model", "protocol-fixture"}:
+        raise ValueError("Output tracing is limited to approved synthetic CPU and protocol fixture runs.")
     dataset, digest, cases = load_dataset()
     results = []
     groups = defaultdict(Counter)
     for case in cases:
+        observed = []
         language, outcome, _, _, matched = await sample(
             client, (case["language"], case["prompt"], case["expected"]),
+            observe_output=observed.append if trace else None,
         )
         for key in ((language,), (language, case["category"])):
             groups[key].update({
                 "attempted": 1, "completed": int(outcome == "completed"),
                 "matched": int(outcome == "completed" and matched),
             })
-        results.append({
+        result = {
             "id": case["id"], "language": language, "category": case["category"],
             "outcome": outcome, "exact_match": outcome == "completed" and matched,
-        })
+        }
+        if trace:
+            result.update(
+                synthetic_observed_output=observed[0] if observed else None,
+                diagnostic=classify_output(observed[0], case["expected"]) if observed else "incomplete",
+            )
+        results.append(result)
     by_language = {language: dict(groups[(language,)]) for language in sorted(LANGUAGES)}
     by_category = {
         category: {language: dict(groups[(language, category)]) for language in sorted(LANGUAGES)}
@@ -94,7 +120,7 @@ async def evaluate(client, *, label, revision, environment, threshold=None, capt
         status = "threshold_met"
     else:
         status = "threshold_missed"
-    return {
+    report = {
         "schema_version": 1, "label": label, "git_revision": revision,
         "declared_environment": environment, "dataset": dataset, "dataset_sha256": digest,
         "declared_capture_id": capture_id,
@@ -102,6 +128,12 @@ async def evaluate(client, *, label, revision, environment, threshold=None, capt
         "min_exact_match_each_language": str(threshold) if threshold is not None else None,
         "status": status, "by_language": by_language, "by_category": by_category, "cases": results,
     }
+    if trace:
+        report["diagnostics_by_language"] = {
+            language: dict(Counter(row["diagnostic"] for row in results if row["language"] == language))
+            for language in sorted(LANGUAGES)
+        }
+    return report
 
 
 async def run_cli(args):
@@ -115,6 +147,7 @@ async def run_cli(args):
         return await evaluate(
             client, label=args.label, revision=args.revision, environment=args.environment,
             threshold=parse_threshold(args.min_exact_match), capture_id=args.capture_id,
+            trace=args.trace_synthetic_output,
         )
 
 
@@ -126,6 +159,7 @@ def main():
     parser.add_argument("--environment", required=True, choices=("protocol-fixture", "cpu-model", "operator-approved-endpoint"))
     parser.add_argument("--min-exact-match")
     parser.add_argument("--capture-id")
+    parser.add_argument("--trace-synthetic-output", action="store_true")
     try:
         report = asyncio.run(run_cli(parser.parse_args()))
     except (OSError, ValueError) as error:

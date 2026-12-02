@@ -37,7 +37,7 @@ jobs:
           model_dir="$(mktemp -d)"
           model_file=qwen2.5-0.5b-instruct-q4_k_m.gguf
           model_sha=74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
-          image=ghcr.io/ggml-org/llama.cpp:server
+          image=ghcr.io/ggml-org/llama.cpp@sha256:7749304db2a3d77d469eaebd7c7d094a54e132ad3e060955531bca4cdcba0373
           serving=
           gateway_pid=
           cleanup() {
@@ -72,7 +72,7 @@ jobs:
           curl --noproxy '*' --max-time 2 --fail --silent http://127.0.0.1:8090/readyz
           outcome=0
           python -m rehearsal.evaluate --origin http://127.0.0.1:8090 --label real-model-cpu \
-            --revision "$GITHUB_SHA" --environment cpu-model \
+            --revision "$GITHUB_SHA" --environment cpu-model --trace-synthetic-output \
             > "$RUNNER_TEMP/cpu-model-evaluation.json" || outcome=$?
           test -s "$RUNNER_TEMP/cpu-model-evaluation.json"
           python - "$RUNNER_TEMP/cpu-model-evaluation.json" "$image_digest" "$model_sha" <<'PY'
