@@ -19,7 +19,7 @@ FIXTURES = (
 )
 
 
-async def sample(client, fixture, *, observe_output=None, max_tokens=16):
+async def sample(client, fixture, *, observe_output=None, observe_event=None, max_tokens=16):
     language, prompt, expected = fixture
     started = perf_counter()
     first = None
@@ -38,6 +38,8 @@ async def sample(client, fixture, *, observe_output=None, max_tokens=16):
                 if kind == "delta":
                     if first is None:
                         first = perf_counter() - started
+                        if observe_event is not None:
+                            observe_event("first_delta")
                     text.append(event["delta"])
                 elif kind == "completed":
                     if first is None:
@@ -54,7 +56,9 @@ async def sample(client, fixture, *, observe_output=None, max_tokens=16):
                     return language, terminal, None, None, False
     except httpx.TimeoutException:
         return language, "client_timeout", None, None, False
-    except (httpx.HTTPError, ValueError, TypeError, KeyError):
+    except (httpx.HTTPError, ValueError, TypeError, KeyError) as error:
+        if observe_event is not None and isinstance(error, httpx.NetworkError):
+            observe_event("network_error")
         return language, "transport_or_protocol_error", None, None, False
     return language, "incomplete_stream", None, None, False
 
