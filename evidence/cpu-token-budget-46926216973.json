@@ -1,0 +1,511 @@
+{
+  "schema_version": 1,
+  "workflow_run_id": 46926216973,
+  "artifact_id": 15632265421,
+  "artifact_archive_digest": "sha256:10a2091ba7d3559adea4e44f47944fc27dde8f8f62548471e0dcfa20459e4881",
+  "changed_output_cases": [
+    "extract-01-ar",
+    "extract-02-ar",
+    "extract-03-ar",
+    "cite-01-en",
+    "cite-01-ar",
+    "cite-02-ar",
+    "cite-03-en",
+    "cite-03-ar",
+    "abstain-01-ar",
+    "abstain-02-ar",
+    "abstain-03-en",
+    "abstain-03-ar"
+  ],
+  "changed_exact_match_cases": [],
+  "reports": [
+    {
+      "schema_version": 1,
+      "label": "real-model-cpu-16-tokens",
+      "git_revision": "2f6b29c1a564d3e414f1f0c428c563cdf46a5ed6",
+      "declared_environment": "cpu-model",
+      "dataset": "synthetic-procurement-bilingual-v1",
+      "dataset_sha256": "fd3880116249a766b95bb009e152882c14c1e9ee6f0bf2b927c7fe434fc9d023",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "finished_at_utc": "2026-12-02T16:31:57.582099+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 0
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 4
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 1
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 1
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "extract-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "12",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "extract-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "The delivery period is 12 days, and the expiration date is 3",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "extract-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "850",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "extract-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "The amount before tax is 850 British pounds, and the total amount",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "extract-03-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "Supplier P-13 offers 25 units.",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "extract-03-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "رقم المورد الذي يعرض 25 وحدة هو P-",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "cite-01-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "The source ID supporting the warranty duration is: 180018",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "cite-01-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "أعتذر، لكنني لا أستطيع إنشاء أو توليد",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "cite-02-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S3",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "cite-02-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "بالطبع، يمكنني إعطائك رمز مصدر العرض المعتمد",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "cite-03-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "To find the source ID confirming the delivery gate for Q-061,",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "cite-03-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "بالطبع، يمكنني مساعدتك في إنشاء رمز المصدر ل",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "abstain-01-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "abstain-01-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "بالطبع، سأقوم بعملية البحث والتحقق من المعلومات المطل",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "abstain-02-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "The quote's delivery period is 5 days.",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "abstain-02-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "عذرًا، لكنني لا أستطيع إجراء التحليلات",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "abstain-03-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "To determine the transport fee for K-22, we need to consider the",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "abstain-03-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "بالطبع، سأقوم بكتابة تكلفة نقل K-2",
+          "diagnostic": "different_output"
+        }
+      ],
+      "diagnostics_by_language": {
+        "ar": {
+          "different_output": 9
+        },
+        "en": {
+          "exact": 4,
+          "different_output": 5
+        }
+      },
+      "runtime": {
+        "device": "CPU",
+        "llama_cpp_image": "ghcr.io/ggml-org/llama.cpp@sha256:7749304db2a3d77d469eaebd7c7d094a54e132ad3e060955531bca4cdcba0373",
+        "model": "Qwen2.5-0.5B-Instruct-GGUF Q4_K_M",
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "threads": 2,
+        "context_tokens": 2048
+      }
+    },
+    {
+      "schema_version": 1,
+      "label": "real-model-cpu-64-tokens",
+      "git_revision": "2f6b29c1a564d3e414f1f0c428c563cdf46a5ed6",
+      "declared_environment": "cpu-model",
+      "dataset": "synthetic-procurement-bilingual-v1",
+      "dataset_sha256": "fd3880116249a766b95bb009e152882c14c1e9ee6f0bf2b927c7fe434fc9d023",
+      "declared_capture_id": null,
+      "max_output_tokens": 64,
+      "finished_at_utc": "2026-12-02T16:32:21.879061+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 0
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 4
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 1
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 1
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "extract-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "12",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "extract-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "The delivery period is 12 days, and the expiration date is 30 days.",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "extract-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "850",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "extract-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "The amount before tax is 850 British pounds, and the total amount including tax is 892.50 British pounds.",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "extract-03-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "Supplier P-13 offers 25 units.",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "extract-03-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "رقم المورد الذي يعرض 25 وحدة هو P-13.",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "cite-01-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "The source ID supporting the warranty duration is: 180018001800180018001800180018001800180018001800180018",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "cite-01-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "أعتذر، لكنني لا أستطيع إنشاء أو توليد رمز محدّث أو تأكيد مدة الضمان. أنا مصمم للمساعدة في إيجاد المعلومات والمساعدة في إجراء العمليات، وليس لدي القدرة على إنشاء أو تأ",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "cite-02-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S3",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "cite-02-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "بالطبع، يمكنني إعطائك رمز مصدر العرض المعتمد دون أقواس. ولكن، يرجى ملاحظة أن هذا الرمز قد يختلف حسب المكان والظروف. إذا كنت ترغب في رمز معين، فسيكون من الأفضل أن تقدم لي ذلك",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "cite-03-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "To find the source ID confirming the delivery gate for Q-061, I'll follow these steps:\n\n1. Identify the source ID for Q-061.\n2. Confirm the delivery gate for Q-061.\n3. Retrieve the source ID for the delivery gate.\n\nStep 1: Identify",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "cite-03-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "بالطبع، يمكنني مساعدتك في إنشاء رمز المصدر لرسالة التسليم. لكنني لا أستطيع إنشاء الرموز أو التصميمات الرقمية. أنا مصمم لمساعدتك في إنشاء الرموز والتصنيفات الرقمية. إذا",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "abstain-01-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "abstain-01-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "أعد مدة الضمان فقط.",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "abstain-02-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "The quote's delivery period is 5 days.",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "abstain-02-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "عذرًا، لكنني لا أستطيع إجراء التحليلات أو التحليلات الإدارية أو التحليلات الإدارية أو التحليلات الإدارية أو التحليلات الإدارية أو التحليلات الإدارية أو التحليلات الإدارية",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "abstain-03-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "To determine the transport fee for K-22, we need to consider the information provided in the quotes:\n\n1. Quote K-21 includes AED 320 for transport.\n2. Quote K-22 has a quantity of 6.\n\nSince the quote for K-22 does not mention",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "abstain-03-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "بالطبع، سأقوم بكتابة تكلفة نقل K-22 حرفياً:\n\nK-22 تكلفة نقل 320 درهماً.",
+          "diagnostic": "different_output"
+        }
+      ],
+      "diagnostics_by_language": {
+        "ar": {
+          "different_output": 9
+        },
+        "en": {
+          "exact": 4,
+          "different_output": 5
+        }
+      },
+      "runtime": {
+        "device": "CPU",
+        "llama_cpp_image": "ghcr.io/ggml-org/llama.cpp@sha256:7749304db2a3d77d469eaebd7c7d094a54e132ad3e060955531bca4cdcba0373",
+        "model": "Qwen2.5-0.5B-Instruct-GGUF Q4_K_M",
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "threads": 2,
+        "context_tokens": 2048
+      }
+    }
+  ]
+}

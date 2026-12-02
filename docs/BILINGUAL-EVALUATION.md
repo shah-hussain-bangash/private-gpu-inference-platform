@@ -18,7 +18,7 @@ Scoring strips surrounding whitespace and otherwise requires the instructed exac
 
 ## Verified fixture evidence
 
-All 36 local tests passed. In a separate loopback HTTP test, the protocol fixture returned one deliberate Arabic citation error. All requests completed, English matched 9/9 and Arabic matched 8/9, and the 1.0 test threshold rejected the run. That exercise validates the evaluator's behavior. Real model results and an application-owner-approved threshold are pending.
+All 36 local tests passed. In a separate loopback HTTP test, the protocol fixture returned one deliberate Arabic citation error. All requests completed, English matched 9/9 and Arabic matched 8/9, and the 1.0 test threshold rejected the run. That exercise validates the evaluator's behavior. The CPU real-model results below use measurement-only mode. An application-owner-approved threshold is pending.
 
 ## Real-model CPU baseline
 
@@ -42,3 +42,14 @@ The [diagnostic rerun](https://github.com/shah-hussain-bangash/private-gpu-infer
 The optional diagnostic removes a narrow set of answer labels and quote wrappers and converts decimal digits for numeric-only answers. **Zero misses in this run qualified as recognized format variants.** This conservative diagnostic neither changes exact-match scoring nor attempts to infer semantic equivalence. Enable tracing with `--trace-synthetic-output` only in synthetic CPU or protocol-fixture mode. The default reports omit outputs, and the operator-approved endpoint mode rejects tracing.
 
 The [full CPU regression workflow](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46925313235) passed after this change. This run characterizes the small CPU model and its output settings. Any change to the model, prompt, or token budget needs a separately labelled comparison.
+
+## Controlled comparison of 16 and 64 output tokens
+
+The [paired CPU workflow](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46926216973) ran both budgets through the same gateway and llama.cpp server. The [paired reports](../evidence/cpu-token-budget-46926216973.json) preserve the synthetic outputs and the verified artifact checksum. Both runs used the same revision, corpus checksum, model file, runtime image, CPU settings, and strict scoring.
+
+| Maximum output tokens | English exact match | Arabic exact match | Completed requests |
+| ---: | ---: | ---: | ---: |
+| 16 | 4/9 | 0/9 | 18/18 |
+| 64 | 4/9 | 0/9 | 18/18 |
+
+Twelve outputs changed. Zero cases changed exact-match outcome. For example, the higher limit let the model complete supplier code `P-13` within an Arabic sentence. The task required the code alone. Another answer continued to use an unsupported currency after extending its explanation. The higher budget gave some answers more room to complete their text and made no improvement in strict accuracy on this corpus. Both runs were measurement only. GPU serving and the planned 7B model remain untested.
