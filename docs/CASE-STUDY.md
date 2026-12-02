@@ -33,7 +33,7 @@ The [hosted CI run](https://github.com/shah-hussain-bangash/private-gpu-inferenc
 | Candidate after rollout | Pass | **Fail** | HTTP 401 |
 | Previous version after rollback | Pass | Pass | HTTP 401 |
 
-The deliberately regressed candidate reached Kubernetes readiness. The separate application check caught the Arabic failure. Kubernetes then restored the prior release and the same caller verified both languages again. This demonstrates the quality check and rollback procedure in a CPU fixture environment.
+The deliberately regressed candidate reached Kubernetes readiness. The separate application check caught the Arabic failure. Kubernetes then restored the prior release and the same caller verified both languages again. This demonstrates the quality check and rollback procedure in a CPU fixture environment. The [full bilingual rollout](KUBERNETES-REHEARSAL.md#verified-bilingual-rollout) later ran 24 cases at each stage. The ready candidate missed one Arabic citation and the gate triggered rollback. All 24 matched after restoring the known-good revision.
 
 ## Real-model CPU baseline
 

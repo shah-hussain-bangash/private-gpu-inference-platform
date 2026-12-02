@@ -43,3 +43,15 @@ The hosted CPU workflow reuses the rendered gateway, Service and NetworkPolicy w
 Twenty-one automated tests passed, including three deployment checks for immutable image references, selectors, the serving boundary and secret references. The render CLI produced a Deployment, Service and NetworkPolicy. The hosted CPU workflow has verified the container build, restricted Pod admission and live network enforcement in a disposable cluster. Real GPU scheduling, model readiness, benchmark and recovery measurements remain pending.
 
 References · [Kubernetes GPU scheduling](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/) · [Kubernetes NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) · [vLLM Docker deployment](https://docs.vllm.ai/en/latest/deployment/docker/)
+
+## Verified bilingual rollout
+
+The [hosted Kubernetes run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46931736593) verified the quality-driven rollback on Kubernetes v1.37.0. The [verified report](../evidence/kubernetes-bilingual-release-46931736593.json) retains all 72 case outcomes and the artifact checksum.
+
+| Stage | English exact match | Arabic exact match | Gate |
+| --- | ---: | ---: | --- |
+| Stable | 12/12 | 12/12 | Allow |
+| Ready candidate | 12/12 | 11/12 | Block |
+| Restored stable | 12/12 | 12/12 | Allow |
+
+All 24 requests completed at each stage. Unauthenticated requests returned HTTP 401 throughout. The single failed case was `holdout-source-01-ar`. The authorized client retained access while the tested cross-namespace, wrong-label, direct-serving, and outbound paths remained blocked under the applied policy.
