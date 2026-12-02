@@ -1,0 +1,40 @@
+# Private inference platform · Architecture case study
+
+## The decision
+
+A team serving Arabic and English workloads needs to decide when to operate a private model and when to use a managed endpoint. This project stages the private option behind a gateway and defines the evidence needed to make the hosting decision. The first test workload uses synthetic inputs. The decision remains open until the team measures real model quality, latency, capacity and cost under comparable conditions.
+
+## Architecture and trade-offs
+
+| Decision | Why it was made | What to review before production |
+| --- | --- | --- |
+| Keep the serving process on pod-local loopback | The gateway is the exposed application boundary. It authenticates callers and limits concurrent work before forwarding a request. | Verify organization identity, trusted ingress, network policy and credential rotation in the target environment. |
+| Start with one GPU slot and a Recreate deployment | The design can be rehearsed with one allocated GPU and avoids reserving capacity for two simultaneous revisions. | A replacement may interrupt service. Measure restart time and decide whether the availability objective justifies standby capacity. |
+| Gate release confidence on synthetic output as well as readiness | A running endpoint can return an incorrect result. The release rehearsal checks both Arabic and English after a change. | Use a representative frozen evaluation and thresholds agreed with the application owner before promoting a real model. |
+| Keep benchmark and incident evidence separate from payloads | The benchmark records outcomes and timings. The health watcher and journal store transitions and a local acknowledgement. | Establish operational retention, alert delivery and organization-authenticated acknowledgements. |
+
+## Verified results
+
+The [hosted CI run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46917399142) tested commit [`3b026bb`](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/commit/3b026bb076b1e1e24914213666aa7add6a7328a7). The [permanent evidence summary](../evidence/cpu-rehearsal-46917399142.json) was derived from three workflow artifacts after checking their ZIP digests against GitHub's artifact metadata.
+
+| Check | Observed result |
+| --- | --- |
+| Automated tests | **32 passed**. |
+| Loopback benchmark | **16 of 16** measured requests completed and matched the fixture responses, eight per language across the two load profiles. |
+| Container benchmark | **16 of 16** measured requests completed and matched their expected responses. The gateway ran as UID **10001**, with the fixture reachable over shared loopback. |
+| Kubernetes admission and network | Server dry runs passed on Kubernetes **v1.37.0**. Applied policy allowed the approved client, blocked the wrong label and namespace, and blocked direct sidecar access and the tested outbound path. |
+| Controlled serving restart | In the **CPU loopback fixture**, 0.5523 seconds elapsed from first observed unready to first successful inference. The gateway stayed live. The outage and acknowledgement persisted in the local journal. |
+
+### The release that readiness alone would have accepted
+
+| Kubernetes fixture stage | English exact response | Arabic exact response | Unauthenticated request |
+| --- | --- | --- | --- |
+| Stable | Pass | Pass | HTTP 401 |
+| Candidate after rollout | Pass | **Fail** | HTTP 401 |
+| Previous version after rollback | Pass | Pass | HTTP 401 |
+
+The deliberately regressed candidate reached Kubernetes readiness. The separate application check caught the Arabic failure. Kubernetes then restored the prior release and the same caller verified both languages again. This demonstrates the quality check and rollback procedure in a CPU fixture environment.
+
+## Next boundary to verify
+
+For an approved GPU session, pin model, container and driver versions and follow the [hardware rehearsal](GPU-REHEARSAL.md). Record a successful real inference, assess the frozen bilingual dataset, measure throughput and tail latency under the same workload, capture GPU telemetry and run a timed restart. Record the actual attributable cost before comparing with an approved managed endpoint. Production acceptance also requires an agreed availability objective, a named operator and an approved data boundary.

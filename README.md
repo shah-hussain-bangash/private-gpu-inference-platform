@@ -2,7 +2,9 @@
 
 Architecture and production delivery plan for privately serving an open-weight language model. The first workload is bilingual Arabic–English document evaluation using synthetic data. The objective is to measure service quality, GPU capacity, cost and recovery, then make an evidence-backed hosting decision.
 
-**Status** · Local gateway, release rehearsal, vLLM adapter, benchmark runner and recovery observer implemented and tested with a local protocol fixture. The Kubernetes rehearsal package renders and passes local structure checks. Container build, cluster admission, real GPU validation and production acceptance are pending. All thresholds are proposed until agreed and tested.
+**Status** · CPU fixture serving, container build, Kubernetes admission, live network enforcement and release rollback verified in [GitHub Actions](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46917399142). Real GPU validation and production acceptance are pending.
+
+**Start here:** [Architecture case study and verified evidence](docs/CASE-STUDY.md).
 
 ## Run locally
 
@@ -46,4 +48,4 @@ For operating the rehearsal, see [health transition monitoring and incident ackn
 | [Security and operations](docs/OPERATIONS.md) | Identity, isolation, telemetry, cost controls, incident response and recovery |
 | [Acceptance and benchmark protocol](docs/ACCEPTANCE.md) | Reproducible evaluation, release gates, failure drills and evidence templates |
 
-The portfolio case will document the hosting recommendation, the trade-offs, the measured results and the work personally owned. The evidence aligns with AI Platform Engineer and Cloud AI Solutions Architect interviews, including roles benchmarked by the [Rackspace AI Platform Solutions Architect description](https://www.linkedin.com/jobs/view/4456720254/). Report results with the exact environment and scope tested.
+The case study records the architecture decisions and measured CPU rehearsal results. The private-versus-managed hosting decision requires comparable real workload measurements. The evidence aligns with AI Platform Engineer and Cloud AI Solutions Architect interviews, including roles benchmarked by the [Rackspace AI Platform Solutions Architect description](https://www.linkedin.com/jobs/view/4456720254/). Report results with the exact environment and scope tested.

@@ -1,0 +1,195 @@
+{
+  "scope": "CPU protocol fixtures only",
+  "verified_at_utc": "2026-12-02T15:42:19Z",
+  "tested_commit": "3b026bb076b1e1e24914213666aa7add6a7328a7",
+  "workflow_run": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46917399142",
+  "archive_digests_verified": [
+    {
+      "id": 15626025688,
+      "name": "kubernetes-admission-evidence",
+      "digest": "sha256:b3a36920f5179f5903c3cb99a06a9aec3e75c0ca30de12634b3d530fe3b774e6"
+    },
+    {
+      "id": 15624444414,
+      "name": "loopback-fixture-evidence",
+      "digest": "sha256:2437853fc82a3f282131d78ab811cc975688055413d29dbbae8cfe136cb195a0"
+    },
+    {
+      "id": 15623284662,
+      "name": "container-fixture-evidence",
+      "digest": "sha256:21ab95b38e96908b0959d89f90d88429f81d797c95dfd17371e90d638675b722"
+    }
+  ],
+  "automated_tests_passed": 32,
+  "loopback": {
+    "profiles": [
+      {
+        "concurrency": 1,
+        "requests": 8,
+        "outcomes": {
+          "completed": 8
+        },
+        "exact_match": {
+          "en": {
+            "attempted": 4,
+            "matched": 4
+          },
+          "ar": {
+            "attempted": 4,
+            "matched": 4
+          }
+        }
+      },
+      {
+        "concurrency": 2,
+        "requests": 8,
+        "outcomes": {
+          "completed": 8
+        },
+        "exact_match": {
+          "en": {
+            "attempted": 4,
+            "matched": 4
+          },
+          "ar": {
+            "attempted": 4,
+            "matched": 4
+          }
+        }
+      }
+    ],
+    "recovery": {
+      "observed_unready_to_success_seconds": 0.5523,
+      "sample_interval_seconds": 0.05,
+      "gateway_unavailable_polls": 0,
+      "status": "recovered"
+    },
+    "health_events": [
+      {
+        "event": "unhealthy",
+        "state": "upstream_unready"
+      },
+      {
+        "event": "recovered",
+        "state": "healthy"
+      }
+    ],
+    "fixture_acknowledgement_persisted": true
+  },
+  "container": {
+    "python_base": "python@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64",
+    "gateway_image_id": "sha256:09b319607468aa487ca6007386409f9f76461a7d7462fd8119270f2985ead75b",
+    "gateway_uid": 10001,
+    "profiles": [
+      {
+        "concurrency": 1,
+        "requests": 8,
+        "outcomes": {
+          "completed": 8
+        },
+        "exact_match": {
+          "en": {
+            "attempted": 4,
+            "matched": 4
+          },
+          "ar": {
+            "attempted": 4,
+            "matched": 4
+          }
+        }
+      },
+      {
+        "concurrency": 2,
+        "requests": 8,
+        "outcomes": {
+          "completed": 8
+        },
+        "exact_match": {
+          "en": {
+            "attempted": 4,
+            "matched": 4
+          },
+          "ar": {
+            "attempted": 4,
+            "matched": 4
+          }
+        }
+      }
+    ]
+  },
+  "kubernetes": {
+    "version": "v1.37.0",
+    "admission": [
+      "deployment.apps/private-inference serverside-applied (server dry run)",
+      "service/private-inference serverside-applied (server dry run)",
+      "networkpolicy.networking.k8s.io/private-inference-boundary serverside-applied (server dry run)"
+    ],
+    "pod_admission": "pod/inference-admission-probe created (server dry run)",
+    "post_admission_check": "No workload objects persisted after dry run.",
+    "network_checks": [
+      {
+        "check": "baseline-approved",
+        "observed_tcp_result": "reachable"
+      },
+      {
+        "check": "baseline-wrong-label",
+        "observed_tcp_result": "reachable"
+      },
+      {
+        "check": "baseline-wrong-namespace",
+        "observed_tcp_result": "reachable"
+      },
+      {
+        "check": "baseline-gateway-egress",
+        "observed_tcp_result": "reachable"
+      },
+      {
+        "check": "policy-wrong-label",
+        "observed_tcp_result": "unreachable"
+      },
+      {
+        "check": "policy-wrong-namespace",
+        "observed_tcp_result": "unreachable"
+      },
+      {
+        "check": "policy-approved",
+        "observed_tcp_result": "reachable"
+      },
+      {
+        "check": "policy-gateway-egress",
+        "observed_tcp_result": "unreachable"
+      },
+      {
+        "check": "policy-serving-port",
+        "observed_tcp_result": "unreachable"
+      }
+    ],
+    "release_checks": [
+      {
+        "stage": "stable",
+        "english_exact": "true",
+        "arabic_exact": "true",
+        "unauthenticated_http_status": "401"
+      },
+      {
+        "stage": "candidate-rejected",
+        "english_exact": "true",
+        "arabic_exact": "false",
+        "unauthenticated_http_status": "401"
+      },
+      {
+        "stage": "rollback-restored",
+        "english_exact": "true",
+        "arabic_exact": "true",
+        "unauthenticated_http_status": "401"
+      }
+    ]
+  },
+  "unmeasured": [
+    "physical GPU scheduling",
+    "real model quality and serving performance",
+    "GPU recovery",
+    "actual cost",
+    "production adoption"
+  ]
+}
