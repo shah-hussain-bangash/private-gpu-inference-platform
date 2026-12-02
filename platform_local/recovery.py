@@ -29,6 +29,7 @@ async def observe_recovery(
     timeout: float,
     interval: float,
     announce: Callable[[str], None] = print,
+    on_checkpoint: Callable[[str], None] | None = None,
 ) -> dict:
     if not math.isfinite(timeout) or not math.isfinite(interval) or not 0 < interval < timeout:
         raise ValueError("Require a finite, positive poll interval shorter than the timeout.")
@@ -54,6 +55,8 @@ async def observe_recovery(
     def mark(name: str) -> float:
         timestamp = loop.time() - started
         checkpoints[name] = round(timestamp, 4)
+        if on_checkpoint is not None:
+            on_checkpoint(name)
         return timestamp
 
     try:

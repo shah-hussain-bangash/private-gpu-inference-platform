@@ -35,6 +35,8 @@ For the next hardware session, see [vLLM serving and benchmark rehearsal](docs/G
 
 For cluster preparation, see [Kubernetes GPU rehearsal](docs/KUBERNETES-REHEARSAL.md).
 
+To reproduce the full GPU-free workflow from a checkout, see the [one-command loopback rehearsal](docs/LOOPBACK-REHEARSAL.md).
+
 | Document | What it covers |
 | --- | --- |
 | [Requirements and delivery plan](docs/DELIVERY.md) | Scope, responsibilities, dependencies, implementation sequence and approval gates |

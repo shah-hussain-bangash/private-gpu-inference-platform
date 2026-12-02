@@ -11,7 +11,7 @@ Use the session command against a gateway that reports an upstream-healthy servi
 
 ## Run after gateway setup
 
-In a GPU-free rehearsal, use a protocol fixture behind the vLLM gateway factory. Set the usual disposable gateway token. Supply `GIT_REVISION` as the full commit used in the run.
+For a GPU-free run covering both benchmark and recovery, use the [one-command loopback rehearsal](LOOPBACK-REHEARSAL.md). For session capture alone, use a protocol fixture behind the vLLM gateway factory. Set the usual disposable gateway token. Supply `GIT_REVISION` as the full commit used in the run.
 
 ```bash
 python3 -m platform_local.session --fixture --label local-fixture --revision "$GIT_REVISION" \
