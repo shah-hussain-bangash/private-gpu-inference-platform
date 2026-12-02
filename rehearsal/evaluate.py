@@ -123,7 +123,7 @@ def main():
     parser.add_argument("--origin", default="http://127.0.0.1:8000")
     parser.add_argument("--label", required=True)
     parser.add_argument("--revision", required=True)
-    parser.add_argument("--environment", required=True, choices=("protocol-fixture", "operator-approved-endpoint"))
+    parser.add_argument("--environment", required=True, choices=("protocol-fixture", "cpu-model", "operator-approved-endpoint"))
     parser.add_argument("--min-exact-match")
     parser.add_argument("--capture-id")
     try:
