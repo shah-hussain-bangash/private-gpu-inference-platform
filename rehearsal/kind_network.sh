@@ -289,16 +289,17 @@ caller, = policy["spec"]["ingress"][0]["from"]
 caller["podSelector"]["matchLabels"]["private-inference-evaluator"] = "true"
 serving = next(container for container in deployment["spec"]["template"]["spec"]["containers"]
                if container["name"] == "vllm")
+(workdir / "healthy-candidate-workload.json").write_text(json.dumps(workload))
 serving["env"].append({"name": "FIXTURE_FAULT", "value": "arabic-citation"})
 (workdir / "isolated-candidate-workload.json").write_text(json.dumps(workload))
 (workdir / "isolated-candidate-policy.json").write_text(json.dumps(policy))
 PY
 
 snapshot_route() {
-  local service=$1 stage=$2
+  local service=$1 stage=$2 backing_deployment=${3:-$1}
   local config revision
   config="$(kubectl -n "$namespace" get service "$service" -o json)"
-  revision="$(kubectl -n "$namespace" get deployment "$service" -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}')"
+  revision="$(kubectl -n "$namespace" get deployment "$backing_deployment" -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}')"
   kubectl -n "$namespace" get endpointslice -l "kubernetes.io/service-name=$service" -o json |
     python3 -c '
 import json
@@ -372,4 +373,165 @@ print(json.dumps({
     "stable_pod_unchanged": True, "stable_probe_pairs_during_candidate": during_evaluation,
     "stable_caller": summary,
 }, indent=2))
+PY
+
+# Promote a healthy candidate and rehearse restoring the original route with both pods live.
+stable_service=private-inference
+kubectl apply -f "$RUNNER_TEMP/isolated-candidate-policy.json"
+kubectl apply -f "$RUNNER_TEMP/healthy-candidate-workload.json"
+kubectl -n "$namespace" rollout status "deployment/$candidate" --timeout=90s
+candidate_ip="$(kubectl -n "$namespace" get service "$candidate" -o jsonpath='{.spec.clusterIP}')"
+probe promotion-evaluator reachable approved-client evaluator "$candidate_ip" 8000
+probe promotion-regular-client-before-gate unreachable approved-client allowed "$candidate_ip" 8000
+snapshot_route "$stable_service" promotion-origin
+snapshot_route "$candidate" promotion-candidate
+observe_release promotion-preflight "$candidate_ip" evaluator
+test "$(read_decision promotion-preflight)" = allow
+
+# Withdraw the evaluation Service before admitting normal callers to the candidate pods.
+kubectl -n "$namespace" delete service "$candidate" --wait
+kubectl -n "$namespace" patch networkpolicy "$candidate" --type=json -p '[
+  {"op":"test","path":"/spec/ingress/0/from/0/podSelector/matchLabels/private-inference-evaluator","value":"true"},
+  {"op":"remove","path":"/spec/ingress/0/from/0/podSelector/matchLabels/private-inference-evaluator"}
+]'
+
+retarget_service() {
+  local previous=$1 next=$2 patch
+  patch="$(python3 -c '
+import json
+import sys
+
+previous, next_app = sys.argv[1:]
+path = "/spec/selector"
+print(json.dumps([{"op": "test", "path": path, "value": {"app": previous}},
+                  {"op": "replace", "path": path, "value": {"app": next_app}}]))
+' "$previous" "$next")"
+  kubectl -n "$namespace" patch service "$stable_service" --type=json -p "$patch"
+}
+
+wait_for_service_pod() {
+  local expected_uid=$1 expected_count=$2 ready_uids observed_count
+  for attempt in {1..30}; do
+    ready_uids="$(kubectl -n "$namespace" get endpointslice \
+      -l "kubernetes.io/service-name=$stable_service" \
+      -o jsonpath='{range .items[*].endpoints[?(@.conditions.ready==true)]}{.targetRef.uid}{" "}{end}')"
+    if [[ "$ready_uids" == "$expected_uid " ]]; then
+      if observed_count="$(kubectl -n approved-client exec allowed -- python -c '
+import json
+import os
+import sys
+from urllib.request import ProxyHandler, Request, build_opener
+
+request = Request(f"http://{sys.argv[1]}:8000/metrics", headers={
+    "Authorization": "Bearer " + os.environ["LOCAL_GATEWAY_TOKEN"],
+})
+with build_opener(ProxyHandler({})).open(request, timeout=1) as response:
+    print(json.load(response)["outcomes"].get("completed", 0))
+' "$service_ip" 2>/dev/null)" && [[ "$observed_count" == "$expected_count" ]]; then
+        return
+      fi
+    fi
+    sleep 0.25
+  done
+  echo "The stable Service did not converge to one expected pod." >&2
+  return 1
+}
+
+stage_uid() {
+  python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["ready_pod_uid"])' "$release_dir/route-$1.json"
+}
+
+snapshot_completion_counts() {
+  local stage=$1 app
+  for app in "$stable_service" "$candidate"; do
+    kubectl -n "$namespace" exec "deployment/$app" -c gateway -- python -c '
+import json
+import os
+from urllib.request import Request, urlopen
+
+request = Request("http://127.0.0.1:8000/metrics", headers={
+    "Authorization": "Bearer " + os.environ["LOCAL_GATEWAY_TOKEN"],
+})
+with urlopen(request, timeout=5) as response:
+    print(json.load(response)["outcomes"].get("completed", 0))
+' > "$release_dir/completions-$stage-$app.txt"
+  done
+}
+
+restore_route_on_exit() {
+  local selected
+  selected="$(kubectl -n "$namespace" get service "$stable_service" -o jsonpath='{.spec.selector.app}')" || return
+  if [[ "$selected" == "$candidate" ]]; then retarget_service "$candidate" "$stable_service"; fi
+}
+
+original_uid="$(stage_uid promotion-origin)"
+candidate_uid="$(stage_uid promotion-candidate)"
+test "$original_uid" != "$candidate_uid"
+snapshot_completion_counts before
+original_count="$(< "$release_dir/completions-before-$stable_service.txt")"
+candidate_count="$(< "$release_dir/completions-before-$candidate.txt")"
+test "$original_count" != "$candidate_count"
+trap restore_route_on_exit EXIT
+
+retarget_service "$stable_service" "$candidate"
+wait_for_service_pod "$candidate_uid" "$candidate_count"
+snapshot_route "$stable_service" promotion-live "$candidate"
+observe_release promotion-live
+test "$(read_decision promotion-live)" = allow
+snapshot_completion_counts promoted
+
+retarget_service "$candidate" "$stable_service"
+wait_for_service_pod "$original_uid" "$original_count"
+snapshot_route "$stable_service" promotion-restored
+observe_release promotion-restored
+test "$(read_decision promotion-restored)" = allow
+snapshot_completion_counts restored
+trap - EXIT
+
+# The original route has been verified before retiring the candidate Deployment and policy.
+kubectl -n "$namespace" delete deployment "$candidate" --timeout=60s
+kubectl delete -f "$RUNNER_TEMP/isolated-candidate-policy.json"
+
+python3 - "$release_dir" "$stable_service" "$candidate" <<'PY' | tee "$release_dir/promotion-summary.json"
+import json
+import sys
+from pathlib import Path
+
+directory = Path(sys.argv[1])
+stable, candidate = sys.argv[2:]
+def read(prefix, stage):
+    return json.loads((directory / f"{prefix}-{stage}.json").read_text())
+
+origin = read("route", "promotion-origin")
+staged = read("route", "promotion-candidate")
+promoted = read("route", "promotion-live")
+restored = read("route", "promotion-restored")
+assert promoted["ready_pod_uid"] == staged["ready_pod_uid"] != origin["ready_pod_uid"]
+assert promoted["selector"] == staged["selector"] == {"app": candidate}
+assert promoted["service_uid"] == origin["service_uid"] != staged["service_uid"]
+assert restored == origin
+checks = {}
+for stage in ("preflight", "live", "restored"):
+    audit = read("release", f"promotion-{stage}")
+    gate = audit["gate"]
+    assert audit["unauthenticated_http_status"] == 401
+    assert gate["decision"] == "allow"
+    assert all(row["attempted"] == row["completed"] == row["matched"] == 12
+               for row in gate["by_language"].values())
+    checks[stage] = gate["by_language"]
+
+increments = {}
+for label, prior, next_stage, expected in (
+    ("after_promotion", "before", "promoted", {stable: 0, candidate: 24}),
+    ("after_restore", "promoted", "restored", {stable: 24, candidate: 0}),
+):
+    def completions(stage, app):
+        return int((directory / f"completions-{stage}-{app}.txt").read_text())
+
+    increments[label] = {app: completions(next_stage, app) - completions(prior, app)
+                         for app in (stable, candidate)}
+    assert increments[label] == expected, increments[label]
+
+print(json.dumps({"route_restored": True, "service_uid_unchanged": True, "checks": checks,
+                  "completed_request_deltas": increments}, indent=2))
 PY
