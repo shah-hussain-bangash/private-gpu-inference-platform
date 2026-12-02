@@ -30,6 +30,33 @@ POLL_INTERVAL = 0.25
 REQUEST_TIMEOUT = 1.0
 OBSERVATION_TIMEOUT = 210
 
+RETRY_DELAY_SECONDS = 0.10
+RETRYABLE_OUTCOMES = {"client_timeout", "http_502", "http_503", "http_504"}
+
+
+async def sample_worker_probe(client, fixture):
+    """Retry one synthetic probe only when its first attempt failed before any output."""
+    async def attempt():
+        events = set()
+        started = time.monotonic()
+        try:
+            async with asyncio.timeout(REQUEST_TIMEOUT):
+                _, outcome, _, _, exact = await sample(client, fixture, observe_event=events.add)
+        except TimeoutError:
+            outcome, exact = "client_timeout", False
+        return {
+            "outcome": outcome, "exact_match": exact, "delta_seen": "first_delta" in events,
+            "elapsed_seconds": round(time.monotonic() - started, 4),
+        }, "network_error" in events
+
+    first, network_error = await attempt()
+    attempts = [first]
+    if not first["delta_seen"] and (network_error or first["outcome"] in RETRYABLE_OUTCOMES):
+        await asyncio.sleep(RETRY_DELAY_SECONDS)
+        second, _ = await attempt()
+        attempts.append(second)
+    return attempts
+
 
 def summarize(phases, samples):
     outcomes = Counter()
@@ -83,11 +110,18 @@ async def capture(client, *, phase_file, ready_file, scenario="replacement", wor
             requests = []
             for probe in probes:
                 request_started = time.monotonic()
-                language, outcome, _, _, matched = await sample(client, probe)
+                if scenario == "worker_loss":
+                    attempts = await sample_worker_probe(client, probe)
+                    language = probe[0]
+                    outcome, matched = attempts[-1]["outcome"], attempts[-1]["exact_match"]
+                else:
+                    language, outcome, _, _, matched = await sample(client, probe)
+                    attempts = None
                 requests.append({
                     "language": language, "outcome": outcome, "exact_match": matched,
                     "started_seconds": round(request_started - origin, 4),
                     "completed_seconds": round(time.monotonic() - origin, 4),
+                    **({"attempts": attempts} if attempts is not None else {}),
                 })
             samples.append({"worker": worker, "started": started, "completed": time.monotonic(),
                             "requests": requests})
@@ -123,6 +157,7 @@ async def capture(client, *, phase_file, ready_file, scenario="replacement", wor
         "probed_case_ids": sorted(ids),
         "pause_between_pairs_seconds": pause,
         "request_timeout_seconds": REQUEST_TIMEOUT,
+        **({"retry_delay_seconds": RETRY_DELAY_SECONDS, "max_probe_attempts": 2} if scenario == "worker_loss" else {}),
         "phase_elapsed_seconds": {name: round(value - origin, 4) for name, value in phases.items()},
         "summary": summary,
         "samples": [
