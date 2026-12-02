@@ -4,7 +4,12 @@ set -euo pipefail
 manifest=$1
 evidence=$2
 image=$3
-cluster=inference-cpu-admission
+scenario=${4:-pod-loss}
+case "$scenario" in
+  pod-loss) cluster=inference-cpu-admission ;;
+  worker-loss) cluster=inference-cpu-workers ;;
+  *) echo "Unknown rehearsal scenario." >&2; exit 2 ;;
+esac
 namespace=gpu-rehearsal
 if [[ "$(kubectl config current-context)" != "kind-$cluster" ]] ||
    [[ "$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')" != https://127.0.0.1:* ]]; then
@@ -27,15 +32,20 @@ kubectl -n "$namespace" create secret generic admission-fixture-secret \
 
 # Keep the gateway, Service and NetworkPolicy from the GPU rehearsal.
 # Replace the serving sidecar and its model volumes with a CPU protocol fixture.
-python3 - "$manifest" "$image" "$RUNNER_TEMP/cpu-fixture-workload.json" "$RUNNER_TEMP/fixture-policy.json" <<'PY'
+python3 - "$manifest" "$image" "$RUNNER_TEMP/cpu-fixture-workload.json" "$RUNNER_TEMP/fixture-policy.json" "$scenario" <<'PY'
 import json
 import sys
 from pathlib import Path
 
-source, image, workload_path, policy_path = sys.argv[1:]
+source, image, workload_path, policy_path, scenario = sys.argv[1:]
 deployment, service, policy = json.loads(Path(source).read_text())["items"]
 pod = deployment["spec"]["template"]["spec"]
 gateway, serving = pod["containers"]
+if scenario == "worker-loss":
+    deployment["spec"]["replicas"] = 2
+    pod["nodeSelector"] = {"rehearsal-role": "serving"}
+    placement = {"labelSelector": deployment["spec"]["selector"], "topologyKey": "kubernetes.io/hostname"}
+    pod["affinity"] = {"podAntiAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": [placement]}}
 gateway.update(image=image, imagePullPolicy="Never")
 serving.update(
     image=image, imagePullPolicy="Never",
@@ -60,6 +70,18 @@ client() {
   local -a env_flags=()
   if [[ "$name" == allowed || "$name" == evaluator ]]; then
     local overrides='{"apiVersion":"v1","spec":{"containers":[{"name":"$CLIENT_CONTAINER","volumeMounts":[{"name":"release-evaluation","mountPath":"/app/kind-data","readOnly":true}]}],"volumes":[{"name":"release-evaluation","configMap":{"name":"release-evaluation","items":[{"key":"evaluate.py","path":"rehearsal/evaluate.py"},{"key":"release_gate.py","path":"rehearsal/release_gate.py"},{"key":"rollout_probe.py","path":"rehearsal/rollout_probe.py"},{"key":"bilingual-holdout-v1.json","path":"evaluation/bilingual-holdout-v1.json"}]}}]}}'
+    if [[ "$scenario" == worker-loss ]]; then
+      overrides="$(python3 -c '
+import json
+import sys
+
+obj = json.loads(sys.argv[1])
+obj["spec"]["nodeSelector"] = {"rehearsal-role": "client"}
+obj["spec"]["tolerations"] = [{"key": "node-role.kubernetes.io/control-plane",
+                              "operator": "Exists", "effect": "NoSchedule"}]
+print(json.dumps(obj))
+' "$overrides")"
+    fi
     env_flags+=("--env=LOCAL_GATEWAY_TOKEN=$gateway_token" --override-type=strategic
       "--overrides=${overrides/\$CLIENT_CONTAINER/$name}")
   fi
@@ -225,6 +247,11 @@ stop_sampler() {
   wait "$sampler_pid"
   trap - EXIT
 }
+
+if [[ "$scenario" == worker-loss ]]; then
+  source rehearsal/kind_worker_loss.sh
+  exit 0
+fi
 
 mark_phase stable
 start_sampler replacement "$release_dir/rollout-client-observations.json"
