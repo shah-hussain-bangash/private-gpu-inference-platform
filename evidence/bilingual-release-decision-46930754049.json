@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "workflow_run_id": 46930754049,
+  "workflow_git_revision": "522376300eb43f4854a5098762ee1ffa70cd4501",
+  "artifact_id": 15634506558,
+  "artifact_archive_digest": "sha256:2d1df45d3a40009d7598cb41122d7b5b08f612a6c3f4a0b62a11ca5b44ae6bf5",
+  "decision": {
+    "schema_version": 1,
+    "git_revision": "bd60ec7d66cc725d4de6a451beba0b87f40d3eea",
+    "dataset": "synthetic-procurement-bilingual-holdout-v1",
+    "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+    "declared_environment": "cpu-model",
+    "max_output_tokens": 64,
+    "decision": "block",
+    "by_language": {
+      "en": {
+        "attempted": 12,
+        "completed": 12,
+        "matched": 8,
+        "minimum_exact_match": "0.60",
+        "all_requests_completed": true,
+        "accuracy_threshold_met": true
+      },
+      "ar": {
+        "attempted": 12,
+        "completed": 12,
+        "matched": 7,
+        "minimum_exact_match": "0.60",
+        "all_requests_completed": true,
+        "accuracy_threshold_met": false
+      }
+    },
+    "input_report_sha256": "f2384ba9a535823bff32c37fe7289bb464cd39f9c911e4cb0b689b48a688c27a"
+  }
+}
