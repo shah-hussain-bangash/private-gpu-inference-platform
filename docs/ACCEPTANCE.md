@@ -1,6 +1,6 @@
 # Acceptance and benchmark protocol
 
-All checks are pending. No timings, quality scores or costs have been measured.
+Local evidence for A1–A3 is recorded in [local gateway verification](LOCAL-VERIFICATION.md). Target-environment acceptance, GPU timings, quality scores and costs remain pending.
 
 ## Test matrix
 

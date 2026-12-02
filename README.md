@@ -2,7 +2,32 @@
 
 Architecture and production delivery plan for privately serving an open-weight language model. The first workload is bilingual Arabic–English document evaluation using synthetic data. The objective is to measure service quality, GPU capacity, cost and recovery, then make an evidence-backed hosting decision.
 
-**Status** · Design baseline for review. Implementation, GPU validation, hosted staging and production acceptance are pending. All thresholds are proposed until agreed and tested.
+**Status** · Local gateway foundation implemented and tested. Controlled model release, GPU validation, hosted staging and production acceptance are pending. All thresholds are proposed until agreed and tested.
+
+## Run locally
+
+Python 3.11 or newer. Install the pinned dependencies, set a disposable local token, and run the server on loopback.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+export LOCAL_GATEWAY_TOKEN=local-dev-only
+python3 -m uvicorn platform_local.gateway:create_app --factory --host 127.0.0.1 --port 8000
+```
+
+Send a request to the deterministic test backend.
+
+```bash
+curl --fail-with-body http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer $LOCAL_GATEWAY_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"local-test","messages":[{"role":"user","content":"مرحبا"}],"stream":true}'
+```
+
+Set `stream` to `false` to get a single JSON result. The local response schema is specific to this gateway. `/healthz` and `/readyz` expose local status, and `/metrics` requires the local token. Keep the dev server on loopback and use synthetic inputs.
+
+Run checks with `python3 -m unittest discover -s tests -v`. See [local verification](docs/LOCAL-VERIFICATION.md) for the test scope and remaining checks.
 
 | Document | What it covers |
 | --- | --- |
