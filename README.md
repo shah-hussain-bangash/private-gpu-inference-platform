@@ -2,7 +2,7 @@
 
 Architecture and production delivery plan for privately serving an open-weight language model. The first workload is bilingual Arabic–English document evaluation using synthetic data. The objective is to measure service quality, GPU capacity, cost and recovery, then make an evidence-backed hosting decision.
 
-**Status** · Local gateway and model release rehearsal implemented and tested. GPU validation, hosted staging and production acceptance are pending. All thresholds are proposed until agreed and tested.
+**Status** · Local gateway, release rehearsal, vLLM adapter and benchmark runner implemented and tested with a local protocol fixture. Real GPU validation, hosted staging and production acceptance are pending. All thresholds are proposed until agreed and tested.
 
 ## Run locally
 
@@ -30,6 +30,8 @@ Set `stream` to `false` to get a single JSON result. The local response schema i
 Run checks with `python3 -m unittest discover -s tests -v`. See [local verification](docs/LOCAL-VERIFICATION.md) for the test scope and remaining checks.
 
 To rehearse a model release, follow [local validation, promotion and rollback](docs/LOCAL-RELEASE.md).
+
+For the next hardware session, see [vLLM serving and benchmark rehearsal](docs/GPU-REHEARSAL.md).
 
 | Document | What it covers |
 | --- | --- |

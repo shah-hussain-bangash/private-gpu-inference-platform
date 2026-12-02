@@ -4,7 +4,7 @@ import json
 import logging
 import os
 from collections import Counter
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import aclosing
 from dataclasses import dataclass
 from typing import Literal
@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 LOG = logging.getLogger("platform_local.gateway")
 BODY_LIMIT = 16_384
+OUTPUT_LIMIT = 32_768
 
 
 class Message(BaseModel):
@@ -39,12 +40,12 @@ Backend = Callable[[GenerationRequest], AsyncIterator[str]]
 
 
 async def deterministic_backend(request: GenerationRequest) -> AsyncIterator[str]:
-    for word in ("local", "test", "response")[:request.max_tokens]:
+    for word in ("local", " test", " response")[:request.max_tokens]:
         yield word
 
 
 async def candidate_test_backend(request: GenerationRequest) -> AsyncIterator[str]:
-    for word in ("candidate", "test", "response")[:request.max_tokens]:
+    for word in ("candidate", " test", " response")[:request.max_tokens]:
         yield word
 
 
@@ -117,6 +118,7 @@ def create_app(
     timeout_seconds: float = 5,
     release_token: str | None = None,
     candidate_backend: Backend = candidate_test_backend,
+    readiness_check: Callable[[], Awaitable[bool]] | None = None,
 ) -> FastAPI:
     secret = token if token is not None else os.environ.get("LOCAL_GATEWAY_TOKEN", "")
     if not secret:
@@ -156,8 +158,15 @@ def create_app(
         return {"status": "alive"}
 
     @app.get("/readyz")
-    async def ready() -> dict[str, str]:
-        return {"status": "local-test-backend"}
+    async def ready():
+        if readiness_check is None:
+            return {"status": "local-test-backend"}
+        try:
+            if await asyncio.wait_for(readiness_check(), timeout_seconds):
+                return {"status": "upstream-healthy"}
+        except Exception:
+            LOG.warning("upstream readiness check failed")
+        return JSONResponse({"status": "upstream-unavailable"}, status_code=503)
 
     @app.get("/metrics")
     async def metrics(request: Request):
@@ -248,9 +257,10 @@ def create_app(
             deadline = loop.time() + timeout_seconds
             terminal = "cancelled"
             source = None
+            output_size = 0
             try:
                 source = aiter(revision.backend(generation))
-                for _ in range(generation.max_tokens):
+                while True:
                     remaining = deadline - loop.time()
                     if remaining <= 0:
                         raise TimeoutError
@@ -258,6 +268,9 @@ def create_app(
                         delta = await asyncio.wait_for(anext(source), remaining)
                     except StopAsyncIteration:
                         break
+                    output_size += len(delta.encode("utf-8"))
+                    if output_size > OUTPUT_LIMIT:
+                        raise ValueError("Backend output exceeded the byte limit.")
                     yield "delta", delta
                 terminal = "completed"
             except TimeoutError:
@@ -305,7 +318,7 @@ def create_app(
                 headers=response_headers,
             )
         return JSONResponse(
-            {"request_id": request_id, "model": generation.model, "result": " ".join(deltas)},
+            {"request_id": request_id, "model": generation.model, "result": "".join(deltas)},
             headers=response_headers,
         )
 
