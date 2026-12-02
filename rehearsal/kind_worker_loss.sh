@@ -44,6 +44,12 @@ for node in "$victim_node" "$survivor_node"; do
 done
 test "$(kubectl -n approved-client get pod allowed -o jsonpath='{.spec.nodeName}')" = "$cluster-control-plane"
 
+case "${WORKER_EXERCISE:-worker-loss}" in
+  heartbeat-pause) source rehearsal/kind_heartbeat_pause.sh; return ;;
+  worker-loss) ;;
+  *) echo "Unknown worker exercise." >&2; exit 2 ;;
+esac
+
 phase_file=/tmp/kind-worker-loss-phases.json
 ready_file=/tmp/kind-worker-loss-ready
 mark_phase stable
