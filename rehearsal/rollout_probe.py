@@ -15,7 +15,10 @@ from platform_local.benchmark import sample
 from rehearsal.evaluate import DATASETS, load_dataset
 
 
-PHASES = ("stable", "candidate_requested", "rollback_requested", "finished")
+PHASES = {
+    "replacement": ("stable", "candidate_requested", "rollback_requested", "finished"),
+    "isolated": ("stable", "candidate_requested", "candidate_rejected", "finished"),
+}
 POLL_INTERVAL = 0.25
 REQUEST_TIMEOUT = 1.0
 OBSERVATION_TIMEOUT = 210
@@ -34,10 +37,10 @@ def summarize(phases, samples):
         else:
             counts["correct_pairs"] += 1
 
-    rollback = phases["rollback_requested"]
+    rollback = phases.get("rollback_requested")
     correct_after_rollback = next((
         row for row in samples
-        if row["started"] >= rollback and all(
+        if rollback is not None and row["started"] >= rollback and all(
             request["outcome"] == "completed" and request["exact_match"] for request in row["requests"]
         )
     ), None)
@@ -53,7 +56,7 @@ def summarize(phases, samples):
     }
 
 
-async def capture(client, *, phase_file, ready_file):
+async def capture(client, *, phase_file, ready_file, scenario="replacement"):
     dataset, digest, cases = load_dataset(DATASETS["bilingual-holdout-v1"])
     ids = {"holdout-source-01-en", "holdout-source-01-ar"}
     probes = [(case["language"], case["prompt"], case["expected"]) for case in cases if case["id"] in ids]
@@ -78,14 +81,15 @@ async def capture(client, *, phase_file, ready_file):
     except TimeoutError as error:
         raise RuntimeError("The rehearsal did not finish before the probe deadline.") from error
 
-    if tuple(phases) != PHASES or list(phases.values()) != sorted(phases.values()):
+    if tuple(phases) != PHASES[scenario] or list(phases.values()) != sorted(phases.values()):
         raise ValueError("The rehearsal did not record its four phases in order.")
     summary = summarize(phases, samples)
-    if summary["rollback_marker_to_correct_pair_seconds"] is None:
+    if scenario == "replacement" and summary["rollback_marker_to_correct_pair_seconds"] is None:
         raise ValueError("No correct bilingual sample followed the rollback marker.")
     origin = phases["stable"]
     return {
         "schema_version": 1,
+        "scenario": scenario,
         "dataset": dataset,
         "dataset_sha256": digest,
         "probed_case_ids": sorted(ids),
@@ -101,13 +105,13 @@ async def capture(client, *, phase_file, ready_file):
     }
 
 
-async def run(host, phase_file, ready_file):
+async def run(host, phase_file, ready_file, scenario):
     token = os.environ["LOCAL_GATEWAY_TOKEN"]
     async with httpx.AsyncClient(
         base_url=f"http://{host}:8000", headers={"Authorization": f"Bearer {token}"},
         timeout=REQUEST_TIMEOUT, trust_env=False, follow_redirects=False,
     ) as client:
-        return await capture(client, phase_file=phase_file, ready_file=ready_file)
+        return await capture(client, phase_file=phase_file, ready_file=ready_file, scenario=scenario)
 
 
 def main():
@@ -115,8 +119,9 @@ def main():
     parser.add_argument("host", type=IPv4Address)
     parser.add_argument("phase_file", type=Path)
     parser.add_argument("ready_file", type=Path)
+    parser.add_argument("--scenario", choices=PHASES, default="replacement")
     args = parser.parse_args()
-    print(json.dumps(asyncio.run(run(args.host, args.phase_file, args.ready_file)), indent=2))
+    print(json.dumps(asyncio.run(run(args.host, args.phase_file, args.ready_file, args.scenario)), indent=2))
 
 
 if __name__ == "__main__":

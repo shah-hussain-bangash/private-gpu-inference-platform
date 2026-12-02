@@ -29,3 +29,6 @@ class RolloutProbeTests(unittest.TestCase):
         self.assertEqual(report["correct_pairs"], 3)
         self.assertEqual(report["rollback_marker_to_correct_pair_seconds"], 2)
         self.assertIsNone(summarize({"rollback_requested": 8}, values)["rollback_marker_to_correct_pair_seconds"])
+        isolated = summarize({"candidate_rejected": 5}, values)
+        self.assertEqual(isolated["sample_pairs"], 5)
+        self.assertIsNone(isolated["rollback_marker_to_correct_pair_seconds"])

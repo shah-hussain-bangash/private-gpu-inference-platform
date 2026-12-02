@@ -57,12 +57,15 @@ kubectl -n "$namespace" rollout status deployment/private-inference --timeout=90
 client() {
   local ns=$1 name=$2 label=$3
   local -a env_flags=()
-  if [[ "$name" == allowed ]]; then
+  if [[ "$name" == allowed || "$name" == evaluator ]]; then
+    local overrides='{"apiVersion":"v1","spec":{"containers":[{"name":"$CLIENT_CONTAINER","volumeMounts":[{"name":"release-evaluation","mountPath":"/app/kind-data","readOnly":true}]}],"volumes":[{"name":"release-evaluation","configMap":{"name":"release-evaluation","items":[{"key":"evaluate.py","path":"rehearsal/evaluate.py"},{"key":"release_gate.py","path":"rehearsal/release_gate.py"},{"key":"rollout_probe.py","path":"rehearsal/rollout_probe.py"},{"key":"bilingual-holdout-v1.json","path":"evaluation/bilingual-holdout-v1.json"}]}}]}}'
     env_flags+=("--env=LOCAL_GATEWAY_TOKEN=$gateway_token" --override-type=strategic
-      --overrides='{"apiVersion":"v1","spec":{"containers":[{"name":"allowed","volumeMounts":[{"name":"release-evaluation","mountPath":"/app/kind-data","readOnly":true}]}],"volumes":[{"name":"release-evaluation","configMap":{"name":"release-evaluation","items":[{"key":"evaluate.py","path":"rehearsal/evaluate.py"},{"key":"release_gate.py","path":"rehearsal/release_gate.py"},{"key":"rollout_probe.py","path":"rehearsal/rollout_probe.py"},{"key":"bilingual-holdout-v1.json","path":"evaluation/bilingual-holdout-v1.json"}]}}]}}')
+      "--overrides=${overrides/\$CLIENT_CONTAINER/$name}")
   fi
+  local labels="private-inference-client=$label"
+  if [[ "$name" == evaluator ]]; then labels+=",private-inference-evaluator=true"; fi
   kubectl -n "$ns" run "$name" --image="$image" --image-pull-policy=Never --restart=Never \
-    --labels="private-inference-client=$label" "${env_flags[@]}" --command -- python -c 'import time; time.sleep(480)'
+    --labels="$labels" "${env_flags[@]}" --command -- python -c 'import time; time.sleep(480)'
   kubectl -n "$ns" wait --for=condition=Ready "pod/$name" --timeout=45s
 }
 client approved-client allowed approved
@@ -119,8 +122,8 @@ release_dir="$(dirname "$evidence")"
 deployment=deployment/private-inference
 
 observe_release() {
-  local stage=$1
-  kubectl -n approved-client exec -i allowed -- python - "$service_ip" "$stage" "$GITHUB_SHA" <<'PY' > "$release_dir/release-$stage.json"
+  local stage=$1 host=${2:-$service_ip} caller=${3:-allowed}
+  kubectl -n approved-client exec -i "$caller" -- python - "$host" "$stage" "$GITHUB_SHA" <<'PY' > "$release_dir/release-$stage.json"
 import asyncio
 import json
 import os
@@ -198,22 +201,32 @@ test "$(read_decision stable)" = allow
 stable_revision="$(kubectl -n "$namespace" get "$deployment" -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}')"
 [[ "$stable_revision" =~ ^[1-9][0-9]*$ ]]
 
+start_sampler() {
+  kubectl -n approved-client exec allowed -- env PYTHONPATH=/app/kind-data \
+    python -m rehearsal.rollout_probe "$service_ip" "$phase_file" "$ready_file" --scenario "$1" \
+    > "$2" &
+  sampler_pid=$!
+  trap 'kill "$sampler_pid" 2>/dev/null || true' EXIT
+  sampler_ready=false
+  for attempt in {1..30}; do
+    if kubectl -n approved-client exec allowed -- test -f "$ready_file" 2>/dev/null; then
+      sampler_ready=true
+      break
+    fi
+    kill -0 "$sampler_pid"
+    sleep 0.25
+  done
+  test "$sampler_ready" = true
+}
+
+stop_sampler() {
+  mark_phase finished
+  wait "$sampler_pid"
+  trap - EXIT
+}
+
 mark_phase stable
-kubectl -n approved-client exec allowed -- env PYTHONPATH=/app/kind-data \
-  python -m rehearsal.rollout_probe "$service_ip" "$phase_file" "$ready_file" \
-  > "$release_dir/rollout-client-observations.json" &
-sampler_pid=$!
-trap 'kill "$sampler_pid" 2>/dev/null || true' EXIT
-sampler_ready=false
-for attempt in {1..30}; do
-  if kubectl -n approved-client exec allowed -- test -f "$ready_file" 2>/dev/null; then
-    sampler_ready=true
-    break
-  fi
-  kill -0 "$sampler_pid"
-  sleep 0.25
-done
-test "$sampler_ready" = true
+start_sampler replacement "$release_dir/rollout-client-observations.json"
 
 mark_phase candidate_requested
 kubectl -n "$namespace" set env "$deployment" --containers=vllm FIXTURE_FAULT=arabic-citation
@@ -229,9 +242,7 @@ if [[ "$candidate_decision" != allow ]]; then
   test "$(read_decision rollback)" = allow
 fi
 test "$candidate_decision" = block
-mark_phase finished
-wait "$sampler_pid"
-trap - EXIT
+stop_sampler
 
 python3 - "$release_dir" <<'PY' | tee "$release_dir/fixture-rollout-checks.tsv"
 import json
@@ -250,4 +261,115 @@ for stage, expected_arabic in (("stable", 12), ("candidate", 11), ("rollback", 1
     failures = [case["id"] for case in audit["report"]["cases"] if not case["exact_match"]]
     assert failures == (["holdout-source-01-ar"] if stage == "candidate" else [])
     print(f"{stage}\t{en['matched']}/12\t{ar['matched']}/12\t401\t{gate['decision']}")
+PY
+
+# Evaluate an isolated candidate while continuously probing the unchanged stable Service.
+client approved-client evaluator approved
+phase_file=/tmp/kind-isolated-phases.json
+ready_file=/tmp/kind-isolated-sampler-ready
+candidate=private-inference-candidate
+
+python3 - "$RUNNER_TEMP" "$candidate" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+workdir, candidate = Path(sys.argv[1]), sys.argv[2]
+workload = json.loads((workdir / "cpu-fixture-workload.json").read_text())
+deployment, service = workload["items"]
+policy = json.loads((workdir / "fixture-policy.json").read_text())
+for obj in (deployment, service, policy):
+    obj["metadata"]["name"] = candidate
+labels = {"app": candidate}
+deployment["spec"]["selector"]["matchLabels"] = labels
+deployment["spec"]["template"]["metadata"]["labels"] = labels
+service["spec"]["selector"] = labels
+policy["spec"]["podSelector"]["matchLabels"] = labels
+caller, = policy["spec"]["ingress"][0]["from"]
+caller["podSelector"]["matchLabels"]["private-inference-evaluator"] = "true"
+serving = next(container for container in deployment["spec"]["template"]["spec"]["containers"]
+               if container["name"] == "vllm")
+serving["env"].append({"name": "FIXTURE_FAULT", "value": "arabic-citation"})
+(workdir / "isolated-candidate-workload.json").write_text(json.dumps(workload))
+(workdir / "isolated-candidate-policy.json").write_text(json.dumps(policy))
+PY
+
+snapshot_route() {
+  local service=$1 stage=$2
+  local config revision
+  config="$(kubectl -n "$namespace" get service "$service" -o json)"
+  revision="$(kubectl -n "$namespace" get deployment "$service" -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}')"
+  kubectl -n "$namespace" get endpointslice -l "kubernetes.io/service-name=$service" -o json |
+    python3 -c '
+import json
+import sys
+
+service = json.loads(sys.argv[1])
+endpoints = [endpoint for item in json.load(sys.stdin)["items"] for endpoint in item["endpoints"]]
+ready = [endpoint["targetRef"]["uid"] for endpoint in endpoints if endpoint["conditions"].get("ready") is True]
+assert len(ready) == 1
+print(json.dumps({"service_uid": service["metadata"]["uid"], "selector": service["spec"]["selector"],
+                  "deployment_revision": sys.argv[2], "ready_pod_uid": ready[0]}, indent=2))
+' "$config" "$revision" > "$release_dir/route-$stage.json"
+}
+
+snapshot_route private-inference stable-before
+mark_phase stable
+start_sampler isolated "$release_dir/isolated-stable-observations.json"
+mark_phase candidate_requested
+kubectl apply -f "$RUNNER_TEMP/isolated-candidate-policy.json"
+kubectl apply -f "$RUNNER_TEMP/isolated-candidate-workload.json"
+kubectl -n "$namespace" rollout status "deployment/$candidate" --timeout=90s
+candidate_ip="$(kubectl -n "$namespace" get service "$candidate" -o jsonpath='{.spec.clusterIP}')"
+test -n "$candidate_ip"
+probe isolated-evaluator reachable approved-client evaluator "$candidate_ip" 8000
+probe isolated-regular-client unreachable approved-client allowed "$candidate_ip" 8000
+probe isolated-wrong-namespace unreachable other-client denied-namespace "$candidate_ip" 8000
+snapshot_route "$candidate" isolated-candidate
+snapshot_route private-inference stable-during
+
+observe_release isolated-candidate "$candidate_ip" evaluator
+test "$(read_decision isolated-candidate)" = block
+mark_phase candidate_rejected
+kubectl delete -f "$RUNNER_TEMP/isolated-candidate-workload.json" --timeout=60s
+kubectl delete -f "$RUNNER_TEMP/isolated-candidate-policy.json"
+snapshot_route private-inference stable-after
+observe_release isolated-stable
+test "$(read_decision isolated-stable)" = allow
+stop_sampler
+
+python3 - "$release_dir" <<'PY' | tee "$release_dir/isolated-release-summary.json"
+import json
+import sys
+from pathlib import Path
+
+directory = Path(sys.argv[1])
+def load(name):
+    return json.loads((directory / f"{name}.json").read_text())
+
+before = load("route-stable-before")
+during = load("route-stable-during")
+after = load("route-stable-after")
+candidate = load("route-isolated-candidate")
+assert before == during == after
+assert candidate["selector"] != before["selector"]
+assert candidate["ready_pod_uid"] != before["ready_pod_uid"]
+assert candidate["service_uid"] != before["service_uid"]
+gate = load("release-isolated-candidate")
+assert [row["id"] for row in gate["report"]["cases"] if not row["exact_match"]] == ["holdout-source-01-ar"]
+assert all(row["attempted"] == row["completed"] == 12 for row in gate["gate"]["by_language"].values())
+assert gate["gate"]["decision"] == "block"
+caller = load("isolated-stable-observations")
+summary = caller["summary"]
+assert summary["correct_pairs"] == summary["sample_pairs"] > 0
+start = caller["phase_elapsed_seconds"]["candidate_requested"]
+end = caller["phase_elapsed_seconds"]["candidate_rejected"]
+during_evaluation = sum(start <= pair["started_seconds"] and pair["completed_seconds"] <= end
+                        for pair in caller["samples"])
+assert during_evaluation > 0
+print(json.dumps({
+    "candidate_decision": "block", "stable_route_unchanged": True,
+    "stable_pod_unchanged": True, "stable_probe_pairs_during_candidate": during_evaluation,
+    "stable_caller": summary,
+}, indent=2))
 PY
