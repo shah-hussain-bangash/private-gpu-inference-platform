@@ -27,7 +27,7 @@ The steps below cover a single host. Use the [Kubernetes rehearsal](KUBERNETES-R
    ```
 
    The gateway checks the upstream health endpoint for readiness. Verify an actual generation before measuring. Remote origins require HTTPS and operator-approved network isolation. Neither incoming request data nor a model alias can select an upstream URL.
-4. Run comparable benchmark profiles. The exact-match score uses two synthetic prompt fixtures and is a smoke check, not a representative bilingual evaluation. Record warm-up outcomes. Expand the frozen evaluation corpus and agree thresholds before a hosting comparison.
+4. Run comparable benchmark profiles. The [session capture](SESSION-EVIDENCE.md) command records both profiles and samples a selected NVIDIA device when available. The exact-match score uses two synthetic prompt fixtures and is a smoke check, not a representative bilingual evaluation. Record warm-up outcomes. Expand the frozen evaluation corpus and agree thresholds before a hosting comparison.
 
    ```bash
    python3 -m platform_local.benchmark --label gpu-baseline --requests 40 --concurrency 1 --warmup 4 > gpu-baseline.json
