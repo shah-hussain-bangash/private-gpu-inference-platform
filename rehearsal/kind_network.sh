@@ -754,11 +754,20 @@ kubectl -n "$namespace" delete "pod/$live_pod" --grace-period=1 --wait=false
 replacement_uid=
 deadline=$((SECONDS + 90))
 while (( SECONDS < deadline )); do
-  ready_uids="$(kubectl -n "$namespace" --request-timeout=6s get endpointslice \
-    -l "kubernetes.io/service-name=$stable_service" \
-    -o jsonpath='{range .items[*].endpoints[?(@.conditions.ready==true)]}{.targetRef.uid}{" "}{end}')"
-  if [[ "$ready_uids" =~ ^([a-f0-9-]+)\ $ && "${BASH_REMATCH[1]}" != "$original_uid" ]]; then
-    replacement_uid="${BASH_REMATCH[1]}"
+  ready_uid="$(kubectl -n "$namespace" --request-timeout=6s get endpointslice \
+    -l "kubernetes.io/service-name=$stable_service" -o json | python3 -c '
+import json
+import sys
+
+uids = [endpoint["targetRef"]["uid"]
+        for item in json.load(sys.stdin)["items"]
+        for endpoint in (item.get("endpoints") or [])
+        if endpoint.get("conditions", {}).get("ready") is True and endpoint.get("targetRef", {}).get("uid")]
+if len(uids) == 1:
+    print(uids[0])
+')"
+  if [[ -n "$ready_uid" && "$ready_uid" != "$original_uid" ]]; then
+    replacement_uid="$ready_uid"
     break
   fi
   sleep 0.25
