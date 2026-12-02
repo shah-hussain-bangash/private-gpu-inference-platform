@@ -154,7 +154,9 @@ jobs:
             | python -c 'import json, sys; assert json.load(sys.stdin)["items"] == []; print("No workload objects persisted after dry run.")' \
             | tee "$evidence/no-persisted-workloads.txt"
 
-      - name: Retain Kubernetes admission evidence
+          bash rehearsal/kind_network.sh "$manifest" "$evidence/network-policy-checks.tsv" "private-inference-gateway:$GITHUB_SHA"
+
+      - name: Retain Kubernetes admission and network evidence
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: kubernetes-admission-evidence
