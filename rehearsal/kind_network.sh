@@ -40,7 +40,8 @@ gateway.update(image=image, imagePullPolicy="Never")
 serving.update(
     image=image, imagePullPolicy="Never",
     command=["python", "-m", "uvicorn", "protocol_fixture:app", "--host", "127.0.0.1", "--port", "8001"],
-    args=[], env=[{"name": "FIXTURE_DATASET", "value": "/app/bilingual-holdout-v1.json"}],
+    args=[], env=[{"name": "FIXTURE_DATASET", "value": "/app/bilingual-holdout-v1.json"},
+                  {"name": "FIXTURE_HOLD_ORIGIN", "value": "original"}],
     resources={"requests": {"cpu": "50m", "memory": "128Mi"}, "limits": {"memory": "512Mi"}},
     volumeMounts=[{"name": "fixture", "mountPath": "/app/protocol_fixture.py",
                    "subPath": "protocol_fixture.py", "readOnly": True},
@@ -289,6 +290,8 @@ caller, = policy["spec"]["ingress"][0]["from"]
 caller["podSelector"]["matchLabels"]["private-inference-evaluator"] = "true"
 serving = next(container for container in deployment["spec"]["template"]["spec"]["containers"]
                if container["name"] == "vllm")
+hold_origin, = (entry for entry in serving["env"] if entry["name"] == "FIXTURE_HOLD_ORIGIN")
+hold_origin["value"] = "candidate"
 (workdir / "healthy-candidate-workload.json").write_text(json.dumps(workload))
 serving["env"].append({"name": "FIXTURE_FAULT", "value": "arabic-citation"})
 (workdir / "isolated-candidate-workload.json").write_text(json.dumps(workload))
@@ -513,6 +516,100 @@ sleep 5
 stop_sampler
 snapshot_completion_counts concurrent
 
+# Check a request admitted before each selector switch while verifying fresh traffic on the new route.
+start_held_stream() {
+  local stage=$1 origin=$2
+  kubectl -n approved-client exec -i allowed -- python - "$service_ip" "$origin" "$ready_file" "$phase_file" \
+    <<'PY' > "$release_dir/held-stream-$stage.json" &
+import asyncio
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import httpx
+
+from platform_local.vllm_backend import event_data
+
+host, expected, ready_path, phase_path = sys.argv[1:]
+payload = {"model": "local-test", "messages": [{"role": "user", "content": "Fixture: hold stream until release"}],
+           "stream": True}
+
+
+async def run():
+    observations = []
+    async with asyncio.timeout(23):
+        async with httpx.AsyncClient(
+            base_url=f"http://{host}:8000", trust_env=False, timeout=22,
+            headers={"Authorization": "Bearer " + os.environ["LOCAL_GATEWAY_TOKEN"]},
+        ) as client:
+            async with client.stream("POST", "/v1/chat/completions", json=payload) as response:
+                response.raise_for_status()
+                async for raw in event_data(response):
+                    event = json.loads(raw)
+                    observations.append({"at": time.monotonic(), "event": event})
+                    if len(observations) == 1:
+                        assert event["type"] == "delta" and event["delta"] == f"begin:{expected}"
+                        Path(ready_path).touch()
+    events = [row["event"] for row in observations]
+    assert [event["type"] for event in events] == ["delta", "delta", "completed"], events
+    assert events[1]["delta"] == f"end:{expected}"
+    assert len({event["request_id"] for event in events}) == 1
+    phases = json.loads(Path(phase_path).read_text())
+    assert observations[0]["at"] < phases["switch_requested"] < phases["fresh_gate_passed"]
+    assert phases["fresh_gate_passed"] < observations[1]["at"] <= observations[2]["at"]
+    first = observations[0]["at"]
+    return {"stream_origin": expected,
+            "events": [{"type": row["event"]["type"], "elapsed_seconds": round(row["at"] - first, 4),
+                        **({"delta": row["event"]["delta"]} if row["event"]["type"] == "delta" else {})}
+                       for row in observations],
+            "switch_requested_seconds": round(phases["switch_requested"] - first, 4),
+            "fresh_gate_passed_seconds": round(phases["fresh_gate_passed"] - first, 4)}
+
+
+print(json.dumps(asyncio.run(run()), indent=2))
+PY
+  stream_pid=$!
+}
+
+exercise_held_stream() {
+  local stage=$1 origin=$2 from=$3 to=$4 destination_uid=$5 previous=$6
+  local observed=false destination_count
+  phase_file="/tmp/kind-held-$stage-phases.json"
+  ready_file="/tmp/kind-held-$stage-ready"
+  mark_phase stable
+  start_held_stream "$stage" "$origin"
+  trap 'kill "$stream_pid" 2>/dev/null || true; restore_route_on_exit' EXIT
+  for attempt in {1..30}; do
+    if kubectl -n approved-client exec allowed -- test -f "$ready_file" 2>/dev/null; then
+      observed=true
+      break
+    fi
+    kill -0 "$stream_pid"
+    sleep 0.25
+  done
+  test "$observed" = true
+
+  destination_count="$(< "$release_dir/completions-$previous-$to.txt")"
+  mark_phase switch_requested
+  retarget_service "$from" "$to"
+  wait_for_service_pod "$destination_uid" "$destination_count"
+  observe_release "stream-$stage"
+  test "$(read_decision "stream-$stage")" = allow
+  snapshot_route "$stable_service" "stream-$stage" "$to"
+  mark_phase fresh_gate_passed
+
+  kubectl -n "$namespace" exec "deployment/$from" -c vllm -- \
+    python -c 'from pathlib import Path; Path("/tmp/kind-resume-stream").touch()'
+  wait "$stream_pid"
+  snapshot_completion_counts "stream-$stage"
+  trap - EXIT
+}
+
+exercise_held_stream promotion original "$stable_service" "$candidate" "$candidate_uid" concurrent
+exercise_held_stream switchback candidate "$candidate" "$stable_service" "$original_uid" stream-promotion
+
 # The original route has been verified before retiring the candidate Deployment and policy.
 kubectl -n "$namespace" delete deployment "$candidate" --timeout=60s
 kubectl delete -f "$RUNNER_TEMP/isolated-candidate-policy.json"
@@ -647,4 +744,39 @@ print(json.dumps({
     ), 4) if len(correct_pairs) > 1 else None),
     "windows": windows,
 }, indent=2))
+PY
+
+python3 - "$release_dir" "$stable_service" "$candidate" <<'PY' | tee "$release_dir/held-stream-summary.json"
+import json
+import sys
+from pathlib import Path
+
+directory = Path(sys.argv[1])
+stable, candidate = sys.argv[2:]
+
+def read(name):
+    return json.loads((directory / f"{name}.json").read_text())
+
+def completions(stage, app):
+    return int((directory / f"completions-{stage}-{app}.txt").read_text())
+
+summary = {}
+for stage, prior, origin, source, destination, route in (
+    ("promotion", "concurrent", "original", stable, candidate, "promotion-live"),
+    ("switchback", "stream-promotion", "candidate", candidate, stable, "promotion-origin"),
+):
+    held = read(f"held-stream-{stage}")
+    assert held["stream_origin"] == origin
+    assert read(f"route-stream-{stage}") == read(f"route-{route}")
+    assert held["events"][-1]["type"] == "completed"
+    assert held["events"][-1]["elapsed_seconds"] > held["fresh_gate_passed_seconds"]
+    gate = read(f"release-stream-{stage}")["gate"]
+    assert gate["decision"] == "allow"
+    assert all(row["attempted"] == row["completed"] == row["matched"] == 12
+               for row in gate["by_language"].values())
+    increments = {app: completions(f"stream-{stage}", app) - completions(prior, app)
+                  for app in (stable, candidate)}
+    assert increments == {source: 1, destination: 24}, increments
+    summary[stage] = {**held, "fresh_exact_answers": 24, "completed_request_deltas": increments}
+print(json.dumps(summary, indent=2))
 PY
