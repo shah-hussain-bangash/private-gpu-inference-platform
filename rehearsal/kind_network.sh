@@ -737,6 +737,42 @@ trap - EXIT
 kubectl -n "$namespace" delete deployment "$candidate" --timeout=60s
 kubectl delete -f "$RUNNER_TEMP/isolated-candidate-policy.json"
 
+# Remove the live pod in place and observe recovery through the unchanged stable Service.
+observe_release live-loss-baseline
+test "$(read_decision live-loss-baseline)" = allow
+snapshot_route "$stable_service" before-live-loss
+live_pod="$(kubectl -n "$namespace" get pods -l "app=$stable_service" -o jsonpath='{.items[*].metadata.name}')"
+test "$(kubectl -n "$namespace" get "pod/$live_pod" -o jsonpath='{.metadata.uid}')" = "$original_uid"
+
+phase_file=/tmp/kind-live-loss-phases.json
+ready_file=/tmp/kind-live-loss-ready
+mark_phase stable
+start_sampler live_loss "$release_dir/live-loss-observations.json"
+mark_phase loss_requested
+kubectl -n "$namespace" delete "pod/$live_pod" --grace-period=1 --wait=false
+
+replacement_uid=
+deadline=$((SECONDS + 90))
+while (( SECONDS < deadline )); do
+  ready_uids="$(kubectl -n "$namespace" --request-timeout=6s get endpointslice \
+    -l "kubernetes.io/service-name=$stable_service" \
+    -o jsonpath='{range .items[*].endpoints[?(@.conditions.ready==true)]}{.targetRef.uid}{" "}{end}')"
+  if [[ "$ready_uids" =~ ^([a-f0-9-]+)\ $ && "${BASH_REMATCH[1]}" != "$original_uid" ]]; then
+    replacement_uid="${BASH_REMATCH[1]}"
+    break
+  fi
+  sleep 0.25
+done
+test -n "$replacement_uid"
+test -z "$(kubectl -n "$namespace" get "pod/$live_pod" --ignore-not-found -o name)"
+probe live-loss-reference reachable approved-client allowed "$service_ip" 8000
+snapshot_route "$stable_service" after-live-loss
+test "$(stage_uid after-live-loss)" = "$replacement_uid"
+observe_release live-loss-recovered
+test "$(read_decision live-loss-recovered)" = allow
+mark_phase recovery_verified
+stop_sampler
+
 python3 - "$release_dir" "$stable_service" "$candidate" <<'PY' | tee "$release_dir/promotion-summary.json"
 import json
 import sys
@@ -968,4 +1004,59 @@ print(json.dumps({**interrupted, "interrupted_pod_uid": candidate["ready_pod_uid
                   "fresh_correct_after_pod_loss": 24,
                   "fault_marker_to_interruption_seconds": round(
                       interrupted["stream_end_seconds"] - interrupted["fault_requested_seconds"], 4)}, indent=2))
+PY
+
+python3 - "$release_dir" <<'PY' | tee "$release_dir/live-pod-loss-summary.json"
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+directory = Path(sys.argv[1])
+
+def read(name):
+    return json.loads((directory / f"{name}.json").read_text())
+
+before = read("route-before-live-loss")
+after = read("route-after-live-loss")
+assert all(before[key] == after[key] for key in ("service_uid", "selector", "deployment_revision"))
+assert before["ready_pod_uid"] != after["ready_pod_uid"]
+for stage in ("baseline", "recovered"):
+    audit = read(f"release-live-loss-{stage}")
+    assert audit["unauthenticated_http_status"] == 401
+    assert audit["gate"]["decision"] == "allow"
+    assert all(row["attempted"] == row["completed"] == row["matched"] == 12
+               for row in audit["gate"]["by_language"].values())
+
+trace = read("live-loss-observations")
+assert trace["scenario"] == "live_loss" and trace["caller_loops"] == 1
+phases = trace["phase_elapsed_seconds"]
+request_mark = phases["loss_requested"]
+def correct(pair):
+    return all(request["outcome"] == "completed" and request["exact_match"]
+               for request in pair["requests"])
+
+pairs = trace["samples"]
+post_fault = [pair for pair in pairs if pair["completed_seconds"] > request_mark]
+first_incomplete = next(pair for pair in post_fault if any(
+    request["outcome"] != "completed" for request in pair["requests"]
+))
+first_correct = next(pair for pair in post_fault
+                     if pair["started_seconds"] >= first_incomplete["completed_seconds"] and correct(pair))
+outcomes = Counter(request["outcome"] for pair in pairs for request in pair["requests"])
+print(json.dumps({
+    "request_count": sum(outcomes.values()),
+    "request_outcomes": outcomes,
+    "completed_wrong_answers": sum(request["outcome"] == "completed" and not request["exact_match"]
+                                   for pair in pairs for request in pair["requests"]),
+    "first_incomplete_pair_completed_seconds": first_incomplete["completed_seconds"],
+    "first_recovered_pair_completed_seconds": first_correct["completed_seconds"],
+    "observed_incomplete_pair_to_correct_pair_seconds": round(
+        first_correct["completed_seconds"] - first_incomplete["completed_seconds"], 4),
+    "loss_marker_to_correct_pair_seconds": round(first_correct["completed_seconds"] - request_mark, 4),
+    "loss_marker_to_full_gate_seconds": round(phases["recovery_verified"] - request_mark, 4),
+    "full_post_recovery_exact_matches": 24,
+    "service_identity_unchanged": True,
+    "replacement_uid_differs": True,
+}, indent=2))
 PY
