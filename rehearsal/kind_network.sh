@@ -15,8 +15,9 @@ fi
 kind load docker-image "$image" --name "$cluster"
 kubectl create namespace other-client
 kubectl -n "$namespace" create configmap protocol-fixture --from-file=rehearsal/protocol_fixture.py
+gateway_token="$(openssl rand -hex 24)"
 kubectl -n "$namespace" create secret generic admission-fixture-secret \
-  --from-literal=gateway-token="$(openssl rand -hex 24)" \
+  --from-literal=gateway-token="$gateway_token" \
   --from-literal=upstream-token="$(openssl rand -hex 24)"
 
 # Keep the gateway, Service and NetworkPolicy from the GPU rehearsal.
@@ -48,8 +49,10 @@ kubectl -n "$namespace" rollout status deployment/private-inference --timeout=90
 
 client() {
   local ns=$1 name=$2 label=$3
+  local -a env_flags=()
+  if [[ "$name" == allowed ]]; then env_flags+=("--env=LOCAL_GATEWAY_TOKEN=$gateway_token"); fi
   kubectl -n "$ns" run "$name" --image="$image" --image-pull-policy=Never --restart=Never \
-    --labels="private-inference-client=$label" --command -- python -c 'import time; time.sleep(180)'
+    --labels="private-inference-client=$label" "${env_flags[@]}" --command -- python -c 'import time; time.sleep(240)'
   kubectl -n "$ns" wait --for=condition=Ready "pod/$name" --timeout=45s
 }
 client approved-client allowed approved
@@ -100,3 +103,65 @@ probe policy-wrong-namespace unreachable other-client denied-namespace "$service
 probe policy-approved reachable approved-client allowed "$service_ip" 8000
 probe policy-gateway-egress unreachable "$namespace" "$gateway_pod" "$witness_ip" 8002
 probe policy-serving-port unreachable approved-client allowed "$gateway_ip" 8001
+
+# Exercise authenticated HTTP inference and a quality-gated rollback using the same policy boundary.
+release_evidence="$(dirname "$evidence")/fixture-rollout-checks.tsv"
+printf 'stage\tenglish_exact\tarabic_exact\tunauthenticated_http_status\n' > "$release_evidence"
+
+verify_release() {
+  local stage=$1 arabic_exact=$2
+  kubectl -n approved-client exec -i allowed -- python - "$service_ip" "$stage" "$arabic_exact" <<'PY' | tee -a "$release_evidence"
+import json
+import os
+import sys
+import time
+from urllib.error import HTTPError, URLError
+from urllib.request import ProxyHandler, Request, build_opener
+
+from platform_local.benchmark import FIXTURES
+
+host, stage, expected_arabic = sys.argv[1:]
+url = f"http://{host}:8000/v1/chat/completions"
+http = build_opener(ProxyHandler({}))
+
+
+def infer(prompt, authenticated=True):
+    payload = {"model": "local-test", "messages": [{"role": "user", "content": prompt}]}
+    headers = {"Content-Type": "application/json"}
+    if authenticated:
+        headers["Authorization"] = "Bearer " + os.environ["LOCAL_GATEWAY_TOKEN"]
+    request = Request(url, data=json.dumps(payload).encode(), headers=headers)
+    for _ in range(15):
+        try:
+            with http.open(request, timeout=2) as response:
+                return response.status, json.load(response)["result"]
+        except HTTPError as error:
+            if error.code == 401:
+                return 401, None
+            if error.code not in (502, 503, 504):
+                raise
+        except (URLError, TimeoutError):
+            pass
+        time.sleep(0.5)
+    raise RuntimeError("The approved client could not complete inference.")
+
+
+matches = {}
+for language, prompt, expected in FIXTURES:
+    status, output = infer(prompt)
+    assert status == 200
+    matches[language] = output.strip() == expected
+denied, _ = infer(FIXTURES[0][1], authenticated=False)
+assert denied == 401
+assert matches == {"en": True, "ar": expected_arabic == "true"}, matches
+print(f"{stage}\t{str(matches['en']).lower()}\t{str(matches['ar']).lower()}\t{denied}")
+PY
+}
+
+verify_release stable true
+kubectl -n "$namespace" set env deployment/private-inference --containers=vllm FIXTURE_FAULT=arabic
+kubectl -n "$namespace" rollout status deployment/private-inference --timeout=90s
+verify_release candidate-rejected false
+kubectl -n "$namespace" rollout undo deployment/private-inference
+kubectl -n "$namespace" rollout status deployment/private-inference --timeout=90s
+verify_release rollback-restored true

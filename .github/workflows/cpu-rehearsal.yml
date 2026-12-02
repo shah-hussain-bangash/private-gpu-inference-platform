@@ -104,7 +104,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Verify Kubernetes server-side admission
+      - name: Verify Kubernetes admission, network policy and release rollback
         shell: bash
         run: |
           set -euo pipefail
@@ -156,7 +156,7 @@ jobs:
 
           bash rehearsal/kind_network.sh "$manifest" "$evidence/network-policy-checks.tsv" "private-inference-gateway:$GITHUB_SHA"
 
-      - name: Retain Kubernetes admission and network evidence
+      - name: Retain Kubernetes rehearsal evidence
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: kubernetes-admission-evidence

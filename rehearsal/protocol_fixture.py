@@ -1,6 +1,7 @@
 """Deterministic vLLM protocol fixture for synthetic loopback testing."""
 
 import json
+import os
 
 from fastapi import FastAPI, Request
 from fastapi.responses import StreamingResponse
@@ -20,7 +21,10 @@ async def health():
 @app.post("/v1/chat/completions")
 async def complete(request: Request):
     payload = await request.json()
-    answer = ANSWERS.get(payload["messages"][0]["content"], "fixture")
+    prompt = payload["messages"][0]["content"]
+    answer = ANSWERS.get(prompt, "fixture")
+    if os.environ.get("FIXTURE_FAULT") == "arabic" and not prompt.isascii():
+        answer = "fixture regression"
 
     async def stream():
         for delta, reason in (({"content": answer}, None), ({}, "stop")):

@@ -34,8 +34,12 @@ Run the [benchmark](GPU-REHEARSAL.md) and [recovery observer](RECOVERY-DRILL.md)
 
 Reapply the previous reviewed manifest to rehearse a version rollback and verify the restored model with synthetic inference. Record workload availability during the change and any failure to schedule replacement capacity. In the disposable environment, remove only the rehearsal objects after collecting the results and confirm termination of any rented GPU capacity through the provider. PVC, Secret and namespaces are externally managed prerequisites.
 
+## CPU cluster release rehearsal
+
+The hosted CPU workflow reuses the rendered gateway, Service and NetworkPolicy with a test sidecar. Before applying the policy, it confirms that all three test clients and the egress witness are reachable. After applying it, it checks the allowed client and the blocked label, namespace, egress, and serving-port paths. The release phase then verifies authenticated English and Arabic inference, expects unauthenticated HTTP 401, introduces a deliberate Arabic regression, and uses Kubernetes Deployment history to restore the passing version. The release and network results are retained in the workflow artifact. The fixture supplies deterministic outputs and does not establish real bilingual model quality or GPU rollout behavior.
+
 ## Evidence status
 
-Twenty-one automated tests passed, including three deployment checks for immutable image references, selectors, the serving boundary and secret references. The render CLI produced a Deployment, Service and NetworkPolicy. This environment did not have a container engine, kubectl, a Kubernetes cluster or GPU access. Image build, Kubernetes admission, network enforcement, real model readiness, benchmark and GPU recovery measurements are pending.
+Twenty-one automated tests passed, including three deployment checks for immutable image references, selectors, the serving boundary and secret references. The render CLI produced a Deployment, Service and NetworkPolicy. The hosted CPU workflow has verified the container build, restricted Pod admission and live network enforcement in a disposable cluster. Real GPU scheduling, model readiness, benchmark and recovery measurements remain pending.
 
 References · [Kubernetes GPU scheduling](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/) · [Kubernetes NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) · [vLLM Docker deployment](https://docs.vllm.ai/en/latest/deployment/docker/)
