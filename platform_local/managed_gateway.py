@@ -18,14 +18,16 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from platform_local.alert_delivery import AlertOutbox
+from platform_local.catalog_signature import verify_catalog
 from platform_local.gateway import Revision, create_app
 from platform_local.incidents import IncidentStore, OperationsMonitor
 from platform_local.operations_api import mount_operations
 from platform_local.operations_store import OperationsStore
 from platform_local.platform_auth import IdentityUnavailable, IntrospectionIdentity, LocalIdentity, RoleChecker
 from platform_local.release_store import ReleaseConflict, ReleaseStore
+from platform_local.shared_state import PostgresReleaseStore, SharedStateUnavailable
 from platform_local.vllm_backend import VllmBackend, validated_origin
-from platform_local.workloads import WorkloadLimiter, WorkloadPolicy
+from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter, WorkloadPolicy
 from rehearsal.evaluate import DATASETS, evaluate, load_dataset, parse_threshold
 
 
@@ -128,7 +130,8 @@ def serving_backend(spec: ServingRevision) -> VllmBackend:
     token = os.environ[spec.upstream_token_env] if spec.upstream_token_env else None
     if spec.upstream_token_env and not token:
         raise ValueError(f"Missing upstream token for {spec.name}.")
-    return VllmBackend(spec.origin, spec.served_model, token)
+    return VllmBackend(spec.origin, spec.served_model, token,
+                       ca_bundle=os.environ.get("PLATFORM_UPSTREAM_CA_BUNDLE"))
 
 
 def build_managed_gateway(
@@ -138,6 +141,7 @@ def build_managed_gateway(
     *,
     backend_factory: Callable[[ServingRevision], VllmBackend] = serving_backend,
     demo_workspace: bool = False,
+    shared_dsn: str | None = None,
 ):
     dataset_path = DATASETS[config.dataset]
     dataset, dataset_digest, _ = load_dataset(dataset_path)
@@ -151,12 +155,16 @@ def build_managed_gateway(
         spec.name: fingerprint(spec.model_dump(exclude={"upstream_token_env"})) for spec in config.revisions
     }
     revisions = {spec.name: Revision(spec.name, backend_factory(spec)) for spec in config.revisions}
-    store = ReleaseStore(state_path, config.initial_revision, fingerprints)
+    store = (PostgresReleaseStore(shared_dsn, config.initial_revision, fingerprints) if shared_dsn
+             else ReleaseStore(state_path, config.initial_revision, fingerprints))
     operations = OperationsStore(store)
     alerts = AlertOutbox.from_env(store) if not demo_workspace else None
     incidents = IncidentStore(operations, alerts)
     validation_lock = asyncio.Lock()
-    workloads = WorkloadLimiter(config.workloads) if config.workloads else None
+    workloads = None
+    if config.workloads:
+        workloads = (SharedWorkloadLimiter(config.workloads, store, config.request_timeout_seconds) if shared_dsn
+                     else WorkloadLimiter(config.workloads))
 
     async def actor(request: Request, role: str) -> str | None:
         try:
@@ -220,6 +228,7 @@ def build_managed_gateway(
 
     app.router.lifespan_context = monitor_lifespan
     app.state.release_store = store
+    app.state.serving_backends = [item.backend for item in revisions.values()]
     mount_operations(
         app, storage=operations, incidents=incidents, revisions=revisions, require_operator=operator,
         work_lock=validation_lock, allow_benchmarks=config.enable_synthetic_benchmarks,
@@ -233,6 +242,7 @@ def build_managed_gateway(
         return JSONResponse({"error": {"category": str(error)}}, status_code=409)
 
     @app.exception_handler(sqlite3.Error)
+    @app.exception_handler(SharedStateUnavailable)
     @app.exception_handler(IdentityUnavailable)
     async def dependency_unavailable(_request, error):
         category = "identity_unavailable" if isinstance(error, IdentityUnavailable) else "release_store_unavailable"
@@ -340,9 +350,27 @@ def build_managed_gateway(
 
 
 def create_managed_app():
-    config = PlatformConfig.model_validate_json(Path(os.environ["PLATFORM_CONFIG"]).read_bytes())
+    raw_config = Path(os.environ["PLATFORM_CONFIG"]).read_bytes()
+    trust_anchor = os.environ.get("PLATFORM_CATALOG_PUBLIC_KEY")
+    signature = os.environ.get("PLATFORM_CATALOG_SIGNATURE")
+    if trust_anchor or signature or os.environ.get("PLATFORM_REQUIRE_SIGNED_CATALOG") == "1":
+        if not trust_anchor or not signature:
+            raise ValueError("Set the catalog trust anchor and signature.")
+        verify_catalog(raw_config, Path(trust_anchor), signature)
+    config = PlatformConfig.model_validate_json(raw_config)
+    shared_dsn = os.environ.get("PLATFORM_POSTGRES_DSN")
+    if os.environ.get("PLATFORM_REQUIRE_SHARED_STATE") == "1" and not shared_dsn:
+        raise ValueError("Shared-state deployment requires PLATFORM_POSTGRES_DSN.")
     if config.metrics_reader_only and (
         os.environ.get("PLATFORM_AUTH_MODE") != "introspection" or not os.environ.get("PLATFORM_METRICS_SCOPE")
     ):
         raise ValueError("Dedicated metrics access requires introspection and PLATFORM_METRICS_SCOPE.")
-    return build_managed_gateway(config, Path(os.environ["PLATFORM_STATE_DB"]), identity_from_env())
+    app = build_managed_gateway(
+        config, Path(os.environ.get("PLATFORM_STATE_DB", "/var/lib/private-inference/releases.sqlite3")),
+        identity_from_env(), shared_dsn=shared_dsn,
+    )
+    if endpoint := os.environ.get("PLATFORM_OTLP_TRACES_ENDPOINT"):
+        from platform_local.telemetry_traces import instrument_gateway
+
+        instrument_gateway(app, endpoint)
+    return app

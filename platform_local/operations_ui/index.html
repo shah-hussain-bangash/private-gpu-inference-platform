@@ -149,6 +149,7 @@
               <option value="generation_timeout">Timed out</option>
               <option value="capacity_exceeded">Capacity exceeded</option>
               <option value="workload_concurrency_exceeded">Workload concurrency exceeded</option>
+              <option value="workload_admission_unavailable">Quota store unavailable</option>
               <option value="workload_rate_exceeded">Workload rate exceeded</option>
               <option value="workload_output_limit_exceeded">Workload output limit exceeded</option>
               <option value="release_unavailable">Release unavailable</option>
@@ -323,7 +324,8 @@
           <img class="hero-photo" src="./assets/compute-facility.webp" alt="" loading="lazy">
           <div class="hero-copy">
             <h1 id="roadmap-title">Production roadmap</h1>
-            <p>See what exists today and what each capability needs before production.</p>
+            <p>Review the staging code, external integrations and evidence needed for a production release.</p>
+            <p><a class="capability-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/ENTERPRISE-STAGING.md">Enterprise staging runbook <span aria-hidden="true">↗</span></a></p>
             <div class="hero-actions"><a class="hero-link" href="#production-readiness"><i class="icon check" aria-hidden="true"></i>Open evidence checklist <span aria-hidden="true">↗</span></a></div>
           </div>
         </header>
@@ -331,94 +333,94 @@
         <div class="roadmap-controls">
           <div class="toolbar capability-filters" role="group" aria-label="Filter roadmap">
             <button type="button" data-roadmap-filter="all" aria-pressed="true">All work</button>
-            <button type="button" data-roadmap-filter="build" aria-pressed="false">Needs engineering</button>
-            <button type="button" data-roadmap-filter="validate" aria-pressed="false">Needs staging</button>
+            <button type="button" data-roadmap-filter="build" aria-pressed="false">New staging code</button>
+            <button type="button" data-roadmap-filter="validate" aria-pressed="false">External setup</button>
           </div>
           <span class="pill" id="roadmap-count" role="status">12 of 12 work items</span>
         </div>
         <div class="roadmap-grid">
           <article class="roadmap-card" data-roadmap-stage="validate">
-            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon chip"></i></span><span class="roadmap-stage validate">Needs staging</span></div>
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon chip"></i></span><span class="roadmap-stage validate">External setup</span></div>
             <h2>GPU fleet and real inference</h2>
-            <p class="muted">CPU fixtures verify the release workflow.</p>
-            <p class="roadmap-next">Run real NVIDIA and vLLM load and failure drills. Add fleet inventory, GPU utilization, VRAM and capacity alerts.</p>
+            <p class="muted">A private GPU worker deployment and DCGM alert rules are available.</p>
+            <p class="roadmap-next">Run real NVIDIA and vLLM load drills and verify utilization, VRAM and capacity alerts.</p>
             <a class="capability-link" href="#production-readiness">Review GPU evidence <span aria-hidden="true">↗</span></a>
           </article>
           <article class="roadmap-card" data-roadmap-stage="build">
-            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon layers"></i></span><span class="roadmap-stage build">Needs engineering</span></div>
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon layers"></i></span><span class="roadmap-stage build">New staging code</span></div>
             <h2>Highly available gateway</h2>
-            <p class="muted">The release state is durable in a single gateway.</p>
-            <p class="roadmap-next">Use shared release state and verify failover and traffic consistency across replicas.</p>
+            <p class="muted">Two gateway replicas can share PostgreSQL release state and audit history.</p>
+            <p class="roadmap-next">Measure failover and traffic continuity in the approved cluster.</p>
             <a class="capability-link" href="#catalog">Open release control <span aria-hidden="true">↗</span></a>
           </article>
           <article class="roadmap-card" data-roadmap-stage="validate">
-            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon grid"></i></span><span class="roadmap-stage validate">Needs staging</span></div>
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon grid"></i></span><span class="roadmap-stage validate">External setup</span></div>
             <h2>Application integration</h2>
-            <p class="muted">Bilingual NAWA probes run with an enrolled fixture identity.</p>
-            <p class="roadmap-next">Connect deployed NAWA and capture a full document-to-inference trace.</p>
+            <p class="muted">The NAWA contract checker records bilingual results and inference request IDs.</p>
+            <p class="roadmap-next">Configure the deployment’s document endpoint and verify correlated gateway traces.</p>
             <a class="capability-link" href="#workloads">Review workload probes <span aria-hidden="true">↗</span></a>
           </article>
           <article class="roadmap-card" data-roadmap-stage="build">
-            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon check"></i></span><span class="roadmap-stage build">Needs engineering</span></div>
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon check"></i></span><span class="roadmap-stage build">New staging code</span></div>
             <h2>Shared workload quotas</h2>
-            <p class="muted">Identity-based limits are enforced by each gateway.</p>
-            <p class="roadmap-next">Coordinate rate and concurrency limits across replicas and validate isolation under load.</p>
+            <p class="muted">Shared rate windows and concurrency leases are implemented for enrolled workloads.</p>
+            <p class="roadmap-next">Measure quota isolation across replicas and under staging load.</p>
             <a class="capability-link" href="#workloads">Review workload limits <span aria-hidden="true">↗</span></a>
           </article>
           <article class="roadmap-card" data-roadmap-stage="validate">
-            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon layers"></i></span><span class="roadmap-stage validate">Needs staging</span></div>
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon layers"></i></span><span class="roadmap-stage validate">External setup</span></div>
             <h2>Repeatable cloud provisioning</h2>
-            <p class="muted">The repository renders a pinned Kubernetes deployment.</p>
-            <p class="roadmap-next">Provision staging GPU nodes, private networking and persistent storage reproducibly.</p>
+            <p class="muted">A private GKE blueprint and signed Kubernetes staging renderer are available.</p>
+            <p class="roadmap-next">Plan against the approved project, then confirm GPU capacity, network reachability and storage.</p>
             <a class="capability-link" href="#production-readiness">Open staging checklist <span aria-hidden="true">↗</span></a>
           </article>
           <article class="roadmap-card" data-roadmap-stage="build">
-            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon layers"></i></span><span class="roadmap-stage build">Needs engineering</span></div>
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon layers"></i></span><span class="roadmap-stage build">New staging code</span></div>
             <h2>Model registry and releases</h2>
-            <p class="muted">A manifest verifier checks expected artifact hashes.</p>
-            <p class="roadmap-next">Integrate a signed registry and automate canary promotion and rollback from measured gates.</p>
+            <p class="muted">Signed catalog verification, model manifest checks and a synthetic canary workflow are available.</p>
+            <p class="roadmap-next">Use the organization’s registry and signing key, then rehearse staged promotion and rollback.</p>
             <a class="capability-link" href="#catalog">Open release control <span aria-hidden="true">↗</span></a>
           </article>
           <article class="roadmap-card" data-roadmap-stage="build">
-            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon pulse"></i></span><span class="roadmap-stage build">Needs engineering</span></div>
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon pulse"></i></span><span class="roadmap-stage build">New staging code</span></div>
             <h2>Central observability</h2>
-            <p class="muted">The gateway exports authenticated Prometheus metrics.</p>
-            <p class="roadmap-next">Deploy metrics collection and correlate request traces across the gateway and model servers.</p>
+            <p class="muted">Prometheus metrics, fleet alert rules and optional OTLP tracing are available.</p>
+            <p class="roadmap-next">Connect approved collectors and verify traces across the gateway and model servers.</p>
             <a class="capability-link" href="#diagnostics">Open request diagnostics <span aria-hidden="true">↗</span></a>
           </article>
           <article class="roadmap-card" data-roadmap-stage="validate">
-            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon bell"></i></span><span class="roadmap-stage validate">Needs staging</span></div>
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon bell"></i></span><span class="roadmap-stage validate">External setup</span></div>
             <h2>External paging</h2>
             <p class="muted">A durable HTTPS outbox supports retries in controlled tests.</p>
             <p class="roadmap-next">Verify routing and escalation at the approved on-call destination.</p>
             <a class="capability-link" href="#incidents">Open incident center <span aria-hidden="true">↗</span></a>
           </article>
           <article class="roadmap-card" data-roadmap-stage="validate">
-            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon refresh"></i></span><span class="roadmap-stage validate">Needs staging</span></div>
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon refresh"></i></span><span class="roadmap-stage validate">External setup</span></div>
             <h2>Backup and disaster recovery</h2>
-            <p class="muted">Backup and isolated restore are available.</p>
+            <p class="muted">SQLite and shared-PostgreSQL backup and isolated restore tools are available.</p>
             <p class="roadmap-next">Schedule off-host copies and measure recovery time and data loss in staging.</p>
             <a class="capability-link" href="#production-readiness">Open recovery checklist <span aria-hidden="true">↗</span></a>
           </article>
           <article class="roadmap-card" data-roadmap-stage="validate">
-            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon ledger"></i></span><span class="roadmap-stage validate">Needs staging</span></div>
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon ledger"></i></span><span class="roadmap-stage validate">External setup</span></div>
             <h2>Production security and audit</h2>
-            <p class="muted">Workload enrollment and operator audit history are available.</p>
+            <p class="muted">Dedicated workload and metrics scopes, signed catalogs and paginated audit export are available.</p>
             <p class="roadmap-next">Validate organization identity, network controls, secret rotation and independent audit retention.</p>
             <a class="capability-link" href="#audit">Open audit history <span aria-hidden="true">↗</span></a>
           </article>
           <article class="roadmap-card" data-roadmap-stage="build">
-            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon check"></i></span><span class="roadmap-stage build">Needs engineering</span></div>
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon check"></i></span><span class="roadmap-stage build">New staging code</span></div>
             <h2>Ongoing bilingual model quality</h2>
-            <p class="muted">English and Arabic release checks gate promotion.</p>
-            <p class="roadmap-next">Track post-release quality and drift for both languages and alert on regressions.</p>
+            <p class="muted">Scheduled bilingual probes check each language and serving revision.</p>
+            <p class="roadmap-next">Archive quality history and route failed checks to your approved paging system.</p>
             <a class="capability-link" href="#catalog">Review release quality gates <span aria-hidden="true">↗</span></a>
           </article>
           <article class="roadmap-card" data-roadmap-stage="validate">
-            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon bars"></i></span><span class="roadmap-stage validate">Needs staging</span></div>
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon bars"></i></span><span class="roadmap-stage validate">External setup</span></div>
             <h2>Cost and usage governance</h2>
-            <p class="muted">Workload counts and hosting comparison tooling are available.</p>
-            <p class="roadmap-next">Measure cost per successful request, attribute spend and check budget alerts.</p>
+            <p class="muted">The budget job calculates per-workload cost from supplied billing exports.</p>
+            <p class="roadmap-next">Load approved billing data, measure both hosting options and confirm budget paging.</p>
             <a class="capability-link" href="#benchmarks">Open benchmark lab <span aria-hidden="true">↗</span></a>
           </article>
         </div>

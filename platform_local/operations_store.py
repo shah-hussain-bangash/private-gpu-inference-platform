@@ -4,7 +4,7 @@ import json
 import math
 from collections import Counter
 from contextlib import closing
-from dataclasses import astuple
+
 from datetime import datetime, timezone
 from time import time
 
@@ -29,7 +29,7 @@ def percentile95(values: list[float]) -> float | None:
 class OperationsStore:
     def __init__(self, release_store: ReleaseStore):
         self.store = release_store
-        with closing(self.store.connect()) as db, db:
+        with self.store.write() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS inference_observations (
                     seq INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -52,27 +52,26 @@ class OperationsStore:
             """)
 
         with self.store.write() as db:
-            columns = {row["name"] for row in db.execute("PRAGMA table_info(inference_observations)")}
-            if "workload" not in columns:
-                db.execute("ALTER TABLE inference_observations ADD COLUMN workload TEXT")
+            self.store.initialize_operations(db)
 
     def observe(self, observation: Observation, *, now: float | None = None) -> None:
         captured = time() if now is None else now
         with self.store.write() as db:
-            cursor = db.execute(
-                """INSERT OR IGNORE INTO inference_observations
+            saved = db.execute(
+                """INSERT INTO inference_observations
                    (captured, request_id, revision, outcome, streaming, duration_ms, first_delta_ms, workload)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-                (captured, *astuple(observation)),
-            )
-            if cursor.rowcount and cursor.lastrowid > MAX_OBSERVATIONS:
-                db.execute("DELETE FROM inference_observations WHERE seq <= ?", (cursor.lastrowid - MAX_OBSERVATIONS,))
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(request_id) DO NOTHING RETURNING seq""",
+                (captured, observation.request_id, observation.revision, observation.outcome,
+                 int(observation.streaming), observation.duration_ms, observation.first_delta_ms, observation.workload),
+            ).fetchone()
+            if saved and saved["seq"] > MAX_OBSERVATIONS:
+                db.execute("DELETE FROM inference_observations WHERE seq <= ?", (saved["seq"] - MAX_OBSERVATIONS,))
 
     def telemetry(self, minutes: int, *, now: float | None = None) -> dict:
         end = time() if now is None else now
         start = end - minutes * 60
         with closing(self.store.connect()) as db, db:
-            db.execute("BEGIN")
+            self.store.begin_snapshot(db)
             oldest = db.execute("SELECT seq, captured FROM inference_observations ORDER BY seq LIMIT 1").fetchone()
             rows = db.execute(
                 """SELECT * FROM inference_observations WHERE captured >= ? AND captured <= ?
@@ -130,11 +129,11 @@ class OperationsStore:
 
     def save_benchmark(self, report: dict) -> dict:
         with self.store.write() as db:
-            cursor = db.execute(
-                "INSERT INTO benchmark_reports(id, captured, report) VALUES (?, ?, ?)",
+            saved = db.execute(
+                "INSERT INTO benchmark_reports(id, captured, report) VALUES (?, ?, ?) RETURNING seq",
                 (report["id"], time(), json.dumps(report, allow_nan=False)),
-            )
-            db.execute("DELETE FROM benchmark_reports WHERE seq <= ?", (cursor.lastrowid - MAX_REPORTS,))
+            ).fetchone()
+            db.execute("DELETE FROM benchmark_reports WHERE seq <= ?", (saved["seq"] - MAX_REPORTS,))
         return report
 
     def benchmarks(self, limit: int) -> list[dict]:

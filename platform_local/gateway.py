@@ -15,7 +15,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from platform_local.workloads import WorkloadLimiter
+from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter
 
 
 LOG = logging.getLogger("platform_local.gateway")
@@ -100,19 +100,21 @@ class BodyTooLarge(Exception):
 
 
 class AdmittedStream(StreamingResponse):
-    def __init__(self, body, release, **kwargs):
+    def __init__(self, body, release, *, delivery_timeout=None, **kwargs):
         super().__init__(body, **kwargs)
         self.close_body = body.aclose
         self.release = release
+        self.delivery_timeout = delivery_timeout
 
     async def __call__(self, scope, receive, send):
         try:
-            await super().__call__(scope, receive, send)
+            async with asyncio.timeout(self.delivery_timeout):
+                await super().__call__(scope, receive, send)
         finally:
             try:
                 await self.close_body()
             finally:
-                self.release()
+                await self.release()
 
 
 async def read_generation(request: Request) -> GenerationRequest:
@@ -295,19 +297,31 @@ def create_app(
         if active >= max_concurrent:
             await report("capacity_exceeded", revision.name)
             return error(request_id, 429, "capacity_exceeded")
+        active += 1
         if workload:
-            rejected, retry_after = workload.acquire()
+            try:
+                rejected, retry_after = await workloads.admit(workload, request_id)
+            except asyncio.CancelledError:
+                active -= 1
+                raise
+            except Exception:
+                active -= 1
+                await report("workload_admission_unavailable", revision.name)
+                return error(request_id, 503, "workload_admission_unavailable")
             if rejected:
+                active -= 1
                 await report(rejected, revision.name)
                 return error(request_id, 429, rejected, retry_after=retry_after)
-        active += 1
         response_headers = {"X-Request-ID": request_id, "X-Model-Revision": revision.name}
 
-        def release() -> None:
+        async def release() -> None:
             nonlocal active
             active -= 1
             if workload:
-                workload.release()
+                try:
+                    await asyncio.shield(workloads.complete(workload, request_id))
+                except Exception:
+                    LOG.warning("workload lease release failed; lease will expire", exc_info=False)
 
         async def events():
             nonlocal first_delta_ms
@@ -361,7 +375,8 @@ def create_app(
                     await iterator.aclose()
 
             return AdmittedStream(
-                stream(), release, media_type="text/event-stream", headers=response_headers
+                stream(), release, media_type="text/event-stream", headers=response_headers,
+                delivery_timeout=timeout_seconds + 5 if isinstance(workloads, SharedWorkloadLimiter) else None,
             )
 
         deltas = []
@@ -370,7 +385,7 @@ def create_app(
                 if delta is not None:
                     deltas.append(delta)
         finally:
-            release()
+            await release()
         if kind != "completed":
             status = 504 if kind == "generation_timeout" else 502
             return JSONResponse(

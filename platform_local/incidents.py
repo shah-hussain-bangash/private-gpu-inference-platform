@@ -28,7 +28,7 @@ class IncidentStore:
     def __init__(self, operations: OperationsStore, alerts: AlertOutbox | None = None):
         self.store = operations.store
         self.alerts = alerts
-        with closing(self.store.connect()) as db, db:
+        with self.store.write() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS operation_incidents (
                     id TEXT PRIMARY KEY, signal TEXT NOT NULL, severity TEXT NOT NULL,
@@ -98,8 +98,8 @@ class IncidentStore:
         with closing(self.store.connect()) as db, db:
             db.execute("BEGIN")
             opened = db.execute(
-                "SELECT COUNT(*) FROM operation_incidents WHERE resolved_at IS NULL"
-            ).fetchone()[0]
+                "SELECT COUNT(*) AS count FROM operation_incidents WHERE resolved_at IS NULL"
+            ).fetchone()["count"]
             rows = db.execute(
                 """SELECT * FROM operation_incidents
                    ORDER BY resolved_at IS NOT NULL ASC, opened_at DESC, id DESC LIMIT ?""", (limit,),

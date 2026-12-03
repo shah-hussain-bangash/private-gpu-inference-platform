@@ -17,39 +17,46 @@ class ReleaseStore:
         self.revisions = revisions
         with closing(self.connect()) as db:
             db.execute("PRAGMA journal_mode=WAL")
-            db.executescript("""
+            self.create_schema(db)
+        with self.write() as db:
+            self.initialize(db, initial)
+
+    @staticmethod
+    def create_schema(db):
+        db.executescript("""
                 CREATE TABLE IF NOT EXISTS revisions (
                     name TEXT PRIMARY KEY,
                     fingerprint TEXT NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS release_state (
                     id INTEGER PRIMARY KEY CHECK (id = 1),
-                    generation INTEGER NOT NULL,
+                    generation BIGINT NOT NULL,
                     active TEXT NOT NULL REFERENCES revisions(name),
                     previous TEXT REFERENCES revisions(name),
                     approval TEXT
                 );
                 CREATE TABLE IF NOT EXISTS release_events (
-                    generation INTEGER PRIMARY KEY,
+                    generation BIGINT PRIMARY KEY,
                     action TEXT NOT NULL,
                     actor TEXT NOT NULL,
                     revision TEXT NOT NULL,
-                    event_time INTEGER NOT NULL,
+                    event_time BIGINT NOT NULL,
                     detail TEXT NOT NULL
                 );
             """)
-        with self.write() as db:
-            for name, fingerprint in revisions.items():
-                db.execute("INSERT OR IGNORE INTO revisions VALUES (?, ?)", (name, fingerprint))
-                saved = db.execute("SELECT fingerprint FROM revisions WHERE name = ?", (name,)).fetchone()
-                if saved["fingerprint"] != fingerprint:
-                    raise ValueError(f"Revision {name} changed identity. Assign a new revision name.")
-            db.execute(
-                "INSERT OR IGNORE INTO release_state VALUES (1, 0, ?, NULL, NULL)", (initial,),
-            )
-            state = self.read(db)
-            if any(name is not None and name not in revisions for name in (state["active"], state["previous"])):
-                raise ValueError("Keep the active and rollback revisions configured.")
+
+    def initialize(self, db, initial):
+        for name, fingerprint in self.revisions.items():
+            db.execute("INSERT INTO revisions VALUES (?, ?) ON CONFLICT(name) DO NOTHING", (name, fingerprint))
+            saved = db.execute("SELECT fingerprint FROM revisions WHERE name = ?", (name,)).fetchone()
+            if saved["fingerprint"] != fingerprint:
+                raise ValueError(f"Revision {name} changed identity. Assign a new revision name.")
+        db.execute(
+            "INSERT INTO release_state VALUES (1, 0, ?, NULL, NULL) ON CONFLICT(id) DO NOTHING", (initial,),
+        )
+        state = self.read(db)
+        if any(name is not None and name not in self.revisions for name in (state["active"], state["previous"])):
+            raise ValueError("Keep the active and rollback revisions configured.")
 
     def connect(self):
         db = sqlite3.connect(self.path, timeout=2)
@@ -62,6 +69,20 @@ class ReleaseStore:
         with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             yield db
+
+    @staticmethod
+    def initialize_operations(db):
+        columns = {row["name"] for row in db.execute("PRAGMA table_info(inference_observations)")}
+        if "workload" not in columns:
+            db.execute("ALTER TABLE inference_observations ADD COLUMN workload TEXT")
+
+    @staticmethod
+    def begin_snapshot(db):
+        db.execute("BEGIN")
+
+    @staticmethod
+    def clock(db):
+        return time()
 
     @staticmethod
     def read(db) -> dict:

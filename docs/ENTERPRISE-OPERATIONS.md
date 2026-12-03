@@ -1,6 +1,6 @@
 # Enterprise operations
 
-These features work in the single-worker gateway. The Codespace workspace exercises them with CPU fixtures. Deploy the gateway on an approved private network before connecting real workloads or a monitoring endpoint.
+This guide covers the SQLite gateway. For two replicas, shared quotas and signed GPU deployment, see [enterprise GPU staging](ENTERPRISE-STAGING.md). The Codespace workspace exercises them with CPU fixtures. Deploy the gateway on an approved private network before connecting real workloads or a monitoring endpoint.
 
 ## Workloads, isolation, and document verification
 
@@ -72,4 +72,4 @@ The helper takes a consistent read-only snapshot, verifies a copy can restore in
 
 ## Deployment boundaries
 
-This extension adds a synthetic enrolled workload test, per-workload admission, authenticated metrics, durable webhook delivery, artifact-manifest verification, staging bundle rendering, and a non-destructive backup check. Shared-state gateway replicas, GPU scheduling and scale policies, actual cloud provisioning, an external registry and signing service, continuous model quality monitoring, and measured hardware cost and recovery remain separate implementation or deployment workstreams. Use [production readiness](PRODUCTION-READINESS.md) to archive measured results from the approved target environment.
+The CPU workspace demonstrates local admission, durable releases, metrics, and synthetic workloads. The enterprise renderer adds the shared-state staging deployment described in the [enterprise GPU staging guide](ENTERPRISE-STAGING.md). Use [production readiness](PRODUCTION-READINESS.md) to archive measured results from the approved target environment.

@@ -3,11 +3,13 @@ FROM ${PYTHON_BASE}
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
-COPY requirements.txt .
-RUN python -m pip install --no-cache-dir -r requirements.txt
+COPY requirements.txt requirements-enterprise.txt ./
+ARG PLATFORM_REQUIREMENTS=requirements.txt
+RUN python -m pip install --no-cache-dir -r "$PLATFORM_REQUIREMENTS"
 COPY platform_local ./platform_local
-COPY rehearsal/evaluate.py ./rehearsal/evaluate.py
+COPY rehearsal ./rehearsal
 COPY evaluation ./evaluation
+COPY deploy/render.py ./deploy/render.py
 RUN install -d -m 0700 -o 10001 -g 10001 /var/lib/private-inference
 USER 10001:10001
 EXPOSE 8000

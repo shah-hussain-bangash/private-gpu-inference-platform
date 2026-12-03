@@ -78,7 +78,7 @@ class ProductionReview(BaseModel):
 class ReviewStore:
     def __init__(self, store: ReleaseStore):
         self.store = store
-        with closing(store.connect()) as db, db:
+        with store.write() as db:
             db.execute("""
                 CREATE TABLE IF NOT EXISTS production_reviews (
                     sequence INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -113,7 +113,7 @@ class ReviewStore:
         digest = sha256(canonical.encode()).hexdigest()
         with self.store.write() as db:
             db.execute(
-                "INSERT OR IGNORE INTO production_reviews(digest, recorded_at, actor, report) VALUES (?, ?, ?, ?)",
+                "INSERT INTO production_reviews(digest, recorded_at, actor, report) VALUES (?, ?, ?, ?) ON CONFLICT(digest) DO NOTHING",
                 (digest, datetime.now(timezone.utc).isoformat(), actor, canonical),
             )
             row = db.execute("SELECT * FROM production_reviews WHERE digest = ?", (digest,)).fetchone()

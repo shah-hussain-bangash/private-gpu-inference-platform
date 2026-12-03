@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from platform_local.release_store import ReleaseStore
+from platform_local.shared_state import SharedStateUnavailable
 
 
 LOG = logging.getLogger(__name__)
@@ -30,7 +31,7 @@ class AlertOutbox:
         self.url = url
         self.token = token
         self.receiver = sha256(url.encode()).hexdigest()
-        with closing(store.connect()) as db, db:
+        with store.write() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS operation_alert_outbox (
                     seq INTEGER PRIMARY KEY AUTOINCREMENT, event_id TEXT UNIQUE NOT NULL,
@@ -61,8 +62,8 @@ class AlertOutbox:
         )
 
     def _next(self, now: float):
-        with closing(self.store.connect()) as db:
-            return db.execute("""
+        with self.store.write() as db:
+            job = db.execute("""
                 SELECT seq, event, event_id, attempts FROM operation_alert_outbox AS candidate
                 WHERE candidate.receiver = ? AND candidate.state = 'pending' AND candidate.next_attempt <= ?
                   AND NOT EXISTS (
@@ -73,15 +74,20 @@ class AlertOutbox:
                   )
                 ORDER BY candidate.seq LIMIT 1
             """, (self.receiver, now)).fetchone()
+            if job is None:
+                return None
+            claim = now + 20
+            db.execute("UPDATE operation_alert_outbox SET next_attempt = ? WHERE seq = ?", (claim, job["seq"]))
+            return {**dict(job), "claim": claim}
 
-    def _receipt(self, seq: int, attempts: int, status: int | None, now: float) -> None:
+    def _receipt(self, seq: int, attempts: int, status: int | None, now: float, claim: float) -> None:
         delivered = status is not None and 200 <= status < 300
         permanent = status is not None and 400 <= status < 500 and status not in (408, 429)
         state = "delivered" if delivered else "failed" if permanent or attempts >= 6 else "pending"
         with self.store.write() as db:
             db.execute(
-                "UPDATE operation_alert_outbox SET attempts = ?, state = ?, last_status = ?, next_attempt = ? WHERE seq = ?",
-                (attempts, state, status, now + min(300, 5 * 2 ** (attempts - 1)), seq),
+                "UPDATE operation_alert_outbox SET attempts = ?, state = ?, last_status = ?, next_attempt = ? WHERE seq = ? AND next_attempt = ?",
+                (attempts, state, status, now + min(300, 5 * 2 ** (attempts - 1)), seq, claim),
             )
             db.execute("""
                 DELETE FROM operation_alert_outbox WHERE state != 'pending' AND seq NOT IN (
@@ -96,9 +102,9 @@ class AlertOutbox:
                 (self.receiver,),
             ).fetchall()
             retained = db.execute(
-                "SELECT count(*) FROM operation_alert_outbox WHERE receiver != ? AND state = 'pending'",
+                "SELECT count(*) AS count FROM operation_alert_outbox WHERE receiver != ? AND state = 'pending'",
                 (self.receiver,),
-            ).fetchone()[0]
+            ).fetchone()["count"]
         return {"enabled": True, "pending_prior_receiver": retained, **{row["state"]: row["count"] for row in rows}}
 
     async def dispatch_one(self, client: httpx.AsyncClient, *, now: float | None = None) -> bool:
@@ -115,7 +121,7 @@ class AlertOutbox:
                 status = response.status_code
         except httpx.HTTPError:
             pass
-        await asyncio.to_thread(self._receipt, job["seq"], job["attempts"] + 1, status, tick)
+        await asyncio.to_thread(self._receipt, job["seq"], job["attempts"] + 1, status, tick, job["claim"])
         return True
 
     async def run(self) -> None:
@@ -123,7 +129,7 @@ class AlertOutbox:
             while True:
                 try:
                     sent = await self.dispatch_one(client)
-                except sqlite3.OperationalError:
+                except (sqlite3.OperationalError, SharedStateUnavailable):
                     LOG.warning("Alert outbox storage temporarily unavailable")
                     sent = False
                 await asyncio.sleep(.25 if sent else 3)

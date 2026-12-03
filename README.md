@@ -24,6 +24,8 @@ See [enterprise operations](docs/ENTERPRISE-OPERATIONS.md) for workload enrollme
 
 Run the [production-readiness workflow](docs/PRODUCTION-READINESS.md) to collect real NVIDIA/vLLM measurements, recovery and attributable-cost evidence, and staging identity and restore results. The Operations Console can archive the evidence for the deployed Git revision.
 
+Use the [enterprise staging runbook](docs/ENTERPRISE-STAGING.md) for the signed PostgreSQL-backed gateway, private NVIDIA cluster blueprint, recurring quality and budget checks, and external integration setup.
+
 ## Open the browser demo
 
 After installing the dependencies, start the dashboard from a Git checkout.

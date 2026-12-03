@@ -1,7 +1,7 @@
 """Create or verify a content manifest for a staged model and its runtime image."""
 
 import argparse
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 import json
 from pathlib import Path
 
@@ -34,11 +34,17 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--runtime-image", required=True)
     parser.add_argument("--verify", type=Path)
+    parser.add_argument("--manifest-digest", help="Verify the raw manifest bytes against a signed sha256 digest.")
     args = parser.parse_args()
+    if args.manifest_digest and not args.verify:
+        parser.error("--manifest-digest requires --verify")
     try:
         observed = model_manifest(args.directory, args.runtime_image)
         if args.verify:
-            expected = json.loads(args.verify.read_text())
+            raw = args.verify.read_bytes()
+            if args.manifest_digest and "sha256:" + sha256(raw).hexdigest() != args.manifest_digest:
+                parser.exit(1, "Model manifest digest differs from the signed catalog.\n")
+            expected = json.loads(raw)
             if observed != expected:
                 parser.exit(1, "Model artifact or runtime image differs from the reviewed manifest.\n")
             print("Model artifact manifest verified.")

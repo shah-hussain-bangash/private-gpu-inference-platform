@@ -20,7 +20,7 @@ from platform_local.incidents import IncidentStore
 from platform_local.metrics_export import encode_overview
 from platform_local.operations_store import OperationsStore, timestamp
 from platform_local.production_evidence import TRACKS, ProductionReview, ReviewStore
-from platform_local.workloads import WorkloadLimiter
+from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter
 from rehearsal.evaluate import DATASETS, load_dataset
 
 
@@ -96,9 +96,10 @@ def mount_operations(
         telemetry = await asyncio.to_thread(storage.telemetry, minutes)
         return {
             "enabled": workloads is not None, "window_minutes": minutes,
+            "shared": isinstance(workloads, SharedWorkloadLimiter),
             "workloads": [
                 {**row, "observed_requests": telemetry["by_workload"].get(row["name"], 0)}
-                for row in (workloads.summary() if workloads else [])
+                for row in (await asyncio.to_thread(workloads.summary) if workloads else [])
             ],
             "alert_delivery": await delivery_summary(),
         }
@@ -108,7 +109,7 @@ def mount_operations(
         await require_metrics(request)
         overview, delivery = await asyncio.gather(operational_snapshot(5), delivery_summary())
         return Response(
-            encode_overview(overview, workloads.summary() if workloads else [], delivery),
+            encode_overview(overview, await asyncio.to_thread(workloads.summary) if workloads else [], delivery),
             headers={"Content-Type": "text/plain; version=0.0.4; charset=utf-8", "Cache-Control": "no-store"},
         )
 

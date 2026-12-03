@@ -622,7 +622,8 @@ el("import-readiness").addEventListener("click", () => busyAction(async () => {
 async function loadWorkloads() {
   const payload = await request("internal/operations/workloads?minutes=" + el("window").value);
   const rows = el("workload-rows");
-  el("workload-policy").textContent = payload.enabled ? "Explicit enrollment" : "Shared admission";
+  el("workload-policy").textContent = payload.shared ? "Shared replica quotas"
+    : payload.enabled ? "Local workload quotas" : "Gateway-wide admission";
   if (!payload.workloads.length) {
     empty(rows, 5, "No workload catalog configured.");
   } else {

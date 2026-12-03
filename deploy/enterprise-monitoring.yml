@@ -1,0 +1,34 @@
+# Add these groups to the approved Prometheus instance.
+groups:
+  - name: private-inference
+    rules:
+      - alert: PrivateInferenceGatewayUnavailable
+        expr: sum(up{job="private-inference-gateway"} == bool 1) < 1 or absent(up{job="private-inference-gateway"})
+        for: 3m
+        labels: {severity: critical}
+        annotations:
+          summary: No gateway metrics scrape is healthy
+      - alert: PrivateInferenceGPUExporterUnavailable
+        expr: sum(up{job="private-inference-dcgm"} == bool 1) < 1 or absent(up{job="private-inference-dcgm"})
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: No GPU exporter is reachable, check powered-down fleet and exporters
+      - alert: PrivateInferenceGPUMemoryPressure
+        expr: DCGM_FI_DEV_FB_USED{job="private-inference-dcgm"} / (DCGM_FI_DEV_FB_USED{job="private-inference-dcgm"} + DCGM_FI_DEV_FB_FREE{job="private-inference-dcgm"}) > 0.95
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: GPU framebuffer utilization exceeds 95 percent
+      - alert: PrivateInferenceGPUSaturation
+        expr: avg_over_time(DCGM_FI_DEV_GPU_UTIL{job="private-inference-dcgm"}[10m]) > 90
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: GPU utilization has remained above 90 percent
+      - alert: PrivateInferenceScheduledCheckFailed
+        expr: kube_job_status_failed{job_name=~"inference-(quality|budget)-.*"} > 0
+        for: 3m
+        labels: {severity: warning}
+        annotations:
+          summary: A scheduled quality or budget check failed, review the job outcome

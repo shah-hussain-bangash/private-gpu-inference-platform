@@ -1,0 +1,109 @@
+"""Check bilingual serving quality and optionally run a guarded synthetic canary release."""
+
+import argparse
+import asyncio
+from datetime import datetime, timezone
+import json
+import os
+
+import httpx
+from pydantic import TypeAdapter
+
+from platform_local.managed_gateway import Minimum, Name
+from platform_local.vllm_backend import validated_origin
+from rehearsal.workload_smoke import run_workload
+
+
+def score(report, minima, expected_revision=None):
+    by_language = {}
+    for language, minimum in minima.items():
+        rows = [row for row in report["requests"] if row["language"] == language]
+        matched = sum(row["exact_match"] for row in rows)
+        by_language[language] = {
+            "matched": matched,
+            "attempted": len(rows),
+            "minimum": minimum,
+            "passed": bool(rows) and matched / len(rows) >= minimum and all(
+                row["http_status"] == 200 and row["request_id"] and row["serving_revision"]
+                and (expected_revision is None or row["serving_revision"] == expected_revision)
+                for row in rows
+            ),
+        }
+    revisions = sorted({row["serving_revision"] for row in report["requests"] if row["serving_revision"]})
+    return {"dataset_sha256": report["dataset_sha256"], "by_language": by_language,
+            "serving_revisions": revisions, "passed": len(revisions) == 1 and all(
+                row["passed"] for row in by_language.values())}
+
+
+async def release(client, workload, candidate, minima):
+    current = (await client.get("/internal/releases")).raise_for_status().json()
+    if current["active"] == candidate:
+        raise ValueError("Choose an inactive candidate.")
+    baseline = score(await run_workload(workload), minima, current["active"])
+    if not baseline["passed"]:
+        return {"passed": False, "phase": "baseline", "quality": baseline}
+
+    async def action(verb, revision, generation):
+        return await client.post("/internal/releases/" + verb, json={"revision": revision},
+                                 headers={"X-Release-Generation": str(generation)}, timeout=920)
+
+    validation = await action("validate", candidate, current["generation"])
+    if validation.status_code == 422:
+        return {"passed": False, "phase": "candidate", "validation": validation.json()["validation"]}
+    validation.raise_for_status()
+    generation = validation.json()["state"]["generation"]
+    promoted = (await action("promote", candidate, generation)).raise_for_status().json()
+    try:
+        quality = score(await run_workload(workload), minima, candidate)
+    except (httpx.HTTPError, ValueError, KeyError):
+        quality = {"passed": False, "error": "post_promotion_probe_unavailable"}
+    if quality["passed"]:
+        return {"passed": True, "phase": "post-promotion", "quality": quality,
+                "generation": promoted["generation"]}
+    rollback = await action("rollback", current["active"], promoted["generation"])
+    return {"passed": False, "phase": "post-promotion", "quality": quality,
+            "rollback_http_status": rollback.status_code, "rolled_back": rollback.is_success}
+
+
+async def run(args):
+    origin = validated_origin(args.origin)
+    if not origin.startswith("https://") and not args.fixture:
+        raise ValueError("Use an approved HTTPS gateway for staging.")
+    minima = {lang: float(TypeAdapter(Minimum).validate_python(getattr(args, "minimum_" + lang)))
+              for lang in ("en", "ar")}
+    app_token = os.environ["LOCAL_GATEWAY_TOKEN"]
+    if not app_token or min(minima.values()) <= 0:
+        raise ValueError("Supply an enrolled workload credential and positive bilingual thresholds.")
+    async with httpx.AsyncClient(base_url=origin, trust_env=False, timeout=20,
+                                 headers={"Authorization": "Bearer " + app_token}) as workload:
+        if args.candidate:
+            candidate = TypeAdapter(Name).validate_python(args.candidate)
+            operator = os.environ["LOCAL_RELEASE_TOKEN"]
+            if not operator or operator == app_token:
+                raise ValueError("Supply an independent release-operator credential.")
+            async with httpx.AsyncClient(base_url=origin, trust_env=False, timeout=20,
+                                         headers={"Authorization": "Bearer " + operator}) as client:
+                result = await release(client, workload, candidate, minima)
+        else:
+            result = score(await run_workload(workload), minima)
+    return {"recorded_at": datetime.now(timezone.utc).isoformat(), "synthetic": True, **result}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--origin", required=True)
+    parser.add_argument("--minimum-en", required=True)
+    parser.add_argument("--minimum-ar", required=True)
+    parser.add_argument("--candidate", help="Validate and promote this inactive candidate, with guarded rollback on probe failure.")
+    parser.add_argument("--fixture", action="store_true")
+    args = parser.parse_args()
+    try:
+        result = asyncio.run(run(args))
+    except (OSError, ValueError, KeyError, httpx.HTTPError) as error:
+        parser.exit(2, f"Quality run did not complete ({type(error).__name__}). Inspect current release state before retrying.\n")
+    print(json.dumps(result))
+    return int(not result["passed"])
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
