@@ -4,7 +4,7 @@ Architecture and production delivery plan for privately serving an open-weight l
 
 **Status** · CPU fixture serving, container build, Kubernetes admission, live network enforcement and release rollback verified in [GitHub Actions](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46917399142). A separate [real-model CPU baseline](docs/BILINGUAL-EVALUATION.md#real-model-cpu-baseline) completed all 18 requests. Real GPU validation and production acceptance are pending.
 
-**Start here:** [Interactive portfolio walkthrough in the private Codespace](https://cuddly-sniffle-69xxrrxwr744f5r-8000.app.github.dev/portfolio/) · [Architecture case study and verified evidence](docs/CASE-STUDY.md).
+**Start here:** [Full Operations Console in the private Codespace](https://cuddly-sniffle-69xxrrxwr744f5r-8000.app.github.dev/ops/operations/#overview) · [Interactive portfolio walkthrough](https://cuddly-sniffle-69xxrrxwr744f5r-8000.app.github.dev/portfolio/) · [Architecture case study and verified evidence](docs/CASE-STUDY.md).
 
 The walkthrough runs English and Arabic probes, validates a deliberately regressed candidate, promotes a passing candidate, checks restart persistence, and rolls back. It offers downloadable rehearsal evidence and distinguishes CPU fixture results from pending GPU staging. For a local walkthrough, start the browser demo below and open `/portfolio/`.
 

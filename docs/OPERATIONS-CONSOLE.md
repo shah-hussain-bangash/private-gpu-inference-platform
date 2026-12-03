@@ -10,7 +10,7 @@ From a Git checkout, after installing `requirements.txt`:
 python -m uvicorn rehearsal.operations_demo:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Open the root page and choose **Operations console**, or open `/ops/operations/` directly. In a Codespace use the private forwarded port. The workspace runs deterministic fixtures in process and retains state in `.ops-demo.sqlite3`. It is designed for one user in an isolated dev environment. The demo uses non-secret test identities and known answers. Never expose the demo server to a public network.
+Open the root page and choose **Operations console**, or open `/ops/operations/` directly. The recruiter walkthrough at `/portfolio/` links to the ten operator views and the readiness panels. Sign in to reach the selected view. Use **Portfolio walkthrough** in the workspace menu to return. In a Codespace use the private forwarded port. The workspace runs deterministic fixtures in process and retains state in `.ops-demo.sqlite3`. It is designed for one user in an isolated dev environment. The demo uses non-secret test identities and known answers. Never expose the demo server to a public network.
 
 Try this workflow:
 

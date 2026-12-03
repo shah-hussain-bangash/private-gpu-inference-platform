@@ -17,7 +17,7 @@
         <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m16 2 12 7v14l-12 7-12-7V9zM9 18l5-3 4-5m-4 11 7-5"/><circle cx="19" cy="9" r="2"/><circle cx="22" cy="15" r="2"/></svg>
         GPU Operations
       </a>
-      <nav aria-label="Case study"><a href="#overview">Overview</a><a href="#architecture">Architecture</a><a href="#evidence">Evidence</a></nav>
+      <nav aria-label="Case study"><a href="#overview">Overview</a><a href="#workspaces">Capabilities</a><a href="#architecture">Architecture</a><a href="#evidence">Evidence</a></nav>
       <a class="button quiet source" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/tree/feature/durable-private-gpu-platform">View source <span aria-hidden="true">↗</span></a>
     </div>
   </header>
@@ -30,7 +30,7 @@
         <p class="lead">Bilingual model serving and release reliability</p>
         <p class="copy">Follow a release from English and Arabic checks to a blocked regression, promotion, and audited rollback.</p>
         <a class="button primary" href="#guided-demo">Start guided demo <span aria-hidden="true">↓</span></a>
-        <a class="button quiet" href="#architecture">View architecture</a>
+        <a class="button quiet" data-console-hash="overview" hidden>Open full operations console <span aria-hidden="true">↗</span></a>
       </div>
     </section>
     <div class="shell">
@@ -67,6 +67,43 @@
           <div class="pending"><strong><span aria-hidden="true">◷</span> GPU staging pending</strong><p>Real GPU latency, throughput, operating cost, and recovery time need measurements on the approved deployment.</p></div>
         </section>
       </div>
+      <section class="panel architecture" id="workspaces" aria-labelledby="workspaces-title">
+        <div class="section-head">
+          <div><h2 id="workspaces-title">Full operations workspace</h2><p>Explore the console by workflow. Sign in to open any linked view.</p></div>
+          <a class="button quiet" data-console-hash="capabilities" hidden>View all 17 capabilities <span aria-hidden="true">↗</span></a>
+        </div>
+        <p id="workspace-availability">Start the operations demo to enable console shortcuts.</p>
+        <div class="workspace-grid">
+          <section class="workspace-group" aria-labelledby="directory-monitor">
+            <h3 id="directory-monitor">Monitor</h3>
+            <ul>
+              <li><strong>Operations overview</strong><small>Traffic, readiness, SLOs, and shift handover</small><a data-console-hash="overview" hidden>Open overview <span aria-hidden="true">↗</span></a></li>
+              <li><strong>Incident center</strong><small>Acknowledge alerts and run a CPU recovery drill</small><a data-console-hash="incidents" hidden>Open incident center <span aria-hidden="true">↗</span></a></li>
+              <li><strong>Request diagnostics</strong><small>Look up outcomes, revisions, and timing by request ID</small><a data-console-hash="diagnostics" hidden>Open request diagnostics <span aria-hidden="true">↗</span></a></li>
+            </ul>
+          </section>
+          <section class="workspace-group" aria-labelledby="directory-deliver">
+            <h3 id="directory-deliver">Deliver</h3>
+            <ul>
+              <li><strong>Workloads</strong><small>Application identities, quotas, and probes</small><a data-console-hash="workloads" hidden>Open workloads <span aria-hidden="true">↗</span></a></li>
+              <li><strong>Release control</strong><small>Bilingual gates, promotion, rollback, and canary when configured</small><a data-console-hash="catalog" hidden>Open release control <span aria-hidden="true">↗</span></a></li>
+              <li><strong>Benchmarks</strong><small>Compare synthetic profiles and export reports</small><a data-console-hash="benchmarks" hidden>Open benchmarks <span aria-hidden="true">↗</span></a></li>
+            </ul>
+          </section>
+          <section class="workspace-group" aria-labelledby="directory-govern">
+            <h3 id="directory-govern">Govern</h3>
+            <ul>
+              <li><strong>Production readiness</strong><small>Evidence, GPU fleet, reports, and launch review</small>
+                <div class="workspace-links"><a data-console-hash="production-readiness" hidden>Open readiness <span aria-hidden="true">↗</span></a><a data-console-hash="readiness-pane-fleet" hidden>GPU fleet</a><a data-console-hash="readiness-pane-reports" hidden>Reports and history</a><a data-console-hash="readiness-pane-launch" hidden>Launch review</a></div>
+              </li>
+              <li><strong>Capability catalog and roadmap</strong><small>CPU workflows and remaining staging checks</small>
+                <div class="workspace-links"><a data-console-hash="capabilities" hidden>Open capabilities <span aria-hidden="true">↗</span></a><a data-console-hash="roadmap" hidden>Open roadmap <span aria-hidden="true">↗</span></a></div>
+              </li>
+              <li><strong>Audit history</strong><small>Trace validation, promotion, and rollback decisions</small><a data-console-hash="audit" hidden>Open audit history <span aria-hidden="true">↗</span></a></li>
+            </ul>
+          </section>
+        </div>
+      </section>
       <section class="panel architecture" id="architecture" aria-labelledby="architecture-title">
         <div class="section-head"><div><h2 id="architecture-title">Architecture</h2><p>Follow the request path and see how release state controls routing.</p></div></div>
         <ol class="path" aria-label="Inference request path">
@@ -79,6 +116,6 @@
       </section>
     </div>
   </main>
-  <footer class="shell footer"><span>Portfolio project by <a href="https://github.com/shah-hussain-bangash">Shah Hussain Bangash</a></span><div><a href="/">Inference playground</a><a id="operator" hidden>Operator console</a></div></footer>
+  <footer class="shell footer"><span>Portfolio project by <a href="https://github.com/shah-hussain-bangash">Shah Hussain Bangash</a></span><div><a href="/">Inference playground</a><a data-console-hash="overview" hidden>Full operations console</a></div></footer>
 </body>
 </html>

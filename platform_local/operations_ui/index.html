@@ -59,6 +59,7 @@
         </template>
         <button id="retry-access" type="button" hidden>Retry connection</button>
         <p id="access-feedback" role="status"></p>
+        <a class="demo-portfolio-link" href="../../portfolio/" hidden>View portfolio walkthrough <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </main>
@@ -73,6 +74,7 @@
           <summary aria-label="Workspace menu"><i class="icon account" aria-hidden="true"></i><span aria-hidden="true">⌄</span></summary>
           <div class="account-actions">
             <button id="workspace-refresh" type="button">Refresh workspace</button>
+            <a class="demo-portfolio-link" href="../../portfolio/" hidden>Portfolio walkthrough</a>
             <button id="sign-out" type="button" hidden>Sign out</button>
           </div>
         </details>
@@ -399,7 +401,7 @@
             <div class="capability-top"><span class="icon-box mint" aria-hidden="true"><i class="icon layers"></i></span><span class="capability-status cpu">CPU workflow verified</span></div>
             <h3 id="cap-release">Model registry and release automation</h3>
             <p>Check revision identity, validate candidates, and control promotion.</p>
-            <details><summary>Evidence and next step</summary><p>Revision fingerprints, release gates, promotion, and rollback are exercised in the CPU workspace. An artifact registry integration and automated canary pipeline remain staging work.</p></details>
+            <details><summary>Evidence and next step</summary><p>Revision fingerprints, release gates, promotion, and rollback are exercised in the CPU workspace. The staging runbook covers signed registry artifacts, an approved deployment workflow, and guarded canary routing. Verify these with the approved registry and GPU deployment.</p></details>
             <a class="capability-link" href="#catalog">Open release controls <span aria-hidden="true">↗</span></a>
           </article>
           <article class="capability-card" data-capability-status="cpu" aria-labelledby="cap-evaluation">

@@ -1,8 +1,13 @@
+import re
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 import httpx
 
 from rehearsal.dashboard_app import create_app
+from rehearsal.operations_demo import create_app as operations_demo
 
 
 class DashboardDemoTests(unittest.IsolatedAsyncioTestCase):
@@ -36,6 +41,23 @@ class DashboardDemoTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await self.client.get(f"/assets/{asset}")).status_code, 200)
         self.assertEqual((await self.client.post("/demo/release")).status_code, 403)
         self.assertEqual((await self.client.get("/ops/operations/")).status_code, 404)
+
+    async def test_portfolio_directory_covers_operator_views_and_specialized_panels(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict("os.environ", {"PLATFORM_DEMO_OPERATIONS_DB": str(Path(directory) / "demo.sqlite3")}):
+                app = operations_demo()
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://demo") as client:
+                portfolio = (await client.get("/portfolio/")).text
+                console = (await client.get("/ops/operations/")).text
+                destinations = set(re.findall(r'data-console-hash="([^"]+)"', portfolio))
+                workspaces = set(re.findall(r'data-workspace="([^"]+)"', console))
+                panels = set(re.findall(r'id="(readiness-pane-[^"]+)"', console))
+                self.assertEqual(len(workspaces), 10)
+                self.assertEqual(destinations, workspaces | (panels - {"readiness-pane-evidence"}))
+                self.assertEqual(console.count("data-capability-status="), 17)
+                self.assertIn('href="../../portfolio/"', console)
+                self.assertEqual((await client.get("/demo/status")).json()["operations_console"], "/ops/operations/")
+                self.assertEqual((await client.get("/ops/internal/operations/overview")).status_code, 401)
 
     async def test_probe_counts_both_languages(self):
         self.assertEqual((await self.client.get("/healthz")).json(), {"status": "alive"})

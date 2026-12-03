@@ -119,8 +119,10 @@ run.addEventListener("click", async () => {
 
 demo("status").then(config => {
   if (config.operations_console === "/ops/operations/") {
-    const consoleLink = document.querySelector("#operator");
-    consoleLink.href = config.operations_console;
-    consoleLink.hidden = false;
+    for (const link of document.querySelectorAll("[data-console-hash]")) {
+      link.href = config.operations_console + "#" + link.dataset.consoleHash;
+      link.hidden = false;
+    }
+    document.querySelector("#workspace-availability").hidden = true;
   }
 }).catch(() => {});

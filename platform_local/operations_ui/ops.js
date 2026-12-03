@@ -1369,6 +1369,7 @@ async function initialize() {
     el("sign-out").hidden = false;
     el("sign-out").textContent = demo ? "Return to sign-in" : "Sign out";
     el("demo-home").hidden = !demo;
+    for (const link of document.querySelectorAll(".demo-portfolio-link")) link.hidden = !demo;
     el("demo-probes").hidden = !demo;
     el("readiness-drill").hidden = !demo;
     el("workload-fixtures").hidden = !demo;
@@ -1430,7 +1431,9 @@ function showWorkspace(focusHeading = false) {
   const destination = target?.closest("[data-workspace]")?.dataset.workspace || "overview";
   const changed = activeView !== destination;
   activeView = destination;
-  if (destination === "production-readiness" && readinessData && currentReadinessPane === "fleet") refreshFleet();
+  const readinessPane = target?.closest("[data-readiness-pane]")?.dataset.readinessPane;
+  if (readinessPane) showReadinessPane(readinessPane);
+  else if (destination === "production-readiness" && readinessData && currentReadinessPane === "fleet") refreshFleet();
   for (const view of workspaces) view.hidden = view.dataset.workspace !== destination;
   const selected = sectionLinks.find(link => link.hash === "#" + destination);
   const title = selected?.textContent.trim() || "Overview";

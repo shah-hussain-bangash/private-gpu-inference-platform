@@ -663,3 +663,7 @@ main > .panel[data-workspace] th, main > .panel[data-workspace] td { padding-blo
 @media (max-width: 620px) {
   .launch-brief, .launch-workflow { grid-template-columns: 1fr; }
 }
+
+.demo-portfolio-link { color: #99d9ff; text-underline-offset: 4px; }
+.access-card .demo-portfolio-link { display: inline-block; margin-top: 12px; }
+.account-actions .demo-portfolio-link { display: block; padding: 8px; }
