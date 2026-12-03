@@ -29,15 +29,27 @@
         <h1 id="title">Private GPU Inference</h1>
         <p class="lead">Bilingual model serving and release reliability</p>
         <p class="copy">Follow a release from English and Arabic checks to a blocked regression, promotion, and audited rollback.</p>
-        <a class="button primary" href="#guided-demo">Start guided demo <span aria-hidden="true">↓</span></a>
+        <button class="button primary" id="start-demo" type="button" hidden>Start guided demo <span aria-hidden="true">→</span></button>
         <a class="button quiet" data-console-hash="overview" hidden>Open full operations console <span aria-hidden="true">↗</span></a>
       </div>
     </section>
     <div class="shell">
       <div class="columns">
         <section class="panel" id="guided-demo" aria-labelledby="demo-title">
-          <div class="section-head"><div><h2 id="demo-title">Guided release rehearsal</h2><p>Runs against isolated CPU fixtures with synthetic data.</p></div><button id="run" type="button" class="button primary">Run rehearsal <span aria-hidden="true">→</span></button></div>
+          <div class="section-head"><div><h2 id="demo-title" tabindex="-1">Guided release rehearsal</h2><p>Runs against isolated CPU fixtures with synthetic data.</p></div><button id="run" type="button" class="button quiet" hidden>Run rehearsal <span aria-hidden="true">→</span></button></div>
           <p id="run-status" class="run-status" role="status" aria-atomic="true">Ready to run four checks.</p>
+          <progress id="run-progress" aria-label="Rehearsal running" hidden></progress>
+          <div class="run-outcome" id="run-outcome" hidden>
+            <dl class="run-summary">
+              <div><dt>Arabic regression</dt><dd id="summary-regression"></dd></div>
+              <div><dt>Passing revision</dt><dd id="summary-promoted"></dd></div>
+              <div><dt>After rollback</dt><dd id="summary-restored"></dd></div>
+            </dl>
+            <div class="run-actions">
+              <a class="button quiet" id="report" download="gpu-operations-rehearsal.json">Download run evidence</a>
+              <button class="button quiet" id="show-audit" type="button" aria-controls="rollback">View audit trail</button>
+            </div>
+          </div>
           <noscript><p>Enable JavaScript to run the rehearsal. The architecture and evidence sections remain available.</p></noscript>
           <div id="steps">
             <details class="step" id="probes">
@@ -54,7 +66,7 @@
             </details>
             <details class="step" id="rollback">
               <summary><span class="step-icon" aria-hidden="true">↶</span><strong>Roll back and review audit</strong><span class="state">Ready</span></summary>
-              <div class="step-body"><p>The gateway restores the stable revision. The release store retains the event sequence.</p><dl class="results"></dl><ol class="audit"></ol><a class="button quiet" id="report" download="gpu-operations-rehearsal.json" hidden>Download run evidence</a></div>
+              <div class="step-body"><p>The gateway restores the stable revision. The release store retains the event sequence.</p><dl class="results"></dl><ol class="audit"></ol></div>
             </details>
           </div>
         </section>
@@ -64,7 +76,7 @@
           <a class="evidence-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47120129711"><strong>CPU and Kubernetes rehearsal</strong><span>Verified CI run <b aria-hidden="true">↗</b></span></a>
           <a class="evidence-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47120129567"><strong>Shared PostgreSQL rehearsal</strong><span>Verified CI run <b aria-hidden="true">↗</b></span></a>
           <a class="evidence-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/CASE-STUDY.md"><strong>Architecture decisions</strong><span>Case study and reports <b aria-hidden="true">↗</b></span></a>
-          <div class="pending"><strong><span aria-hidden="true">◷</span> GPU staging pending</strong><p>Real GPU latency, throughput, operating cost, and recovery time need measurements on the approved deployment.</p></div>
+          <div class="pending"><strong><span aria-hidden="true">◷</span> GPU staging pending</strong><p>Real GPU latency, throughput, operating cost, and recovery time need measurements on the approved deployment.</p><a href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/PRODUCTION-READINESS.md">GPU evidence checklist <span aria-hidden="true">↗</span></a></div>
         </section>
       </div>
       <section class="panel architecture" id="workspaces" aria-labelledby="workspaces-title">

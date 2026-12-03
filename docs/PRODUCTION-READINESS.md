@@ -77,4 +77,4 @@ python -m rehearsal.production_review --revision "$GIT_REVISION" --deployment "$
   --min-throughput 1 --max-recovery-seconds 60 > production-review.json
 ```
 
-Open **Operations Console → Production readiness → Import report**, and select `production-review.json`. In a managed workspace, authenticate as a release operator first. The console requires the evidence revision to match its deployed commit. Failed checks are retained. If a check fails its target, the compiler still emits the report and returns exit status 1. An invalid or mismatched input returns status 2. Benchmark and staging fixture reports cannot pass real GPU or staging checks.
+Open **Operations Console → Production readiness → Reports and history → Import report**, and select `production-review.json`. In a managed workspace, authenticate as a release operator first. The console requires the evidence revision to match its deployed commit. Failed checks are retained. If a check fails its target, the compiler still emits the report and returns exit status 1. An invalid or mismatched input returns status 2. Benchmark and staging fixture reports cannot pass real GPU or staging checks.

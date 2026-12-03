@@ -1,6 +1,9 @@
 "use strict";
 
 const run = document.querySelector("#run");
+const start = document.querySelector("#start-demo");
+const progress = document.querySelector("#run-progress");
+const outcome = document.querySelector("#run-outcome");
 const status = document.querySelector("#run-status");
 const reportLink = document.querySelector("#report");
 const steps = Object.fromEntries(
@@ -67,15 +70,17 @@ function showRelease(data) {
   }));
 }
 
-run.addEventListener("click", async () => {
-  run.disabled = true;
+async function runRehearsal() {
+  if (run.disabled) return;
+  run.disabled = start.disabled = true;
+  progress.hidden = false;
   run.textContent = "Running…";
   status.removeAttribute("data-error");
   if (reportLink.hasAttribute("href")) {
     URL.revokeObjectURL(reportLink.href);
     reportLink.removeAttribute("href");
   }
-  reportLink.hidden = true;
+  outcome.hidden = true;
   steps.rollback.querySelector(".audit").replaceChildren();
   for (const key of Object.keys(steps)) setStep(key, "ready", "Ready");
 
@@ -105,16 +110,35 @@ run.addEventListener("click", async () => {
     steps.regression.open = true;
     const evidence = {probes: [english, arabic], release};
     reportLink.href = URL.createObjectURL(new Blob([JSON.stringify(evidence, null, 2)], {type: "application/json"}));
-    reportLink.hidden = false;
+    document.querySelector("#summary-regression").textContent =
+      `${release.rejected.ar.matched} / ${release.rejected.ar.attempted} · Blocked`;
+    document.querySelector("#summary-promoted").textContent = release.revision_after_gateway_restart;
+    document.querySelector("#summary-restored").textContent = release.revision_after_rollback;
+    outcome.hidden = false;
     status.textContent = "Rehearsal complete. The regression was blocked and stable was restored.";
   } catch (error) {
     setStep(phase, "blocked", "Incomplete");
     status.setAttribute("data-error", "");
     status.textContent = error.message;
   } finally {
-    run.disabled = false;
+    progress.hidden = true;
+    run.disabled = start.disabled = false;
     run.textContent = "Run again";
   }
+}
+
+run.hidden = start.hidden = false;
+run.addEventListener("click", runRehearsal);
+start.addEventListener("click", () => {
+  const heading = document.querySelector("#demo-title");
+  heading.focus({preventScroll: true});
+  document.querySelector("#guided-demo").scrollIntoView({block: "start"});
+  runRehearsal();
+});
+document.querySelector("#show-audit").addEventListener("click", () => {
+  steps.rollback.open = true;
+  steps.rollback.querySelector("summary").focus();
+  steps.rollback.scrollIntoView({block: "nearest"});
 });
 
 demo("status").then(config => {

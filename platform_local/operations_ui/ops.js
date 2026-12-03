@@ -1497,12 +1497,36 @@ const finder = el("view-finder");
 const finderQuery = el("finder-query");
 const finderResults = el("finder-results");
 
+const viewKeywords = {
+  "#overview": "traffic latency slos handover telemetry",
+  "#incidents": "alerts outage recovery",
+  "#diagnostics": "request trace timing errors",
+  "#workloads": "tenants quotas probes identities",
+  "#catalog": "canary promotion rollback models",
+  "#benchmarks": "performance throughput comparison",
+  "#production-readiness": "staging evidence signoff",
+};
+const knownViews = [
+  ...sectionLinks.map(link => ({
+    label: link.textContent.trim(),
+    url: link.hash,
+    keywords: viewKeywords[link.hash] || "",
+  })),
+  {label: "GPU fleet", url: "#readiness-pane-fleet", keywords: "nvidia utilization vram memory dcgm"},
+  {label: "Reports and history", url: "#readiness-pane-reports", keywords: "cost import evidence finops"},
+  {label: "Launch review", url: "#readiness-pane-launch", keywords: "signoff checklist gates deployment"},
+];
+
 function showMatchingViews() {
-  const query = finderQuery.value.trim().toLowerCase();
-  const matches = sectionLinks.filter(link => link.textContent.trim().toLowerCase().includes(query));
-  finderResults.replaceChildren(...matches.map(source => {
+  const words = finderQuery.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = knownViews.filter(view =>
+    words.every(word => (view.label.toLowerCase() + " " + view.keywords).includes(word)),
+  );
+  finderResults.replaceChildren(...matches.map(view => {
     const item = document.createElement("li");
-    const link = source.cloneNode(true);
+    const link = document.createElement("a");
+    link.href = view.url;
+    link.textContent = view.label;
     link.addEventListener("click", () => finder.close());
     item.append(link);
     return item;
