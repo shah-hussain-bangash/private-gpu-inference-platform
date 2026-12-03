@@ -9,15 +9,19 @@ from uuid import uuid4
 
 import httpx
 from fastapi import FastAPI, Header, HTTPException, Path as RoutePath, Query, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
+from platform_local.alert_delivery import AlertOutbox
 from platform_local.benchmark import FIXTURES, run
 from platform_local.gateway import Revision, create_app as inference_app
 from platform_local.incidents import IncidentStore
+from platform_local.metrics_export import encode_overview
 from platform_local.operations_store import OperationsStore, timestamp
 from platform_local.production_evidence import TRACKS, ProductionReview, ReviewStore
+from platform_local.workloads import WorkloadLimiter
+from rehearsal.evaluate import DATASETS, load_dataset
 
 
 ASSETS = Path(__file__).with_name("operations_ui")
@@ -28,6 +32,8 @@ def mount_operations(
     require_operator: Callable[[Request], Awaitable[str]], work_lock: asyncio.Lock,
     allow_benchmarks: bool, max_concurrent: int, request_timeout: float,
     target_success: float, target_p95_ms: int, demo: bool, code_revision: str,
+    workloads: WorkloadLimiter | None, alerts: AlertOutbox | None,
+    require_metrics: Callable[[Request], Awaitable[str]],
 ):
     reviews = ReviewStore(storage.store)
     app.mount("/operations/assets", StaticFiles(directory=ASSETS), name="operations-assets")
@@ -81,6 +87,31 @@ def mount_operations(
         await require_operator(request)
         return await operational_snapshot(minutes)
 
+    async def delivery_summary() -> dict:
+        return await asyncio.to_thread(alerts.summary) if alerts else {"enabled": False}
+
+    @app.get("/internal/operations/workloads")
+    async def workload_overview(request: Request, minutes: Annotated[int, Query(ge=5, le=1440)] = 60):
+        await require_operator(request)
+        telemetry = await asyncio.to_thread(storage.telemetry, minutes)
+        return {
+            "enabled": workloads is not None, "window_minutes": minutes,
+            "workloads": [
+                {**row, "observed_requests": telemetry["by_workload"].get(row["name"], 0)}
+                for row in (workloads.summary() if workloads else [])
+            ],
+            "alert_delivery": await delivery_summary(),
+        }
+
+    @app.get("/internal/operations/metrics")
+    async def scrape_metrics(request: Request):
+        await require_metrics(request)
+        overview, delivery = await asyncio.gather(operational_snapshot(5), delivery_summary())
+        return Response(
+            encode_overview(overview, workloads.summary() if workloads else [], delivery),
+            headers={"Content-Type": "text/plain; version=0.0.4; charset=utf-8", "Cache-Control": "no-store"},
+        )
+
     @app.get("/internal/operations/handover")
     async def handover(request: Request, minutes: Annotated[int, Query(ge=5, le=1440)] = 60):
         await require_operator(request)
@@ -122,7 +153,8 @@ def mount_operations(
         request: Request, minutes: Annotated[int, Query(ge=5, le=1440)] = 60,
         limit: Annotated[int, Query(ge=1, le=100)] = 25,
         outcome: Literal["completed", "capacity_exceeded", "release_unavailable",
-                         "generation_timeout", "backend_failure", "cancelled"] | None = None,
+                         "generation_timeout", "backend_failure", "cancelled", "workload_concurrency_exceeded",
+                         "workload_rate_exceeded", "workload_output_limit_exceeded"] | None = None,
         request_id: Annotated[str | None, Query(pattern=r"^[0-9a-f]{32}$")] = None,
     ):
         await require_operator(request)
@@ -238,22 +270,35 @@ def mount_operations(
             return await asyncio.to_thread(storage.save_benchmark, report)
 
     if demo:
+        _, _, cases = load_dataset(DATASETS["bilingual-holdout-v1"])
+        document_probes = {
+            row["language"]: (row["prompt"], row["expected"])
+            for row in cases if row["id"].startswith("holdout-number-01-")
+        }
+
         @app.post("/internal/operations/demo/probe/{language}")
         async def demo_probe(
             request: Request, language: Literal["en", "ar"],
             marker: Annotated[str, Header(alias="X-Operations-Console")],
+            workload: Literal["nawa-fixture", "platform-probes"] = "nawa-fixture",
+            kind: Literal["smoke", "document"] = "smoke",
         ):
             await require_operator(request)
-            _, prompt, expected = next(case for case in FIXTURES if case[0] == language)
+            if kind == "document":
+                prompt, expected = document_probes[language]
+            else:
+                _, prompt, expected = next(case for case in FIXTURES if case[0] == language)
             async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app=app), base_url="http://fixture",
-                headers={"X-Operations-Console": marker},
+                headers={"X-Operations-Console": marker, "X-Demo-Workload": workload},
             ) as client:
                 response = await client.post("/v1/chat/completions", json={
                     "model": "local-test", "messages": [{"role": "user", "content": prompt}],
                     "max_tokens": 16,
                 })
             if not response.is_success:
-                raise HTTPException(response.status_code, "probe_failed")
+                detail = response.json().get("error", {}).get("category", "probe_failed")
+                raise HTTPException(response.status_code, detail)
             output = response.json()["result"]
-            return {"answer": output, "exact": output == expected, "revision": response.headers["x-model-revision"]}
+            return {"answer": output, "exact": output == expected, "revision": response.headers["x-model-revision"],
+                    "workload": workload}

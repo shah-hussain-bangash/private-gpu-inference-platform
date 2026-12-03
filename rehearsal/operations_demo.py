@@ -36,6 +36,8 @@ class FixtureRevision:
 
 async def fixture_identity(request: Request, role: str) -> str | None:
     if request.headers.get("X-Operations-Console") == "1":
+        if role == "inference" and request.headers.get("X-Demo-Workload") == "platform-probes":
+            return "cpu-platform-probes"
         return f"cpu-fixture-{role}"
     return None
 
@@ -48,6 +50,12 @@ def create_app():
         "minimum_en": "1",
         "minimum_ar": "1",
         "enable_synthetic_benchmarks": True,
+        "workloads": [
+            {"name": "nawa-fixture", "subject": "cpu-fixture-inference", "max_inflight": 1,
+             "requests_per_minute": 12, "max_output_tokens": 64},
+            {"name": "platform-probes", "subject": "cpu-platform-probes", "max_inflight": 1,
+             "requests_per_minute": 6, "max_output_tokens": 32},
+        ],
         "monitoring_interval_seconds": 2,
         "revisions": [
             {"name": name, "origin": f"http://127.0.0.1:{8100 + i}", "served_model": "cpu-fixture",

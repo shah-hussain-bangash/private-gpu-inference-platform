@@ -15,6 +15,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from platform_local.workloads import WorkloadLimiter
+
 
 LOG = logging.getLogger("platform_local.gateway")
 BODY_LIMIT = 16_384
@@ -58,6 +60,7 @@ class Observation:
     streaming: bool
     duration_ms: float
     first_delta_ms: float | None
+    workload: str | None = None
 
 
 @dataclass(frozen=True)
@@ -133,6 +136,7 @@ def create_app(
     authenticate: Callable[[Request], Awaitable[bool]] | None = None,
     select_revision: Callable[[], Awaitable[Revision]] | None = None,
     observe: Callable[[Observation], Awaitable[None]] | None = None,
+    workloads: WorkloadLimiter | None = None,
 ) -> FastAPI:
     secret = token if token is not None else os.environ.get("LOCAL_GATEWAY_TOKEN", "")
     if not secret and authenticate is None:
@@ -156,11 +160,11 @@ def create_app(
         outcomes[outcome] += 1
         LOG.info("request_id=%s outcome=%s", request_id, outcome)
 
-    def error(request_id: str, status: int, category: str) -> JSONResponse:
+    def error(request_id: str, status: int, category: str, *, retry_after: int = 1) -> JSONResponse:
         record(request_id, category)
         headers = {"X-Request-ID": request_id}
         if status == 429:
-            headers["Retry-After"] = "1"
+            headers["Retry-After"] = str(retry_after)
         return JSONResponse(
             {"error": {"category": category, "request_id": request_id}},
             status_code=status,
@@ -262,17 +266,26 @@ def create_app(
         except TimeoutError:
             return error(request_id, 408, "body_timeout")
 
+        workload = workloads.get(getattr(request.state, "workload_subject", None)) if workloads is not None else None
+        if workloads is not None and workload is None:
+            return error(request_id, 403, "workload_not_enrolled")
+
         first_delta_ms = None
+        workload_name = workload.policy.name if workload else None
 
         async def report(category: str, revision_name: str | None) -> None:
             if observe is not None:
                 try:
                     await observe(Observation(
                         request_id, revision_name, category, generation.stream,
-                        (perf_counter() - start) * 1000, first_delta_ms,
+                        (perf_counter() - start) * 1000, first_delta_ms, workload_name,
                     ))
                 except Exception:
                     LOG.warning("inference telemetry write failed", exc_info=False)
+
+        if workload and generation.max_tokens > workload.policy.max_output_tokens:
+            await report("workload_output_limit_exceeded", None)
+            return error(request_id, 422, "workload_output_limit_exceeded")
 
         try:
             revision = await select_revision() if select_revision is not None else release_state.active
@@ -282,12 +295,19 @@ def create_app(
         if active >= max_concurrent:
             await report("capacity_exceeded", revision.name)
             return error(request_id, 429, "capacity_exceeded")
+        if workload:
+            rejected, retry_after = workload.acquire()
+            if rejected:
+                await report(rejected, revision.name)
+                return error(request_id, 429, rejected, retry_after=retry_after)
         active += 1
         response_headers = {"X-Request-ID": request_id, "X-Model-Revision": revision.name}
 
         def release() -> None:
             nonlocal active
             active -= 1
+            if workload:
+                workload.release()
 
         async def events():
             nonlocal first_delta_ms

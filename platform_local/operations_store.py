@@ -51,13 +51,18 @@ class OperationsStore:
                 );
             """)
 
+        with self.store.write() as db:
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(inference_observations)")}
+            if "workload" not in columns:
+                db.execute("ALTER TABLE inference_observations ADD COLUMN workload TEXT")
+
     def observe(self, observation: Observation, *, now: float | None = None) -> None:
         captured = time() if now is None else now
         with self.store.write() as db:
             cursor = db.execute(
                 """INSERT OR IGNORE INTO inference_observations
-                   (captured, request_id, revision, outcome, streaming, duration_ms, first_delta_ms)
-                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                   (captured, request_id, revision, outcome, streaming, duration_ms, first_delta_ms, workload)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 (captured, *astuple(observation)),
             )
             if cursor.rowcount and cursor.lastrowid > MAX_OBSERVATIONS:
@@ -97,6 +102,7 @@ class OperationsStore:
             ]),
             "by_outcome": dict(counts),
             "by_revision": dict(Counter(row["revision"] or "unassigned" for row in rows)),
+            "by_workload": dict(Counter(row["workload"] for row in rows if row["workload"])),
             "traffic": buckets,
         }
 
@@ -106,7 +112,7 @@ class OperationsStore:
         cutoff = time() - minutes * 60
         with closing(self.store.connect()) as db:
             rows = db.execute(
-                """SELECT captured, request_id, revision, outcome, streaming, duration_ms, first_delta_ms
+                """SELECT captured, request_id, revision, outcome, streaming, duration_ms, first_delta_ms, workload
                    FROM inference_observations
                    WHERE captured >= ? AND (? IS NULL OR outcome = ?) AND (? IS NULL OR request_id = ?)
                    ORDER BY captured DESC, seq DESC LIMIT ?""",
@@ -116,6 +122,7 @@ class OperationsStore:
             {
                 "request_id": row["request_id"], "revision": row["revision"], "outcome": row["outcome"],
                 "streaming": bool(row["streaming"]), "captured_at": timestamp(row["captured"]),
+                "workload": row["workload"],
                 "duration_ms": round(row["duration_ms"], 1),
                 "first_delta_ms": round(row["first_delta_ms"], 1) if row["first_delta_ms"] is not None else None,
             } for row in rows

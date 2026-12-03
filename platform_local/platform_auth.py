@@ -33,7 +33,7 @@ class LocalIdentity:
 
     async def __call__(self, request: Request, role: str) -> str | None:
         token = bearer(request)
-        if token is not None and hmac.compare_digest(token.encode(), self.tokens[role]):
+        if token is not None and role in self.tokens and hmac.compare_digest(token.encode(), self.tokens[role]):
             return f"local-{role}"
         return None
 
@@ -52,7 +52,8 @@ class IntrospectionIdentity:
 
     async def __call__(self, request: Request, role: str) -> str | None:
         token = bearer(request)
-        if token is None:
+        required_scope = self.scopes.get(role)
+        if token is None or required_scope is None:
             return None
         try:
             async with httpx.AsyncClient(
@@ -80,7 +81,7 @@ class IntrospectionIdentity:
         subject = claims.get("sub")
         if (
             claims.get("iss") != self.issuer or not isinstance(audience, list) or self.audience not in audience
-            or not isinstance(scope, str) or self.scopes[role] not in scope.split()
+            or not isinstance(scope, str) or required_scope not in scope.split()
             or not isinstance(subject, str) or not 1 <= len(subject) <= 200 or not subject.isprintable()
         ):
             return None

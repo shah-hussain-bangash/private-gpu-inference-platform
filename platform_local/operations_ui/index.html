@@ -18,6 +18,7 @@
         <a href="#incidents"><i class="icon bell" aria-hidden="true"></i>Incident center</a>
         <a href="#diagnostics"><i class="icon search" aria-hidden="true"></i>Request diagnostics</a>
         <p class="nav-label">Deliver</p>
+        <a href="#workloads"><i class="icon layers" aria-hidden="true"></i>Workloads</a>
         <a href="#catalog"><i class="icon layers" aria-hidden="true"></i>Release control</a>
         <a href="#benchmarks"><i class="icon bars" aria-hidden="true"></i>Benchmarks</a>
         <p class="nav-label">Govern</p>
@@ -125,6 +126,7 @@
             </div>
             <p id="drill-status" class="muted" role="status"></p>
           </div>
+          <p id="delivery-status" class="muted feedback">Checking external notification delivery.</p>
           <ul id="incident-list" class="incident-list" aria-live="polite">
             <li class="empty-text">Waiting for monitoring data.</li>
           </ul>
@@ -142,6 +144,9 @@
               <option value="backend_failure">Backend failure</option>
               <option value="generation_timeout">Timed out</option>
               <option value="capacity_exceeded">Capacity exceeded</option>
+              <option value="workload_concurrency_exceeded">Workload concurrency exceeded</option>
+              <option value="workload_rate_exceeded">Workload rate exceeded</option>
+              <option value="workload_output_limit_exceeded">Workload output limit exceeded</option>
               <option value="release_unavailable">Release unavailable</option>
               <option value="cancelled">Cancelled</option>
             </select>
@@ -178,7 +183,7 @@
       <section id="capabilities" data-workspace="capabilities" class="panel capability-panel" aria-labelledby="capabilities-title">
         <div class="panel-top capability-heading">
           <div class="section-heading"><span class="icon-box mint" aria-hidden="true"><i class="icon grid"></i></span><div><h2 id="capabilities-title">Production capabilities</h2><p class="muted">What the platform demonstrates today and what needs staging evidence.</p></div></div>
-          <span class="pill" id="capability-count" role="status">15 of 15 capabilities</span>
+          <span class="pill" id="capability-count" role="status">17 of 17 capabilities</span>
         </div>
         <div class="toolbar capability-filters" role="group" aria-label="Filter capabilities">
           <button type="button" data-capability-filter="all" aria-pressed="true">All</button>
@@ -186,12 +191,12 @@
           <button type="button" data-capability-filter="staging" aria-pressed="false">Staging pending</button>
         </div>
         <div class="capability-grid">
-          <article class="capability-card" data-capability-status="staging" aria-labelledby="cap-onboarding">
-            <div class="capability-top"><span class="icon-box blue" aria-hidden="true"><i class="icon layers"></i></span><span class="capability-status staging">Staging validation pending</span></div>
+          <article class="capability-card" data-capability-status="cpu" aria-labelledby="cap-onboarding">
+            <div class="capability-top"><span class="icon-box blue" aria-hidden="true"><i class="icon layers"></i></span><span class="capability-status cpu">CPU workflow verified</span></div>
             <h3 id="cap-onboarding">Workload onboarding</h3>
             <p>Scope model access to an approved application identity.</p>
-            <details><summary>Evidence and next step</summary><p>The gateway has separate workload and operator roles. NAWA onboarding, per-workload quotas, and denied-access checks in staging still need evidence.</p></details>
-            <a class="capability-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/ARCHITECTURE.md">Read the architecture <span aria-hidden="true">↗</span></a>
+            <details><summary>Evidence and next step</summary><p>The CPU workspace exercises two verified fixture identities, bounded quotas and bilingual procurement prompts. Connect the approved application and its organization-issued identity in staging.</p></details>
+            <a class="capability-link" href="#workloads">Open workload isolation <span aria-hidden="true">↗</span></a>
           </article>
           <article class="capability-card" data-capability-status="staging" aria-labelledby="cap-deployment">
             <div class="capability-top"><span class="icon-box violet" aria-hidden="true"><i class="icon grid"></i></span><span class="capability-status staging">Staging validation pending</span></div>
@@ -284,6 +289,20 @@
             <details><summary>Evidence and next step</summary><p>The authenticated export includes the deployed revision and selected traffic window. Handover documents can be attached to the operator's incident or release record.</p></details>
             <a class="capability-link" href="#overview">Open operations overview <span aria-hidden="true">↗</span></a>
           </article>
+          <article class="capability-card" data-capability-status="cpu" aria-labelledby="cap-metrics-scrape">
+            <div class="capability-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon pulse"></i></span><span class="capability-status cpu">CPU workflow verified</span></div>
+            <h3 id="cap-metrics-scrape">Central metrics export</h3>
+            <p>Scrape rolling telemetry, readiness, and workload usage with a restricted identity.</p>
+            <details><summary>Evidence and next step</summary><p>The metrics endpoint emits Prometheus text with bounded labels. Attach the approved monitoring stack and verify cross-service coverage in staging.</p></details>
+            <a class="capability-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/ENTERPRISE-OPERATIONS.md">View metrics setup <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="capability-card" data-capability-status="staging" aria-labelledby="cap-alert-delivery">
+            <div class="capability-top"><span class="icon-box violet" aria-hidden="true"><i class="icon bell"></i></span><span class="capability-status staging">Staging validation pending</span></div>
+            <h3 id="cap-alert-delivery">Durable alert delivery</h3>
+            <p>Deliver incident openings and recoveries to a configured HTTPS receiver.</p>
+            <details><summary>Evidence and next step</summary><p>Tests cover retries, retained delivery failures and event order. Validate the real receiver and on-call handover in staging.</p></details>
+            <a class="capability-link" href="#incidents">Review alert delivery <span aria-hidden="true">↗</span></a>
+          </article>
           <article class="capability-card" data-capability-status="staging" aria-labelledby="cap-acceptance">
             <div class="capability-top"><span class="icon-box blue" aria-hidden="true"><i class="icon ledger"></i></span><span class="capability-status staging">Staging validation pending</span></div>
             <h3 id="cap-acceptance">Production acceptance and handover</h3>
@@ -291,6 +310,27 @@
             <details><summary>Evidence and next step</summary><p>The acceptance protocol and runbooks are documented. Capture staging results and sign-off from the application, platform, and operations owners before real traffic.</p></details>
             <a class="capability-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/ACCEPTANCE.md">View acceptance protocol <span aria-hidden="true">↗</span></a>
           </article>
+        </div>
+      </section>
+
+      <section id="workloads" data-workspace="workloads" class="panel" aria-labelledby="workloads-title">
+        <div class="panel-top">
+          <div class="section-heading"><span class="icon-box mint" aria-hidden="true"><i class="icon layers"></i></span><div><h2 id="workloads-title">Workload isolation</h2><p class="muted">Review enrolled applications, quotas, and observed usage.</p></div></div>
+          <span id="workload-policy" class="pill">Checking policy</span>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Workload</th><th>In-flight / limit</th><th>Last minute / quota</th><th>Max output tokens</th><th>Observed requests</th></tr></thead>
+          <tbody id="workload-rows"><tr><td colspan="5">Waiting for workload data.</td></tr></tbody>
+        </table></div>
+        <div id="workload-fixtures" class="notice drill" hidden>
+          <strong>Synthetic workload probes</strong>
+          <p class="muted">Send bilingual document requests through the NAWA fixture identity or use a separate platform identity.</p>
+          <div class="toolbar">
+            <button id="nawa-probe-en" type="button">NAWA English document</button>
+            <button id="nawa-probe-ar" type="button">NAWA Arabic document</button>
+            <button id="secondary-workload-probe" type="button">Platform probe</button>
+          </div>
+          <output id="workload-probe-result" class="feedback" aria-live="polite"></output>
         </div>
       </section>
 

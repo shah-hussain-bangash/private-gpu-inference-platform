@@ -17,6 +17,7 @@ from fastapi import Header, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from platform_local.alert_delivery import AlertOutbox
 from platform_local.gateway import Revision, create_app
 from platform_local.incidents import IncidentStore, OperationsMonitor
 from platform_local.operations_api import mount_operations
@@ -24,6 +25,7 @@ from platform_local.operations_store import OperationsStore
 from platform_local.platform_auth import IdentityUnavailable, IntrospectionIdentity, LocalIdentity, RoleChecker
 from platform_local.release_store import ReleaseConflict, ReleaseStore
 from platform_local.vllm_backend import VllmBackend, validated_origin
+from platform_local.workloads import WorkloadLimiter, WorkloadPolicy
 from rehearsal.evaluate import DATASETS, evaluate, load_dataset, parse_threshold
 
 
@@ -69,6 +71,8 @@ class PlatformConfig(BaseModel):
     validation_timeout_seconds: float = Field(default=180, gt=0, le=900)
     approval_ttl_seconds: int = Field(default=1800, ge=10, le=86400)
     enable_synthetic_benchmarks: bool = False
+    metrics_reader_only: bool = False
+    workloads: list[WorkloadPolicy] = Field(default_factory=list, max_length=128)
     slo_success_percent: float = Field(default=99.0, gt=0, le=100)
     slo_p95_ms: int = Field(default=2000, ge=1, le=120000)
     monitoring_interval_seconds: float = Field(default=20, ge=2, le=300)
@@ -81,6 +85,9 @@ class PlatformConfig(BaseModel):
             raise ValueError("Use unique revision names and origins and an initial revision in the catalog.")
         if min(parse_threshold(self.minimum_en), parse_threshold(self.minimum_ar)) <= 0:
             raise ValueError("Set positive minimum accuracy for both languages.")
+        WorkloadLimiter(self.workloads)
+        if any(row.max_inflight > self.max_concurrent for row in self.workloads):
+            raise ValueError("Workload concurrency cannot exceed the gateway capacity.")
         return self
 
 
@@ -101,7 +108,9 @@ def identity_from_env() -> RoleChecker:
     if url.scheme != "https" or not url.hostname or url.username or url.password or url.query or url.fragment:
         raise ValueError("Use a trusted HTTPS introspection endpoint without credentials, query or fragment.")
     scopes = {"inference": os.environ["PLATFORM_APP_SCOPE"], "release": os.environ["PLATFORM_RELEASE_SCOPE"]}
-    if len(set(scopes.values())) != 2 or any(not scope or len(scope.split()) != 1 or scope != scope.strip()
+    if metrics_scope := os.environ.get("PLATFORM_METRICS_SCOPE"):
+        scopes["metrics"] = metrics_scope
+    if len(set(scopes.values())) != len(scopes) or any(not scope or len(scope.split()) != 1 or scope != scope.strip()
                                            for scope in scopes.values()):
         raise ValueError("Set one distinct application scope and one distinct operator scope.")
     settings = {
@@ -144,8 +153,10 @@ def build_managed_gateway(
     revisions = {spec.name: Revision(spec.name, backend_factory(spec)) for spec in config.revisions}
     store = ReleaseStore(state_path, config.initial_revision, fingerprints)
     operations = OperationsStore(store)
-    incidents = IncidentStore(operations)
+    alerts = AlertOutbox.from_env(store) if not demo_workspace else None
+    incidents = IncidentStore(operations, alerts)
     validation_lock = asyncio.Lock()
+    workloads = WorkloadLimiter(config.workloads) if config.workloads else None
 
     async def actor(request: Request, role: str) -> str | None:
         try:
@@ -154,12 +165,22 @@ def build_managed_gateway(
             raise IdentityUnavailable from error
 
     async def authenticate(request: Request) -> bool:
-        return await actor(request, "inference") is not None
+        subject = await actor(request, "inference")
+        request.state.workload_subject = subject
+        return subject is not None
 
     async def operator(request: Request) -> str:
         subject = await actor(request, "release")
         if subject is None:
             raise HTTPException(401, "operator_required")
+        return subject
+
+    async def metrics_reader(request: Request) -> str:
+        if not config.metrics_reader_only:
+            return await operator(request)
+        subject = await actor(request, "metrics")
+        if subject is None:
+            raise HTTPException(401, "metrics_reader_required")
         return subject
 
     async def selected() -> Revision:
@@ -175,7 +196,7 @@ def build_managed_gateway(
     app = create_app(
         token="", release_token="", readiness_check=ready, authenticate=authenticate,
         select_revision=selected, max_concurrent=config.max_concurrent,
-        timeout_seconds=config.request_timeout_seconds, observe=record_observation,
+        timeout_seconds=config.request_timeout_seconds, observe=record_observation, workloads=workloads,
     )
     monitor = OperationsMonitor(
         operations, incidents, lambda revision: revisions[revision].backend.ready(),
@@ -185,13 +206,17 @@ def build_managed_gateway(
 
     @asynccontextmanager
     async def monitor_lifespan(_app):
-        task = asyncio.create_task(monitor.run())
+        tasks = [asyncio.create_task(monitor.run())]
+        if alerts:
+            tasks.append(asyncio.create_task(alerts.run()))
         try:
             yield
         finally:
-            task.cancel()
-            with suppress(asyncio.CancelledError):
-                await task
+            for task in tasks:
+                task.cancel()
+            for task in tasks:
+                with suppress(asyncio.CancelledError):
+                    await task
 
     app.router.lifespan_context = monitor_lifespan
     app.state.release_store = store
@@ -200,7 +225,7 @@ def build_managed_gateway(
         work_lock=validation_lock, allow_benchmarks=config.enable_synthetic_benchmarks,
         max_concurrent=config.max_concurrent, request_timeout=config.request_timeout_seconds,
         target_success=config.slo_success_percent, target_p95_ms=config.slo_p95_ms, demo=demo_workspace,
-        code_revision=config.code_revision,
+        code_revision=config.code_revision, workloads=workloads, alerts=alerts, require_metrics=metrics_reader,
     )
 
     @app.exception_handler(ReleaseConflict)
@@ -316,4 +341,8 @@ def build_managed_gateway(
 
 def create_managed_app():
     config = PlatformConfig.model_validate_json(Path(os.environ["PLATFORM_CONFIG"]).read_bytes())
+    if config.metrics_reader_only and (
+        os.environ.get("PLATFORM_AUTH_MODE") != "introspection" or not os.environ.get("PLATFORM_METRICS_SCOPE")
+    ):
+        raise ValueError("Dedicated metrics access requires introspection and PLATFORM_METRICS_SCOPE.")
     return build_managed_gateway(config, Path(os.environ["PLATFORM_STATE_DB"]), identity_from_env())

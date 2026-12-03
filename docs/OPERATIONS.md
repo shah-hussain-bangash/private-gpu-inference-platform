@@ -39,3 +39,5 @@ Stateless inference recovery relies on restoring configuration, approved model a
 Develop locally first. Budget one short GPU rehearsal and prepare images, fixtures and evidence collection in advance. Record provisioned duration, rates and attached-resource costs. Agree who shuts the environment down and when. If using an Azure VM, verify the deallocated state and separately check billable retained disks and related resources. Ongoing production capacity requires its own approved cost model.
 
 Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual-machines/states-billing)
+
+For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).

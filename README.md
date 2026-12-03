@@ -16,6 +16,10 @@ Run the complete CPU demonstration with `python -m rehearsal.managed_loopback` a
 
 The [operations console](docs/OPERATIONS-CONSOLE.md) adds persistent traffic telemetry, readiness and SLO views, revision controls, release audit history, and saved bilingual benchmark reports. Run the complete synthetic workspace with `python -m uvicorn rehearsal.operations_demo:create_app --factory --host 127.0.0.1 --port 8000`, then open `/ops/operations/`.
 
+## Enterprise operations
+
+See [enterprise operations](docs/ENTERPRISE-OPERATIONS.md) for workload enrollment and quotas, synthetic bilingual document probes, metrics and alert delivery, staging bundle rendering, model manifest verification, and SQLite backup.
+
 ## Production readiness
 
 Run the [production-readiness workflow](docs/PRODUCTION-READINESS.md) to collect real NVIDIA/vLLM measurements, recovery and attributable-cost evidence, and staging identity and restore results. The Operations Console can archive the evidence for the deployed Git revision.

@@ -253,7 +253,7 @@ async function refresh() {
     el("export-handover").disabled = false;
     showOverview(snapshot);
     showReports(payload.reports);
-    await Promise.all([loadAudit(), loadIncidents(), loadRequests(), loadReadiness()]);
+    await Promise.all([loadAudit(), loadIncidents(), loadRequests(), loadReadiness(), loadWorkloads()]);
   } catch (error) {
     notice(error.message, true);
   } finally {
@@ -421,7 +421,7 @@ function showRequestDetail(sample) {
   }
   const pairs = [
     ["Request ID", sample.request_id], ["Captured", dateText(sample.captured_at)],
-    ["Serving revision", sample.revision || "Unassigned"], ["Response mode", sample.streaming ? "Streaming" : "JSON"],
+    ["Serving revision", sample.revision || "Unassigned"], ["Workload", sample.workload || "Unassigned"], ["Response mode", sample.streaming ? "Streaming" : "JSON"],
     ["Gateway duration", sample.duration_ms + " ms"],
     ["First backend text", sample.first_delta_ms === null ? "—" : sample.first_delta_ms + " ms"],
   ];
@@ -584,6 +584,40 @@ el("import-readiness").addEventListener("click", () => busyAction(async () => {
   notice("Readiness review archived.");
 }));
 
+async function loadWorkloads() {
+  const payload = await request("internal/operations/workloads?minutes=" + el("window").value);
+  const rows = el("workload-rows");
+  el("workload-policy").textContent = payload.enabled ? "Explicit enrollment" : "Shared admission";
+  if (!payload.workloads.length) {
+    empty(rows, 5, "No workload catalog configured.");
+  } else {
+    rows.replaceChildren(...payload.workloads.map(item => row(item.name,
+      item.inflight + " / " + item.max_inflight,
+      item.admitted_last_minute + " / " + item.requests_per_minute,
+      item.max_output_tokens, item.observed_requests,
+    )));
+  }
+  const alerts = payload.alert_delivery;
+  el("delivery-status").textContent = alerts.enabled
+    ? "HTTPS delivery · " + (alerts.pending || 0) + " pending · " + (alerts.delivered || 0) +
+      " delivered · " + (alerts.failed || 0) + " failed" +
+      (alerts.pending_prior_receiver ? " · " + alerts.pending_prior_receiver + " held for prior receiver" : "")
+    : "External notification receiver inactive.";
+}
+
+for (const [button, language, kind, workload] of [
+  ["nawa-probe-en", "en", "document", "nawa-fixture"],
+  ["nawa-probe-ar", "ar", "document", "nawa-fixture"],
+  ["secondary-workload-probe", "en", "smoke", "platform-probes"],
+]) {
+  el(button).addEventListener("click", () => busyAction(async () => {
+    const params = new URLSearchParams({kind, workload});
+    const answer = await request("internal/operations/demo/probe/" + language + "?" + params.toString(), {method: "POST"});
+    el("workload-probe-result").textContent = answer.workload + " · " + answer.answer +
+      (answer.exact ? " · Exact match" : " · Mismatch");
+  }));
+}
+
 async function initialize() {
   try {
     flags = await request("operations/config");
@@ -591,6 +625,7 @@ async function initialize() {
     el("demo-home").hidden = !flags.demo;
     el("demo-probes").hidden = !flags.demo;
     el("readiness-drill").hidden = !flags.demo;
+    el("workload-fixtures").hidden = !flags.demo;
     if (!flags.demo && !token) {
       el("incident-open-count").textContent = "Operator access required";
       el("incident-signal-text").textContent = "Operator access required";

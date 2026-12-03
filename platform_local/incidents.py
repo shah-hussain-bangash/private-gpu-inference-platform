@@ -10,6 +10,7 @@ from uuid import uuid4
 
 import httpx
 
+from platform_local.alert_delivery import AlertOutbox
 from platform_local.operations_store import OperationsStore, timestamp
 
 
@@ -24,8 +25,9 @@ class Alert:
 
 
 class IncidentStore:
-    def __init__(self, operations: OperationsStore):
+    def __init__(self, operations: OperationsStore, alerts: AlertOutbox | None = None):
         self.store = operations.store
+        self.alerts = alerts
         with closing(self.store.connect()) as db, db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS operation_incidents (
@@ -51,19 +53,30 @@ class IncidentStore:
         now = time()
         with self.store.write() as db:
             for signal, alert in changes.items():
+                current = None
+                if self.alerts:
+                    current = db.execute(
+                        "SELECT id, severity FROM operation_incidents WHERE signal = ? AND resolved_at IS NULL",
+                        (signal,),
+                    ).fetchone()
                 if alert is None:
                     db.execute(
                         "UPDATE operation_incidents SET resolved_at = ? WHERE signal = ? AND resolved_at IS NULL",
                         (now, signal),
                     )
+                    if self.alerts and current:
+                        self.alerts.enqueue(db, current["id"], "resolved", signal, current["severity"], now)
                     continue
+                incident_id = uuid4().hex
                 db.execute(
                     """INSERT INTO operation_incidents(id, signal, severity, summary, detail, opened_at)
                        VALUES (?, ?, ?, ?, ?, ?)
                        ON CONFLICT(signal) WHERE resolved_at IS NULL DO UPDATE SET
                        detail = excluded.detail, severity = excluded.severity""",
-                    (uuid4().hex, signal, alert.severity, alert.summary, alert.detail, now),
+                    (incident_id, signal, alert.severity, alert.summary, alert.detail, now),
                 )
+                if self.alerts and current is None:
+                    self.alerts.enqueue(db, incident_id, "opened", signal, alert.severity, now)
             db.execute(
                 """DELETE FROM operation_incidents WHERE resolved_at IS NOT NULL AND id NOT IN (
                        SELECT id FROM operation_incidents WHERE resolved_at IS NOT NULL
