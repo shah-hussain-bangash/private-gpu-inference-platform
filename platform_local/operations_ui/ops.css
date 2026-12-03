@@ -236,17 +236,18 @@ tbody tr:last-child td { border-bottom: 0; }
 
 /* Workspace shell */
 .layout { grid-template-columns: 216px minmax(0, 1fr); }
-.sidebar { background: #0d1626; gap: 19px; }
+.sidebar { background: #0d1626; gap: 15px; scrollbar-width: thin; scrollbar-color: #405572 transparent; }
 .sidebar nav { gap: 3px; }
 .nav-label { padding: 0 10px; margin: 9px 0 3px; color: #879db6; font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .10em; }
-.sidebar nav a { min-height: 34px; }
+.sidebar nav a { min-height: 32px; }
 .sidebar nav a[aria-current="page"] { box-shadow: inset 3px 0 #83e8db; }
 .sidebar-foot { margin-top: auto; }
 .sidebar-foot .workspace { margin-top: 9px; }
 main { max-width: none; padding-top: 11px; }
 .command-bar {
   min-height: 55px; display: flex; align-items: center; justify-content: space-between; gap: 13px;
-  padding: 7px 0 9px; margin: 0 0 10px; border-bottom: 1px solid #27374f;
+  position: sticky; top: 0; z-index: 3; padding: 7px 8px 9px; margin: 0 -8px 10px;
+  border-bottom: 1px solid #27374f; background: #101a2d;
 }
 .workspace-location { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #a9bad2; font-size: 12px; }
 .workspace-location > :nth-child(2) { color: #647991; }
@@ -255,7 +256,7 @@ main { max-width: none; padding-top: 11px; }
 .handover-button { border-color: #487574; background: #1b3a43; color: #b8f6e8; }
 .icon.export::before { inset: 7px 2px 2px; border: solid currentColor; border-width: 0 1.4px 1.4px; border-radius: 0 0 3px 3px; }
 .icon.export::after { width: 6px; height: 6px; border: solid currentColor; border-width: 1.4px 0 0 1.4px; transform: rotate(45deg); top: 2px; left: 5px; }
-[data-workspace] { scroll-margin-top: 12px; }
+[data-workspace], #traffic-section { scroll-margin-top: 62px; }
 main > .panel[data-workspace] { margin: 12px 0; padding: clamp(15px, 2vw, 24px); }
 main > .panel[data-workspace] .panel-top { margin-bottom: 13px; }
 main > .panel[data-workspace] .section-heading h2 { font-size: clamp(19px, 2.3vw, 25px); }
@@ -270,7 +271,8 @@ main > .panel[data-workspace] th, main > .panel[data-workspace] td { padding-blo
 .hero::after { background: linear-gradient(90deg, #0d1a30 2%, rgba(13,26,48,.97) 23%, rgba(13,26,48,.72) 51%, rgba(13,26,48,.13) 88%); }
 .hero .hero-link .icon { color: currentColor; scale: .85; }
 .hero-actions .hero-link { gap: 7px; }
-.hero h1 { font-size: clamp(32px, 4.5vw, 55px); }
+.hero-copy { max-width: 570px; }
+.hero h1 { font-size: clamp(31px, 4.3vw, 53px); }
 .metrics { gap: 12px; }
 .metrics article { min-height: 96px; }
 .overview-grid { display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(215px, 1fr); gap: 13px; }
