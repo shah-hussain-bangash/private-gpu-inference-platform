@@ -30,11 +30,15 @@ function showTelemetryState(state, label) {
 }
 
 async function request(path, options = {}) {
-  const {allowRejected = false, ...init} = options;
+  const {allowRejected = false, credential = token, validatingSession = false, ...init} = options;
   const headers = new Headers(init.headers || {});
   headers.set("X-Operations-Console", "1");
-  if (token) headers.set("Authorization", "Bearer " + token);
+  if (credential) headers.set("Authorization", "Bearer " + credential);
   const response = await fetch(new URL(path, base), { ...init, headers, cache: "no-store" });
+  if (response.status === 401 && !validatingSession && token && credential === token) {
+    lockConsole("expired");
+    throw new Error("Operator access expired.");
+  }
   const body = await response.json();
   if (!response.ok && !(allowRejected && response.status === 422 && body.validation)) {
     const category = body.error?.category || (typeof body.detail === "string" ? body.detail : "");
@@ -291,7 +295,7 @@ async function loadAudit() {
 }
 
 async function refresh() {
-  if (refreshing || (!flags.demo && !token)) return;
+  if (refreshing || el("operator-console").hidden || (!flags.demo && !token)) return;
   refreshing = true;
   const minutes = el("window").value;
   el("refresh").disabled = true;
@@ -381,16 +385,95 @@ el("stop-canary").addEventListener("click", () => busyAction(async () => {
   el("release-result").textContent = "Canary stopped. New requests go to the active revision.";
 }));
 
-el("connect").addEventListener("click", async () => {
-  token = el("operator-token").value.trim();
-  el("export-handover").disabled = true;
-  el("operator-token").value = "";
-  notice(token ? "" : "Enter your release-operator token.", !token);
-  await refresh();
+const operatorInput = el("operator-token");
+const tokenVisibility = el("toggle-token");
+
+function maskOperatorToken() {
+  operatorInput.type = "password";
+  tokenVisibility.textContent = "Show token";
+}
+
+tokenVisibility.addEventListener("click", () => {
+  if (operatorInput.type === "password") {
+    operatorInput.type = "text";
+    tokenVisibility.textContent = "Hide token";
+  } else maskOperatorToken();
 });
-el("operator-token").addEventListener("keydown", event => {
-  if (event.key === "Enter") el("connect").click();
+
+function setConsoleVisible(visible) {
+  el("operator-console").hidden = !visible;
+  el("sign-in").hidden = visible;
+  document.title = visible ? "Axiom GPU | Private Inference Operations" : "Axiom GPU | Sign in";
+}
+
+function lockConsole(reason) {
+  token = "";
+  operatorInput.value = "";
+  maskOperatorToken();
+  for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
+  setConsoleVisible(false);
+  const returnTo = new URL(location.href);
+  returnTo.searchParams.set("access", reason);
+  history.replaceState(null, "", returnTo);
+  location.reload();
+}
+
+function openConsole() {
+  setConsoleVisible(true);
+  const destination = new URL(location.href);
+  destination.searchParams.delete("access");
+  if (!destination.hash || destination.hash === "#sign-in") destination.hash = "#overview";
+  history.replaceState(null, "", destination);
+  showWorkspace(true);
+  const heading = document.getElementById(activeView)?.querySelector("h1, h2");
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus({preventScroll: true});
+  }
+  refresh();
+}
+
+el("operator-sign-in").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = el("connect");
+  if (button.disabled || flags.demo) return;
+  const credential = operatorInput.value.trim();
+  const feedback = el("access-feedback");
+  if (!credential) {
+    feedback.textContent = "Enter your release-operator token.";
+    operatorInput.focus();
+    return;
+  }
+  button.disabled = true;
+  feedback.textContent = "Checking operator access…";
+  try {
+    await request("internal/operations/session", {credential, validatingSession: true});
+    token = credential;
+    operatorInput.value = "";
+    maskOperatorToken();
+    feedback.textContent = "";
+    openConsole();
+  } catch (error) {
+    operatorInput.value = "";
+    maskOperatorToken();
+    feedback.textContent = error.status === 401 ? "This token could not sign in. Check the token and release-operator scope."
+      : "The sign-in service could not verify your token. Try again.";
+    operatorInput.focus();
+  } finally {
+    button.disabled = false;
+  }
 });
+
+el("open-demo").addEventListener("click", openConsole);
+el("sign-out").addEventListener("click", () => {
+  if (flags.demo) {
+    location.hash = "#sign-in";
+  } else {
+    lockConsole("signed-out");
+  }
+});
+el("retry-access").addEventListener("click", initialize);
+
 el("refresh").addEventListener("click", refresh);
 el("export-handover").addEventListener("click", async () => {
   const button = el("export-handover");
@@ -1110,25 +1193,35 @@ for (const [button, language, kind, workload] of [
 }
 
 async function initialize() {
+  el("retry-access").hidden = true;
   try {
     flags = await request("operations/config");
-    el("sign-in").hidden = flags.demo;
-    el("demo-home").hidden = !flags.demo;
-    el("demo-probes").hidden = !flags.demo;
-    el("readiness-drill").hidden = !flags.demo;
-    el("workload-fixtures").hidden = !flags.demo;
-    if (!flags.demo && !token) {
-      showTelemetryState("waiting", "Operator access required");
-      el("incident-open-count").textContent = "Operator access required";
-      el("incident-signal-text").textContent = "Operator access required";
-    }
-    el("workspace-name").firstChild.textContent = flags.demo ? "CPU fixture workspace" : "Operator workspace";
+    const demo = flags.demo === true;
+    el("access-mode").textContent = demo ? "CPU demo workspace" : "Private gateway access";
+    el("access-title").textContent = demo ? "Enter the demo" : "Operator sign-in";
+    el("access-description").textContent = demo
+      ? "Explore serving, release controls, and staging evidence with CPU fixtures."
+      : "Sign in to manage workloads, model releases, and staging evidence.";
+    el("open-demo").hidden = !demo;
+    el("operator-sign-in").hidden = demo;
+    el("sign-out").hidden = false;
+    el("sign-out").textContent = demo ? "Demo welcome" : "Sign out";
+    el("demo-home").hidden = !demo;
+    el("demo-probes").hidden = !demo;
+    el("readiness-drill").hidden = !demo;
+    el("workload-fixtures").hidden = !demo;
+    el("workspace-name").firstChild.textContent = demo ? "CPU fixture workspace" : "Operator workspace";
     el("benchmark-policy").textContent = flags.synthetic_benchmarks ? "Synthetic only" : "Disabled by policy";
     el("run-benchmark").disabled = true;
-    await refresh();
-  } catch (error) {
-    showTelemetryState("unavailable", "Telemetry unavailable");
-    notice(error.message, true);
+
+    const access = new URL(location.href).searchParams.get("access");
+    el("access-feedback").textContent = access === "expired" ? "Your operator access expired. Sign in again."
+      : access === "signed-out" ? "You’re signed out." : "";
+    if (demo && location.hash && location.hash !== "#sign-in") openConsole();
+    else setConsoleVisible(false);
+  } catch {
+    el("access-feedback").textContent = "The gateway could not be reached.";
+    el("retry-access").hidden = false;
   }
 }
 initialize();
@@ -1170,7 +1263,16 @@ function showWorkspace(focusHeading = false) {
   });
 }
 
-window.addEventListener("hashchange", () => showWorkspace(true));
+window.addEventListener("hashchange", () => {
+  if (flags.demo && location.hash === "#sign-in") {
+    for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
+    setConsoleVisible(false);
+    el("open-demo").focus();
+    return;
+  }
+  if (flags.demo && el("operator-console").hidden && location.hash) openConsole();
+  else showWorkspace(true);
+});
 showWorkspace();
 
 function wireFilters(filterName, statusName, countId, noun) {
@@ -1225,7 +1327,7 @@ finderQuery.addEventListener("keydown", event => {
   finderResults.querySelector("a")?.click();
 });
 document.addEventListener("keydown", event => {
-  if (event.defaultPrevented || event.isComposing || finder.open) return;
+  if (event.defaultPrevented || event.isComposing || finder.open || el("operator-console").hidden) return;
   const commandKey = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
   const slash = event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey
     && !event.target.closest("input, textarea, select, [contenteditable]");

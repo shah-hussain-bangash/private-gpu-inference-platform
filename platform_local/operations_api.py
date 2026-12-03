@@ -59,6 +59,11 @@ def mount_operations(
     async def capabilities():
         return {"demo": demo, "synthetic_benchmarks": allow_benchmarks}
 
+    @app.get("/internal/operations/session")
+    async def operator_session(request: Request):
+        await require_operator(request)
+        return JSONResponse({"authenticated": True}, headers={"Cache-Control": "no-store"})
+
     async def probe_revision(name: str) -> dict:
         try:
             healthy = await asyncio.wait_for(revisions[name].backend.ready(), timeout=3)

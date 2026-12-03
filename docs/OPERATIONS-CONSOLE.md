@@ -100,3 +100,9 @@ For **canary**, supply the controlled recovery-probe report with separately reco
 Production readiness has dedicated views for the evidence checklist, GPU fleet, reports and history, and launch review. Use the fleet search and sample filters to triage fresh or stale devices. The high-load filter uses fresh utilization at 90% or higher or framebuffer use at 95% or higher.
 
 The launch review summarizes the five staging evidence areas and the archived operational sign-off for the current revision. Download the staging handover to share those checks and the current review through the approved workflow. Demo evidence is labeled in the export and does not satisfy production readiness. In historical comparisons, enable **Changed checks only** to focus on changes in status, summary, or source hash.
+
+### Axiom GPU sign-in
+
+The console opens with a workspace access screen. On a managed gateway, enter an organization-issued release-operator token. The gateway verifies the release role before the browser opens the console. The browser keeps the credential in the tab. Signing out clears the tab's credential and reloads the locked console. Token issuance and revocation remain with the configured identity provider.
+
+In the private CPU Codespace, use **Open demo dashboard**. The demo welcome page uses CPU fixtures and does not collect operator credentials. Existing demo dashboard links with a view fragment continue to open that view directly.

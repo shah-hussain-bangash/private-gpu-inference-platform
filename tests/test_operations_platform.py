@@ -96,6 +96,23 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(image.headers["content-type"], "image/webp")
             self.assertTrue(image.content.startswith(b"RIFF"))
 
+    async def test_console_sign_in_verifies_the_release_operator(self):
+        client = await self.client()
+        page = (await client.get("/operations/")).raise_for_status().text
+        self.assertIn("Axiom GPU | Private Inference Operations", page)
+        self.assertIn('id="operator-console" hidden', page)
+        self.assertIn('id="operator-sign-in" hidden', page)
+        logo = (await client.get("/operations/assets/axiom-mark.webp")).raise_for_status()
+        self.assertEqual(logo.headers["content-type"], "image/webp")
+        self.assertTrue(logo.content.startswith(b"RIFF"))
+        path = "/internal/operations/session"
+        self.assertEqual((await client.get(path)).status_code, 401)
+        self.assertEqual((await client.get(path, headers=APP_HEADERS)).status_code, 401)
+        self.assertEqual((await client.get(path, headers={"Authorization": "Bearer invalid"})).status_code, 401)
+        session = (await client.get(path, headers=OPS_HEADERS)).raise_for_status()
+        self.assertEqual(session.json(), {"authenticated": True})
+        self.assertEqual(session.headers["cache-control"], "no-store")
+
     async def test_telemetry_is_authorized_and_survives_gateway_rebuild(self):
         client = await self.client()
         endpoint = "/internal/operations/overview"
