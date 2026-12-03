@@ -82,6 +82,7 @@ class PostgresReleaseStore(ReleaseStore):
     @staticmethod
     def initialize_operations(db):
         db.execute("ALTER TABLE inference_observations ADD COLUMN IF NOT EXISTS workload TEXT")
+        db.execute("ALTER TABLE inference_observations ADD COLUMN IF NOT EXISTS canary_generation BIGINT")
 
     @staticmethod
     def begin_snapshot(db):

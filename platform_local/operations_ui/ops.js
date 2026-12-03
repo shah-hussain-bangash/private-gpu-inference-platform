@@ -125,8 +125,33 @@ function drawTraffic(data) {
     : "Authorized requests by time bucket";
 }
 
+function showCanary(snapshot) {
+  const state = snapshot.release.canary;
+  const approval = snapshot.release.approval;
+  const {max_percent: maximum, evidence, expired} = snapshot.canary || {};
+  el("canary-control").hidden = !maximum && !state;
+  const field = el("canary-percent");
+  const limit = maximum ? (state ? maximum : Math.min(maximum, 5)) : 1;
+  field.max = limit;
+  if (Number(field.value) > limit) field.value = limit;
+  field.disabled = busy || !maximum || !approval || expired;
+  el("set-canary").textContent = state ? "Update split" : "Start canary";
+  el("set-canary").disabled = field.disabled || !snapshot.health.find(item => item.revision === approval?.revision)?.ready;
+  el("stop-canary").disabled = busy || !state;
+  el("canary-summary").textContent = state
+    ? state.revision + " · " + (expired ? "Window expired" : state.percent + "% of new requests")
+    : approval ? "Approved candidate · " + approval.revision : "Validate a candidate to start a rollout.";
+  el("canary-evidence").textContent = evidence
+    ? evidence.samples + " / " + evidence.minimum_samples + " required samples · " +
+      (evidence.success_percent === null ? "—" : evidence.success_percent.toFixed(1) + "% success") + " · " +
+      (evidence.p95_ms === null ? "—" : evidence.p95_ms.toFixed(0) + " ms p95") + " · " +
+      (evidence.passed ? "Gate passed" : evidence.degraded ? "Gate failed" : "Collecting evidence")
+    : "";
+}
+
 function showOverview(snapshot) {
   const {release, telemetry: t, slo, health} = snapshot;
+  showCanary(snapshot);
   el("active").textContent = release.active;
   el("active-note").textContent = health.find(item => item.revision === release.active)?.ready ? "Endpoint ready" : "Endpoint unavailable";
   el("requests").textContent = t.request_count.toLocaleString();
@@ -180,15 +205,20 @@ function showOverview(snapshot) {
     actions.className = "toolbar";
     const revision = item.revision;
     if (revision !== release.active) {
-      actions.append(action("Validate", () => releaseAction("validate", revision), busy || !item.ready));
+      actions.append(action("Validate", () => releaseAction("validate", revision), busy || !item.ready || !!release.canary));
       if (release.approval?.revision === revision) {
-        actions.append(action("Promote", () => releaseAction("promote", revision), busy || !item.ready));
+        const requiresCanary = snapshot.canary?.max_percent > 0;
+        const readyToPromote = !requiresCanary || (release.canary?.revision === revision
+          && !snapshot.canary.expired && snapshot.canary.evidence?.passed);
+        actions.append(action("Promote", () => releaseAction("promote", revision), busy || !item.ready || !readyToPromote));
       }
     }
     if (revision === release.previous) {
       actions.append(action("Rollback", () => releaseAction("rollback", revision), busy || !item.ready));
     }
-    const route = revision === release.active ? "Active" : revision === release.previous ? "Rollback target" : "Inactive";
+    const route = revision === release.active ? "Active"
+      : revision === release.canary?.revision && !snapshot.canary.expired ? "Canary · " + release.canary.percent + "%"
+      : revision === release.previous ? "Rollback target" : "Inactive";
     return row(revision, item.ready ? "Ready" : "Unavailable", route, actions);
   });
   el("revisions").replaceChildren(...rows);
@@ -253,6 +283,8 @@ async function loadAudit() {
     const evidence = event.action === "validate"
       ? (event.detail.passed ? "Approved" : "Blocked") + (scores ? " · EN " + scores.en.matched + "/" + scores.en.attempted +
         " · AR " + scores.ar.matched + "/" + scores.ar.attempted : "")
+      : event.action === "canary_set" ? event.detail.percent + "% candidate traffic"
+      : event.action === "canary_stop" ? event.detail.reason.replaceAll("_", " ")
       : "Previous route " + event.detail.from;
     return row(dateText(event.event_time * 1000), event.action, event.revision, event.actor, evidence);
   }));
@@ -327,6 +359,27 @@ function releaseAction(verb, revision) {
       : "Active revision · " + data.active;
   });
 }
+
+el("set-canary").addEventListener("click", () => {
+  const field = el("canary-percent");
+  if (!field.reportValidity() || !field.value || !overview.release.approval) return;
+  const percent = field.valueAsNumber;
+  busyAction(async () => {
+    await request("internal/releases/canary", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-Release-Generation": String(overview.release.generation)},
+      body: JSON.stringify({revision: overview.release.approval.revision, percent}),
+    });
+    el("release-result").textContent = "Canary traffic updated.";
+  });
+});
+
+el("stop-canary").addEventListener("click", () => busyAction(async () => {
+  await request("internal/releases/canary", {
+    method: "DELETE", headers: {"X-Release-Generation": String(overview.release.generation)},
+  });
+  el("release-result").textContent = "Canary stopped. New requests go to the active revision.";
+}));
 
 el("connect").addEventListener("click", async () => {
   token = el("operator-token").value.trim();

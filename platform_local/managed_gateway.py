@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import json
+import logging
 import os
 import sqlite3
 from collections.abc import Callable
@@ -18,6 +19,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from platform_local.alert_delivery import AlertOutbox
+from platform_local.canary import CanaryPolicy, canary_bucket
 from platform_local.catalog_signature import verify_catalog
 from platform_local.gateway import Revision, create_app
 from platform_local.incidents import IncidentStore, OperationsMonitor
@@ -29,6 +31,9 @@ from platform_local.shared_state import PostgresReleaseStore, SharedStateUnavail
 from platform_local.vllm_backend import VllmBackend, validated_origin
 from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter, WorkloadPolicy
 from rehearsal.evaluate import DATASETS, evaluate, load_dataset, parse_threshold
+
+
+LOG = logging.getLogger(__name__)
 
 
 Name = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]{0,62}$")]
@@ -78,6 +83,7 @@ class PlatformConfig(BaseModel):
     slo_success_percent: float = Field(default=99.0, gt=0, le=100)
     slo_p95_ms: int = Field(default=2000, ge=1, le=120000)
     monitoring_interval_seconds: float = Field(default=20, ge=2, le=300)
+    canary: CanaryPolicy = Field(default_factory=CanaryPolicy)
 
     @model_validator(mode="after")
     def check_catalog(self):
@@ -97,6 +103,10 @@ class CandidateSelection(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     revision: Name
+
+
+class CanarySelection(CandidateSelection):
+    percent: int = Field(ge=1, le=50)
 
 
 def identity_from_env() -> RoleChecker:
@@ -146,11 +156,14 @@ def build_managed_gateway(
     dataset_path = DATASETS[config.dataset]
     dataset, dataset_digest, _ = load_dataset(dataset_path)
     minima = {"en": parse_threshold(config.minimum_en), "ar": parse_threshold(config.minimum_ar)}
-    policy = fingerprint({
+    policy_inputs = {
         "code": config.code_revision, "dataset": dataset_digest,
         "minimum_en": config.minimum_en, "minimum_ar": config.minimum_ar,
         "max_output_tokens": config.max_output_tokens, "request_timeout": config.request_timeout_seconds,
-    })
+    }
+    if config.canary.max_percent:
+        policy_inputs["canary"] = config.canary.model_dump()
+    policy = fingerprint(policy_inputs)
     fingerprints = {
         spec.name: fingerprint(spec.model_dump(exclude={"upstream_token_env"})) for spec in config.revisions
     }
@@ -191,19 +204,55 @@ def build_managed_gateway(
             raise HTTPException(401, "metrics_reader_required")
         return subject
 
-    async def selected() -> Revision:
+    async def route_request(request_id: str) -> tuple[Revision, int | None]:
         state = await asyncio.to_thread(store.status)
-        return revisions[state["active"]]
+        canary = state["canary"]
+        if (
+            canary and canary["policy"] == policy and canary["expires_at"] > time()
+            and canary["revision"] in revisions and canary_bucket(request_id) < canary["percent"]
+        ):
+            return revisions[canary["revision"]], canary["generation"]
+        return revisions[state["active"]], None
+
+    async def healthy(name: str, timeout: float | None = None) -> bool:
+        try:
+            return await asyncio.wait_for(revisions[name].backend.ready(),
+                                          timeout=timeout or config.request_timeout_seconds)
+        except (httpx.HTTPError, TimeoutError):
+            return False
 
     async def ready() -> bool:
-        return await (await selected()).backend.ready()
+        state = await asyncio.to_thread(store.status)
+        return await healthy(state["active"])
+
+    async def guard_canary() -> None:
+        while True:
+            try:
+                snapshot = await asyncio.to_thread(store.canary_status, config.canary)
+                canary = snapshot["release"]["canary"]
+                reason = None
+                if canary and canary["policy"] == policy:
+                    if canary["expires_at"] <= time():
+                        reason = "window_expired"
+                    elif snapshot["evidence"]["degraded"]:
+                        reason = "quality_gate_failed"
+                    elif not await healthy(canary["revision"], timeout=min(3, config.request_timeout_seconds)):
+                        reason = "candidate_unready"
+                if reason:
+                    await asyncio.to_thread(store.stop_canary, snapshot["release"]["generation"],
+                                            actor="system:canary-guard", reason=reason, limits=config.canary)
+            except ReleaseConflict:
+                pass  # A replica or operator already changed the rollout.
+            except (sqlite3.Error, SharedStateUnavailable):
+                LOG.warning("Canary guard state temporarily unavailable")
+            await asyncio.sleep(min(5, config.monitoring_interval_seconds))
 
     async def record_observation(observation):
         await asyncio.to_thread(operations.observe, observation)
 
     app = create_app(
         token="", release_token="", readiness_check=ready, authenticate=authenticate,
-        select_revision=selected, max_concurrent=config.max_concurrent,
+        route_request=route_request, max_concurrent=config.max_concurrent,
         timeout_seconds=config.request_timeout_seconds, observe=record_observation, workloads=workloads,
     )
     monitor = OperationsMonitor(
@@ -217,6 +266,8 @@ def build_managed_gateway(
         tasks = [asyncio.create_task(monitor.run())]
         if alerts:
             tasks.append(asyncio.create_task(alerts.run()))
+        if config.canary.max_percent:
+            tasks.append(asyncio.create_task(guard_canary()))
         try:
             yield
         finally:
@@ -235,6 +286,7 @@ def build_managed_gateway(
         max_concurrent=config.max_concurrent, request_timeout=config.request_timeout_seconds,
         target_success=config.slo_success_percent, target_p95_ms=config.slo_p95_ms, demo=demo_workspace,
         code_revision=config.code_revision, workloads=workloads, alerts=alerts, require_metrics=metrics_reader,
+        canary_limits=config.canary,
     )
 
     @app.exception_handler(ReleaseConflict)
@@ -255,6 +307,7 @@ def build_managed_gateway(
             **await asyncio.to_thread(store.status),
             "configured_revisions": sorted(revisions),
             "policy": policy,
+            "canary_max_percent": config.canary.max_percent,
         }
 
     @app.get("/internal/releases/history")
@@ -293,7 +346,7 @@ def build_managed_gateway(
             row["id"] for row in report["cases"] if not row["exact_match"]
         ]}
 
-    async def revision_body(request: Request) -> str:
+    async def release_body(request: Request, model: type[CandidateSelection]) -> CandidateSelection:
         raw = bytearray()
         try:
             async with asyncio.timeout(config.request_timeout_seconds):
@@ -301,11 +354,32 @@ def build_managed_gateway(
                     if len(raw) + len(chunk) > 1024:
                         raise HTTPException(413, "release_body_too_large")
                     raw.extend(chunk)
-            return CandidateSelection.model_validate_json(raw).revision
+            return model.model_validate_json(raw)
         except ValidationError as error:
             raise HTTPException(400, "invalid_release_request") from error
         except TimeoutError as error:
             raise HTTPException(408, "release_body_timeout") from error
+
+    @app.post("/internal/releases/canary")
+    async def set_canary(request: Request, generation: Annotated[int, Header(alias="X-Release-Generation", ge=0, lt=2**63)]):
+        subject = await operator(request)
+        selection = await release_body(request, CanarySelection)
+        if not config.canary.max_percent:
+            raise HTTPException(409, "canary_disabled")
+        if selection.revision not in revisions:
+            raise HTTPException(404, "unknown_revision")
+        if not await healthy(selection.revision):
+            raise HTTPException(503, "target_unready")
+        return await asyncio.to_thread(
+            store.set_canary, generation, actor=subject, revision=selection.revision,
+            percent=selection.percent, policy=policy, ttl=config.approval_ttl_seconds, limits=config.canary,
+        )
+
+    @app.delete("/internal/releases/canary")
+    async def stop_canary(request: Request, generation: Annotated[int, Header(alias="X-Release-Generation", ge=0, lt=2**63)]):
+        subject = await operator(request)
+        return await asyncio.to_thread(store.stop_canary, generation, actor=subject,
+                                       reason="operator_stopped", limits=config.canary)
 
     @app.post("/internal/releases/{action}")
     async def release(
@@ -313,7 +387,7 @@ def build_managed_gateway(
         generation: Annotated[int, Header(alias="X-Release-Generation", ge=0, lt=2**63)],
     ):
         subject = await operator(request)
-        name = await revision_body(request)
+        name = (await release_body(request, CandidateSelection)).revision
         if name not in revisions:
             raise HTTPException(404, "unknown_revision")
         state = await asyncio.to_thread(store.status)
@@ -324,6 +398,8 @@ def build_managed_gateway(
             raise HTTPException(429, "validation_in_progress", headers={"Retry-After": "1"})
         async with validation_lock:
             if action == "validate":
+                if state["canary"]:
+                    raise ReleaseConflict("stop_canary_before_validation")
                 try:
                     result = await validate(name)
                 except TimeoutError:
@@ -335,15 +411,11 @@ def build_managed_gateway(
                 }
                 current = await asyncio.to_thread(store.record_validation, generation, actor=subject, detail=detail)
                 return JSONResponse({"state": current, "validation": detail}, status_code=200 if detail["passed"] else 422)
-            try:
-                healthy = await asyncio.wait_for(revisions[name].backend.ready(), timeout=config.request_timeout_seconds)
-            except (httpx.HTTPError, TimeoutError):
-                healthy = False
-            if not healthy:
+            if not await healthy(name):
                 raise HTTPException(503, "target_unready")
             return await asyncio.to_thread(
                 store.switch, generation, action=action, actor=subject, revision=name, policy=policy,
-                ttl=config.approval_ttl_seconds,
+                ttl=config.approval_ttl_seconds, limits=config.canary,
             )
 
     return app

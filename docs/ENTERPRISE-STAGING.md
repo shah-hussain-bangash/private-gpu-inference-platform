@@ -47,11 +47,34 @@ A GPU targets file maps each in-cluster revision to its pinned image, model PVC,
 - Deploy NVIDIA DCGM Exporter on the GPU nodes. Use the scrape job names `private-inference-gateway` and `private-inference-dcgm` with the supplied `deploy/enterprise-monitoring.yml` rules. Include kube-state-metrics for the scheduled job alerts. Have Alertmanager send to your existing paging and escalation service. The gateway HTTPS outbox can deliver incident transitions separately.
 - Set `PLATFORM_OTLP_TRACES_ENDPOINT` to the approved HTTPS OTLP/HTTP trace endpoint including its trace path. Point the selected vLLM builds at their approved collectors using the appropriate OTLP protocol. Verify that gateway and vLLM spans share a trace ID on a synthetic request, and verify both components' trace data settings before connecting user workloads.
 
+## Roll out a candidate with a traffic split
+
+Add a `canary` section to the signed platform catalog and roll the configuration out to every gateway replica before starting a split. The default `max_percent` is zero. Shared PostgreSQL is required for replicas to observe the same rollout and measurements.
+
+```json
+{
+  "canary": {
+    "max_percent": 25,
+    "duration_seconds": 900,
+    "minimum_samples": 20,
+    "success_percent": 99,
+    "p95_ms": 2000
+  }
+}
+```
+
+1. Validate the candidate against the bilingual release dataset. In **Release control**, enter a starting share of 1–5% and select **Start canary**. The gateway randomly assigns eligible requests using a server-generated request ID. Assignment is per request and provides no session affinity.
+2. Review the count, success rate and p95 for the current stage. Capacity and quota rejections do not count as candidate executions. A higher split or full promotion requires a passing stage with enough samples. A split change begins a new measurement window and preserves the original expiry. The sample count comes from retained gateway observations.
+3. Select **Stop canary** at any time. The guard also stops a rollout when the candidate is unready, crosses its configured quality limits or expires. Expiry routes new requests to the stable revision immediately. A stopped rollout requires fresh validation. Requests already in progress finish on their assigned revision.
+4. After a successful stage, promote through the same release controls. The previous stable revision remains available for rollback. Audit history records split changes, stops and the measured promotion evidence.
+
+API clients use `POST /internal/releases/canary` with `revision` and `percent`, or `DELETE /internal/releases/canary` to stop. Both require a release-operator credential and the current `X-Release-Generation` header. Read rollout evidence in `GET /internal/operations/overview`.
+
 ## Run end-to-end checks
 
 | Workflow | What to record |
 | --- | --- |
-| Release | Run `python -m rehearsal.quality_cycle` with the gateway origin and independent English and Arabic floors. For an approved promotion add `--candidate REVISION`. Supply separate enrolled synthetic and release-operator tokens. The candidate is checked in isolation, then exercised after switching. The generation-guarded rollback runs on a failed post-promotion probe. This uses synthetic probes and a single active route. Percentage traffic splitting is a future extension. |
+| Release | Run `python -m rehearsal.quality_cycle` with the gateway origin and independent English and Arabic floors. For an approved promotion add `--candidate REVISION`. Supply separate enrolled synthetic and release-operator tokens. The candidate is checked in isolation, then exercised after switching. The generation-guarded rollback runs on a failed post-promotion probe. Use this command for synthetic-only releases. When signed canary routing is enabled, use the staged controls below to promote. |
 | Bilingual quality | The gateway bundle schedules a probe every 30 minutes. Provide an enrolled credential in `inference-quality-credentials` and allow at least 24 synthetic requests per cycle. Archive the JSON output in the approved logging system. For the release workflow, allow for 24 baseline and 24 post-promotion requests in the same rolling quota. |
 | Application integration | Run `python -m rehearsal.production_checks nawa` against the deployed NAWA HTTPS origin, with `--path`, an approved synthetic cases file and `NAWA_CHECK_TOKEN`. Each case has `id`, `language`, `document` and `expected`. The adapter must return `result`, `inference_request_id` and `model_revision`. Match those IDs against gateway telemetry. |
 | GPU benchmark and recovery | Run the [GPU rehearsal](GPU-REHEARSAL.md) and [production-readiness workflow](PRODUCTION-READINESS.md). Use `python -m rehearsal.production_checks recovery` during an authorized failure drill. Record the scope of the fault, observed interruption, and recovery time. For a no-interruption gateway failover, archive request continuity and pod replacement data separately. |

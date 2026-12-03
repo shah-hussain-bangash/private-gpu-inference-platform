@@ -61,6 +61,7 @@ class Observation:
     duration_ms: float
     first_delta_ms: float | None
     workload: str | None = None
+    canary_generation: int | None = None
 
 
 @dataclass(frozen=True)
@@ -137,6 +138,7 @@ def create_app(
     readiness_check: Callable[[], Awaitable[bool]] | None = None,
     authenticate: Callable[[Request], Awaitable[bool]] | None = None,
     select_revision: Callable[[], Awaitable[Revision]] | None = None,
+    route_request: Callable[[str], Awaitable[tuple[Revision, int | None]]] | None = None,
     observe: Callable[[Observation], Awaitable[None]] | None = None,
     workloads: WorkloadLimiter | None = None,
 ) -> FastAPI:
@@ -148,7 +150,7 @@ def create_app(
 
     expected_authorization = f"Bearer {secret}".encode()
     operator_secret = release_token if release_token is not None else os.environ.get("LOCAL_RELEASE_TOKEN", "")
-    if operator_secret and (operator_secret == secret or select_revision is not None):
+    if operator_secret and (operator_secret == secret or select_revision is not None or route_request is not None):
         raise ValueError("Use separate release credentials and only one release controller.")
     operator_authorization = f"Bearer {operator_secret}".encode()
     stable = Revision("local-stable", backend)
@@ -273,6 +275,7 @@ def create_app(
             return error(request_id, 403, "workload_not_enrolled")
 
         first_delta_ms = None
+        canary_generation = None
         workload_name = workload.policy.name if workload else None
 
         async def report(category: str, revision_name: str | None) -> None:
@@ -280,7 +283,7 @@ def create_app(
                 try:
                     await observe(Observation(
                         request_id, revision_name, category, generation.stream,
-                        (perf_counter() - start) * 1000, first_delta_ms, workload_name,
+                        (perf_counter() - start) * 1000, first_delta_ms, workload_name, canary_generation,
                     ))
                 except Exception:
                     LOG.warning("inference telemetry write failed", exc_info=False)
@@ -290,7 +293,10 @@ def create_app(
             return error(request_id, 422, "workload_output_limit_exceeded")
 
         try:
-            revision = await select_revision() if select_revision is not None else release_state.active
+            if route_request:
+                revision, canary_generation = await route_request(request_id)
+            else:
+                revision = await select_revision() if select_revision is not None else release_state.active
         except Exception:
             await report("release_unavailable", None)
             return error(request_id, 503, "release_unavailable")

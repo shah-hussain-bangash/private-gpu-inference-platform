@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import httpx
 
@@ -93,12 +94,17 @@ class StagingTests(unittest.TestCase):
             {"language": "en", **request}, {"language": "ar", **request, "serving_revision": "candidate"},
         ]}, {"en": 1.0, "ar": 1.0})
         self.assertFalse(result["passed"])
+        mixed = score({"dataset_sha256": "test", "requests": [
+            {"language": "en", **request}, {"language": "ar", **request, "serving_revision": "candidate"},
+        ]}, {"en": 1.0, "ar": 1.0}, allow_mixed=True)
+        self.assertTrue(mixed["passed"])
+        self.assertEqual(mixed["by_revision"]["candidate"]["ar"]["matched"], 1)
 
 
 class WorkflowTests(unittest.IsolatedAsyncioTestCase):
-    def fixture(self, database, dsn=None, quota=60):
+    def fixture(self, database, dsn=None, quota=60, **options):
         return build_managed_gateway(
-            configuration(workloads=[{**POLICIES[0], "requests_per_minute": quota}]), database,
+            configuration(workloads=[{**POLICIES[0], "requests_per_minute": quota}], **options), database,
             identity, backend_factory=lambda spec: FixtureRevision("stable"), shared_dsn=dsn,
         )
 
@@ -141,7 +147,9 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
     @unittest.skipUnless(os.getenv("PLATFORM_TEST_POSTGRES_DSN"), "Requires isolated PostgreSQL service.")
     async def test_shared_postgres_routes_release_and_quota_across_two_apps(self):
         dsn = os.environ["PLATFORM_TEST_POSTGRES_DSN"]
-        first, second = [await asyncio.to_thread(self.fixture, None, dsn, 1) for _ in range(2)]
+        first, second = [await asyncio.to_thread(
+            self.fixture, None, dsn, 5, canary={"max_percent": 25, "minimum_samples": 5},
+        ) for _ in range(2)]
         async with (
             httpx.AsyncClient(base_url="http://first", transport=httpx.ASGITransport(app=first)) as client,
             httpx.AsyncClient(base_url="http://second", transport=httpx.ASGITransport(app=second)) as peer,
@@ -150,17 +158,23 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             validated = await client.post("/internal/releases/validate", json={"revision": "candidate"},
                                           headers={**ops, "X-Release-Generation": "0"})
             validated.raise_for_status()
+            split = await peer.post("/internal/releases/canary", json={"revision": "candidate", "percent": 5},
+                                    headers={**ops, "X-Release-Generation": "1"})
+            split.raise_for_status()
+            with patch("platform_local.managed_gateway.canary_bucket", return_value=0):
+                for worker in (client, peer, client, peer, client):
+                    routed = await worker.post("/v1/chat/completions", json=WIRE, headers=headers("nawa"))
+                    routed.raise_for_status()
+                    self.assertEqual(routed.headers["X-Model-Revision"], "candidate")
             promoted = await peer.post("/internal/releases/promote", json={"revision": "candidate"},
-                                       headers={**ops, "X-Release-Generation": "1"})
+                                       headers={**ops, "X-Release-Generation": "2"})
             promoted.raise_for_status()
-            routed = await client.post("/v1/chat/completions", json=WIRE, headers=headers("nawa"))
-            routed.raise_for_status()
-            self.assertEqual(routed.headers["X-Model-Revision"], "candidate")
             summary = (await peer.get("/internal/operations/workloads", headers=ops)).raise_for_status().json()
-            self.assertEqual(summary["workloads"][0]["admitted_last_minute"], 1)
-            self.assertEqual(summary["workloads"][0]["observed_requests"], 1)
+            self.assertEqual(summary["workloads"][0]["admitted_last_minute"], 5)
+            self.assertEqual(summary["workloads"][0]["observed_requests"], 5)
             limited = await peer.post("/v1/chat/completions", json=WIRE, headers=headers("nawa"))
             self.assertEqual(limited.status_code, 429)
             self.assertEqual(limited.json()["error"]["category"], "workload_rate_exceeded")
             events = (await peer.get("/internal/releases/history", headers=ops)).raise_for_status().json()["events"]
-            self.assertEqual([item["generation"] for item in events], [1, 2])
+            self.assertEqual([item["action"] for item in events], ["validate", "canary_set", "promote"])
+            self.assertEqual(events[-1]["detail"]["canary_evidence"]["samples"], 5)

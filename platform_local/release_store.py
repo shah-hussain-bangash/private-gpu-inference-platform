@@ -1,10 +1,12 @@
-"""Durable, generation-checked release state for a single serving gateway."""
+"""Durable, generation-checked release state."""
 
 import json
 import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 from time import time
+
+from platform_local.canary import CanaryPolicy
 
 
 class ReleaseConflict(Exception):
@@ -34,6 +36,14 @@ class ReleaseStore:
                     active TEXT NOT NULL REFERENCES revisions(name),
                     previous TEXT REFERENCES revisions(name),
                     approval TEXT
+                );
+                CREATE TABLE IF NOT EXISTS release_canary (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    revision TEXT NOT NULL REFERENCES revisions(name),
+                    percent INTEGER NOT NULL,
+                    generation BIGINT NOT NULL,
+                    expires_at BIGINT NOT NULL,
+                    policy TEXT NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS release_events (
                     generation BIGINT PRIMARY KEY,
@@ -75,6 +85,8 @@ class ReleaseStore:
         columns = {row["name"] for row in db.execute("PRAGMA table_info(inference_observations)")}
         if "workload" not in columns:
             db.execute("ALTER TABLE inference_observations ADD COLUMN workload TEXT")
+        if "canary_generation" not in columns:
+            db.execute("ALTER TABLE inference_observations ADD COLUMN canary_generation BIGINT")
 
     @staticmethod
     def begin_snapshot(db):
@@ -87,10 +99,18 @@ class ReleaseStore:
     @staticmethod
     def read(db) -> dict:
         row = db.execute(
-            "SELECT generation, active, previous, approval FROM release_state WHERE id = 1"
+            """SELECT state.generation, state.active, state.previous, state.approval,
+                      canary.revision AS canary_revision, canary.percent AS canary_percent,
+                      canary.generation AS canary_generation, canary.expires_at AS canary_expires_at,
+                      canary.policy AS canary_policy
+               FROM release_state AS state LEFT JOIN release_canary AS canary ON canary.id = state.id
+               WHERE state.id = 1"""
         ).fetchone()
         result = dict(row)
         result["approval"] = json.loads(row["approval"]) if row["approval"] else None
+        revision = result.pop("canary_revision")
+        canary = {key: result.pop("canary_" + key) for key in ("percent", "generation", "expires_at", "policy")}
+        result["canary"] = {**canary, "revision": revision} if revision else None
         return result
 
     def status(self) -> dict:
@@ -136,21 +156,102 @@ class ReleaseStore:
         with self.write() as db:
             state = self.read(db)
             self.expect_generation(state, expected)
+            if state["canary"]:
+                raise ReleaseConflict("stop_canary_before_validation")
             state["approval"] = detail if detail["passed"] else None
             return self.save(db, state, action="validate", actor=actor, revision=detail["revision"], detail=detail)
 
-    def switch(self, expected: int, *, action: str, actor: str, revision: str, policy: str, ttl: int) -> dict:
+    def require_approval(self, state, revision, policy, ttl, now):
+        approval = state["approval"]
+        if (
+            not approval or approval["revision"] != revision or approval["policy"] != policy
+            or approval["fingerprint"] != self.revisions[revision]
+            or not 0 <= now - approval["checked_at"] <= ttl
+        ):
+            raise ReleaseConflict("candidate_requires_validation")
+        return approval
+
+    def canary_status(self, limits: CanaryPolicy) -> dict:
+        with closing(self.connect()) as db, db:
+            self.begin_snapshot(db)
+            state = self.read(db)
+            evidence = limits.evidence(db, state["canary"]["generation"]) if state["canary"] else None
+            return {"release": state, "max_percent": limits.max_percent, "evidence": evidence,
+                    "expired": bool(state["canary"] and state["canary"]["expires_at"] <= self.clock(db))}
+
+    def set_canary(self, expected: int, *, actor: str, revision: str, percent: int, policy: str,
+                   ttl: int, limits: CanaryPolicy) -> dict:
         with self.write() as db:
             state = self.read(db)
             self.expect_generation(state, expected)
+            now = int(self.clock(db))
+            approval = self.require_approval(state, revision, policy, ttl, now)
+            current = state["canary"]
+            if revision == state["active"] or not 1 <= percent <= limits.max_percent:
+                raise ReleaseConflict("canary_percentage_unavailable")
+            evidence = None
+            expires = min(now + limits.duration_seconds, approval["checked_at"] + ttl)
+            if current:
+                if current["revision"] != revision or current["policy"] != policy or current["expires_at"] <= now:
+                    raise ReleaseConflict("stop_existing_canary")
+                if percent == current["percent"]:
+                    return state
+                evidence = limits.evidence(db, current["generation"])
+                if percent > current["percent"] and not evidence["passed"]:
+                    raise ReleaseConflict("canary_gate_pending_or_failed")
+                expires = current["expires_at"]
+            elif percent > 5:
+                raise ReleaseConflict("start_canary_at_five_percent_or_less")
+            if expires <= now:
+                raise ReleaseConflict("candidate_requires_validation")
+            stage = state["generation"] + 1
+            db.execute("""INSERT INTO release_canary VALUES (1, ?, ?, ?, ?, ?)
+                       ON CONFLICT(id) DO UPDATE SET revision=excluded.revision, percent=excluded.percent,
+                       generation=excluded.generation, expires_at=excluded.expires_at, policy=excluded.policy""",
+                       (revision, percent, stage, expires, policy))
+            state["canary"] = {"revision": revision, "percent": percent, "generation": stage,
+                               "expires_at": expires, "policy": policy}
+            return self.save(db, state, action="canary_set", actor=actor, revision=revision,
+                             detail={"percent": percent, "expires_at": expires, "prior_evidence": evidence})
+
+    @staticmethod
+    def clear_canary(db, state):
+        if state["canary"]:
+            db.execute("DELETE FROM release_canary WHERE id = 1")
+            state["canary"] = None
+
+    def stop_canary(self, expected: int, *, actor: str, reason: str, limits: CanaryPolicy) -> dict:
+        with self.write() as db:
+            state = self.read(db)
+            self.expect_generation(state, expected)
+            current = state["canary"]
+            if not current:
+                raise ReleaseConflict("no_active_canary")
+            evidence = limits.evidence(db, current["generation"])
+            if reason == "quality_gate_failed" and not evidence["degraded"]:
+                return state
+            self.clear_canary(db, state)
+            state["approval"] = None
+            return self.save(db, state, action="canary_stop", actor=actor, revision=current["revision"],
+                             detail={"reason": reason, "percent": current["percent"], "evidence": evidence})
+
+    def switch(self, expected: int, *, action: str, actor: str, revision: str, policy: str, ttl: int,
+               limits: CanaryPolicy | None = None) -> dict:
+        with self.write() as db:
+            state = self.read(db)
+            self.expect_generation(state, expected)
+            evidence = None
             if action == "promote":
-                approval = state["approval"]
-                if (
-                    not approval or approval["revision"] != revision or approval["policy"] != policy
-                    or approval["fingerprint"] != self.revisions[revision]
-                    or not 0 <= time() - approval["checked_at"] <= ttl
-                ):
-                    raise ReleaseConflict("candidate_requires_validation")
+                now = int(self.clock(db))
+                self.require_approval(state, revision, policy, ttl, now)
+                if state["canary"] or (limits and limits.max_percent):
+                    canary = state["canary"]
+                    if (not limits or not limits.max_percent or not canary or canary["revision"] != revision or canary["policy"] != policy
+                            or canary["expires_at"] <= now):
+                        raise ReleaseConflict("candidate_requires_live_canary")
+                    evidence = limits.evidence(db, canary["generation"])
+                    if not evidence["passed"]:
+                        raise ReleaseConflict("canary_gate_pending_or_failed")
                 state["previous"] = state["active"]
             else:
                 if state["previous"] is None or revision != state["previous"]:
@@ -159,4 +260,8 @@ class ReleaseStore:
             old = state["active"]
             state["active"] = revision
             state["approval"] = None
-            return self.save(db, state, action=action, actor=actor, revision=revision, detail={"from": old})
+            self.clear_canary(db, state)
+            detail = {"from": old}
+            if evidence:
+                detail["canary_evidence"] = evidence
+            return self.save(db, state, action=action, actor=actor, revision=revision, detail=detail)

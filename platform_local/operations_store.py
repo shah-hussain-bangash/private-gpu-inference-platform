@@ -53,16 +53,19 @@ class OperationsStore:
 
         with self.store.write() as db:
             self.store.initialize_operations(db)
+            db.execute("""CREATE INDEX IF NOT EXISTS inference_canary_generation
+                          ON inference_observations(canary_generation) WHERE canary_generation IS NOT NULL""")
 
     def observe(self, observation: Observation, *, now: float | None = None) -> None:
         captured = time() if now is None else now
         with self.store.write() as db:
             saved = db.execute(
                 """INSERT INTO inference_observations
-                   (captured, request_id, revision, outcome, streaming, duration_ms, first_delta_ms, workload)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(request_id) DO NOTHING RETURNING seq""",
+                   (captured, request_id, revision, outcome, streaming, duration_ms, first_delta_ms, workload, canary_generation)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(request_id) DO NOTHING RETURNING seq""",
                 (captured, observation.request_id, observation.revision, observation.outcome,
-                 int(observation.streaming), observation.duration_ms, observation.first_delta_ms, observation.workload),
+                 int(observation.streaming), observation.duration_ms, observation.first_delta_ms, observation.workload,
+                 observation.canary_generation),
             ).fetchone()
             if saved and saved["seq"] > MAX_OBSERVATIONS:
                 db.execute("DELETE FROM inference_observations WHERE seq <= ?", (saved["seq"] - MAX_OBSERVATIONS,))

@@ -33,4 +33,14 @@ def encode_overview(overview: dict, workloads: list[dict], alerts: dict) -> str:
     gauge("gpuops_alert_deliveries", "Retained alert events by delivery state.", [
         ({"state": state}, alerts.get(state, 0)) for state in ("pending", "delivered", "failed")
     ] if alerts.get("enabled") else [])
+    split = overview.get("release", {}).get("canary")
+    canary = overview.get("canary", {})
+    gauge("gpuops_canary_traffic_percent", "Configured share of new requests sent to the candidate.",
+          [({}, split["percent"] if split and not canary.get("expired") else 0)])
+    if evidence := canary.get("evidence"):
+        gauge("gpuops_canary_samples", "Candidate executions retained for this stage.", [({}, evidence["samples"])])
+        gauge("gpuops_canary_success_percent", "Percent of candidate executions completed.",
+              [({}, evidence["success_percent"])])
+        gauge("gpuops_canary_p95_milliseconds", "Measured p95 for successful candidate executions.",
+              [({}, evidence["p95_ms"])])
     return "\n".join(lines) + "\n"

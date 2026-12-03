@@ -57,6 +57,7 @@ def create_app():
              "requests_per_minute": 6, "max_output_tokens": 32},
         ],
         "monitoring_interval_seconds": 2,
+        "canary": {"max_percent": 25, "minimum_samples": 5},
         "revisions": [
             {"name": name, "origin": f"http://127.0.0.1:{8100 + i}", "served_model": "cpu-fixture",
              "model_digest": f"sha256:{i:064x}", "runtime_digest": f"sha256:{0:064x}"}

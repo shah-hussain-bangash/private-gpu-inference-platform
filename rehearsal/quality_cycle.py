@@ -14,29 +14,39 @@ from platform_local.vllm_backend import validated_origin
 from rehearsal.workload_smoke import run_workload
 
 
-def score(report, minima, expected_revision=None):
-    by_language = {}
-    for language, minimum in minima.items():
-        rows = [row for row in report["requests"] if row["language"] == language]
+def score(report, minima, expected_revision=None, *, allow_mixed=False):
+    def grade(rows, minimum):
         matched = sum(row["exact_match"] for row in rows)
-        by_language[language] = {
-            "matched": matched,
-            "attempted": len(rows),
-            "minimum": minimum,
-            "passed": bool(rows) and matched / len(rows) >= minimum and all(
-                row["http_status"] == 200 and row["request_id"] and row["serving_revision"]
-                and (expected_revision is None or row["serving_revision"] == expected_revision)
-                for row in rows
-            ),
-        }
-    revisions = sorted({row["serving_revision"] for row in report["requests"] if row["serving_revision"]})
-    return {"dataset_sha256": report["dataset_sha256"], "by_language": by_language,
-            "serving_revisions": revisions, "passed": len(revisions) == 1 and all(
-                row["passed"] for row in by_language.values())}
+        return {"matched": matched, "attempted": len(rows), "minimum": minimum,
+                "passed": bool(rows) and matched / len(rows) >= minimum and all(
+                    row["http_status"] == 200 and row["request_id"] and row["serving_revision"]
+                    and (expected_revision is None or row["serving_revision"] == expected_revision)
+                    for row in rows
+                )}
+
+    requests = report["requests"]
+    by_language = {lang: grade([row for row in requests if row["language"] == lang], minimum)
+                   for lang, minimum in minima.items()}
+    revisions = sorted({row["serving_revision"] for row in requests if row["serving_revision"]})
+    by_revision = {}
+    if allow_mixed:
+        for revision in revisions:
+            samples = [row for row in requests if row["serving_revision"] == revision]
+            by_revision[revision] = {lang: grade([row for row in samples if row["language"] == lang], minima[lang])
+                                     for lang in sorted({row["language"] for row in samples})}
+    passed = (
+        bool(revisions) and (allow_mixed or len(revisions) == 1)
+        and all(row["passed"] for row in by_language.values())
+        and all(row["passed"] for languages in by_revision.values() for row in languages.values())
+    )
+    return {"dataset_sha256": report["dataset_sha256"], "by_language": by_language, "by_revision": by_revision,
+            "serving_revisions": revisions, "passed": passed}
 
 
 async def release(client, workload, candidate, minima):
     current = (await client.get("/internal/releases")).raise_for_status().json()
+    if current.get("canary_max_percent"):
+        raise ValueError("Use the staged rollout controls when percentage routing is enabled.")
     if current["active"] == candidate:
         raise ValueError("Choose an inactive candidate.")
     baseline = score(await run_workload(workload), minima, current["active"])
@@ -85,7 +95,7 @@ async def run(args):
                                          headers={"Authorization": "Bearer " + operator}) as client:
                 result = await release(client, workload, candidate, minima)
         else:
-            result = score(await run_workload(workload), minima)
+            result = score(await run_workload(workload), minima, allow_mixed=True)
     return {"recorded_at": datetime.now(timezone.utc).isoformat(), "synthetic": True, **result}
 
 

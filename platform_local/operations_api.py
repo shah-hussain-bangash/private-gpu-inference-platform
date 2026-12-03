@@ -15,6 +15,7 @@ from pydantic import ValidationError
 
 from platform_local.alert_delivery import AlertOutbox
 from platform_local.benchmark import FIXTURES, run
+from platform_local.canary import CanaryPolicy
 from platform_local.gateway import Revision, create_app as inference_app
 from platform_local.incidents import IncidentStore
 from platform_local.metrics_export import encode_overview
@@ -33,7 +34,7 @@ def mount_operations(
     allow_benchmarks: bool, max_concurrent: int, request_timeout: float,
     target_success: float, target_p95_ms: int, demo: bool, code_revision: str,
     workloads: WorkloadLimiter | None, alerts: AlertOutbox | None,
-    require_metrics: Callable[[Request], Awaitable[str]],
+    require_metrics: Callable[[Request], Awaitable[str]], canary_limits: CanaryPolicy,
 ):
     reviews = ReviewStore(storage.store)
     app.mount("/operations/assets", StaticFiles(directory=ASSETS), name="operations-assets")
@@ -62,7 +63,7 @@ def mount_operations(
 
     async def operational_snapshot(minutes: int):
         state, metrics, health = await asyncio.gather(
-            asyncio.to_thread(storage.store.status),
+            asyncio.to_thread(storage.store.canary_status, canary_limits),
             asyncio.to_thread(storage.telemetry, minutes),
             asyncio.gather(*(probe_revision(name) for name in sorted(revisions))),
         )
@@ -71,7 +72,8 @@ def mount_operations(
         p95 = metrics["p95_gateway_duration_ms"]
         success = 100 * metrics["completed_count"] / count if complete and count else None
         return {
-            "release": state,
+            "release": state["release"],
+            "canary": {key: value for key, value in state.items() if key != "release"},
             "health": health,
             "telemetry": metrics,
             "slo": {
