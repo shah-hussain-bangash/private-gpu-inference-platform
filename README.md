@@ -1,85 +1,68 @@
 # Private GPU Inference & Reliability Platform
 
-Architecture and production delivery plan for privately serving an open-weight language model. The first workload is bilingual Arabic–English document evaluation using synthetic data. The objective is to measure service quality, GPU capacity, cost and recovery, then make an evidence-backed hosting decision.
+**GPU Operations** is a portfolio project for serving a private language model and controlling its release lifecycle. The first workload tests Arabic and English document tasks with synthetic data. The console brings inference telemetry, workload isolation, candidate validation, rollback, incident response, and staging evidence into one workspace.
 
-**Status** · CPU fixture serving, container build, Kubernetes admission, live network enforcement and release rollback verified in [GitHub Actions](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/46917399142). A separate [real-model CPU baseline](docs/BILINGUAL-EVALUATION.md#real-model-cpu-baseline) completed all 18 requests. Real GPU validation and production acceptance are pending.
+[Run the demo](#run-the-cpu-demo) · [Read the architecture case study](docs/CASE-STUDY.md) · [Browse the full console source](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/tree/feature/durable-private-gpu-platform)
 
-**Start here:** [Full Operations Console in the private Codespace](https://cuddly-sniffle-69xxrrxwr744f5r-8000.app.github.dev/ops/operations/#overview) · [Interactive portfolio walkthrough](https://cuddly-sniffle-69xxrrxwr744f5r-8000.app.github.dev/portfolio/) · [Architecture case study and verified evidence](docs/CASE-STUDY.md).
+![Live GPU Operations demo sign-in with a GPU image on the left and the credential form on the right](docs/images/gpu-operations-sign-in.jpg)
 
-The walkthrough runs English and Arabic probes, validates a deliberately regressed candidate, promotes a passing candidate, checks restart persistence, and rolls back. It offers downloadable rehearsal evidence and distinguishes CPU fixture results from pending GPU staging. For a local walkthrough, start the browser demo below and open `/portfolio/`.
+## What to try
 
-## Durable releases
+1. Run English and Arabic probes and inspect their outcomes.
+2. Validate the regressed candidate. Its Arabic citation regression blocks promotion.
+3. Promote a passing candidate, verify persistence after a gateway restart, and roll back to the stable revision.
+4. Open the audit history or export the rehearsal evidence to see the sequence and the Git revision tested.
 
-The managed gateway persists the active model, candidate approvals, rollback target, and release history. It supports separate application and operator identities and evaluates an isolated candidate over its real serving interface before promotion.
+The guided walkthrough runs this sequence in an isolated rehearsal. The full Operations Console also exposes individual release actions, request diagnostics, an incident drill, synthetic benchmarks, GPU fleet status, and evidence intake.
 
-Run the complete CPU demonstration with `python -m rehearsal.managed_loopback` after installing dependencies. See [durable releases](docs/MANAGED-RELEASES.md) for the API, two-GPU deployment, and Kubernetes staging configuration.
+## Run the CPU demo
 
-## GPU operations console
-
-The [operations console](docs/OPERATIONS-CONSOLE.md) adds persistent traffic telemetry, readiness and SLO views, revision controls, release audit history, and saved bilingual benchmark reports. Run the complete synthetic workspace with `python -m uvicorn rehearsal.operations_demo:create_app --factory --host 127.0.0.1 --port 8000`, then open `/ops/operations/#sign-in`. Use the sample username `demo` and password `gpu-demo`, or select **Use demo credentials** to fill both fields before signing in.
-
-## Enterprise operations
-
-See [enterprise operations](docs/ENTERPRISE-OPERATIONS.md) for workload enrollment and quotas, synthetic bilingual document probes, metrics and alert delivery, staging bundle rendering, model manifest verification, and SQLite backup.
-
-## Production readiness
-
-Run the [production-readiness workflow](docs/PRODUCTION-READINESS.md) to collect real NVIDIA/vLLM measurements, recovery and attributable-cost evidence, and staging identity and restore results. The Operations Console can archive the evidence for the deployed Git revision.
-
-Use the [enterprise staging runbook](docs/ENTERPRISE-STAGING.md) for the signed PostgreSQL-backed gateway, private NVIDIA cluster blueprint, recurring quality and budget checks, and external integration setup.
-
-## Open the browser demo
-
-After installing the dependencies, start the dashboard from a Git checkout.
+Use Python 3.11 or newer. The full console and walkthrough are on the `feature/durable-private-gpu-platform` branch.
 
 ```bash
-python -m uvicorn rehearsal.dashboard_app:create_app --factory --host 127.0.0.1 --port 8000
-```
-
-Open the root URL at `http://127.0.0.1:8000/`. In GitHub Codespaces, open the forwarded address for **port 8000** and keep its visibility **Private**. The dashboard runs synthetic English and Arabic requests and the isolated CPU release rehearsal. It uses the existing gateway and release tooling with disposable test data. The dashboard factory is for the fixture demo. The regular inference factories continue to serve the authenticated API.
-
-## Run locally
-
-Python 3.11 or newer. Install the pinned dependencies, set a disposable local token, and run the server on loopback.
-
-```bash
+git clone --branch feature/durable-private-gpu-platform https://github.com/shah-hussain-bangash/private-gpu-inference-platform.git
+cd private-gpu-inference-platform
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install -r requirements.txt
-export LOCAL_GATEWAY_TOKEN=local-dev-only
-python3 -m uvicorn platform_local.gateway:create_app --factory --host 127.0.0.1 --port 8000
+python -m pip install -r requirements.txt
+python -m uvicorn rehearsal.operations_demo:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Send a request to the deterministic test backend.
-
-```bash
-curl --fail-with-body http://127.0.0.1:8000/v1/chat/completions \
-  -H "Authorization: Bearer $LOCAL_GATEWAY_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"model":"local-test","messages":[{"role":"user","content":"مرحبا"}],"stream":true}'
-```
-
-Set `stream` to `false` to get a single JSON result. The local response schema is specific to this gateway. `/healthz` and `/readyz` expose local status, and `/metrics` requires the local token. Keep the dev server on loopback and use synthetic inputs.
-
-Run checks with `python3 -m unittest discover -s tests -v`. See [local verification](docs/LOCAL-VERIFICATION.md) for the test scope and remaining checks.
-
-To rehearse a model release, follow [local validation, promotion and rollback](docs/LOCAL-RELEASE.md).
-
-For model response quality, see the [frozen bilingual evaluation](docs/BILINGUAL-EVALUATION.md). Compare measured results with the [hosting decision review](docs/HOSTING-COMPARISON.md).
-
-For the next hardware session, see [vLLM serving and benchmark rehearsal](docs/GPU-REHEARSAL.md), [serving recovery drill](docs/RECOVERY-DRILL.md) and [session evidence capture](docs/SESSION-EVIDENCE.md).
-
-For cluster preparation, see [Kubernetes GPU rehearsal](docs/KUBERNETES-REHEARSAL.md).
-
-To reproduce the full GPU-free workflow from a checkout, see the [one-command loopback rehearsal](docs/LOOPBACK-REHEARSAL.md).
-
-For operating the rehearsal, see [health transition monitoring and incident acknowledgement](docs/HEALTH-MONITORING.md).
-
-| Document | What it covers |
+| View | Open after starting the server |
 | --- | --- |
-| [Requirements and delivery plan](docs/DELIVERY.md) | Scope, responsibilities, dependencies, implementation sequence and approval gates |
-| [System and data architecture](docs/ARCHITECTURE.md) | Request, model release and benchmark paths, API contracts, data lifecycle and design decisions |
-| [Security and operations](docs/OPERATIONS.md) | Identity, isolation, telemetry, cost controls, incident response and recovery |
-| [Acceptance and benchmark protocol](docs/ACCEPTANCE.md) | Reproducible evaluation, release gates, failure drills and evidence templates |
+| Guided portfolio walkthrough | [127.0.0.1:8000/portfolio/](http://127.0.0.1:8000/portfolio/) |
+| Full Operations Console | [127.0.0.1:8000/ops/operations/](http://127.0.0.1:8000/ops/operations/#sign-in) |
+| Inference playground | [127.0.0.1:8000/](http://127.0.0.1:8000/) |
 
-The case study records the architecture decisions and measured CPU rehearsal results. The private-versus-managed hosting decision requires comparable real workload measurements. The evidence aligns with AI Platform Engineer and Cloud AI Solutions Architect interviews, including roles benchmarked by the [Rackspace AI Platform Solutions Architect description](https://www.linkedin.com/jobs/view/4456720254/). Report results with the exact environment and scope tested.
+For the console, select **Use demo credentials**, then **Sign in**. In your own GitHub Codespace, open the forwarded port **8000** and keep the port private. The CPU demo uses deterministic fixtures and synthetic inputs.
+
+## Architecture at a glance
+
+```mermaid
+flowchart LR
+    app["Document application"] --> gateway["Private inference gateway"]
+    gateway --> workers["Model revisions"]
+    gateway <--> release["Release state and audit"]
+    operator["Operations Console"] --> gateway
+```
+
+The gateway applies identity and admission controls before routing requests to the active revision. Release decisions and audit events persist in shared PostgreSQL in the enterprise staging configuration.
+
+## Evidence and deployment status
+
+| Area | What is available |
+| --- | --- |
+| Bilingual serving and release controls | [CPU and Kubernetes CI](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47135650754) verifies the fixture workflow, including blocked releases and rollback. |
+| Shared release state | [Enterprise staging CI](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47135650776) exercises the shared PostgreSQL gateway workflow. |
+| Real-model CPU baseline | A separate [bilingual CPU run](docs/BILINGUAL-EVALUATION.md#real-model-cpu-baseline) completed 18 requests. |
+| GPU staging and production acceptance | Pending. The [evidence checklist](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/PRODUCTION-READINESS.md) covers real NVIDIA/vLLM quality, latency, throughput, recovery, cost, and operational sign-off. |
+
+## Technical documentation
+
+| Guide | What it covers |
+| --- | --- |
+| [System architecture](docs/ARCHITECTURE.md) | Request paths, trust boundaries, and model release design |
+| [Durable releases](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/MANAGED-RELEASES.md) | Candidate validation, route changes, rollback, and audit |
+| [Operations console](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/OPERATIONS-CONSOLE.md) | Workloads, telemetry, incident response, benchmarks, and shift handover |
+| [Enterprise staging runbook](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/ENTERPRISE-STAGING.md) | Signed deployment, private GPU infrastructure, identity, monitoring, and shared state |
+| [Hosting comparison](docs/HOSTING-COMPARISON.md) | Reproducible private-versus-managed inference comparison |
