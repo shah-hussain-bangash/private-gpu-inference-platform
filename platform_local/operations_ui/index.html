@@ -11,12 +11,12 @@
 <body>
   <div class="layout">
     <aside>
-      <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">▦</span><span>GPU Operations<small>Private inference platform</small></span></a>
+      <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><i class="icon chip"></i></span><span>GPU Operations<small>Private inference platform</small></span></a>
       <nav aria-label="Operations">
-        <a href="#overview">Overview</a>
-        <a href="#catalog">Release control</a>
-        <a href="#benchmarks">Benchmarks</a>
-        <a href="#audit">Audit history</a>
+        <a href="#overview" aria-current="location"><i class="icon grid" aria-hidden="true"></i>Overview</a>
+        <a href="#catalog"><i class="icon layers" aria-hidden="true"></i>Release control</a>
+        <a href="#benchmarks"><i class="icon bars" aria-hidden="true"></i>Benchmarks</a>
+        <a href="#audit"><i class="icon ledger" aria-hidden="true"></i>Audit history</a>
       </nav>
       <a id="demo-home" href="../../" hidden>‹ CPU demo dashboard</a>
       <div class="workspace">
@@ -25,14 +25,23 @@
       </div>
     </aside>
     <main id="overview">
-      <header>
-        <div><p class="eyebrow">GPU PLATFORM</p><h1>Operations overview</h1><p class="muted">Monitor inference, control model releases, and compare synthetic benchmarks.</p></div>
+      <header class="hero">
+        <img class="hero-photo" src="./assets/compute-facility.webp" alt="" width="1440" height="780" fetchpriority="high">
+        <div class="hero-copy">
+          <p class="eyebrow">PRIVATE INFERENCE PLATFORM</p>
+          <h1>Operations overview</h1>
+          <p>Monitor inference traffic, control model releases, and compare benchmark results.</p>
+          <a class="hero-link" href="#traffic-section">View telemetry <span aria-hidden="true">↘</span></a>
+        </div>
+      </header>
+      <div class="metrics-heading">
+        <h2>Platform health</h2>
         <div class="toolbar">
           <label for="window">Traffic window</label>
           <select id="window"><option value="15">15 minutes</option><option value="60" selected>1 hour</option><option value="360">6 hours</option><option value="1440">24 hours</option></select>
-          <button id="refresh" type="button">Refresh</button>
+          <button id="refresh" class="icon-button" type="button"><i class="icon refresh" aria-hidden="true"></i>Refresh</button>
         </div>
-      </header>
+      </div>
 
       <section id="sign-in" class="notice" hidden>
         <div><h2>Operator access</h2><p class="muted">Use a release-operator bearer token. The token stays in this browser tab’s memory.</p></div>
@@ -43,15 +52,17 @@
       <p id="message" class="notice" role="status" hidden></p>
 
       <div class="metrics" aria-label="Inference metrics">
-        <article><p>Active revision</p><strong id="active">—</strong><small id="active-note">Awaiting telemetry</small></article>
-        <article><p>Requests</p><strong id="requests">—</strong><small id="throughput">— requests/sec</small></article>
-        <article><p>Success rate</p><strong id="success">—</strong><small id="success-target">—</small></article>
-        <article><p>p95 gateway duration</p><strong id="duration">—</strong><small id="latency-target">—</small></article>
+        <article><span class="icon-box cyan" aria-hidden="true"><i class="icon chip"></i></span><p>Active revision</p><strong id="active">—</strong><small id="active-note">Awaiting telemetry</small></article>
+        <article><span class="icon-box violet" aria-hidden="true"><i class="icon bars"></i></span><p>Requests</p><strong id="requests">—</strong><small id="throughput">— requests/sec</small></article>
+        <article><span class="icon-box mint" aria-hidden="true"><i class="icon check"></i></span><p>Success rate</p><strong id="success">—</strong><small id="success-target">—</small></article>
+        <article><span class="icon-box blue" aria-hidden="true"><i class="icon clock"></i></span><p>p95 gateway duration</p><strong id="duration">—</strong><small id="latency-target">—</small></article>
       </div>
 
-      <section class="panel">
-        <div class="panel-top"><div><h2>Inference traffic</h2><p class="muted" id="traffic-period">Authorized requests by time bucket</p></div>
-          <span id="first-delta" class="pill">p95 first text · —</span></div>
+      <section class="panel" id="traffic-section" aria-labelledby="traffic-title">
+        <div class="panel-top">
+          <div class="section-heading"><span class="icon-box cyan" aria-hidden="true"><i class="icon pulse"></i></span><div><h2 id="traffic-title">Inference traffic</h2><p class="muted" id="traffic-period">Authorized requests by time bucket</p></div></div>
+          <span id="first-delta" class="pill">p95 first text · —</span>
+        </div>
         <div id="traffic" class="traffic" role="img" aria-label="No traffic in this window"></div>
         <div class="chart-caption"><span><i class="key-key completed"></i>Completed</span><span><i class="key-key failed"></i>Unsuccessful</span><span id="traffic-time" class="muted"></span></div>
         <div id="outcomes" class="outcome-list" aria-label="Request outcomes"></div>
@@ -62,14 +73,20 @@
         </div>
       </section>
 
-      <section id="catalog" class="panel">
-        <div class="panel-top"><div><h2>Revision catalog</h2><p class="muted">Validate an isolated candidate before promotion. Rollback restores the recorded prior revision.</p></div><span id="generation" class="pill">Generation —</span></div>
+      <section id="catalog" class="panel" aria-labelledby="release-title">
+        <div class="panel-top">
+          <div class="section-heading"><span class="icon-box violet" aria-hidden="true"><i class="icon layers"></i></span><div><h2 id="release-title">Revision catalog</h2><p class="muted">Validate a candidate before promotion or roll back to the prior revision.</p></div></div>
+          <span id="generation" class="pill">Generation —</span>
+        </div>
         <div class="table-wrap"><table><thead><tr><th>Revision</th><th>Readiness</th><th>Route</th><th>Actions</th></tr></thead><tbody id="revisions"></tbody></table></div>
         <p id="release-result" class="feedback" aria-live="polite"></p>
       </section>
 
-      <section id="benchmarks" class="panel">
-        <div class="panel-top"><div><h2>Synthetic benchmarks</h2><p class="muted">Run a balanced English and Arabic request profile and export a saved report.</p></div><span id="benchmark-policy" class="pill">Checking policy</span></div>
+      <section id="benchmarks" class="panel" aria-labelledby="benchmarks-title">
+        <div class="panel-top benchmark-heading">
+          <div class="section-heading"><span class="icon-box cyan" aria-hidden="true"><i class="icon bars"></i></span><div><h2 id="benchmarks-title">Synthetic benchmarks</h2><p class="muted">Compare balanced English and Arabic load profiles and export the results.</p></div></div>
+          <div class="benchmark-visual"><img src="./assets/accelerator-fins.webp" alt="" width="760" height="255" loading="lazy"><span id="benchmark-policy" class="pill">Checking policy</span></div>
+        </div>
         <div class="toolbar benchmark-toolbar">
           <label for="benchmark-revision">Revision</label><select id="benchmark-revision"></select>
           <label for="benchmark-concurrency">Concurrency</label><select id="benchmark-concurrency"><option value="1">1</option><option value="2" selected>2</option></select>
@@ -84,8 +101,10 @@
         <p id="comparison-result" class="feedback" aria-live="polite"></p>
       </section>
 
-      <section id="audit" class="panel">
-        <div class="panel-top"><div><h2>Release audit history</h2><p class="muted">Durable operator actions, approval outcomes, and revision changes.</p></div></div>
+      <section id="audit" class="panel" aria-labelledby="audit-title">
+        <div class="panel-top">
+          <div class="section-heading"><span class="icon-box mint" aria-hidden="true"><i class="icon ledger"></i></span><div><h2 id="audit-title">Release audit history</h2><p class="muted">Review operator actions, approval outcomes, and revision changes.</p></div></div>
+        </div>
         <div class="table-wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Revision</th><th>Actor</th><th>Evidence</th></tr></thead><tbody id="audit-events"></tbody></table></div>
         <div class="toolbar audit-nav" aria-label="Audit pages">
           <button id="audit-prev" type="button" disabled>Previous page</button>

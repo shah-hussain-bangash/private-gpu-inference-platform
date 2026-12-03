@@ -67,6 +67,15 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
             headers={**OPS_HEADERS, "X-Release-Generation": str(generation)},
         )
 
+    async def test_console_serves_both_webp_images(self):
+        client = await self.client()
+        page = await client.get("/operations/")
+        for asset in ("compute-facility.webp", "accelerator-fins.webp"):
+            self.assertIn("./assets/" + asset, page.text)
+            image = (await client.get("/operations/assets/" + asset)).raise_for_status()
+            self.assertEqual(image.headers["content-type"], "image/webp")
+            self.assertTrue(image.content.startswith(b"RIFF"))
+
     async def test_telemetry_is_authorized_and_survives_gateway_rebuild(self):
         client = await self.client()
         endpoint = "/internal/operations/overview"

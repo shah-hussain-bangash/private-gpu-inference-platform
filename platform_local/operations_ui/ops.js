@@ -325,3 +325,17 @@ async function initialize() {
 }
 initialize();
 setInterval(() => { if (!document.hidden && !busy) refresh(); }, 15000);
+
+const sectionLinks = document.querySelectorAll("nav a");
+function highlightNavigation() {
+  const section = window.location.hash || "#overview";
+  for (const link of sectionLinks) {
+    if (link.hash === section || (section === "#traffic-section" && link.hash === "#overview")) {
+      link.setAttribute("aria-current", "location");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
+}
+window.addEventListener("hashchange", highlightNavigation);
+highlightNavigation();
