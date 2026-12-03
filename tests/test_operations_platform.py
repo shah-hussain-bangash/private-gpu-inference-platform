@@ -10,7 +10,7 @@ from platform_local.managed_gateway import PlatformConfig, build_managed_gateway
 from platform_local.operations_store import OperationsStore
 from platform_local.platform_auth import LocalIdentity
 from platform_local.release_store import ReleaseStore
-from rehearsal.operations_demo import FixtureRevision
+from rehearsal.operations_demo import FixtureRevision, fixture_identity
 
 
 APP_HEADERS = {"Authorization": "Bearer app-test"}
@@ -104,7 +104,9 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("GPU Operations | Private inference platform", page)
         self.assertIn('id="operator-console" hidden', page)
         self.assertIn('<template id="operator-sign-in-template">', page)
-        self.assertIn('id="open-demo" class="primary access-primary" type="button" hidden>Sign in</button>', page)
+        self.assertIn('<template id="demo-sign-in-template">', page)
+        self.assertNotIn("demo_credentials", (await client.get("/operations/config")).json())
+        self.assertEqual((await client.post("/internal/operations/demo/sign-in", json={})).status_code, 404)
         logo = (await client.get("/operations/assets/gpu-mark.webp")).raise_for_status()
         self.assertEqual(logo.headers["content-type"], "image/webp")
         self.assertTrue(logo.content.startswith(b"RIFF"))
@@ -115,6 +117,27 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
         session = (await client.get(path, headers=OPS_HEADERS)).raise_for_status()
         self.assertEqual(session.json(), {"authenticated": True})
         self.assertEqual(session.headers["cache-control"], "no-store")
+
+    async def test_demo_sign_in_uses_fixture_credentials(self):
+        app = build_managed_gateway(
+            configuration(), self.db, fixture_identity,
+            backend_factory=lambda spec: FixtureRevision(spec.name), demo_workspace=True,
+        )
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://fixture") as client:
+            config = (await client.get("/operations/config")).json()
+            credentials = config["demo_credentials"]
+            page = (await client.get("/operations/")).text
+            self.assertIn('for="demo-username">Username', page)
+            self.assertIn('for="demo-password">Password', page)
+            endpoint = "/internal/operations/demo/sign-in"
+            self.assertEqual((await client.post(endpoint, json=credentials)).status_code, 401)
+            marker = {"X-Operations-Console": "1"}
+            invalid = await client.post(endpoint, headers=marker, json={**credentials, "password": "wrong"})
+            self.assertEqual(invalid.status_code, 401)
+            self.assertNotIn("wrong", invalid.text)
+            valid = (await client.post(endpoint, headers=marker, json=credentials)).raise_for_status()
+            self.assertEqual(valid.json(), {"authenticated": True})
+            self.assertEqual(valid.headers["cache-control"], "no-store")
 
     async def test_telemetry_is_authorized_and_survives_gateway_rebuild(self):
         client = await self.client()

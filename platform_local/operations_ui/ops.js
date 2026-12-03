@@ -1,6 +1,7 @@
 const el = (id) => document.getElementById(id);
 const base = new URL("../", window.location.href);
 let token = "";
+let demoSignedIn = false;
 let flags = {};
 let overview;
 let auditCursors = [0];
@@ -381,13 +382,11 @@ el("stop-canary").addEventListener("click", () => busyAction(async () => {
   el("release-result").textContent = "Canary stopped. New requests go to the active revision.";
 }));
 
-function maskOperatorToken() {
-  const input = el("operator-token");
-  const toggle = el("toggle-token");
-  if (!input || !toggle) return;
-  input.type = "password";
-  toggle.setAttribute("aria-label", "Show token");
-  toggle.classList.remove("revealed");
+function togglePassword(input, button, label, reveal = false) {
+  if (!input || !button) return;
+  input.type = reveal ? "text" : "password";
+  button.setAttribute("aria-label", (reveal ? "Hide " : "Show ") + label);
+  button.classList.toggle("revealed", reveal);
 }
 
 function setConsoleVisible(visible) {
@@ -400,7 +399,7 @@ function lockConsole(reason) {
   token = "";
   const operatorInput = el("operator-token");
   if (operatorInput) operatorInput.value = "";
-  maskOperatorToken();
+  togglePassword(operatorInput, el("toggle-token"), "token");
   for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
   setConsoleVisible(false);
   const returnTo = new URL(location.href);
@@ -410,7 +409,7 @@ function lockConsole(reason) {
 }
 
 function openConsole() {
-  if (flags.demo !== true && !token) return;
+  if (!(flags.demo === true ? demoSignedIn : token)) return;
   setConsoleVisible(true);
   const destination = new URL(location.href);
   destination.searchParams.delete("access");
@@ -434,13 +433,8 @@ function mountOperatorForm() {
   const tokenVisibility = el("toggle-token");
   el("access-help").addEventListener("click", () => el("access-support-dialog").showModal());
 
-  tokenVisibility.addEventListener("click", () => {
-    if (operatorInput.type === "password") {
-      operatorInput.type = "text";
-      tokenVisibility.setAttribute("aria-label", "Hide token");
-      tokenVisibility.classList.add("revealed");
-    } else maskOperatorToken();
-  });
+  tokenVisibility.addEventListener("click", () =>
+    togglePassword(operatorInput, tokenVisibility, "token", operatorInput.type === "password"));
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -459,12 +453,12 @@ function mountOperatorForm() {
       await request("internal/operations/session", {credential, validatingSession: true});
       token = credential;
       operatorInput.value = "";
-      maskOperatorToken();
+      togglePassword(operatorInput, tokenVisibility, "token");
       feedback.textContent = "";
       openConsole();
     } catch (error) {
       operatorInput.value = "";
-      maskOperatorToken();
+      togglePassword(operatorInput, tokenVisibility, "token");
       feedback.textContent = error.status === 401 ? "This token could not sign in. Check the token and release-operator scope."
         : "The sign-in service could not verify your token. Try again.";
       operatorInput.focus();
@@ -474,7 +468,55 @@ function mountOperatorForm() {
   });
 }
 
-el("open-demo").addEventListener("click", openConsole);
+function mountDemoForm() {
+  if (el("demo-sign-in")) return;
+  const template = el("demo-sign-in-template");
+  template.after(template.content.cloneNode(true));
+  const {username, password} = flags.demo_credentials;
+  el("demo-credentials").textContent = "Username " + username + " · Password " + password;
+  const demoPassword = el("demo-password");
+  const demoToggle = el("toggle-demo-password");
+  demoToggle.addEventListener("click", () =>
+    togglePassword(demoPassword, demoToggle, "password", demoPassword.type === "password"));
+
+  el("fill-demo").addEventListener("click", () => {
+    if (!flags.demo_credentials) return;
+    el("demo-username").value = flags.demo_credentials.username;
+    demoPassword.value = flags.demo_credentials.password;
+    togglePassword(demoPassword, demoToggle, "password");
+    el("open-demo").focus();
+  });
+
+  el("demo-sign-in").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = el("open-demo");
+    if (!flags.demo || button.disabled) return;
+    const feedback = el("access-feedback");
+    button.disabled = true;
+    feedback.textContent = "Checking demo credentials…";
+    try {
+      await request("internal/operations/demo/sign-in", {
+        method: "POST", validatingSession: true, headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({username: el("demo-username").value.trim(), password: demoPassword.value}),
+      });
+      demoSignedIn = true;
+      event.target.reset();
+      togglePassword(demoPassword, demoToggle, "password");
+      feedback.textContent = "";
+      openConsole();
+    } catch (error) {
+      demoPassword.value = "";
+      togglePassword(demoPassword, demoToggle, "password");
+      feedback.textContent = error.status === 401 || error.status === 400
+        ? "Incorrect demo username or password. Use the sample credentials shown below."
+        : "The demo sign-in service is unavailable. Try again.";
+      demoPassword.focus();
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
 const workspaceMenu = el("account-menu");
 el("access-support").addEventListener("click", () => el("access-support-dialog").showModal());
 el("workspace-refresh").addEventListener("click", () => {
@@ -493,6 +535,7 @@ workspaceMenu.addEventListener("keydown", event => {
 el("sign-out").addEventListener("click", () => {
   workspaceMenu.open = false;
   if (flags.demo) {
+    demoSignedIn = false;
     location.hash = "#sign-in";
   } else {
     lockConsole("signed-out");
@@ -1224,12 +1267,12 @@ async function initialize() {
     const demo = flags.demo === true;
     el("access-mode").textContent = demo ? "CPU demo workspace" : "Private gateway access";
     el("access-description").textContent = demo
-      ? "Continue to the CPU demo. No credentials needed."
+      ? "Use the sample username and password to enter the CPU demo."
       : "Access your operations workspace.";
-    el("open-demo").hidden = !demo;
-    if (!demo) mountOperatorForm();
+    if (demo) mountDemoForm();
+    else mountOperatorForm();
     el("access-support-context").textContent = demo
-      ? "The demo needs no credentials. GitHub handles access to the private Codespace."
+      ? "Use the sample demo credentials. GitHub manages access to this private Codespace."
       : "Contact your platform administrator for a release-operator token or to replace an expired token.";
     el("sign-out").hidden = false;
     el("sign-out").textContent = demo ? "Return to sign-in" : "Sign out";
@@ -1244,8 +1287,7 @@ async function initialize() {
     const access = new URL(location.href).searchParams.get("access");
     el("access-feedback").textContent = access === "expired" ? "Your operator access expired. Sign in again."
       : access === "signed-out" ? "You’re signed out." : "";
-    if (demo && location.hash && location.hash !== "#sign-in") openConsole();
-    else setConsoleVisible(false);
+    setConsoleVisible(false);
   } catch {
     el("access-feedback").textContent = "The gateway could not be reached.";
     el("retry-access").hidden = false;
@@ -1292,13 +1334,13 @@ function showWorkspace(focusHeading = false) {
 
 window.addEventListener("hashchange", () => {
   if (flags.demo && location.hash === "#sign-in") {
+    demoSignedIn = false;
     for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
     setConsoleVisible(false);
-    el("open-demo").focus();
+    el("demo-username").focus();
     return;
   }
-  if (flags.demo && el("operator-console").hidden && location.hash) openConsole();
-  else showWorkspace(true);
+  showWorkspace(true);
 });
 showWorkspace();
 

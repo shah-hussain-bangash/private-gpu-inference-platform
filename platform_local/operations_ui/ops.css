@@ -465,15 +465,15 @@ main > .panel[data-workspace] th, main > .panel[data-workspace] td { padding-blo
 .access-card { padding: clamp(24px, 3vw, 48px); border: 1px solid #4d80ff; border-radius: 16px; background: linear-gradient(153deg, #0d1725f5, #090f18f5); box-shadow: 0 20px 65px #01050ab8; }
 .access-card h1 { margin: 10px 0 5px; font-size: clamp(35px, 4vw, 58px); line-height: 1.03; letter-spacing: -.046em; }
 .access-card > p { font-size: clamp(14px, 1.45vw, 21px); }
-#operator-sign-in { display: grid; gap: 8px; margin-top: 28px; }
-#operator-sign-in label { font-size: 15px; font-weight: 650; }
+#operator-sign-in, #demo-sign-in { display: grid; gap: 8px; margin-top: 28px; }
+#operator-sign-in label, #demo-sign-in label { font-size: 15px; font-weight: 650; }
 .access-input { position: relative; display: flex; }
 .access-input input { flex: 1 1 0; min-width: 0; min-height: 48px; padding-right: 48px; background: #080f19; border-color: #536987; }
 .access-input button { position: absolute; inset-block: 4px; right: 5px; padding-inline: 9px; background: transparent; border-color: transparent; }
 .access-input .eye::before { inset: 4px 1px; border: 1.5px solid currentColor; border-radius: 65% 35%; transform: rotate(45deg); }
 .access-input .eye::after { width: 4px; height: 4px; inset: 6px auto auto 6px; border: 1px solid currentColor; border-radius: 50%; }
 .access-input .revealed .eye { color: #54e4ff; }
-#access-help { justify-self: start; padding-left: 0; text-decoration: underline; text-underline-offset: 3px; }
+#access-help, #fill-demo { justify-self: start; padding-left: 0; text-decoration: underline; text-underline-offset: 3px; }
 #connect, #open-demo {
   display: block; width: 100%; min-height: 50px; margin-top: 12px; font-size: clamp(15px, 1.55vw, 21px);
   color: #fff; background: linear-gradient(120deg, #2153ff, #1548e9); border-color: #386aff;

@@ -38,7 +38,20 @@
             <button id="connect" class="primary" type="submit">Sign in</button>
           </form>
         </template>
-        <button id="open-demo" class="primary access-primary" type="button" hidden>Sign in</button>
+        <template id="demo-sign-in-template">
+          <form id="demo-sign-in" autocomplete="off">
+            <label for="demo-username">Username</label>
+            <input id="demo-username" type="text" required maxlength="64" autocapitalize="none" spellcheck="false" placeholder="Enter demo username">
+            <label for="demo-password">Password</label>
+            <div class="access-input">
+              <input id="demo-password" type="password" required maxlength="128" placeholder="Enter demo password">
+              <button id="toggle-demo-password" type="button" aria-controls="demo-password" aria-label="Show password"><i class="icon eye" aria-hidden="true"></i></button>
+            </div>
+            <button id="fill-demo" class="text-button" type="button">Use demo credentials</button>
+            <p id="demo-credentials" class="muted"></p>
+            <button id="open-demo" class="primary access-primary" type="submit">Sign in</button>
+          </form>
+        </template>
         <button id="retry-access" type="button" hidden>Retry connection</button>
         <p id="access-feedback" role="status"></p>
       </div>

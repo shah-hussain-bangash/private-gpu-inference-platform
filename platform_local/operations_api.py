@@ -11,7 +11,7 @@ import httpx
 from fastapi import FastAPI, Header, HTTPException, Path as RoutePath, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from platform_local.alert_delivery import AlertOutbox
 from platform_local.benchmark import FIXTURES, run
@@ -30,6 +30,14 @@ from rehearsal.evaluate import DATASETS, load_dataset
 
 
 ASSETS = Path(__file__).with_name("operations_ui")
+DEMO_USERNAME = "demo"
+DEMO_PASSWORD = "gpu-demo"
+
+
+class DemoSignIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    username: str = Field(min_length=1, max_length=64)
+    password: str = Field(min_length=1, max_length=128)
 
 
 def mount_operations(
@@ -57,7 +65,10 @@ def mount_operations(
 
     @app.get("/operations/config")
     async def capabilities():
-        return {"demo": demo, "synthetic_benchmarks": allow_benchmarks}
+        data = {"demo": demo, "synthetic_benchmarks": allow_benchmarks}
+        if demo:
+            data["demo_credentials"] = {"username": DEMO_USERNAME, "password": DEMO_PASSWORD}
+        return data
 
     @app.get("/internal/operations/session")
     async def operator_session(request: Request):
@@ -347,6 +358,25 @@ def mount_operations(
             return await asyncio.to_thread(storage.save_benchmark, report)
 
     if demo:
+        @app.post("/internal/operations/demo/sign-in")
+        async def demo_sign_in(request: Request):
+            await require_operator(request)
+            body = bytearray()
+            try:
+                async with asyncio.timeout(5):
+                    async for chunk in request.stream():
+                        if len(body) + len(chunk) > 1024:
+                            raise HTTPException(413, "demo_sign_in_too_large")
+                        body.extend(chunk)
+                entered = DemoSignIn.model_validate_json(body)
+            except ValidationError as error:
+                raise HTTPException(400, "invalid_demo_sign_in") from error
+            except TimeoutError as error:
+                raise HTTPException(408, "demo_sign_in_timeout") from error
+            if (entered.username, entered.password) != (DEMO_USERNAME, DEMO_PASSWORD):
+                raise HTTPException(401, "demo_credentials_rejected")
+            return JSONResponse({"authenticated": True}, headers={"Cache-Control": "no-store"})
+
         _, _, cases = load_dataset(DATASETS["bilingual-holdout-v1"])
         document_probes = {
             row["language"]: (row["prompt"], row["expected"])
