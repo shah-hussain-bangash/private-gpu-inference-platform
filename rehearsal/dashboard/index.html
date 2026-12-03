@@ -22,17 +22,21 @@
     </aside>
     <main id="overview">
       <header class="masthead">
-        <div>
-          <p class="eyebrow">PLATFORM OPERATIONS</p>
+        <img class="masthead-image" src="/assets/gpu-rack-aisle.webp" alt="" width="1440" height="900" fetchpriority="high">
+        <div class="masthead-copy">
+          <p class="eyebrow">PRIVATE GPU INFERENCE</p>
           <h1>Inference overview</h1>
-          <p class="subtitle">Run a bilingual request and verify the model release workflow.</p>
+          <p class="subtitle">Test English and Arabic inference, then follow a model release from validation through rollback.</p>
+          <div class="masthead-actions">
+            <a class="primary hero-action" href="#inference">Open playground <span aria-hidden="true">↗</span></a>
+            <button type="button" id="refresh" class="secondary">Refresh status</button>
+          </div>
         </div>
-        <button type="button" id="refresh" class="secondary">Refresh status</button>
       </header>
 
       <section class="metrics" aria-label="Platform status">
         <article class="metric"><p>Gateway status</p><strong id="gateway-state" class="state">Checking</strong><small>Upstream readiness</small></article>
-        <article class="metric"><p>Serving environment</p><strong>CPU demo</strong><small>Deterministic responses</small></article>
+        <article class="metric"><p>Serving environment</p><strong>CPU demo</strong><small>Synthetic fixtures</small></article>
         <article class="metric"><p>Completed requests</p><strong id="request-count">—</strong><small>Since gateway startup</small></article>
       </section>
 
@@ -53,6 +57,7 @@
 
         <section class="panel releases" id="releases" aria-labelledby="release-title">
           <div class="section-heading"><span class="section-icon" aria-hidden="true">↺</span><div><h2 id="release-title">Model release rehearsal</h2><p>Validate, promote, restart, and roll back with synthetic data.</p></div></div>
+          <img class="release-image" src="/assets/accelerator-hardware.webp" alt="" width="860" height="320" loading="lazy">
           <div id="release-summary" class="result release-message" aria-live="polite">Run the rehearsal to see the gate decisions and recovery results.</div>
           <ol id="release-steps" class="steps">
             <li><span>Reject a bilingual regression</span><small>Pending</small></li>

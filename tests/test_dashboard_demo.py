@@ -17,8 +17,11 @@ class DashboardDemoTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(page.status_code, 200)
         self.assertIn("Inference playground", page.text)
         self.assertIn("frame-ancestors 'none'", page.headers["Content-Security-Policy"])
-        for asset in ("dashboard.css", "dashboard.js"):
+        for asset in ("dashboard.css", "dashboard.js", "gpu-rack-aisle.webp", "accelerator-hardware.webp"):
             self.assertEqual((await self.client.get(f"/assets/{asset}")).status_code, 200)
+        for image in ("gpu-rack-aisle.webp", "accelerator-hardware.webp"):
+            response = await self.client.get(f"/assets/{image}")
+            self.assertEqual(response.headers["content-type"], "image/webp")
 
     async def test_probe_counts_both_languages(self):
         self.assertEqual((await self.client.get("/healthz")).json(), {"status": "alive"})
