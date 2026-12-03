@@ -2,6 +2,7 @@ const el = (id) => document.getElementById(id);
 const base = new URL("../", window.location.href);
 let token = "";
 let demoSignedIn = false;
+let browserSession = false;
 let flags = {};
 let overview;
 let auditCursors = [0];
@@ -36,7 +37,7 @@ async function request(path, options = {}) {
   headers.set("X-Operations-Console", "1");
   if (credential) headers.set("Authorization", "Bearer " + credential);
   const response = await fetch(new URL(path, base), { ...init, headers, cache: "no-store" });
-  if (response.status === 401 && !validatingSession && token && credential === token) {
+  if (response.status === 401 && !validatingSession && (browserSession || (token && credential === token))) {
     lockConsole("expired");
     throw new Error("Operator access expired.");
   }
@@ -331,7 +332,7 @@ async function loadAudit() {
 }
 
 async function refresh() {
-  if (refreshing || el("operator-console").hidden || (!flags.demo && !token)) return;
+  if (refreshing || el("operator-console").hidden || (!flags.demo && !token && !browserSession)) return;
   refreshing = true;
   const minutes = el("window").value;
   el("refresh").disabled = true;
@@ -435,6 +436,7 @@ function setConsoleVisible(visible) {
 }
 
 function lockConsole(reason) {
+  browserSession = false;
   token = "";
   const operatorInput = el("operator-token");
   if (operatorInput) operatorInput.value = "";
@@ -448,7 +450,7 @@ function lockConsole(reason) {
 }
 
 function openConsole() {
-  if (!(flags.demo === true ? demoSignedIn : token)) return;
+  if (!(flags.demo === true ? demoSignedIn : token || browserSession)) return;
   setConsoleVisible(true);
   const destination = new URL(location.href);
   destination.searchParams.delete("access");
@@ -587,11 +589,24 @@ workspaceMenu.addEventListener("keydown", event => {
     workspaceMenu.querySelector("summary").focus();
   }
 });
-el("sign-out").addEventListener("click", () => {
+el("organization-sign-in").addEventListener("click", () => {
+  if (!flags.browser_sso) return;
+  const destination = new URL("operations/identity/sign-in", base);
+  destination.searchParams.set("view", activeView || "overview");
+  location.assign(destination);
+});
+el("sign-out").addEventListener("click", async () => {
   workspaceMenu.open = false;
   if (flags.demo) {
     demoSignedIn = false;
     location.hash = "#sign-in";
+  } else if (browserSession) {
+    try {
+      await request("operations/identity/sign-out", {method: "POST"});
+      lockConsole("signed-out");
+    } catch (error) {
+      notice(error.message, true);
+    }
   } else {
     lockConsole("signed-out");
   }
@@ -758,7 +773,7 @@ function searchRequests() {
     notice("Enter a complete 32-character request ID.", true);
     return;
   }
-  if (!flags.demo && !token) {
+  if (!flags.demo && !token && !browserSession) {
     notice("Connect with an operator token to search requests.", true);
     return;
   }
@@ -1010,13 +1025,34 @@ function renderLaunch(data) {
     : data.demo ? "Demo evidence recorded" : "Evidence recorded";
   el("launch-scope").textContent = (launch.deployment || "No deployment review") + " · " +
     data.deployed_git_revision.slice(0, 8);
+  const next = launch.gates.find(gate => gate.status === "failed") || launch.gates.find(gate => gate.status === "pending");
+  el("launch-next").textContent = next?.title || "Review handover";
+  el("launch-deployment").textContent = launch.deployment || (data.demo ? "CPU demo" : "Awaiting deployment evidence");
+  el("launch-status").textContent = launch.blocked ? launch.blocked + " failed"
+    : launch.recorded + " of " + launch.total + " recorded";
   el("launch-gates").replaceChildren(...launch.gates.map(gate => {
     const item = document.createElement("li");
     const name = document.createElement("span");
     name.textContent = gate.title;
     item.append(name, badge(gate.status));
+    if (gate === next) item.classList.add("launch-priority");
     return item;
   }));
+  el("launch-integrations").replaceChildren(...launch.integrations.map(integration => {
+    const item = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = integration.title;
+    const status = badge(integration.configured ? "recorded" : "pending");
+    status.textContent = integration.configured ? "Configured" : "Pending setup";
+    item.append(name, status);
+    return item;
+  }));
+  if (data.demo) {
+    const empty = document.createElement("li");
+    empty.className = "muted";
+    empty.textContent = "Production connections are available on the managed gateway.";
+    el("launch-integrations").append(empty);
+  }
   el("launch-signoff").textContent = launch.signoff?.detail ||
     "Archive an operational sign-off from application, platform, and operations reviewers.";
   el("export-staging-handover").disabled = false;
@@ -1266,7 +1302,7 @@ async function loadReadiness() {
 }
 
 el("readiness-file").addEventListener("change", () => {
-  el("import-readiness").disabled = (!flags.demo && !token) || !el("readiness-file").files.length;
+  el("import-readiness").disabled = (!flags.demo && !token && !browserSession) || !el("readiness-file").files.length;
 });
 
 el("import-readiness").addEventListener("click", () => busyAction(async () => {
@@ -1324,6 +1360,7 @@ async function initialize() {
     el("access-description").textContent = demo
       ? "Use the sample username and password to enter the CPU demo."
       : "Access your operations workspace.";
+    el("organization-sign-in").hidden = !flags.browser_sso;
     if (demo) mountDemoForm();
     else mountOperatorForm();
     el("access-support-context").textContent = demo
@@ -1341,8 +1378,20 @@ async function initialize() {
 
     const access = new URL(location.href).searchParams.get("access");
     el("access-feedback").textContent = access === "expired" ? "Your operator access expired. Sign in again."
-      : access === "signed-out" ? "You’re signed out." : "";
+      : access === "signed-out" ? "You’re signed out."
+      : access === "sso-error" ? "Organization sign-in could not be completed. Try again or contact support." : "";
     setConsoleVisible(false);
+    if (!demo && flags.browser_sso && !access) {
+      try {
+        const session = await request("internal/operations/session", {validatingSession: true});
+        if (session.browser_session) {
+          browserSession = true;
+          openConsole();
+        }
+      } catch (error) {
+        if (error.status !== 401) el("access-feedback").textContent = "The sign-in service is temporarily unavailable.";
+      }
+    }
   } catch {
     el("access-feedback").textContent = "The gateway could not be reached.";
     el("retry-access").hidden = false;

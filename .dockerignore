@@ -19,3 +19,6 @@
 !rehearsal/compare_hosting.py
 !rehearsal/release_gate.py
 !rehearsal/publish_evidence.py
+!rehearsal/collect_cost.py
+!rehearsal/audit_ship.py
+!rehearsal/audit_export.py

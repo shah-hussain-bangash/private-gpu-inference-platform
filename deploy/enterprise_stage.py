@@ -3,11 +3,15 @@
 import argparse
 import json
 from pathlib import Path
+import re
+
+from pydantic import TypeAdapter
 
 from deploy.managed_stage import render_bundle
 from deploy.render import DNS_LABEL, IMAGE_DIGEST
 from platform_local.catalog_signature import verify_catalog
 from platform_local.managed_gateway import PlatformConfig
+from platform_local.production_evidence import Deployment as DeploymentName
 from platform_local.vllm_backend import validated_origin
 
 
@@ -15,7 +19,7 @@ def object_for(kind, name, namespace, api_version="v1", **fields):
     return {"apiVersion": api_version, "kind": kind, "metadata": {"name": name, "namespace": namespace}, **fields}
 
 
-def cron(namespace, name, image, args, secret, schedule, volume=None):
+def cron(namespace, name, image, args, secret, schedule, volume=None, *, mount_path="/billing", read_only=True):
     container = {
         "name": "check", "image": image, "command": ["python", "-m"], "args": args,
         "envFrom": [{"secretRef": {"name": secret}}],
@@ -27,13 +31,31 @@ def cron(namespace, name, image, args, secret, schedule, volume=None):
            "securityContext": {"runAsNonRoot": True, "runAsUser": 10001, "seccompProfile": {"type": "RuntimeDefault"}},
            "containers": [container]}
     if volume:
-        container["volumeMounts"] = [{"name": "billing", "mountPath": "/billing", "readOnly": True}]
-        pod["volumes"] = [{"name": "billing", "persistentVolumeClaim": {"claimName": volume, "readOnly": True}}]
+        container["volumeMounts"] = [{"name": "data", "mountPath": mount_path, "readOnly": read_only}]
+        pod["volumes"] = [{"name": "data", "persistentVolumeClaim": {"claimName": volume, "readOnly": read_only}}]
     return object_for("CronJob", name, namespace, "batch/v1", spec={
         "schedule": schedule, "concurrencyPolicy": "Forbid", "startingDeadlineSeconds": 300,
         "successfulJobsHistoryLimit": 3, "failedJobsHistoryLimit": 3,
         "jobTemplate": {"spec": {"backoffLimit": 0, "activeDeadlineSeconds": 600, "template": {
             "metadata": {"labels": {"private-inference-client": "approved", "app": name}}, "spec": pod}}},
+    })
+
+
+def gpu_autoscaler(namespace, name, settings):
+    minimum, maximum = settings.get("min_replicas"), settings.get("max_replicas")
+    target = settings.get("target_waiting_requests")
+    metric = settings.get("metric", "gpuops_vllm_waiting_requests")
+    if (any(type(value) is not int for value in (minimum, maximum, target))
+            or not 1 <= minimum <= maximum <= 16 or not 1 <= target <= 1000
+            or not isinstance(metric, str) or not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_]{0,62}", metric)):
+        raise ValueError("Configure bounded GPU replicas and a per-pod waiting-request metric.")
+    return object_for("HorizontalPodAutoscaler", name, namespace, "autoscaling/v2", spec={
+        "scaleTargetRef": {"apiVersion": "apps/v1", "kind": "Deployment", "name": name},
+        "minReplicas": minimum, "maxReplicas": maximum,
+        "metrics": [{"type": "Pods", "pods": {"metric": {"name": metric},
+                     "target": {"type": "AverageValue", "averageValue": str(target)}}}],
+        "behavior": {"scaleDown": {"stabilizationWindowSeconds": 300},
+                     "scaleUp": {"policies": [{"type": "Pods", "value": 1, "periodSeconds": 60}]}},
     })
 
 
@@ -47,6 +69,9 @@ def gpu_objects(namespace, gateway_image, revision, target):
     for value in (target["model_pvc"], target["tls_secret"], target["auth_secret"], target["manifest_configmap"]):
         if not DNS_LABEL.fullmatch(value):
             raise ValueError("Use Kubernetes DNS labels for GPU volume and Secret names.")
+    autoscaling = target.get("autoscaling")
+    if autoscaling is not None and (not isinstance(autoscaling, dict) or "replicas" in target):
+        raise ValueError("Configure either fixed replicas or GPU worker autoscaling.")
     replicas = target.get("replicas", 1)
     if type(replicas) is not int or not 1 <= replicas <= 16:
         raise ValueError("Set GPU worker replicas between 1 and 16.")
@@ -96,10 +121,21 @@ def gpu_objects(namespace, gateway_image, revision, target):
                {"name": "tls", "secret": {"secretName": target["tls_secret"], "defaultMode": 416}},
                {"name": "memory", "emptyDir": {"medium": "Memory", "sizeLimit": "4Gi"}},
            ]}
-    yield object_for("Deployment", name, namespace, "apps/v1", spec={
-        "replicas": replicas, "selector": {"matchLabels": labels},
-        "template": {"metadata": {"labels": labels}, "spec": pod},
-    })
+    if autoscaling is not None:
+        autoscaler = gpu_autoscaler(namespace, name, autoscaling)
+        yield autoscaler
+        replicas = autoscaler["spec"]["minReplicas"]
+    if replicas > 1:
+        pod["topologySpreadConstraints"] = [{
+            "maxSkew": 1, "topologyKey": "topology.kubernetes.io/zone", "whenUnsatisfiable": "ScheduleAnyway",
+            "labelSelector": {"matchLabels": labels},
+        }]
+        yield object_for("PodDisruptionBudget", name, namespace, "policy/v1",
+                         spec={"maxUnavailable": 1, "selector": {"matchLabels": labels}})
+    deployment = {"selector": {"matchLabels": labels}, "template": {"metadata": {"labels": labels}, "spec": pod}}
+    if autoscaling is None:
+        deployment["replicas"] = replicas
+    yield object_for("Deployment", name, namespace, "apps/v1", spec=deployment)
     yield object_for("Service", name, namespace, spec={
         "type": "ClusterIP", "selector": labels, "ports": [{"name": "https", "port": 443, "targetPort": 8000}],
     })
@@ -110,7 +146,8 @@ def gpu_objects(namespace, gateway_image, revision, target):
     })
 
 
-def render(raw, signature, public_key, *, namespace, image, targets, origin, budget=None, billing_pvc=None):
+def render(raw, signature, public_key, *, namespace, image, targets, origin, budget=None, billing_pvc=None,
+           evidence_deployment=None, audit_pvc=None):
     verify_catalog(raw, public_key, signature)
     config = PlatformConfig.model_validate_json(raw)
     if not config.metrics_reader_only or any(not item.upstream_token_env for item in config.revisions):
@@ -156,9 +193,24 @@ def render(raw, signature, public_key, *, namespace, image, targets, origin, bud
     if billing_pvc:
         if not DNS_LABEL.fullmatch(billing_pvc) or budget is None:
             raise ValueError("Configure a billing PVC and an approved budget together.")
-        objects.append(cron(namespace, "inference-budget", image,
-                            ["rehearsal.production_checks", "cost", "--billing", "/billing/billing.json",
-                             "--budget", budget], "inference-budget-config", "15 3 * * *", billing_pvc))
+        args = ["rehearsal.production_checks", "cost"]
+        if evidence_deployment:
+            Deployment = TypeAdapter(DeploymentName)
+            evidence_deployment = Deployment.validate_python(evidence_deployment)
+            args = ["rehearsal.collect_cost", "--origin", origin, "--revision", config.code_revision,
+                    "--deployment", evidence_deployment]
+        args += ["--billing", "/billing/billing.json", "--budget", budget]
+        objects.append(cron(namespace, "inference-budget", image, args, "inference-budget-config",
+                            "15 3 * * *", billing_pvc))
+    elif evidence_deployment or budget is not None:
+        raise ValueError("Configure a billing PVC before enabling the budget publisher.")
+    if audit_pvc:
+        if not DNS_LABEL.fullmatch(audit_pvc):
+            raise ValueError("Use a DNS label for the approved independent audit PVC.")
+        objects.append(cron(namespace, "inference-audit", image,
+                            ["rehearsal.audit_ship", "--origin", origin, "--archive", "/audit"],
+                            "inference-audit-credentials", "*/10 * * * *", audit_pvc,
+                            mount_path="/audit", read_only=False))
     return yaml + "".join("---\n" + json.dumps(item, indent=2) + "\n" for item in objects)
 
 
@@ -170,11 +222,14 @@ def main():
         parser.add_argument("--" + arg, required=True)
     parser.add_argument("--budget")
     parser.add_argument("--billing-pvc")
+    parser.add_argument("--evidence-deployment")
+    parser.add_argument("--audit-pvc")
     args = parser.parse_args()
     try:
         print(render(args.config.read_bytes(), args.signature.read_text().strip(), args.public_key, namespace=args.namespace,
                      image=args.image, targets=json.loads(args.gpu_targets.read_text()), origin=args.origin,
-                     budget=args.budget, billing_pvc=args.billing_pvc), end="")
+                     budget=args.budget, billing_pvc=args.billing_pvc, evidence_deployment=args.evidence_deployment,
+                     audit_pvc=args.audit_pvc), end="")
     except (OSError, TypeError, ValueError, KeyError) as error:
         parser.exit(2, f"Cannot render enterprise staging ({type(error).__name__}): {error}\n")
 

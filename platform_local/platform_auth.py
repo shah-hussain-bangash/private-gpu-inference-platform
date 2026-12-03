@@ -15,12 +15,14 @@ class IdentityUnavailable(Exception):
 RoleChecker = Callable[[Request, str], Awaitable[str | None]]
 
 
+def valid_bearer(token) -> bool:
+    return isinstance(token, str) and 1 <= len(token) <= 4096 and token.isascii() and not any(c.isspace() for c in token)
+
+
 def bearer(request: Request) -> str | None:
     header = request.headers.get("Authorization", "")
     scheme, _, token = header.partition(" ")
-    if scheme.lower() != "bearer" or not 1 <= len(token) <= 4096 or not token.isascii() or any(
-        c.isspace() for c in token
-    ):
+    if scheme.lower() != "bearer" or not valid_bearer(token):
         return None
     return token
 
@@ -52,8 +54,13 @@ class IntrospectionIdentity:
 
     async def __call__(self, request: Request, role: str) -> str | None:
         token = bearer(request)
+        if role == "release" and "authorization" not in request.headers:
+            token = getattr(request.state, "browser_operator_token", None)
+        return await self.check_token(token, role)
+
+    async def check_token(self, token: str | None, role: str) -> str | None:
         required_scope = self.scopes.get(role)
-        if token is None or required_scope is None:
+        if not valid_bearer(token) or required_scope is None:
             return None
         try:
             async with httpx.AsyncClient(

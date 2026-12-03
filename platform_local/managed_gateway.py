@@ -19,6 +19,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from platform_local.alert_delivery import AlertOutbox
+from platform_local.browser_sso import BrowserSSO, BrowserSSOSettings
 from platform_local.canary import CanaryPolicy, canary_bucket
 from platform_local.catalog_signature import verify_catalog
 from platform_local.gateway import Revision, create_app
@@ -152,6 +153,7 @@ def build_managed_gateway(
     backend_factory: Callable[[ServingRevision], VllmBackend] = serving_backend,
     demo_workspace: bool = False,
     shared_dsn: str | None = None,
+    browser_sso: BrowserSSOSettings | None = None,
 ):
     dataset_path = DATASETS[config.dataset]
     dataset, dataset_digest, _ = load_dataset(dataset_path)
@@ -170,6 +172,9 @@ def build_managed_gateway(
     revisions = {spec.name: Revision(spec.name, backend_factory(spec)) for spec in config.revisions}
     store = (PostgresReleaseStore(shared_dsn, config.initial_revision, fingerprints) if shared_dsn
              else ReleaseStore(state_path, config.initial_revision, fingerprints))
+    if browser_sso and demo_workspace:
+        raise ValueError("Browser organization sign-in is available only on the managed gateway.")
+    browser_identity = BrowserSSO(store, identity, browser_sso) if browser_sso else None
     operations = OperationsStore(store)
     alerts = AlertOutbox.from_env(store) if not demo_workspace else None
     incidents = IncidentStore(operations, alerts)
@@ -286,8 +291,11 @@ def build_managed_gateway(
         max_concurrent=config.max_concurrent, request_timeout=config.request_timeout_seconds,
         target_success=config.slo_success_percent, target_p95_ms=config.slo_p95_ms, demo=demo_workspace,
         code_revision=config.code_revision, workloads=workloads, alerts=alerts, require_metrics=metrics_reader,
-        canary_limits=config.canary,
+        canary_limits=config.canary, browser_sso=browser_identity is not None,
     )
+
+    if browser_identity:
+        browser_identity.mount(app)
 
     @app.exception_handler(ReleaseConflict)
     async def conflict(_request, error):
@@ -439,7 +447,7 @@ def create_managed_app():
         raise ValueError("Dedicated metrics access requires introspection and PLATFORM_METRICS_SCOPE.")
     app = build_managed_gateway(
         config, Path(os.environ.get("PLATFORM_STATE_DB", "/var/lib/private-inference/releases.sqlite3")),
-        identity_from_env(), shared_dsn=shared_dsn,
+        identity_from_env(), shared_dsn=shared_dsn, browser_sso=BrowserSSOSettings.from_env(),
     )
     if endpoint := os.environ.get("PLATFORM_OTLP_TRACES_ENDPOINT"):
         from platform_local.telemetry_traces import instrument_gateway

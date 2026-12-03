@@ -27,8 +27,8 @@ groups:
         annotations:
           summary: GPU utilization has remained above 90 percent
       - alert: PrivateInferenceScheduledCheckFailed
-        expr: kube_job_status_failed{job_name=~"inference-(quality|budget)-.*"} > 0
+        expr: kube_job_status_failed{job_name=~"inference-(quality|budget|audit)-.*"} > 0
         for: 3m
         labels: {severity: warning}
         annotations:
-          summary: A scheduled quality or budget check failed, review the job outcome
+          summary: A scheduled quality, budget, or audit job failed

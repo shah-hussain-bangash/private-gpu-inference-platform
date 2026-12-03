@@ -651,3 +651,15 @@ main > .panel[data-workspace] th, main > .panel[data-workspace] td { padding-blo
   .console-header #find-view, .console-header .handover-button { min-width: 37px; min-height: 37px; justify-content: center; }
   .overview-metrics .metric-context { font-size: 10px; }
 }
+
+#organization-sign-in { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 46px; margin-top: 18px; background: var(--console-blue); color: #fff; border-color: #5e83ff; }
+.launch-brief { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 12px 0 15px; }
+.launch-brief > div { display: grid; gap: 5px; padding: 12px; border: 1px solid #37526e; border-radius: 9px; background: linear-gradient(135deg, #172d43, #112034); }
+.launch-brief strong { overflow-wrap: anywhere; color: #d9edff; }
+.launch-workflow { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; }
+.launch-workflow h4 { margin: 0 0 4px; font-size: 14px; }
+.launch-workflow .launch-priority { border-color: #b99462; background: #30283a; }
+.launch-integrations li { margin-bottom: 0; }
+@media (max-width: 620px) {
+  .launch-brief, .launch-workflow { grid-template-columns: 1fr; }
+}

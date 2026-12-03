@@ -33,7 +33,7 @@ Request diagnostics lets a release operator inspect the serving revision, outcom
 
 ## Use the managed gateway
 
-Run the existing managed gateway with the deployment configuration and workload identity from [durable releases](MANAGED-RELEASES.md). Open its `/operations/` page on the private gateway origin. Connect with a release-operator bearer token. The browser retains it only during the page session. The console uses the existing authenticated release APIs, including revision identity checks and generation conflict handling. Enable `enable_synthetic_benchmarks` only in a staging environment with an isolated inactive revision and approved load budget. An inactive configured URL can still share capacity with the active service, so deployment isolation requires operator verification.
+Run the existing managed gateway with the deployment configuration and workload identity from [durable releases](MANAGED-RELEASES.md). Open its `/operations/` page on the private gateway origin. Select **Continue with organization sign-in** when [browser sign-in](ENTERPRISE-STAGING.md#enable-browser-organization-sign-in) is enabled, or use a release-operator bearer token. The browser retains a manually entered token only during the page session. The console uses the existing authenticated release APIs, including revision identity checks and generation conflict handling. Enable `enable_synthetic_benchmarks` only in a staging environment with an isolated inactive revision and approved load budget. An inactive configured URL can still share capacity with the active service, so deployment isolation requires operator verification.
 
 | Configuration | Default | Meaning |
 | --- | --- | --- |
@@ -56,6 +56,8 @@ Run the existing managed gateway with the deployment configuration and workload 
 Select **Export handover** in the Operations Console. The JSON snapshot includes the current Git revision, active and previous routes, readiness, telemetry for the selected window, recent incidents, and references to recent release actions, benchmarks, and the current-revision production review. Only a release operator can export it. Treat the result as operational evidence. Store it in the approved team workspace alongside the relevant change or incident record.
 
 ## Production readiness
+
+Open **Launch review** to see the next incomplete gate, the deployed revision, and configured gateway connections. Connection indicators describe the gateway configuration. Use the evidence checklist to record successful tests of those connections.
 
 The [production-readiness workflow](PRODUCTION-READINESS.md) covers GPU serving evidence, recovery and attributable cost, and staging controls. The console archives a review for the current revision and keeps operator attestations separate from measured checks.
 

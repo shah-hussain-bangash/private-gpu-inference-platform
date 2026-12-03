@@ -15,7 +15,18 @@ provider "google" {
 
 variable "project_id" { type = string }
 variable "region" { type = string }
-variable "zone" { type = string }
+variable "zone" {
+  type    = string
+  default = ""
+}
+variable "regional_zones" {
+  type    = set(string)
+  default = []
+}
+locals {
+  regional = length(var.regional_zones) > 0
+  location = local.regional ? var.region : var.zone
+}
 variable "network" { type = string }
 variable "subnetwork" { type = string }
 variable "pod_secondary_range" { type = string }
@@ -26,7 +37,8 @@ variable "control_plane_client_cidr" { type = string }
 
 resource "google_container_cluster" "private_inference" {
   name                     = "private-inference-staging"
-  location                 = var.zone
+  location                 = local.location
+  node_locations           = local.regional ? var.regional_zones : null
   network                  = var.network
   subnetwork               = var.subnetwork
   remove_default_node_pool = true
@@ -36,6 +48,15 @@ resource "google_container_cluster" "private_inference" {
   logging_service          = "logging.googleapis.com/kubernetes"
   monitoring_service       = "monitoring.googleapis.com/kubernetes"
   datapath_provider        = "ADVANCED_DATAPATH"
+
+  lifecycle {
+    precondition {
+      condition = local.regional ? (
+        length(var.regional_zones) >= 3 && alltrue([for zone in var.regional_zones : startswith(zone, "${var.region}-")])
+        ) : startswith(var.zone, "${var.region}-")
+      error_message = "Choose one staging zone or at least three regional node locations within the selected region."
+    }
+  }
 
   ip_allocation_policy {
     cluster_secondary_range_name  = var.pod_secondary_range
@@ -67,9 +88,9 @@ resource "google_container_cluster" "private_inference" {
 
 resource "google_container_node_pool" "gateway" {
   name       = "gateway"
-  location   = var.zone
+  location   = local.location
   cluster    = google_container_cluster.private_inference.name
-  node_count = 2
+  node_count = local.regional ? 1 : 2
 
   management {
     auto_repair  = true
@@ -95,13 +116,15 @@ resource "google_container_node_pool" "gateway" {
 
 resource "google_container_node_pool" "l4" {
   name               = "inference-l4"
-  location           = var.zone
+  location           = local.location
   cluster            = google_container_cluster.private_inference.name
   initial_node_count = 1
 
   autoscaling {
-    min_node_count = 0
-    max_node_count = 4
+    min_node_count       = local.regional ? null : 0
+    max_node_count       = local.regional ? null : 4
+    total_min_node_count = local.regional ? 0 : null
+    total_max_node_count = local.regional ? 4 : null
   }
 
   management {

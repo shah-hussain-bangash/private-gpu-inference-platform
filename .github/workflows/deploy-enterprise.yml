@@ -1,0 +1,53 @@
+name: Approved enterprise staging deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply the signed deployment after server dry-run
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    environment: enterprise-staging
+    runs-on: [self-hosted, gpuops-staging]
+    timeout-minutes: 60
+    concurrency: gpuops-enterprise-staging
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Render and validate approved release
+        env:
+          RUN_APPLY: ${{ inputs.apply }}
+          DEPLOYMENT_DIR: ${{ vars.GPUOPS_DEPLOYMENT_DIR }}
+          PLAT_CONTEXT: ${{ vars.GPUOPS_KUBE_CONTEXT }}
+          PLATFORM_APPROVED_KUBE_CONTEXT: ${{ vars.GPUOPS_KUBE_CONTEXT }}
+          PLAT_NAMESPACE: ${{ vars.GPUOPS_NAMESPACE }}
+          PLAT_ORIGIN: ${{ vars.GPUOPS_ORIGIN }}
+          PLAT_IMAGE: ${{ vars.GPUOPS_GATEWAY_IMAGE }}
+          BILLING_PVC: ${{ vars.GPUOPS_BILLING_PVC }}
+          COST_BUDGET: ${{ vars.GPUOPS_COST_BUDGET }}
+          EVIDENCE_DEPLOYMENT: ${{ vars.GPUOPS_EVIDENCE_DEPLOYMENT }}
+          AUDIT_PVC: ${{ vars.GPUOPS_AUDIT_PVC }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/gpuops-venv"
+          "$RUNNER_TEMP/gpuops-venv/bin/python" -m pip install -r requirements-enterprise.txt
+          options=()
+          if [[ "$RUN_APPLY" == "true" ]]; then options+=(--apply); fi
+          if [[ -n "$BILLING_PVC" ]]; then options+=(--billing-pvc "$BILLING_PVC"); fi
+          if [[ -n "$COST_BUDGET" ]]; then options+=(--budget "$COST_BUDGET"); fi
+          if [[ -n "$EVIDENCE_DEPLOYMENT" ]]; then options+=(--evidence-deployment "$EVIDENCE_DEPLOYMENT"); fi
+          if [[ -n "$AUDIT_PVC" ]]; then options+=(--audit-pvc "$AUDIT_PVC"); fi
+          "$RUNNER_TEMP/gpuops-venv/bin/python" -m deploy.apply_enterprise \
+            --config "$DEPLOYMENT_DIR/platform.json" --signature "$DEPLOYMENT_DIR/catalog.sig" \
+            --public-key "$DEPLOYMENT_DIR/catalog.pem" --gpu-targets "$DEPLOYMENT_DIR/gpu-targets.json" \
+            --namespace "$PLAT_NAMESPACE" --image "$PLAT_IMAGE" --origin "$PLAT_ORIGIN" \
+            --context "$PLAT_CONTEXT" --expected-revision "$GITHUB_SHA" "${options[@]}"

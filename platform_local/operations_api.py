@@ -24,6 +24,7 @@ from platform_local.operations_store import OperationsStore, timestamp
 from platform_local.production_evidence import (
     TRACKS, ChecklistUpdate, Deployment, EvidenceHash, GitSHA, ProductionReview, ReviewChanged, ReviewStore, launch_review, staging_checklist,
 )
+from platform_local.shared_state import PostgresReleaseStore
 from platform_local.staging_reports import REPORT_TYPES, ReportIntake, compile_reports
 from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter
 from rehearsal.evaluate import DATASETS, load_dataset
@@ -46,7 +47,7 @@ def mount_operations(
     allow_benchmarks: bool, max_concurrent: int, request_timeout: float,
     target_success: float, target_p95_ms: int, demo: bool, code_revision: str,
     workloads: WorkloadLimiter | None, alerts: AlertOutbox | None,
-    require_metrics: Callable[[Request], Awaitable[str]], canary_limits: CanaryPolicy,
+    require_metrics: Callable[[Request], Awaitable[str]], canary_limits: CanaryPolicy, browser_sso: bool = False,
 ):
     reviews = ReviewStore(storage.store)
     fleet = None if demo else GpuFleet.from_env()
@@ -65,7 +66,7 @@ def mount_operations(
 
     @app.get("/operations/config")
     async def capabilities():
-        data = {"demo": demo, "synthetic_benchmarks": allow_benchmarks}
+        data = {"demo": demo, "synthetic_benchmarks": allow_benchmarks, "browser_sso": browser_sso}
         if demo:
             data["demo_credentials"] = {"username": DEMO_USERNAME, "password": DEMO_PASSWORD}
         return data
@@ -73,7 +74,10 @@ def mount_operations(
     @app.get("/internal/operations/session")
     async def operator_session(request: Request):
         await require_operator(request)
-        return JSONResponse({"authenticated": True}, headers={"Cache-Control": "no-store"})
+        session = {"authenticated": True}
+        if browser_sso and getattr(request.state, "browser_operator_token", None):
+            session["browser_session"] = True
+        return JSONResponse(session, headers={"Cache-Control": "no-store"})
 
     async def probe_revision(name: str) -> dict:
         try:
@@ -202,20 +206,33 @@ def mount_operations(
             raise HTTPException(409, "incident_already_resolved")
         return incident
 
+    def launch_status(latest):
+        launch = launch_review(latest, code_revision, demo=demo)
+        launch["integrations"] = [] if demo else [
+            {"title": name, "configured": bool(configured)} for name, configured in (
+                ("Organization sign-in", browser_sso),
+                ("Shared PostgreSQL", isinstance(storage.store, PostgresReleaseStore)),
+                ("GPU fleet collector", fleet),
+                ("Incident paging", alerts),
+                ("Canary traffic splits", canary_limits.max_percent),
+            )
+        ]
+        return launch
+
     @app.get("/internal/operations/production-review")
     async def production_review(request: Request):
         await require_operator(request)
         latest = await asyncio.to_thread(reviews.latest)
         return {"tracks": TRACKS, "deployed_git_revision": code_revision, "latest": latest,
                 "staging_checklist": staging_checklist(latest, code_revision), "demo": demo,
-                "launch": launch_review(latest, code_revision, demo=demo),
+                "launch": launch_status(latest),
                 "report_types": [{"kind": kind, "title": title, "files": files} for kind, title, files in REPORT_TYPES]}
 
     @app.get("/internal/operations/production-review/handover")
     async def staging_handover(request: Request):
         await require_operator(request)
         latest = await asyncio.to_thread(reviews.latest)
-        launch = launch_review(latest, code_revision, demo=demo)
+        launch = launch_status(latest)
         return JSONResponse({
             "schema_version": 1, "git_revision": code_revision, "environment": "cpu-demo" if demo else "gateway",
             "launch": launch, "staging_checklist": staging_checklist(latest, code_revision),

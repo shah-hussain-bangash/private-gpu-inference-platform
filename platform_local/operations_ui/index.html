@@ -26,6 +26,9 @@
         <span id="access-mode" class="pill">Checking workspace</span>
         <h1 id="access-title">Sign in</h1>
         <p id="access-description" class="muted">Checking the workspace access requirements.</p>
+        <button id="organization-sign-in" class="primary access-primary" type="button" hidden>
+          <span>Continue with organization sign-in</span><span aria-hidden="true">↗</span>
+        </button>
         <template id="operator-sign-in-template">
           <form id="operator-sign-in">
             <label for="operator-token">Release-operator token</label>
@@ -335,8 +338,21 @@
             <div><h3 id="launch-title">Launch review</h3><p id="launch-scope" class="muted">Awaiting release evidence.</p></div>
             <button type="button" id="export-staging-handover" disabled><i class="icon export" aria-hidden="true"></i> Download staging handover</button>
           </div>
-          <ul id="launch-gates" class="launch-gates"></ul>
-          <p id="launch-signoff" class="muted"></p>
+          <div class="launch-brief">
+            <div><span class="muted">Next gate</span><strong id="launch-next">Awaiting evidence</strong></div>
+            <div><span class="muted">Deployment</span><strong id="launch-deployment">—</strong></div>
+            <div><span class="muted">Gate status</span><strong id="launch-status">—</strong></div>
+          </div>
+          <div class="launch-workflow">
+            <section aria-labelledby="launch-gates-heading"><h4 id="launch-gates-heading">Release gates</h4>
+              <ul id="launch-gates" class="launch-gates"></ul>
+              <p id="launch-signoff" class="muted"></p>
+            </section>
+            <section aria-labelledby="integration-heading"><h4 id="integration-heading">Gateway connections</h4>
+              <p class="muted">Configuration status for this workspace.</p>
+              <ul id="launch-integrations" class="launch-gates launch-integrations"></ul>
+            </section>
+          </div>
         </section>
       </section>
 
