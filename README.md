@@ -4,7 +4,18 @@
 
 [Run the demo](#run-the-cpu-demo) · [Read the architecture case study](docs/CASE-STUDY.md) · [Browse the full console source](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/tree/feature/durable-private-gpu-platform)
 
+## Portal preview
+
+![Current GPU Operations dashboard showing the dark navigation, serving revision, release activity, production readiness, and incidents](docs/images/gpu-operations-overview.jpg)
+
+*Operations Overview in the CPU demo.*
+
+<details>
+<summary>View the sign-in screen</summary>
+
 ![Live GPU Operations demo sign-in with a GPU image on the left and the credential form on the right](docs/images/gpu-operations-sign-in.jpg)
+
+</details>
 
 ## What to try
 
