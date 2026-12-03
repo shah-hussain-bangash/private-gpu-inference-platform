@@ -103,7 +103,8 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
         page = (await client.get("/operations/")).raise_for_status().text
         self.assertIn("GPU Operations | Private inference platform", page)
         self.assertIn('id="operator-console" hidden', page)
-        self.assertIn('id="operator-sign-in" hidden', page)
+        self.assertIn('<template id="operator-sign-in-template">', page)
+        self.assertIn('id="open-demo" class="primary access-primary" type="button" hidden>Sign in</button>', page)
         logo = (await client.get("/operations/assets/gpu-mark.webp")).raise_for_status()
         self.assertEqual(logo.headers["content-type"], "image/webp")
         self.assertTrue(logo.content.startswith(b"RIFF"))

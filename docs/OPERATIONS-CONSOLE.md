@@ -105,4 +105,4 @@ The launch review summarizes the five staging evidence areas and the archived op
 
 The console opens with a workspace access screen. The overview places inference traffic beside incident and staging status, with serving revisions below. On a managed gateway, enter an organization-issued release-operator token. The gateway verifies the release role before the browser opens the console. The browser keeps the credential in the tab. Signing out clears the tab's credential and reloads the locked console. Token issuance and revocation remain with the configured identity provider.
 
-In the private CPU Codespace, use **Open demo dashboard**. The demo welcome page uses CPU fixtures and does not collect operator credentials. Existing demo dashboard links with a view fragment continue to open that view directly.
+In the private CPU Codespace, select **Sign in** to open the fixture dashboard without entering credentials. GitHub handles access to the private Codespace. Select **Return to sign-in** in the workspace menu to revisit the welcome screen. Links to specific demo views still open directly.

@@ -26,17 +26,19 @@
         <span id="access-mode" class="pill">Checking workspace</span>
         <h1 id="access-title">Sign in</h1>
         <p id="access-description" class="muted">Checking the workspace access requirements.</p>
-        <form id="operator-sign-in" hidden>
-          <label for="operator-token">Release-operator token</label>
-          <div class="access-input">
-            <input id="operator-token" type="password" required maxlength="8192" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="access-credentials" placeholder="Paste your operator token">
-            <button id="toggle-token" type="button" aria-controls="operator-token" aria-label="Show token"><i class="icon eye" aria-hidden="true"></i></button>
-          </div>
-          <p id="access-credentials" class="muted">Use the token issued by your organization. It stays in this tab until you sign out or reload.</p>
-          <button id="access-help" class="text-button" type="button" aria-haspopup="dialog">Need access?</button>
-          <button id="connect" class="primary" type="submit">Sign in</button>
-        </form>
-        <button id="open-demo" class="primary access-primary" type="button" hidden>Open demo dashboard</button>
+        <template id="operator-sign-in-template">
+          <form id="operator-sign-in">
+            <label for="operator-token">Release-operator token</label>
+            <div class="access-input">
+              <input id="operator-token" type="password" required maxlength="8192" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="access-credentials" placeholder="Paste your operator token">
+              <button id="toggle-token" type="button" aria-controls="operator-token" aria-label="Show token"><i class="icon eye" aria-hidden="true"></i></button>
+            </div>
+            <p id="access-credentials" class="muted">Use the token issued by your organization. It stays in this tab until you sign out or reload.</p>
+            <button id="access-help" class="text-button" type="button" aria-haspopup="dialog">Need access?</button>
+            <button id="connect" class="primary" type="submit">Sign in</button>
+          </form>
+        </template>
+        <button id="open-demo" class="primary access-primary" type="button" hidden>Sign in</button>
         <button id="retry-access" type="button" hidden>Retry connection</button>
         <p id="access-feedback" role="status"></p>
       </div>
@@ -628,7 +630,7 @@
   </div>
   <dialog id="access-support-dialog" aria-labelledby="access-support-title">
     <div class="finder-heading"><h2 id="access-support-title">Workspace access</h2><form method="dialog"><button type="submit">Close</button></form></div>
-    <p class="muted">For managed access, contact your platform administrator for a release-operator token or to replace an expired token.</p>
+    <p id="access-support-context" class="muted"></p>
     <p><a class="capability-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/OPERATIONS-CONSOLE.md">Open access documentation <span aria-hidden="true">↗</span></a></p>
   </dialog>
   <dialog id="evidence-dialog" aria-labelledby="evidence-dialog-title">

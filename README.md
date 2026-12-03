@@ -14,7 +14,7 @@ Run the complete CPU demonstration with `python -m rehearsal.managed_loopback` a
 
 ## GPU operations console
 
-The [operations console](docs/OPERATIONS-CONSOLE.md) adds persistent traffic telemetry, readiness and SLO views, revision controls, release audit history, and saved bilingual benchmark reports. Run the complete synthetic workspace with `python -m uvicorn rehearsal.operations_demo:create_app --factory --host 127.0.0.1 --port 8000`, then open `/ops/operations/`.
+The [operations console](docs/OPERATIONS-CONSOLE.md) adds persistent traffic telemetry, readiness and SLO views, revision controls, release audit history, and saved bilingual benchmark reports. Run the complete synthetic workspace with `python -m uvicorn rehearsal.operations_demo:create_app --factory --host 127.0.0.1 --port 8000`, then open `/ops/operations/#sign-in` and select **Sign in**. The demo does not prompt for credentials.
 
 ## Enterprise operations
 
