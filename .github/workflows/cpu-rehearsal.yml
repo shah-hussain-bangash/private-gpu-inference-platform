@@ -85,6 +85,17 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Verify burst admission and stream recovery
+        run: python -m rehearsal.burst_admission > "$RUNNER_TEMP/burst-admission.json"
+
+      - name: Retain burst admission evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: burst-admission-evidence
+          path: ${{ runner.temp }}/burst-admission.json
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Build and smoke-test the gateway container
         shell: bash
         run: |
