@@ -23,7 +23,7 @@ Link evidence to a Git revision and deployment in the [production readiness revi
 
 ## Engineering release and upgrade policy
 
-- Branch CI exercises the CPU and Kubernetes rehearsal, shared PostgreSQL, Chromium sign-in and release flow, selected Python lint and type checks, and a branch coverage floor. The container job records a CycloneDX SBOM and a vulnerability report. Fixable high and critical image findings block that job.
+- Branch CI exercises the CPU and Kubernetes rehearsal, shared PostgreSQL, Chromium sign-in and release flow, selected Python lint and type checks, and a branch coverage floor. The container build applies patches to its digest-selected Debian base. The container job records the resulting image ID, a CycloneDX SBOM, and a vulnerability report. Fixable high and critical image findings block that job.
 - The default reviewer release is a versioned GitHub prerelease from tested `main`. The publish workflow checks the exact commit for passing CI jobs. A reviewer release documents fixture behavior and carries its staging status.
 - Runtime profiles have separate hash-locked dependencies. Regenerate them from the corresponding input files with `uv pip compile --universal --python-version 3.11 --generate-hashes INPUT -o OUTPUT` and review version changes before merging.
 - Operations schema migrations execute in version order within the store transaction. Existing databases are adopted through idempotent migrations. A startup presented with a newer or inconsistent operations ledger fails closed. Before a staging rollout, take and test an isolated restore. Choose a compatible application rollback for additive changes and use an approved restore plan for any incompatible schema change.

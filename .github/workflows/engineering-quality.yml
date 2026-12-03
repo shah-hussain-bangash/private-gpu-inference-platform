@@ -74,7 +74,10 @@ jobs:
           tar -xzf "$archive" -C "$RUNNER_TEMP" trivy
           "$RUNNER_TEMP/trivy" image --input "$RUNNER_TEMP/gpuops-image.tar" --format cyclonedx --output gateway-sbom.cdx.json
           "$RUNNER_TEMP/trivy" image --input "$RUNNER_TEMP/gpuops-image.tar" --scanners vuln --severity HIGH,CRITICAL --format json --output gateway-vulnerability-report.json
-          jq -e '[.Results[]?.Vulnerabilities[]? | select(.FixedVersion != null and .FixedVersion != "")] | length == 0' gateway-vulnerability-report.json
+          jq -r '[.Results[]?.Vulnerabilities[]? | select(.FixedVersion != null and .FixedVersion != "")] |
+            .[] | [.PkgName, .InstalledVersion, .FixedVersion, .Severity, .VulnerabilityID] | @tsv' gateway-vulnerability-report.json
+          jq -e '[.Results[]?.Vulnerabilities[]? | select(.FixedVersion != null and .FixedVersion != "")] |
+            length == 0' gateway-vulnerability-report.json
       - name: Preserve image inventory and findings
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f

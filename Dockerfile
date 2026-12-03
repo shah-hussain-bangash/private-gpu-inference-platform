@@ -3,6 +3,9 @@ FROM ${PYTHON_BASE}
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 COPY requirements.lock.txt requirements-enterprise.lock.txt ./
 ARG PLATFORM_REQUIREMENTS=requirements.txt
 RUN case "$PLATFORM_REQUIREMENTS" in \
