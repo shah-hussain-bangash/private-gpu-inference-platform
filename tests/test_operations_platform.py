@@ -67,6 +67,14 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
             headers={**OPS_HEADERS, "X-Release-Generation": str(generation)},
         )
 
+    async def test_console_shows_twelve_capabilities_with_evidence(self):
+        client = await self.client()
+        page = (await client.get("/operations/")).raise_for_status()
+        self.assertEqual(page.text.count('class="capability-card"'), 12)
+        self.assertEqual(page.text.count('data-capability-status="cpu"'), 5)
+        self.assertEqual(page.text.count('data-capability-status="staging"'), 7)
+        self.assertEqual(page.text.count("<summary>Evidence and next step</summary>"), 12)
+
     async def test_console_serves_both_webp_images(self):
         client = await self.client()
         page = await client.get("/operations/")

@@ -143,3 +143,35 @@ tbody tr:last-child td { border-bottom: 0; }
 @media(prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 15px; }
+.hero-actions .hero-link { margin-top: 0; }
+.hero-secondary { color: #d4e7f5; background: #172f43; border: 1px solid #416079; }
+.hero-secondary:hover { color: #edf3ff; background: #234359; }
+.capability-panel { scroll-margin-top: 12px; }
+.capability-filters { margin: 12px 0; }
+.capability-filters button[aria-pressed="true"] { color: #a3f0dc; background: #17393e; border-color: #4f8c87; }
+.capability-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.capability-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0;
+  padding: 13px; border: 1px solid var(--line); border-radius: 8px;
+  background: linear-gradient(145deg, #182640, #111b2e 85%);
+}
+.capability-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 5px; flex-wrap: wrap; width: 100%; }
+.capability-top .icon-box { width: 28px; height: 28px; border-radius: 6px; }
+.capability-top .icon { scale: .86; }
+.capability-status { max-width: 100%; border: 1px solid #3a4e67; border-radius: 12px; padding: 2px 6px; font-size: 10px; font-weight: 650; }
+.capability-status.cpu { background: #18343d; color: #a0efd6; border-color: #3b6a65; }
+.capability-status.staging { background: #302e40; color: #e4d3ff; border-color: #575072; }
+.capability-card h3 { font-size: 13px; font-weight: 690; line-height: 1.3; margin: 0; }
+.capability-card p { color: var(--muted); font-size: 12px; }
+.capability-card details { width: 100%; border-top: 1px solid var(--line); margin-top: auto; padding-top: 7px; }
+.capability-card details p { margin-top: 6px; }
+.capability-card summary { color: #d8e2f3; cursor: pointer; font-size: 11px; }
+.capability-link { color: #92e8d5; font-weight: 650; font-size: 11px; }
+.capability-link:hover { text-decoration: underline; }
+@media (max-width: 930px) { .capability-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) {
+  .capability-grid { grid-template-columns: 1fr; }
+  .capability-heading { flex-wrap: wrap; }
+}

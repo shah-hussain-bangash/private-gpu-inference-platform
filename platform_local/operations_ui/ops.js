@@ -339,3 +339,18 @@ function highlightNavigation() {
 }
 window.addEventListener("hashchange", highlightNavigation);
 highlightNavigation();
+
+const capabilityFilters = [...document.querySelectorAll("[data-capability-filter]")];
+const capabilityCards = [...document.querySelectorAll("[data-capability-status]")];
+for (const filter of capabilityFilters) {
+  filter.addEventListener("click", () => {
+    const selected = filter.dataset.capabilityFilter;
+    let visible = 0;
+    for (const card of capabilityCards) {
+      card.hidden = selected !== "all" && card.dataset.capabilityStatus !== selected;
+      if (!card.hidden) visible += 1;
+    }
+    for (const button of capabilityFilters) button.setAttribute("aria-pressed", String(button === filter));
+    el("capability-count").textContent = visible + " of " + capabilityCards.length + " capabilities";
+  });
+}
