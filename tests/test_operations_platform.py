@@ -93,6 +93,12 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
         client = await self.client()
         page = await client.get("/operations/")
         css = (await client.get("/operations/assets/ops.css")).raise_for_status().text
+        theme = (await client.get("/operations/assets/workspace-theme.css")).raise_for_status()
+        self.assertIn("text/css", theme.headers["content-type"])
+        self.assertIn('./assets/workspace-theme.css', page.text)
+        self.assertIn('class="access-art"', page.text)
+        self.assertIn('class="brand sidebar-brand"', page.text)
+        self.assertIn('id="recent-release-events"', page.text)
         for asset in ("compute-facility.webp", "accelerator-fins.webp", "gpu-mark.webp",
                       "signin-hardware.webp", "overview-fan.webp"):
             self.assertTrue("./assets/" + asset in page.text or "./" + asset in css)

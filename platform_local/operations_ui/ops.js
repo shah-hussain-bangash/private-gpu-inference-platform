@@ -200,6 +200,8 @@ function showOverview(snapshot) {
   showCanary(snapshot);
   const activeReady = health.some(item => item.revision === release.active && item.ready);
   el("active").textContent = release.active;
+  el("status-revision").textContent = release.active;
+  el("status-revision").dataset.state = activeReady ? "passed" : "failed";
   el("active").closest("article").classList.toggle("active-healthy", activeReady);
   el("active-note").textContent = activeReady ? "Endpoint ready" : "Endpoint unavailable";
   el("requests").textContent = t.request_count.toLocaleString();
@@ -331,6 +333,50 @@ async function loadAudit() {
   }));
 }
 
+async function loadReleaseActivity(generation) {
+  const {events} = await request("internal/releases/history?after=" + Math.max(0, generation - 4) + "&limit=4");
+  const timeline = el("recent-release-events");
+  if (!events.length) {
+    const emptyEvent = document.createElement("li");
+    emptyEvent.className = "muted";
+    emptyEvent.textContent = "No release events yet. Validate a candidate to begin.";
+    timeline.replaceChildren(emptyEvent);
+    return;
+  }
+  timeline.replaceChildren(...events.reverse().map(event => {
+    const rejected = event.action === "validate" && !event.detail.passed;
+    const arabicScore = event.detail.scores?.ar;
+    const failuresInArabic = arabicScore && arabicScore.matched < arabicScore.attempted;
+    const blockedLabel = failuresInArabic ? "Arabic regression blocked" : "Candidate blocked";
+    const validation = rejected ? [blockedLabel, "bell", "pending"] : ["Candidate validated", "check", "passed"];
+    const [title, icon, state] = ({
+      validate: validation,
+      promote: ["Candidate promoted", "layers", "passed"],
+      rollback: ["Revision restored", "refresh", "passed"],
+      canary_set: ["Canary traffic updated", "pulse", "attested"],
+      canary_stop: ["Canary stopped", "pulse", "attested"],
+    })[event.action] || ["Release event recorded", "ledger", "attested"];
+    const item = document.createElement("li");
+    const mark = document.createElement("span");
+    mark.className = "timeline-icon " + state;
+    mark.setAttribute("aria-hidden", "true");
+    const glyph = document.createElement("i");
+    glyph.className = "icon " + icon;
+    mark.append(glyph);
+    const label = document.createElement("span");
+    const heading = document.createElement("strong");
+    heading.textContent = title;
+    const detail = document.createElement("small");
+    detail.className = "muted";
+    detail.textContent = event.revision + " · " + dateText(event.event_time * 1000);
+    label.append(heading, detail);
+    const result = badge(state);
+    result.textContent = rejected ? "Blocked" : state === "passed" ? "Completed" : "Recorded";
+    item.append(mark, label, result);
+    return item;
+  }));
+}
+
 async function refresh() {
   if (refreshing || el("operator-console").hidden || (!flags.demo && !token && !browserSession)) return;
   refreshing = true;
@@ -346,7 +392,7 @@ async function refresh() {
     el("export-handover").disabled = false;
     const sections = await Promise.allSettled([
       request("internal/operations/benchmarks").then(payload => showReports(payload.reports)),
-      loadAudit(), loadIncidents(), loadRequests(), loadReadiness(), loadWorkloads(),
+      loadAudit(), loadReleaseActivity(snapshot.release.generation), loadIncidents(), loadRequests(), loadReadiness(), loadWorkloads(),
     ]);
     const failed = sections.find(result => result.status === "rejected");
     if (failed) {
@@ -431,6 +477,7 @@ function togglePassword(input, button, label, reveal = false) {
 
 function setConsoleVisible(visible) {
   el("operator-console").hidden = !visible;
+  document.body.classList.toggle("operator-active", visible);
   el("sign-in").hidden = visible;
   document.title = visible ? "GPU Operations | Private inference platform" : "GPU Operations | Sign in";
 }
@@ -1290,6 +1337,16 @@ function renderReadiness(data) {
   const recorded = areas.filter(item => item.status === "recorded").length;
   el("review-progress").textContent = recorded + " of " + areas.length;
   el("review-caption").textContent = "Staging areas recorded";
+  const gpuStatus = matches ? latest.tracks.gpu : "pending";
+  el("status-staging").textContent = readinessLabels[gpuStatus] || "Pending";
+  el("status-staging").dataset.state = gpuStatus;
+  el("overview-readiness-tracks").replaceChildren(...Object.entries(readinessStyles).map(([track, [title]]) => {
+    const item = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = title;
+    item.append(label, badge(matches ? latest.tracks[track] : "pending"));
+    return item;
+  }));
   el("readiness-meta").textContent = matches
     ? report.deployment + " · " + report.git_revision.slice(0, 8) + " · archived " + dateText(latest.recorded_at)
     : latest ? "The latest archived review applies to a different code revision."
@@ -1357,6 +1414,7 @@ async function initialize() {
     flags = await request("operations/config");
     const demo = flags.demo === true;
     el("access-mode").textContent = demo ? "CPU demo workspace" : "Private gateway access";
+    el("status-environment").textContent = demo ? "CPU demo" : "Managed gateway";
     el("access-description").textContent = demo
       ? "Use the sample username and password to enter the CPU demo."
       : "Access your operations workspace.";
