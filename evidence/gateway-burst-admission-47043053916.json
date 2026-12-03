@@ -1,0 +1,40 @@
+{
+  "workflow_run": 47043053916,
+  "job_id": 144035963421,
+  "artifact_id": 15689995707,
+  "artifact_archive_digest": "sha256:e5eceb03687b91db85c5f4756a653e0185430536a3019185658c774c6c2a0715",
+  "report": {
+    "schema_version": 1,
+    "environment": "loopback-protocol-fixture-no-gpu",
+    "git_revision": "2c7bb9580afb20f2cf4a39139dcdd63274f33411",
+    "revision_source": "clean-checkout",
+    "dataset": "synthetic-procurement-bilingual-holdout-v1",
+    "dataset_sha256": "8674440c9d3d5ffb93033a9bc5a4d466ac82b17f43cb058785a070044c80ec1d",
+    "max_concurrent": 2,
+    "held_streams": 2,
+    "burst": {
+      "attempted": 24,
+      "http_429": 24,
+      "retry_after_seconds": 1,
+      "unique_request_ids": 24,
+      "median_response_ms": 27.578,
+      "max_response_ms": 72.183
+    },
+    "active_after_disconnect": 1,
+    "exact_answer_while_survivor_held": true,
+    "surviving_stream_completed": true,
+    "active_after_drain": 0,
+    "post_burst_exact_by_language": {
+      "en": 12,
+      "ar": 12
+    },
+    "final_gateway_metrics": {
+      "active": 0,
+      "outcomes": {
+        "capacity_exceeded": 24,
+        "cancelled": 1,
+        "completed": 26
+      }
+    }
+  }
+}
