@@ -724,6 +724,107 @@ let fleetReading = false;
 let fleetCheckedAt = 0;
 let fleetConfigured = false;
 
+let currentReadinessPane = "evidence";
+const readinessPanels = [...document.querySelectorAll("[data-readiness-pane]")];
+const readinessNav = [...document.querySelectorAll("[data-readiness-target]")];
+
+function showReadinessPane(target) {
+  currentReadinessPane = target;
+  for (const pane of readinessPanels) pane.hidden = pane.dataset.readinessPane !== target;
+  for (const button of readinessNav) {
+    button.setAttribute("aria-pressed", String(button.dataset.readinessTarget === target));
+  }
+  if (target === "fleet" && readinessData) refreshFleet();
+}
+
+for (const button of readinessNav) {
+  button.addEventListener("click", () => showReadinessPane(button.dataset.readinessTarget));
+}
+el("readiness-next").addEventListener("click", () => {
+  showReadinessPane("launch");
+  readinessNav.find(button => button.dataset.readinessTarget === "launch").focus();
+});
+
+let fleetDevices = [];
+
+function memoryPercent(device) {
+  const capacity = device.used_mib + device.free_mib;
+  return Number.isFinite(capacity) && capacity > 0 ? 100 * device.used_mib / capacity : null;
+}
+
+function highLoad(device) {
+  return device.current && (device.util_percent >= 90 || memoryPercent(device) >= 95);
+}
+
+function renderFleetRows() {
+  const search = el("fleet-query").value.trim().toLowerCase();
+  const filter = el("fleet-filter").value;
+  const devices = fleetDevices.filter(device => {
+    const matches = [device.model, device.id, device.node].some(value => value?.toLowerCase().includes(search));
+    const category = filter === "all" || (filter === "current" && device.current)
+      || (filter === "stale" && !device.current) || (filter === "pressure" && highLoad(device));
+    return matches && category;
+  });
+  const total = fleetDevices.length;
+  const fresh = fleetDevices.filter(device => device.current).length;
+  for (const id of ["fleet-summary", "fleet-filters", "fleet-table"]) el(id).hidden = total === 0;
+  el("fleet-fresh").textContent = fresh;
+  el("fleet-stale").textContent = total - fresh;
+  const measurable = fleetDevices.some(device => device.current &&
+    (Number.isFinite(device.util_percent) || memoryPercent(device) !== null));
+  el("fleet-pressure").textContent = measurable ? fleetDevices.filter(highLoad).length : "—";
+  el("fleet-filter-count").textContent = devices.length + " of " + total + " GPUs";
+  if (total && !devices.length) {
+    empty(el("fleet-rows"), 5, "No GPUs match these filters.");
+    return;
+  }
+  el("fleet-rows").replaceChildren(...devices.map(device => {
+    const capacity = device.used_mib + device.free_mib;
+    const memory = Number.isFinite(device.used_mib)
+      ? device.used_mib.toFixed(0) + (Number.isFinite(capacity) ? " / " + capacity.toFixed(0) : "") + " MiB" : "—";
+    const sample = device.sample_age_seconds === null ? "Unavailable"
+      : (device.current ? "" : "Stale · ") + device.sample_age_seconds + " s ago";
+    return row((device.model || "GPU") + " · " + device.id, device.node || "—",
+      Number.isFinite(device.util_percent) ? device.util_percent.toFixed(1) + "%" : "—", memory, sample);
+  }));
+}
+
+el("fleet-query").addEventListener("input", renderFleetRows);
+el("fleet-filter").addEventListener("change", renderFleetRows);
+
+function renderLaunch(data) {
+  const {launch} = data;
+  el("readiness-environment").textContent = data.demo ? "CPU demo workspace" : "Gateway workspace";
+  el("readiness-gate-count").textContent = launch.recorded + " / " + launch.total;
+  const meter = el("readiness-gate-meter");
+  meter.max = launch.total;
+  meter.value = launch.recorded;
+  el("readiness-gate-state").textContent = launch.blocked ? launch.blocked + " failed"
+    : launch.recorded < launch.total ? "Evidence incomplete"
+    : data.demo ? "Demo evidence recorded" : "Evidence recorded";
+  el("launch-scope").textContent = (launch.deployment || "No deployment review") + " · " +
+    data.deployed_git_revision.slice(0, 8);
+  el("launch-gates").replaceChildren(...launch.gates.map(gate => {
+    const item = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = gate.title;
+    item.append(name, badge(gate.status));
+    return item;
+  }));
+  el("launch-signoff").textContent = launch.signoff?.detail ||
+    "Archive an operational sign-off from application, platform, and operations reviewers.";
+  el("export-staging-handover").disabled = false;
+}
+
+el("export-staging-handover").addEventListener("click", async () => {
+  try {
+    const handover = await request("internal/operations/production-review/handover");
+    downloadJson(handover, "staging-handover-" + handover.git_revision.slice(0, 8) + ".json");
+  } catch (error) {
+    notice(error.message, true);
+  }
+});
+
 async function refreshFleet() {
   if (fleetReading) return;
   fleetReading = true;
@@ -742,21 +843,14 @@ async function refreshFleet() {
       live: "GPU samples from the configured Prometheus collector.",
     };
     summary.textContent = messages[result.state] + (result.truncated ? " Showing the first 256 devices." : "");
-    el("fleet-table").hidden = result.devices.length === 0;
-    el("fleet-rows").replaceChildren(...result.devices.map(device => {
-      const memory = Number.isFinite(device.used_mib)
-        ? device.used_mib.toFixed(0) + (Number.isFinite(device.free_mib)
-          ? " / " + (device.used_mib + device.free_mib).toFixed(0) : "") + " MiB" : "—";
-      const sample = device.sample_age_seconds === null ? "Unavailable"
-        : (device.current ? "" : "Stale · ") + device.sample_age_seconds + " s ago";
-      return row((device.model || "GPU") + " · " + device.id, device.node || "—",
-        Number.isFinite(device.util_percent) ? device.util_percent.toFixed(1) + "%" : "—", memory, sample);
-    }));
+    fleetDevices = result.devices;
+    renderFleetRows();
     fleetRequested = true;
     fleetCheckedAt = Date.now();
     fleetConfigured = !["demo", "disconnected"].includes(result.state);
   } catch (error) {
-    el("fleet-table").hidden = true;
+    fleetDevices = [];
+    renderFleetRows();
     summary.textContent = error.message;
   } finally {
     fleetReading = false;
@@ -836,6 +930,8 @@ async function loadReviewHistory() {
     el("compare-evidence").disabled = reviews.length < 2;
     el("view-evidence").disabled = reviews.length === 0;
     el("evidence-comparison").hidden = true;
+    el("evidence-comparison-tools").hidden = true;
+    comparisonResult = null;
     status.textContent = reviews.length + " archived reviews";
   } catch (error) {
     status.textContent = error.message;
@@ -851,6 +947,31 @@ el("history-filters").addEventListener("submit", event => {
   event.preventDefault();
   loadReviewHistory();
 });
+let comparisonResult;
+
+function showComparison() {
+  if (!comparisonResult) return;
+  const {before, after, comparing} = comparisonResult;
+  const checks = [...new Set([...Object.keys(before), ...Object.keys(after)])];
+  const changed = checks.filter(name => {
+    const a = before[name], b = after[name];
+    return a?.status !== b?.status || a?.detail !== b?.detail || a?.sha256 !== b?.sha256;
+  });
+  const visible = comparing && el("changed-evidence-only").checked ? changed : checks;
+  const describe = item => item ? readinessLabels[item.status] + " · " + item.detail +
+    (item.sha256 ? " · SHA-256 " + item.sha256.slice(0, 12) : "") : "Pending";
+  el("evidence-comparison").querySelector("thead th:last-child").hidden = !comparing;
+  const table = el("evidence-comparison-rows");
+  if (!visible.length) empty(table, comparing ? 3 : 2, "No changed checks.");
+  else table.replaceChildren(...visible.map(name => row(name, describe(before[name]),
+    ...(comparing ? [describe(after[name])] : []))));
+  el("evidence-comparison").hidden = false;
+  el("evidence-comparison-tools").hidden = !comparing;
+  el("history-status").textContent = comparing ? changed.length + " changed checks" : comparisonResult.label;
+}
+
+el("changed-evidence-only").addEventListener("change", showComparison);
+
 async function viewArchivedEvidence(comparing) {
   const status = el("history-status");
   const ids = ["review-before", ...(comparing ? ["review-after"] : [])].map(id => el(id).value);
@@ -863,15 +984,8 @@ async function viewArchivedEvidence(comparing) {
   try {
     const reviews = await Promise.all(ids.map(id => request("internal/operations/production-review/history/" + id)));
     const [before, after = {}] = reviews.map(review => review.report.checks);
-    const checks = new Set([...Object.keys(before), ...Object.keys(after)]);
-    const describe = item => item ? readinessLabels[item.status] + " · " + item.detail +
-      (item.sha256 ? " · SHA-256 " + item.sha256.slice(0, 12) : "") : "Pending";
-    el("evidence-comparison").querySelector("thead th:last-child").hidden = !comparing;
-    el("evidence-comparison-rows").replaceChildren(...[...checks].map(name =>
-      row(name, describe(before[name]), ...(comparing ? [describe(after[name])] : []))));
-    el("evidence-comparison").hidden = false;
-    const changes = [...checks].filter(name => JSON.stringify(before[name]) !== JSON.stringify(after[name])).length;
-    status.textContent = comparing ? changes + " changed checks" : "Archived " + dateText(reviews[0].recorded_at);
+    comparisonResult = {before, after, comparing, label: "Archived " + dateText(reviews[0].recorded_at)};
+    showComparison();
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -884,6 +998,7 @@ el("view-evidence").addEventListener("click", () => viewArchivedEvidence(false))
 
 function renderReadiness(data) {
   readinessData = data;
+  renderLaunch(data);
   if (!el("intake-kind").options.length) {
     el("intake-kind").replaceChildren(...data.report_types.map(item => new Option(item.title, item.kind)));
     showReportFields();
@@ -892,7 +1007,7 @@ function renderReadiness(data) {
   if (data.latest?.report.git_revision === data.deployed_git_revision && !el("intake-deployment").value) {
     el("intake-deployment").value = data.latest.report.deployment;
   }
-  if (window.location.hash === "#production-readiness" &&
+  if (activeView === "production-readiness" && currentReadinessPane === "fleet" &&
       (!fleetRequested || (fleetConfigured && Date.now() - fleetCheckedAt >= 30000))) refreshFleet();
   renderStagingChecklist(data);
   const {latest} = data;
@@ -1029,7 +1144,7 @@ function showWorkspace(focusHeading = false) {
   const destination = target?.closest("[data-workspace]")?.dataset.workspace || "overview";
   const changed = activeView !== destination;
   activeView = destination;
-  if (destination === "production-readiness" && readinessData && !fleetRequested) refreshFleet();
+  if (destination === "production-readiness" && readinessData && currentReadinessPane === "fleet") refreshFleet();
   for (const view of workspaces) view.hidden = view.dataset.workspace !== destination;
   const selected = sectionLinks.find(link => link.hash === "#" + destination);
   el("view-title").textContent = selected?.textContent.trim() || "Overview";

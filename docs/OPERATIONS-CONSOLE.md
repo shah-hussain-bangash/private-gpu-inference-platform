@@ -93,3 +93,10 @@ The dashboard groups evidence for the deployed Git revision and shows each area 
 Publish the same artifacts from an approved scheduled job using `python -m rehearsal.publish_evidence --origin "$PRIVATE_GATEWAY_ORIGIN" --revision "$DEPLOYED_REVISION" --deployment gpu-staging --kind cost cost-report.json`. Provide the dedicated release credential through `LOCAL_RELEASE_TOKEN`. The CLI reuses the dashboard's validation and prevents concurrent edits from being overwritten.
 
 For **canary**, supply the controlled recovery-probe report with separately recorded `canary_percent` (5), `canary_start_generation`, `canary_stop_generation`, and `target_seconds`. For **restore**, supply the PostgreSQL restore report plus the measured `lost_commits`, the accepted `max_lost_commits`, and `target_seconds`. Use `--metadata` to add these fields from a separate, reviewed JSON file when publishing through the CLI.
+
+
+### Launch review and fleet triage
+
+Production readiness has dedicated views for the evidence checklist, GPU fleet, reports and history, and launch review. Use the fleet search and sample filters to triage fresh or stale devices. The high-load filter uses fresh utilization at 90% or higher or framebuffer use at 95% or higher.
+
+The launch review summarizes the five staging evidence areas and the archived operational sign-off for the current revision. Download the staging handover to share those checks and the current review through the approved workflow. Demo evidence is labeled in the export and does not satisfy production readiness. In historical comparisons, enable **Changed checks only** to focus on changes in status, summary, or source hash.

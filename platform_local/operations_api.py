@@ -22,7 +22,7 @@ from platform_local.incidents import IncidentStore
 from platform_local.metrics_export import encode_overview
 from platform_local.operations_store import OperationsStore, timestamp
 from platform_local.production_evidence import (
-    TRACKS, ChecklistUpdate, Deployment, EvidenceHash, GitSHA, ProductionReview, ReviewChanged, ReviewStore, staging_checklist,
+    TRACKS, ChecklistUpdate, Deployment, EvidenceHash, GitSHA, ProductionReview, ReviewChanged, ReviewStore, launch_review, staging_checklist,
 )
 from platform_local.staging_reports import REPORT_TYPES, ReportIntake, compile_reports
 from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter
@@ -192,7 +192,22 @@ def mount_operations(
         latest = await asyncio.to_thread(reviews.latest)
         return {"tracks": TRACKS, "deployed_git_revision": code_revision, "latest": latest,
                 "staging_checklist": staging_checklist(latest, code_revision), "demo": demo,
+                "launch": launch_review(latest, code_revision, demo=demo),
                 "report_types": [{"kind": kind, "title": title, "files": files} for kind, title, files in REPORT_TYPES]}
+
+    @app.get("/internal/operations/production-review/handover")
+    async def staging_handover(request: Request):
+        await require_operator(request)
+        latest = await asyncio.to_thread(reviews.latest)
+        launch = launch_review(latest, code_revision, demo=demo)
+        return JSONResponse({
+            "schema_version": 1, "git_revision": code_revision, "environment": "cpu-demo" if demo else "gateway",
+            "launch": launch, "staging_checklist": staging_checklist(latest, code_revision),
+            "review": latest if launch["review_id"] else None,
+        }, headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": 'attachment; filename="staging-handover.json"',
+        })
 
     @app.get("/internal/operations/production-review/history")
     async def review_history(request: Request, deployment: Deployment | None = None, git_revision: GitSHA | None = None):

@@ -143,6 +143,22 @@ def staging_checklist(review: dict | None, revision: str) -> list[dict]:
     return result
 
 
+def launch_review(review: dict | None, revision: str, *, demo: bool) -> dict:
+    current = review if review and review["report"]["git_revision"] == revision else None
+    cards = staging_checklist(current, revision)
+    signoff = current["report"]["checks"].get("Operational sign-off") if current else None
+    gates = [{"title": item["title"], "status": item["status"]} for item in cards]
+    gates.append({"title": "Operational sign-off",
+                  "status": "recorded" if signoff and signoff["status"] == "attested" else "pending"})
+    recorded = sum(item["status"] == "recorded" for item in gates)
+    blocked = sum(item["status"] == "failed" for item in gates)
+    return {"recorded": recorded, "blocked": blocked, "total": len(gates), "gates": gates,
+            "production_evidence_complete": not demo and recorded == len(gates),
+            "review_id": current["id"] if current else None,
+            "deployment": current["report"]["deployment"] if current else None,
+            "signoff": signoff}
+
+
 class ReviewStore:
     def __init__(self, store: ReleaseStore):
         self.store = store

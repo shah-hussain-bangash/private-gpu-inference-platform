@@ -8,6 +8,7 @@ import httpx
 from platform_local.gpu_fleet import GpuFleet
 from platform_local.managed_gateway import build_managed_gateway
 from platform_local.platform_auth import LocalIdentity
+from platform_local.production_evidence import ATTESTED_CHECKS, CHECKLIST_KEYS, launch_review
 from rehearsal.operations_demo import FixtureRevision
 from test_operations_platform import configuration
 
@@ -49,6 +50,23 @@ class GpuFleetTests(unittest.IsolatedAsyncioTestCase):
 
 
 class StagingDashboardTests(unittest.IsolatedAsyncioTestCase):
+    def test_launch_review_requires_signoff_and_current_staging_evidence(self):
+        revision = "a" * 40
+        checks = {
+            name: {"status": "attested" if name in ATTESTED_CHECKS else "passed", "detail": "Verified in test"}
+            for name in CHECKLIST_KEYS
+        }
+        review = {"id": "b" * 64, "report": {"git_revision": revision, "deployment": "gpu-staging", "checks": checks}}
+        state = launch_review(review, revision, demo=False)
+        self.assertEqual((state["recorded"], state["total"]), (5, 6))
+        self.assertFalse(state["production_evidence_complete"])
+        checks["Operational sign-off"] = {"status": "attested", "detail": "Staging owners"}
+        self.assertTrue(launch_review(review, revision, demo=False)["production_evidence_complete"])
+        self.assertFalse(launch_review(review, revision, demo=True)["production_evidence_complete"])
+        stale = launch_review(review, "c" * 40, demo=False)
+        self.assertEqual(stale["recorded"], 0)
+        self.assertIsNone(stale["review_id"])
+
     async def test_intake_preserves_checks_and_archived_history(self):
         with tempfile.TemporaryDirectory() as temp:
             app = build_managed_gateway(
@@ -87,3 +105,9 @@ class StagingDashboardTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual([item["id"] for item in history["reviews"]], [updated["id"], first["id"]])
                 older = (await client.get(base + "/history/" + first["id"], headers=auth)).raise_for_status().json()
                 self.assertNotIn("NAWA document trace", older["report"]["checks"])
+                self.assertEqual((await client.get(base + "/handover")).status_code, 401)
+                export = (await client.get(base + "/handover", headers=auth)).raise_for_status()
+                self.assertEqual(export.headers["cache-control"], "no-store")
+                self.assertEqual(export.json()["environment"], "cpu-demo")
+                self.assertEqual(export.json()["review"]["id"], updated["id"])
+                self.assertFalse(export.json()["launch"]["production_evidence_complete"])

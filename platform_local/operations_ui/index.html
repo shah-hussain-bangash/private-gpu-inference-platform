@@ -164,82 +164,126 @@
         </section>
 
       <section id="production-readiness" data-workspace="production-readiness" class="panel readiness-panel" aria-labelledby="production-readiness-title">
-        <div class="panel-top readiness-heading">
-          <div class="section-heading"><span class="icon-box mint" aria-hidden="true"><i class="icon check"></i></span><div><h2 id="production-readiness-title">Production readiness</h2><p class="muted">Review GPU measurements, recovery and cost, and staging controls.</p></div></div>
-          <div class="readiness-visual">
-            <img src="./assets/compute-facility.webp" width="1440" height="780" alt="" loading="lazy">
-            <a class="capability-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/PRODUCTION-READINESS.md">Run the verification workflow <span aria-hidden="true">↗</span></a>
+        <header class="hero readiness-hero">
+          <img class="hero-photo" src="./assets/compute-facility.webp" alt="" width="1440" height="780" loading="lazy">
+          <div class="hero-copy">
+            <span id="readiness-environment" class="pill">Connecting to workspace</span>
+            <h2 id="production-readiness-title">Production readiness</h2>
+            <p>Review staging evidence, GPU capacity, and release sign-off.</p>
+            <div class="hero-actions">
+              <button id="readiness-next" type="button">Review open gates</button>
+              <a class="capability-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/ENTERPRISE-STAGING.md">Staging runbook <span aria-hidden="true">↗</span></a>
+            </div>
           </div>
+          <div class="readiness-summary">
+            <span class="muted">Release gates recorded</span>
+            <strong id="readiness-gate-count">—</strong>
+            <progress id="readiness-gate-meter" aria-label="Release gate progress" max="6" value="0"></progress>
+            <small id="readiness-gate-state">Awaiting evidence</small>
+          </div>
+        </header>
+        <div class="readiness-nav" role="group" aria-label="Readiness workspace">
+          <button type="button" data-readiness-target="evidence" aria-controls="readiness-pane-evidence" aria-pressed="true"><i class="icon check" aria-hidden="true"></i>Evidence checklist</button>
+          <button type="button" data-readiness-target="fleet" aria-controls="readiness-pane-fleet" aria-pressed="false"><i class="icon chip" aria-hidden="true"></i>GPU fleet</button>
+          <button type="button" data-readiness-target="reports" aria-controls="readiness-pane-reports" aria-pressed="false"><i class="icon ledger" aria-hidden="true"></i>Reports and history</button>
+          <button type="button" data-readiness-target="launch" aria-controls="readiness-pane-launch" aria-pressed="false"><i class="icon layers" aria-hidden="true"></i>Launch review</button>
         </div>
-        <div class="staging-heading">
-          <div><h3>Staging evidence checklist</h3><p class="muted" id="staging-context">Waiting for the deployed revision.</p></div>
-          <span id="staging-progress" class="pill" aria-live="polite">Awaiting evidence</span>
+        <div id="readiness-pane-evidence" data-readiness-pane="evidence">
+          <div class="staging-heading">
+            <div><h3>Staging evidence checklist</h3><p class="muted" id="staging-context">Waiting for the deployed revision.</p></div>
+            <span id="staging-progress" class="pill" aria-live="polite">Awaiting evidence</span>
+          </div>
+          <div id="staging-checklist" class="staging-grid"></div>
         </div>
-        <div id="staging-checklist" class="staging-grid"></div>
-        <section class="staging-section" aria-labelledby="fleet-title">
+        <section class="staging-section" id="readiness-pane-fleet" data-readiness-pane="fleet" aria-labelledby="fleet-title" hidden>
           <div class="staging-heading">
             <div><h3 id="fleet-title">Live GPU fleet</h3><p class="muted" id="fleet-status" role="status">Fleet telemetry has not been loaded.</p></div>
             <button id="refresh-fleet" type="button">Refresh GPU fleet</button>
+          </div>
+          <div class="fleet-summary" id="fleet-summary" hidden>
+            <div><span>Fresh samples</span><strong id="fleet-fresh">—</strong></div>
+            <div><span>Stale or unavailable</span><strong id="fleet-stale">—</strong></div>
+            <div><span>Fresh GPUs at high load</span><strong id="fleet-pressure">—</strong></div>
+          </div>
+          <div class="toolbar" id="fleet-filters" hidden>
+            <label for="fleet-query">Find GPU or node</label><input id="fleet-query" type="search" placeholder="Model, UUID, or node">
+            <label for="fleet-filter">Samples</label>
+            <select id="fleet-filter"><option value="all">All GPUs</option><option value="current">Fresh only</option>
+              <option value="stale">Stale or unavailable</option><option value="pressure">High load</option></select>
+            <span id="fleet-filter-count" class="muted" role="status"></span>
           </div>
           <div class="table-wrap" id="fleet-table" hidden>
             <table><thead><tr><th>GPU</th><th>Node</th><th>Utilization</th><th>VRAM used / total</th><th>Sample</th></tr></thead>
             <tbody id="fleet-rows"></tbody></table>
           </div>
         </section>
-        <details class="staging-review" id="report-intake">
-          <summary>Import staging source reports</summary>
-          <form id="intake-form" class="staging-tools">
-            <p class="muted">Import reports collected from staging to populate the matching checks.</p>
-            <label for="intake-deployment">Deployment</label>
-            <input id="intake-deployment" required maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,79}" placeholder="gpu-staging">
-            <label for="intake-kind">Report type</label>
-            <select id="intake-kind" required></select>
-            <label id="intake-first-label" for="intake-first">Source JSON</label>
-            <input id="intake-first" type="file" accept=".json,application/json" required>
-            <label id="intake-second-label" for="intake-second" hidden>Companion JSON</label>
-            <input id="intake-second" type="file" accept=".json,application/json" hidden>
-            <button id="run-intake" type="submit" class="primary" disabled>Process reports</button>
-            <p id="intake-feedback" class="muted" role="status"></p>
-          </form>
-        </details>
-        <details class="staging-review" id="review-history">
-          <summary>Review history and comparison</summary>
-          <div class="staging-tools">
-            <form id="history-filters" class="toolbar">
-              <label for="history-deployment">Deployment</label>
-              <input id="history-deployment" maxlength="80" placeholder="All deployments">
-              <label for="history-revision">Git revision</label>
-              <input id="history-revision" maxlength="40" pattern="[0-9a-f]{40}" placeholder="All revisions">
-              <button type="submit">Find reviews</button>
+        <div id="readiness-pane-reports" data-readiness-pane="reports" hidden>
+          <details class="staging-review" id="report-intake" open>
+            <summary>Import staging source reports</summary>
+            <form id="intake-form" class="staging-tools">
+              <p class="muted">Import reports collected from staging to populate the matching checks.</p>
+              <label for="intake-deployment">Deployment</label>
+              <input id="intake-deployment" required maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,79}" placeholder="gpu-staging">
+              <label for="intake-kind">Report type</label>
+              <select id="intake-kind" required></select>
+              <label id="intake-first-label" for="intake-first">Source JSON</label>
+              <input id="intake-first" type="file" accept=".json,application/json" required>
+              <label id="intake-second-label" for="intake-second" hidden>Companion JSON</label>
+              <input id="intake-second" type="file" accept=".json,application/json" hidden>
+              <button id="run-intake" type="submit" class="primary" disabled>Process reports</button>
+              <p id="intake-feedback" class="muted" role="status"></p>
             </form>
-            <p id="history-status" class="muted" role="status"></p>
-            <div class="toolbar">
-              <label for="review-before">Baseline</label><select id="review-before" disabled></select>
-              <label for="review-after">Compare with</label><select id="review-after" disabled></select>
-              <button id="view-evidence" type="button" disabled>View baseline</button>
-              <button id="compare-evidence" type="button" disabled>Compare reviews</button>
+          </details>
+          <details class="staging-review" id="review-history">
+            <summary>Review history and comparison</summary>
+            <div class="staging-tools">
+              <form id="history-filters" class="toolbar">
+                <label for="history-deployment">Deployment</label>
+                <input id="history-deployment" maxlength="80" placeholder="All deployments">
+                <label for="history-revision">Git revision</label>
+                <input id="history-revision" maxlength="40" pattern="[0-9a-f]{40}" placeholder="All revisions">
+                <button type="submit">Find reviews</button>
+              </form>
+              <p id="history-status" class="muted" role="status"></p>
+              <div class="toolbar">
+                <label for="review-before">Baseline</label><select id="review-before" disabled></select>
+                <label for="review-after">Compare with</label><select id="review-after" disabled></select>
+                <button id="view-evidence" type="button" disabled>View baseline</button>
+                <button id="compare-evidence" type="button" disabled>Compare reviews</button>
+              </div>
+              <div class="toolbar" id="evidence-comparison-tools" hidden>
+                <label id="changed-label"><input id="changed-evidence-only" type="checkbox"> Changed checks only</label>
+              </div>
+              <div class="table-wrap" id="evidence-comparison" hidden>
+                <table><thead><tr><th>Check</th><th>Baseline</th><th>Comparison</th></tr></thead>
+                <tbody id="evidence-comparison-rows"></tbody></table>
+              </div>
             </div>
-            <div class="table-wrap" id="evidence-comparison" hidden>
-              <table><thead><tr><th>Check</th><th>Baseline</th><th>Comparison</th></tr></thead>
-              <tbody id="evidence-comparison-rows"></tbody></table>
+          </details>
+          <details class="staging-review">
+            <summary>Readiness report and JSON import</summary>
+            <div id="readiness-tracks" class="readiness-tracks">
+              <article><span class="icon-box cyan" aria-hidden="true"><i class="icon chip"></i></span><h3>Real GPU serving</h3><p>Hardware, bilingual quality, capacity</p></article>
+              <article><span class="icon-box violet" aria-hidden="true"><i class="icon refresh"></i></span><h3>Recovery and cost</h3><p>Timed recovery, hosting, attributable cost</p></article>
+              <article><span class="icon-box mint" aria-hidden="true"><i class="icon ledger"></i></span><h3>Staging controls</h3><p>Identity, restore, isolation, alerts, sign-off</p></article>
             </div>
-          </div>
-        </details>
-        <details class="staging-review">
-          <summary>Readiness report and JSON import</summary>
-          <div id="readiness-tracks" class="readiness-tracks">
-            <article><span class="icon-box cyan" aria-hidden="true"><i class="icon chip"></i></span><h3>Real GPU serving</h3><p>Hardware, bilingual quality, capacity</p></article>
-            <article><span class="icon-box violet" aria-hidden="true"><i class="icon refresh"></i></span><h3>Recovery and cost</h3><p>Timed recovery, hosting, attributable cost</p></article>
-            <article><span class="icon-box mint" aria-hidden="true"><i class="icon ledger"></i></span><h3>Staging controls</h3><p>Identity, restore, isolation, alerts, sign-off</p></article>
-          </div>
-          <div class="readiness-upload">
-            <div><strong>Archive a review</strong><p class="muted" id="readiness-meta">Connect to view archived evidence.</p></div>
-            <div class="toolbar">
-              <label class="sr-only" for="readiness-file">Readiness report JSON</label><input id="readiness-file" type="file" accept="application/json,.json">
-              <button type="button" id="import-readiness" disabled>Import report</button>
+            <div class="readiness-upload">
+              <div><strong>Archive a review</strong><p class="muted" id="readiness-meta">Connect to view archived evidence.</p></div>
+              <div class="toolbar">
+                <label class="sr-only" for="readiness-file">Readiness report JSON</label><input id="readiness-file" type="file" accept="application/json,.json">
+                <button type="button" id="import-readiness" disabled>Import report</button>
+              </div>
             </div>
+          </details>
+        </div>
+        <section class="launch-panel" id="readiness-pane-launch" data-readiness-pane="launch" aria-labelledby="launch-title" hidden>
+          <div class="staging-heading">
+            <div><h3 id="launch-title">Launch review</h3><p id="launch-scope" class="muted">Awaiting release evidence.</p></div>
+            <button type="button" id="export-staging-handover" disabled><i class="icon export" aria-hidden="true"></i> Download staging handover</button>
           </div>
-        </details>
+          <ul id="launch-gates" class="launch-gates"></ul>
+          <p id="launch-signoff" class="muted"></p>
+        </section>
       </section>
 
       <section id="capabilities" data-workspace="capabilities" class="panel capability-panel" aria-labelledby="capabilities-title">
