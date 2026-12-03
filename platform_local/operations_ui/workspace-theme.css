@@ -12,16 +12,21 @@
 /* Sign-in frame and matching navigation */
 .access-shell {
   min-height: 100svh;
-  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+  grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
   grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "art brand"
+    "art credentials"
+    "art support";
   gap: 0 clamp(24px, 4.2vw, 68px);
   align-items: start;
-  padding: clamp(20px, 2.2vw, 36px) clamp(20px, 2vw, 35px) clamp(20px, 2.2vw, 36px) clamp(32px, 5.1vw, 84px);
+  padding-block: clamp(20px, 2.2vw, 36px);
+  padding-inline: clamp(20px, 2vw, 35px) clamp(32px, 5.1vw, 84px);
   background: var(--gpu-night);
 }
 .access-shell::before { content: none; }
 .access-header {
-  grid-area: 1 / 1;
+  grid-area: brand;
   min-height: 0;
   padding: clamp(10px, 1.8vw, 28px) 0 0;
   margin: 0;
@@ -32,7 +37,7 @@
 .access-wordmark strong { font-size: clamp(21px, 2vw, 32px); }
 .access-wordmark .gpu-brand-mark { width: 55px; flex-basis: 55px; }
 .access-art {
-  grid-area: 1 / 2 / 4 / 3;
+  grid-area: art;
   position: relative;
   isolation: isolate;
   align-self: stretch;
@@ -47,7 +52,7 @@
 .access-art img { object-fit: cover; object-position: 38% center; z-index: -2; }
 .access-art::after { content: ""; z-index: -1; background: linear-gradient(0deg, #050b16eb 0%, transparent 33%); }
 .access-art figcaption { position: absolute; inset: auto 30px 28px; font-size: clamp(16px, 1.5vw, 24px); font-weight: 650; }
-.access-panel { grid-area: 2 / 1; align-self: center; padding: clamp(22px, 4.5vh, 64px) 0; margin: 0; }
+.access-panel { grid-area: credentials; align-self: center; padding: clamp(22px, 4.5vh, 64px) 0; margin: 0; }
 .access-card { max-width: 620px; padding: 0; border: 0; background: transparent; box-shadow: none; }
 .access-card #access-mode { background: #111d2e; border-color: #334b68; color: var(--ice); }
 .access-card h1 { margin: 12px 0 7px; color: #f5f7fd; font-size: clamp(36px, 4.35vw, 72px); letter-spacing: -.048em; line-height: 1.05; }
@@ -73,7 +78,7 @@
 }
 #connect:hover, #open-demo:hover, #organization-sign-in:hover { background: #3856e8; }
 #connect span, #open-demo span { padding-left: 7px; }
-.access-footer { grid-area: 3 / 1; padding: 0 0 clamp(4px, 2.4vh, 24px); }
+.access-footer { grid-area: support; padding: 0 0 clamp(4px, 2.4vh, 24px); }
 .access-footer #access-support { padding-inline: 0; color: var(--ice); text-decoration: underline; text-underline-offset: 5px; }
 .access-footer #access-support:hover { text-decoration-thickness: 2px; border-color: transparent; }
 #access-feedback:not(:empty) { font-size: .92rem; }
@@ -256,7 +261,7 @@ body.operator-active :is(#view-finder, #evidence-dialog) { background: #fff; bor
 body.operator-active #finder-results a:is(:hover, :focus-visible) { background: #eaf0ff; }
 
 @media (max-width: 1050px) {
-  .access-shell { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: 0 3vw; }
+  .access-shell { grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); gap: 0 3vw; }
   .access-art img { object-position: 36% center; }
   .overview-heading { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
 }
@@ -270,12 +275,17 @@ body.operator-active #finder-results a:is(:hover, :focus-visible) { background: 
   #operator-console #workspace-main { grid-area: 3 / 1; padding-inline: 13px; }
 }
 @media (max-width: 620px) {
-  .access-shell { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto; padding: 17px 19px 23px; }
-  .access-header { grid-area: 1 / 1; padding-top: 0; }
+  .access-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    grid-template-areas: "brand" "credentials" "support" "art";
+    padding: 17px 19px 23px;
+  }
+  .access-header { padding-top: 0; }
   .access-wordmark .gpu-brand-mark { width: 39px; flex-basis: 39px; }
-  .access-panel { grid-area: 2 / 1; padding: 20px 0 12px; }
-  .access-footer { grid-area: 3 / 1; padding: 0 0 14px; }
-  .access-art { grid-area: 4 / 1; min-height: 195px; border-radius: 15px; }
+  .access-panel { padding: 20px 0 12px; }
+  .access-footer { padding: 0 0 14px; }
+  .access-art { min-height: 195px; border-radius: 15px; }
   .access-art img { object-position: center 59%; }
   .access-art figcaption { inset: auto 14px 12px; }
   .overview-heading { grid-template-columns: minmax(0, 1fr) minmax(0, .34fr); }
