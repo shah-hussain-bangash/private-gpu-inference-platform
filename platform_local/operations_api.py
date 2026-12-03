@@ -17,12 +17,14 @@ from platform_local.alert_delivery import AlertOutbox
 from platform_local.benchmark import FIXTURES, run
 from platform_local.canary import CanaryPolicy
 from platform_local.gateway import Revision, create_app as inference_app
+from platform_local.gpu_fleet import GpuFleet
 from platform_local.incidents import IncidentStore
 from platform_local.metrics_export import encode_overview
 from platform_local.operations_store import OperationsStore, timestamp
 from platform_local.production_evidence import (
-    TRACKS, ChecklistUpdate, ProductionReview, ReviewChanged, ReviewStore, staging_checklist,
+    TRACKS, ChecklistUpdate, Deployment, EvidenceHash, GitSHA, ProductionReview, ReviewChanged, ReviewStore, staging_checklist,
 )
+from platform_local.staging_reports import REPORT_TYPES, ReportIntake, compile_reports
 from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter
 from rehearsal.evaluate import DATASETS, load_dataset
 
@@ -39,6 +41,7 @@ def mount_operations(
     require_metrics: Callable[[Request], Awaitable[str]], canary_limits: CanaryPolicy,
 ):
     reviews = ReviewStore(storage.store)
+    fleet = None if demo else GpuFleet.from_env()
     app.mount("/operations/assets", StaticFiles(directory=ASSETS), name="operations-assets")
 
     @app.get("/operations/")
@@ -188,14 +191,35 @@ def mount_operations(
         await require_operator(request)
         latest = await asyncio.to_thread(reviews.latest)
         return {"tracks": TRACKS, "deployed_git_revision": code_revision, "latest": latest,
-                "staging_checklist": staging_checklist(latest, code_revision), "demo": demo}
+                "staging_checklist": staging_checklist(latest, code_revision), "demo": demo,
+                "report_types": [{"kind": kind, "title": title, "files": files} for kind, title, files in REPORT_TYPES]}
 
-    async def read_review_body(request: Request, model):
+    @app.get("/internal/operations/production-review/history")
+    async def review_history(request: Request, deployment: Deployment | None = None, git_revision: GitSHA | None = None):
+        await require_operator(request)
+        return {"reviews": await asyncio.to_thread(reviews.history, deployment, git_revision)}
+
+    @app.get("/internal/operations/production-review/history/{review_id}")
+    async def archived_review(request: Request, review_id: EvidenceHash):
+        await require_operator(request)
+        data = await asyncio.to_thread(reviews.by_id, review_id)
+        if data is None:
+            raise HTTPException(404, "readiness_review_not_found")
+        return data
+
+    @app.get("/internal/operations/gpu-fleet")
+    async def gpu_fleet(request: Request):
+        await require_operator(request)
+        if not fleet:
+            return {"state": "demo" if demo else "disconnected", "devices": []}
+        return await fleet.read()
+
+    async def read_review_body(request: Request, model, max_bytes=24_576):
         body = bytearray()
         try:
             async with asyncio.timeout(5):
                 async for chunk in request.stream():
-                    if len(body) + len(chunk) > 24_576:
+                    if len(body) + len(chunk) > max_bytes:
                         raise HTTPException(413, "readiness_report_too_large")
                     body.extend(chunk)
             return model.model_validate_json(body)
@@ -222,6 +246,21 @@ def mount_operations(
             return await asyncio.to_thread(reviews.update_check, update, actor)
         except ReviewChanged as error:
             raise HTTPException(409, "readiness_review_changed") from error
+
+    @app.post("/internal/operations/production-review/intake", status_code=201)
+    async def ingest_report(request: Request):
+        actor = await require_operator(request)
+        intake = await read_review_body(request, ReportIntake, max_bytes=524_288)
+        if intake.git_revision != code_revision:
+            raise HTTPException(409, "readiness_report_revision_mismatch")
+        try:
+            updates = await asyncio.to_thread(compile_reports, intake)
+            return await asyncio.to_thread(reviews.merge_checks, intake.git_revision, intake.deployment,
+                                           intake.base_review, updates, actor)
+        except ReviewChanged as error:
+            raise HTTPException(409, "readiness_review_changed") from error
+        except (ArithmeticError, AttributeError, KeyError, TypeError, ValueError, IndexError) as error:
+            raise HTTPException(422, "invalid_staging_source_report") from error
 
     @app.get("/internal/operations/benchmarks")
     async def benchmarks(request: Request, limit: Annotated[int, Query(ge=1, le=50)] = 20):

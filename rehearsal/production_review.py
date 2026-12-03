@@ -58,14 +58,15 @@ def attestation_row(row):
 
 
 def build(args) -> ProductionReview:
+    return compile_review(args, private=read_file(args.private_session), quality=read_file(args.private_quality),
+                          managed=read_file(args.managed_session), managed_quality=read_file(args.managed_quality),
+                          recovery=read_file(args.recovery), staging=read_file(args.staging),
+                          attestations=read_file(args.attestations))
+
+
+def compile_review(args, *, private=None, quality=None, managed=None, managed_quality=None,
+                   recovery=None, staging=None, attestations=None) -> ProductionReview:
     checks = {name: EvidenceCheck() for name in CHECKS}
-    private = read_file(args.private_session)
-    quality = read_file(args.private_quality)
-    managed = read_file(args.managed_session)
-    managed_quality = read_file(args.managed_quality)
-    recovery = read_file(args.recovery)
-    staging = read_file(args.staging)
-    attestations = read_file(args.attestations)
     if bool(private) != bool(quality) or bool(managed) != bool(managed_quality):
         raise ValueError("Supply a benchmark session with its linked quality report.")
     if (managed or recovery) and not private:

@@ -396,3 +396,14 @@ main > .panel[data-workspace] th, main > .panel[data-workspace] td { padding-blo
 #evidence-form textarea { color: inherit; font: inherit; background: #17243a; border: 1px solid #40546c; border-radius: 7px; padding: 7px; resize: vertical; }
 #evidence-sha-field { display: grid; gap: 6px; }
 #save-evidence { justify-self: start; }
+.staging-section { margin-top: 16px; border-top: 1px solid var(--line); }
+.staging-tools { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #131f34; }
+.staging-tools .toolbar { margin-bottom: 8px; }
+#intake-form { display: grid; grid-template-columns: minmax(110px, max-content) minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+#intake-form > p { grid-column: 1 / -1; }
+#intake-form input, #intake-form select { max-width: 100%; }
+#run-intake { justify-self: start; }
+#evidence-comparison td, #fleet-table td { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  #intake-form { grid-template-columns: minmax(0, 1fr); }
+}

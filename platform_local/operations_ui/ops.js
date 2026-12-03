@@ -718,7 +718,182 @@ el("evidence-form").addEventListener("submit", async event => {
   }
 });
 
+let readinessData;
+let fleetRequested = false;
+let fleetReading = false;
+let fleetCheckedAt = 0;
+let fleetConfigured = false;
+
+async function refreshFleet() {
+  if (fleetReading) return;
+  fleetReading = true;
+  const button = el("refresh-fleet");
+  const summary = el("fleet-status");
+  button.disabled = true;
+  summary.textContent = "Loading GPU inventory…";
+  try {
+    const result = await request("internal/operations/gpu-fleet");
+    const messages = {
+      demo: "CPU demo workspace · live NVIDIA metrics require a staging gateway.",
+      disconnected: "A Prometheus source has not been configured.",
+      unavailable: "The configured Prometheus source could not be reached.",
+      empty: "The collector returned no GPU devices.",
+      stale: "The collector returned no current samples.",
+      live: "GPU samples from the configured Prometheus collector.",
+    };
+    summary.textContent = messages[result.state] + (result.truncated ? " Showing the first 256 devices." : "");
+    el("fleet-table").hidden = result.devices.length === 0;
+    el("fleet-rows").replaceChildren(...result.devices.map(device => {
+      const memory = Number.isFinite(device.used_mib)
+        ? device.used_mib.toFixed(0) + (Number.isFinite(device.free_mib)
+          ? " / " + (device.used_mib + device.free_mib).toFixed(0) : "") + " MiB" : "—";
+      const sample = device.sample_age_seconds === null ? "Unavailable"
+        : (device.current ? "" : "Stale · ") + device.sample_age_seconds + " s ago";
+      return row((device.model || "GPU") + " · " + device.id, device.node || "—",
+        Number.isFinite(device.util_percent) ? device.util_percent.toFixed(1) + "%" : "—", memory, sample);
+    }));
+    fleetRequested = true;
+    fleetCheckedAt = Date.now();
+    fleetConfigured = !["demo", "disconnected"].includes(result.state);
+  } catch (error) {
+    el("fleet-table").hidden = true;
+    summary.textContent = error.message;
+  } finally {
+    fleetReading = false;
+    button.disabled = false;
+  }
+}
+
+el("refresh-fleet").addEventListener("click", refreshFleet);
+
+function showReportFields() {
+  const type = readinessData?.report_types.find(item => item.kind === el("intake-kind").value);
+  if (!type) return;
+  el("intake-first-label").textContent = type.files[0];
+  const paired = type.files.length === 2;
+  el("intake-second-label").hidden = !paired;
+  if (paired) el("intake-second-label").textContent = type.files[1];
+  el("intake-second").hidden = !paired;
+  el("intake-second").required = paired;
+}
+
+el("intake-kind").addEventListener("change", () => {
+  el("intake-first").value = "";
+  el("intake-second").value = "";
+  showReportFields();
+});
+el("intake-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = el("run-intake");
+  if (button.disabled || !readinessData) return;
+  button.disabled = true;
+  const status = el("intake-feedback");
+  const review = readinessData;
+  try {
+    const files = [el("intake-first").files[0]];
+    if (el("intake-second").required) files.push(el("intake-second").files[0]);
+    if (files.some(file => !file) || files.reduce((total, file) => total + file.size, 0) > 500000) {
+      throw new Error("Choose the required JSON files with a combined size below 500 KB.");
+    }
+    const reports = await Promise.all(files.map(async file => JSON.parse(await file.text())));
+    await request("internal/operations/production-review/intake", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({git_revision: review.deployed_git_revision, deployment: el("intake-deployment").value,
+        kind: el("intake-kind").value, base_review: review.latest?.id || null, reports}),
+    });
+    el("intake-first").value = "";
+    el("intake-second").value = "";
+    await loadReadiness();
+    status.textContent = "Reports processed and checklist updated.";
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+let historyReading = false;
+
+async function loadReviewHistory() {
+  if (historyReading) return;
+  historyReading = true;
+  const status = el("history-status");
+  status.textContent = "Loading archived reviews…";
+  try {
+    const filters = new URLSearchParams();
+    for (const [field, id] of [["deployment", "history-deployment"], ["git_revision", "history-revision"]]) {
+      const value = el(id).value.trim();
+      if (value) filters.set(field, value);
+    }
+    const {reviews} = await request("internal/operations/production-review/history?" + filters.toString());
+    for (const id of ["review-before", "review-after"]) {
+      const select = el(id);
+      select.replaceChildren(...reviews.map(review =>
+        new Option(review.deployment + " · " + review.git_revision.slice(0, 8) + " · " + dateText(review.recorded_at), review.id)));
+      select.disabled = reviews.length === 0;
+    }
+    if (reviews.length > 1) el("review-before").selectedIndex = 1;
+    el("compare-evidence").disabled = reviews.length < 2;
+    el("view-evidence").disabled = reviews.length === 0;
+    el("evidence-comparison").hidden = true;
+    status.textContent = reviews.length + " archived reviews";
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    historyReading = false;
+  }
+}
+
+el("review-history").addEventListener("toggle", () => {
+  if (el("review-history").open) loadReviewHistory();
+});
+el("history-filters").addEventListener("submit", event => {
+  event.preventDefault();
+  loadReviewHistory();
+});
+async function viewArchivedEvidence(comparing) {
+  const status = el("history-status");
+  const ids = ["review-before", ...(comparing ? ["review-after"] : [])].map(id => el(id).value);
+  if (ids.length === 2 && ids[0] === ids[1]) {
+    status.textContent = "Choose two different reviews.";
+    return;
+  }
+  const button = el(comparing ? "compare-evidence" : "view-evidence");
+  button.disabled = true;
+  try {
+    const reviews = await Promise.all(ids.map(id => request("internal/operations/production-review/history/" + id)));
+    const [before, after = {}] = reviews.map(review => review.report.checks);
+    const checks = new Set([...Object.keys(before), ...Object.keys(after)]);
+    const describe = item => item ? readinessLabels[item.status] + " · " + item.detail +
+      (item.sha256 ? " · SHA-256 " + item.sha256.slice(0, 12) : "") : "Pending";
+    el("evidence-comparison").querySelector("thead th:last-child").hidden = !comparing;
+    el("evidence-comparison-rows").replaceChildren(...[...checks].map(name =>
+      row(name, describe(before[name]), ...(comparing ? [describe(after[name])] : []))));
+    el("evidence-comparison").hidden = false;
+    const changes = [...checks].filter(name => JSON.stringify(before[name]) !== JSON.stringify(after[name])).length;
+    status.textContent = comparing ? changes + " changed checks" : "Archived " + dateText(reviews[0].recorded_at);
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+el("compare-evidence").addEventListener("click", () => viewArchivedEvidence(true));
+el("view-evidence").addEventListener("click", () => viewArchivedEvidence(false));
+
 function renderReadiness(data) {
+  readinessData = data;
+  if (!el("intake-kind").options.length) {
+    el("intake-kind").replaceChildren(...data.report_types.map(item => new Option(item.title, item.kind)));
+    showReportFields();
+    el("run-intake").disabled = false;
+  }
+  if (data.latest?.report.git_revision === data.deployed_git_revision && !el("intake-deployment").value) {
+    el("intake-deployment").value = data.latest.report.deployment;
+  }
+  if (window.location.hash === "#production-readiness" &&
+      (!fleetRequested || (fleetConfigured && Date.now() - fleetCheckedAt >= 30000))) refreshFleet();
   renderStagingChecklist(data);
   const {latest} = data;
   const report = latest?.report;
@@ -854,6 +1029,7 @@ function showWorkspace(focusHeading = false) {
   const destination = target?.closest("[data-workspace]")?.dataset.workspace || "overview";
   const changed = activeView !== destination;
   activeView = destination;
+  if (destination === "production-readiness" && readinessData && !fleetRequested) refreshFleet();
   for (const view of workspaces) view.hidden = view.dataset.workspace !== destination;
   const selected = sectionLinks.find(link => link.hash === "#" + destination);
   el("view-title").textContent = selected?.textContent.trim() || "Overview";

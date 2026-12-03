@@ -15,3 +15,7 @@
 !rehearsal/model_manifest.py
 !deploy/
 !deploy/render.py
+!rehearsal/production_review.py
+!rehearsal/compare_hosting.py
+!rehearsal/release_gate.py
+!rehearsal/publish_evidence.py

@@ -192,19 +192,47 @@ class ReviewStore:
                     return latest
             return self.archive(db, review, actor, latest_id=latest["id"] if latest else None)
 
+    def history(self, deployment: str | None, git_revision: str | None) -> list[dict]:
+        with closing(self.store.connect()) as db:
+            rows = db.execute("SELECT * FROM production_reviews ORDER BY sequence DESC LIMIT 50").fetchall()
+        result = []
+        for row in rows:
+            review = self.decode(row)
+            report = review["report"]
+            if (deployment and report["deployment"] != deployment) or (
+                git_revision and report["git_revision"] != git_revision
+            ):
+                continue
+            result.append({**{key: review[key] for key in ("id", "recorded_at")},
+                           "deployment": report["deployment"], "git_revision": report["git_revision"]})
+        return result
+
+    def by_id(self, digest: str) -> dict | None:
+        with closing(self.store.connect()) as db:
+            return self.decode(db.execute("SELECT * FROM production_reviews WHERE digest = ?", (digest,)).fetchone())
+
     def update_check(self, update: ChecklistUpdate, actor: str) -> dict:
+        return self.merge_checks(update.git_revision, update.deployment, update.base_review, {update.name: update.check}, actor)
+
+    def merge_checks(self, git_revision: str, deployment: str, base_review: str | None,
+                     updates: dict[str, EvidenceCheck], actor: str) -> dict:
         with self.store.write() as db:
             latest = self.current(db)
             current_id = latest["id"] if latest else None
-            if update.base_review != current_id:
+            if base_review != current_id:
                 raise ReviewChanged
+            target = latest
+            if latest and not self.targets(latest, git_revision, deployment):
+                target = next((review for row in db.execute(
+                    "SELECT * FROM production_reviews ORDER BY sequence DESC LIMIT 50"
+                ) if self.targets(review := self.decode(row), git_revision, deployment)), None)
             checks = {name: EvidenceCheck() for name in CHECKS}
-            if self.targets(latest, update.git_revision, update.deployment):
-                checks.update({name: EvidenceCheck.model_validate(check) for name, check in latest["report"]["checks"].items()})
-                if checks.get(update.name) == update.check:
+            if target:
+                checks.update({name: EvidenceCheck.model_validate(check) for name, check in target["report"]["checks"].items()})
+                if target == latest and all(checks.get(name) == check for name, check in updates.items()):
                     return latest
-            checks[update.name] = update.check
-            review = ProductionReview(git_revision=update.git_revision, deployment=update.deployment, checks=checks)
+            checks.update(updates)
+            review = ProductionReview(git_revision=git_revision, deployment=deployment, checks=checks)
             return self.archive(db, review, actor, latest_id=current_id)
 
     def archive(self, db, review: ProductionReview, actor: str, *, latest_id: str | None = None) -> dict:
