@@ -54,9 +54,7 @@ def mount_operations(
             healthy = False
         return {"revision": name, "ready": healthy}
 
-    @app.get("/internal/operations/overview")
-    async def overview(request: Request, minutes: Annotated[int, Query(ge=5, le=1440)] = 60):
-        await require_operator(request)
+    async def operational_snapshot(minutes: int):
         state, metrics, health = await asyncio.gather(
             asyncio.to_thread(storage.store.status),
             asyncio.to_thread(storage.telemetry, minutes),
@@ -77,6 +75,47 @@ def mount_operations(
                 "sample_complete": complete,
             },
         }
+
+    @app.get("/internal/operations/overview")
+    async def overview(request: Request, minutes: Annotated[int, Query(ge=5, le=1440)] = 60):
+        await require_operator(request)
+        return await operational_snapshot(minutes)
+
+    @app.get("/internal/operations/handover")
+    async def handover(request: Request, minutes: Annotated[int, Query(ge=5, le=1440)] = 60):
+        await require_operator(request)
+        snapshot, alerts, actions, reports, review = await asyncio.gather(
+            operational_snapshot(minutes), asyncio.to_thread(incidents.list, 10),
+            asyncio.to_thread(storage.store.recent_history, 10),
+            asyncio.to_thread(storage.benchmarks, 5), asyncio.to_thread(reviews.latest),
+        )
+        release = snapshot["release"]
+        verified_revision = review is not None and review["report"]["git_revision"] == code_revision
+        return JSONResponse({
+            "schema_version": 1,
+            "captured_at": timestamp(time()),
+            "environment": "cpu-fixtures" if demo else "managed-gateway",
+            "git_revision": code_revision,
+            "release": {key: release[key] for key in ("generation", "active", "previous")},
+            "health": snapshot["health"],
+            "telemetry": snapshot["telemetry"],
+            "slo": snapshot["slo"],
+            "incidents": alerts,
+            "recent_release_actions": [
+                {key: action[key] for key in ("generation", "action", "revision", "event_time")}
+                for action in actions
+            ],
+            "recent_benchmarks": [
+                {key: report[key] for key in ("id", "revision", "finished_at", "outcome", "environment")}
+                for report in reports
+            ],
+            "production_review": (
+                {"id": review["id"], "tracks": review["tracks"]} if verified_revision else None
+            ),
+        }, headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": 'attachment; filename="gpu-operations-handover.json"',
+        })
 
     @app.get("/internal/operations/requests")
     async def requests(

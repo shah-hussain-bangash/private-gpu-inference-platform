@@ -51,6 +51,10 @@ Run the existing managed gateway with the deployment configuration and workload 
 - A synthetic benchmark uses fixed English and Arabic prompts, a bounded concurrency profile, and a 45-second execution budget. Benchmarks and release operations are serialized. The archive preserves revision identity, run timing, exact-match totals and the profile. It records timed-out and incomplete runs. For GPU utilization, measured cost and a controlled private-versus-managed comparison, use the [session tools and hosting review](HOSTING-COMPARISON.md).
 - Keep the console on the protected operator network, use organization-issued workload and operator tokens, and verify TLS, monitoring and retention in staging. Run the [GPU rehearsal](GPU-REHEARSAL.md) for hardware capacity, node recovery and cost evidence.
 
+## Shift handover
+
+Select **Export handover** in the Operations Console. The JSON snapshot includes the current Git revision, active and previous routes, readiness, telemetry for the selected window, recent incidents, and references to recent release actions, benchmarks, and the current-revision production review. Only a release operator can export it. Treat the result as operational evidence. Store it in the approved team workspace alongside the relevant change or incident record.
+
 ## Production readiness
 
 The [production-readiness workflow](PRODUCTION-READINESS.md) covers GPU serving evidence, recovery and attributable cost, and staging controls. The console archives a review for the current revision and keeps operator attestations separate from measured checks.
@@ -62,6 +66,7 @@ An operator can use the UI or call these routes with an authorized bearer token.
 | Method and path | Result |
 | --- | --- |
 | `GET /internal/operations/overview?minutes=60` | Readiness, active revision, request outcomes, timing and SLO status |
+| `GET /internal/operations/handover?minutes=60` | Download an operator handover snapshot as JSON |
 | `GET /internal/operations/production-review` | Read the current production-readiness checklist and latest archived review |
 | `POST /internal/operations/production-review` | Archive an operator-submitted review bound to the deployed Git revision |
 | `POST /internal/operations/benchmarks/candidate-v2?requests=8&concurrency=2` | Execute and persist a bounded synthetic profile when policy allows it |

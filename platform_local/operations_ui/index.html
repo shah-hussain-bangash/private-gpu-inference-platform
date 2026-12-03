@@ -10,47 +10,34 @@
 </head>
 <body>
   <div class="layout">
-    <aside>
+    <aside class="sidebar">
       <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><i class="icon chip"></i></span><span>GPU Operations<small>Private inference platform</small></span></a>
       <nav aria-label="Operations">
-        <a href="#overview" aria-current="location"><i class="icon grid" aria-hidden="true"></i>Overview</a>
+        <p class="nav-label">Monitor</p>
+        <a href="#overview" aria-current="page"><i class="icon grid" aria-hidden="true"></i>Overview</a>
         <a href="#incidents"><i class="icon bell" aria-hidden="true"></i>Incident center</a>
         <a href="#diagnostics"><i class="icon search" aria-hidden="true"></i>Request diagnostics</a>
-        <a href="#production-readiness"><i class="icon check" aria-hidden="true"></i>Production readiness</a>
-        <a href="#capabilities"><i class="icon grid" aria-hidden="true"></i>Capabilities</a>
+        <p class="nav-label">Deliver</p>
         <a href="#catalog"><i class="icon layers" aria-hidden="true"></i>Release control</a>
         <a href="#benchmarks"><i class="icon bars" aria-hidden="true"></i>Benchmarks</a>
+        <p class="nav-label">Govern</p>
+        <a href="#production-readiness"><i class="icon check" aria-hidden="true"></i>Production readiness</a>
+        <a href="#capabilities"><i class="icon grid" aria-hidden="true"></i>Capabilities</a>
         <a href="#audit"><i class="icon ledger" aria-hidden="true"></i>Audit history</a>
       </nav>
-      <a id="demo-home" href="../../" hidden>‹ CPU demo dashboard</a>
-      <div class="workspace">
-        <span class="status-dot"></span>
-        <div id="workspace-name">Connecting<small>Gateway operations</small></div>
+      <div class="sidebar-foot">
+        <a id="demo-home" href="../../" hidden>‹ CPU demo dashboard</a>
+        <div class="workspace"><span class="status-dot" aria-hidden="true"></span><div id="workspace-name">Connecting<small>Gateway operations</small></div></div>
       </div>
     </aside>
-    <main id="overview">
-      <header class="hero">
-        <img class="hero-photo" src="./assets/compute-facility.webp" alt="" width="1440" height="780" fetchpriority="high">
-        <div class="hero-copy">
-          <p class="eyebrow">PRIVATE INFERENCE PLATFORM</p>
-          <h1>Operations overview</h1>
-          <p>Monitor inference traffic, control model releases, and compare benchmark results.</p>
-          <div class="hero-actions">
-            <a class="hero-link" href="#capabilities">Explore 14 capabilities <span aria-hidden="true">↘</span></a>
-            <a class="hero-link hero-secondary" href="#production-readiness">Production readiness <span aria-hidden="true">↘</span></a>
-          </div>
-        </div>
-        <a class="hero-signal" id="incident-signal" href="#incidents"><i class="icon bell" aria-hidden="true"></i><span id="incident-signal-text">Checking incidents</span></a>
-      </header>
-      <div class="metrics-heading">
-        <h2>Platform health</h2>
-        <div class="toolbar">
-          <label for="window">Traffic window</label>
-          <select id="window"><option value="15">15 minutes</option><option value="60" selected>1 hour</option><option value="360">6 hours</option><option value="1440">24 hours</option></select>
+    <main id="workspace-main">
+      <header class="command-bar">
+        <div class="workspace-location" aria-label="Current view"><span>Workspace</span><span aria-hidden="true">/</span><strong id="view-title">Overview</strong></div>
+        <div class="toolbar command-actions">
           <button id="refresh" class="icon-button" type="button"><i class="icon refresh" aria-hidden="true"></i>Refresh</button>
+          <button id="export-handover" class="icon-button handover-button" type="button" disabled><i class="icon export" aria-hidden="true"></i>Export handover</button>
         </div>
-      </div>
-
+      </header>
       <section id="sign-in" class="notice" hidden>
         <div><h2>Operator access</h2><p class="muted">Use a release-operator bearer token. The token stays in this browser tab’s memory.</p></div>
         <div class="toolbar"><label for="operator-token" class="sr-only">Operator bearer token</label>
@@ -59,6 +46,28 @@
       </section>
       <p id="message" class="notice" role="status" hidden></p>
 
+      <div id="overview" class="overview-view" data-workspace="overview">
+        <section class="hero" aria-labelledby="overview-title">
+          <img class="hero-photo" src="./assets/private-gpu-hall.webp" alt="" width="1440" height="760" fetchpriority="high">
+          <div class="hero-copy">
+            <p class="eyebrow">PRIVATE INFERENCE PLATFORM</p>
+            <h1 id="overview-title">Operations overview</h1>
+            <p>Monitor serving health, investigate incidents, and control model releases.</p>
+            <div class="hero-actions">
+              <a class="hero-link" href="#catalog"><i class="icon layers" aria-hidden="true"></i>Release control <span aria-hidden="true">↗</span></a>
+              <a class="hero-link hero-secondary" href="#production-readiness"><i class="icon check" aria-hidden="true"></i>Production readiness</a>
+            </div>
+          </div>
+          <a class="hero-signal" id="incident-signal" href="#incidents"><i class="icon bell" aria-hidden="true"></i><span id="incident-signal-text">Checking incidents</span></a>
+        </section>
+        <div class="metrics-heading">
+          <h2>Platform health</h2>
+          <div class="toolbar">
+            <span class="sync-text" id="last-refresh">Awaiting telemetry</span>
+            <label for="window">Traffic window</label>
+            <select id="window"><option value="15">15 minutes</option><option value="60" selected>1 hour</option><option value="360">6 hours</option><option value="1440">24 hours</option></select>
+          </div>
+        </div>
       <div class="metrics" aria-label="Inference metrics">
         <article><span class="icon-box cyan" aria-hidden="true"><i class="icon chip"></i></span><p>Active revision</p><strong id="active">—</strong><small id="active-note">Awaiting telemetry</small></article>
         <article><span class="icon-box violet" aria-hidden="true"><i class="icon bars"></i></span><p>Requests</p><strong id="requests">—</strong><small id="throughput">— requests/sec</small></article>
@@ -66,13 +75,18 @@
         <article><span class="icon-box blue" aria-hidden="true"><i class="icon clock"></i></span><p>p95 gateway duration</p><strong id="duration">—</strong><small id="latency-target">—</small></article>
       </div>
 
-      <section class="panel" id="traffic-section" aria-labelledby="traffic-title">
+      <div class="overview-grid">
+      <section class="panel traffic-panel" id="traffic-section" aria-labelledby="traffic-title">
         <div class="panel-top">
           <div class="section-heading"><span class="icon-box cyan" aria-hidden="true"><i class="icon pulse"></i></span><div><h2 id="traffic-title">Inference traffic</h2><p class="muted" id="traffic-period">Authorized requests by time bucket</p></div></div>
           <span id="first-delta" class="pill">p95 first text · —</span>
         </div>
-        <div id="traffic" class="traffic" role="img" aria-label="No traffic in this window"></div>
-        <div class="chart-caption"><span><i class="key-key completed"></i>Completed</span><span><i class="key-key failed"></i>Unsuccessful</span><span id="traffic-time" class="muted"></span></div>
+        <div class="traffic-plot">
+          <div id="traffic-scale" class="traffic-scale" aria-hidden="true"><span>—</span><span>—</span><span>0</span></div>
+          <div><div id="traffic" class="traffic" role="img" aria-label="No traffic in this window"></div>
+          <div id="traffic-labels" class="traffic-labels" aria-hidden="true"></div></div>
+        </div>
+        <div class="chart-caption"><span><i class="key-key completed"></i>Completed</span><span><i class="key-key failed"></i>Unsuccessful</span></div>
         <div id="outcomes" class="outcome-list" aria-label="Request outcomes"></div>
         <div id="demo-probes" class="toolbar probe-toolbar" hidden>
           <button id="probe-en" type="button">Send English probe</button>
@@ -81,8 +95,24 @@
         </div>
       </section>
 
-      <div class="operations-split">
-        <section id="incidents" class="panel" aria-labelledby="incidents-title">
+        <section class="panel health-panel" aria-labelledby="serving-title">
+          <div class="panel-top"><div class="section-heading"><span class="icon-box mint" aria-hidden="true"><i class="icon chip"></i></span><div><h2 id="serving-title">Serving revisions</h2><p class="muted" id="serving-caption">Waiting for readiness checks.</p></div></div></div>
+          <ul id="revision-health" class="revision-health"><li class="empty-text">No readiness data yet.</li></ul>
+          <div class="health-footer">
+            <div><strong id="review-progress">Awaiting evidence</strong><p class="muted" id="review-caption">Production readiness</p></div>
+            <a class="capability-link" href="#production-readiness">Review <span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+      </div>
+
+      <section class="workflow-grid" aria-label="Operator workflows">
+        <a class="workflow-link" href="#incidents"><span class="icon-box violet" aria-hidden="true"><i class="icon bell"></i></span><span><strong>Incident center</strong><small id="overview-incident-note">Acknowledge and resolve alerts.</small></span><span class="workflow-arrow" aria-hidden="true">↗</span></a>
+        <a class="workflow-link" href="#diagnostics"><span class="icon-box cyan" aria-hidden="true"><i class="icon search"></i></span><span><strong>Request diagnostics</strong><small>Find a request by outcome or ID.</small></span><span class="workflow-arrow" aria-hidden="true">↗</span></a>
+        <a class="workflow-link" href="#benchmarks"><span class="icon-box blue" aria-hidden="true"><i class="icon bars"></i></span><span><strong>Benchmark lab</strong><small>Run and compare synthetic load profiles.</small></span><span class="workflow-arrow" aria-hidden="true">↗</span></a>
+      </section>
+      </div>
+
+        <section id="incidents" data-workspace="incidents" class="panel" aria-labelledby="incidents-title">
           <div class="panel-top">
             <div class="section-heading"><span class="icon-box violet" aria-hidden="true"><i class="icon bell"></i></span><div><h2 id="incidents-title">Incident center</h2><p class="muted">Acknowledge alerts and review recovery.</p></div></div>
             <span id="incident-open-count" class="pill">Checking</span>
@@ -100,7 +130,7 @@
           </ul>
         </section>
 
-        <section id="diagnostics" class="panel" aria-labelledby="diagnostics-title">
+        <section id="diagnostics" data-workspace="diagnostics" class="panel" aria-labelledby="diagnostics-title">
           <div class="panel-top">
             <div class="section-heading"><span class="icon-box cyan" aria-hidden="true"><i class="icon search"></i></span><div><h2 id="diagnostics-title">Request diagnostics</h2><p class="muted">Trace request timing and outcomes without collecting prompts.</p></div></div>
           </div>
@@ -122,12 +152,14 @@
           <div class="table-wrap"><table><thead><tr><th>Request</th><th>Revision</th><th>Outcome</th><th>Duration</th></tr></thead><tbody id="recent-requests"><tr><td colspan="4">Waiting for requests.</td></tr></tbody></table></div>
           <dl id="request-details" class="request-details" hidden></dl>
         </section>
-      </div>
 
-      <section id="production-readiness" class="panel readiness-panel" aria-labelledby="production-readiness-title">
+      <section id="production-readiness" data-workspace="production-readiness" class="panel readiness-panel" aria-labelledby="production-readiness-title">
         <div class="panel-top readiness-heading">
           <div class="section-heading"><span class="icon-box mint" aria-hidden="true"><i class="icon check"></i></span><div><h2 id="production-readiness-title">Production readiness</h2><p class="muted">Review GPU measurements, recovery and cost, and staging controls.</p></div></div>
-          <a class="capability-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/PRODUCTION-READINESS.md">Run the verification workflow <span aria-hidden="true">↗</span></a>
+          <div class="readiness-visual">
+            <img src="./assets/compute-facility.webp" width="1440" height="780" alt="" loading="lazy">
+            <a class="capability-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/PRODUCTION-READINESS.md">Run the verification workflow <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
         <div id="readiness-tracks" class="readiness-tracks">
           <article><span class="icon-box cyan" aria-hidden="true"><i class="icon chip"></i></span><h3>Real GPU serving</h3><p>Hardware, bilingual quality, capacity</p></article>
@@ -143,10 +175,10 @@
         </div>
       </section>
 
-      <section id="capabilities" class="panel capability-panel" aria-labelledby="capabilities-title">
+      <section id="capabilities" data-workspace="capabilities" class="panel capability-panel" aria-labelledby="capabilities-title">
         <div class="panel-top capability-heading">
           <div class="section-heading"><span class="icon-box mint" aria-hidden="true"><i class="icon grid"></i></span><div><h2 id="capabilities-title">Production capabilities</h2><p class="muted">What the platform demonstrates today and what needs staging evidence.</p></div></div>
-          <span class="pill" id="capability-count" role="status">14 of 14 capabilities</span>
+          <span class="pill" id="capability-count" role="status">15 of 15 capabilities</span>
         </div>
         <div class="toolbar capability-filters" role="group" aria-label="Filter capabilities">
           <button type="button" data-capability-filter="all" aria-pressed="true">All</button>
@@ -245,6 +277,13 @@
             <details><summary>Evidence and next step</summary><p>The operator console exposes bounded, payload-free request observations. Correlate gateway timing with upstream GPU telemetry in staging.</p></details>
             <a class="capability-link" href="#diagnostics">Open request diagnostics <span aria-hidden="true">↗</span></a>
           </article>
+          <article class="capability-card" data-capability-status="cpu" aria-labelledby="cap-handover">
+            <div class="capability-top"><span class="icon-box mint" aria-hidden="true"><i class="icon export"></i></span><span class="capability-status cpu">CPU workflow verified</span></div>
+            <h3 id="cap-handover">Shift handover export</h3>
+            <p>Export the active route, health, recent incidents, release actions, and benchmark references in one JSON snapshot.</p>
+            <details><summary>Evidence and next step</summary><p>The authenticated export includes the deployed revision and selected traffic window. Handover documents can be attached to the operator's incident or release record.</p></details>
+            <a class="capability-link" href="#overview">Open operations overview <span aria-hidden="true">↗</span></a>
+          </article>
           <article class="capability-card" data-capability-status="staging" aria-labelledby="cap-acceptance">
             <div class="capability-top"><span class="icon-box blue" aria-hidden="true"><i class="icon ledger"></i></span><span class="capability-status staging">Staging validation pending</span></div>
             <h3 id="cap-acceptance">Production acceptance and handover</h3>
@@ -255,7 +294,7 @@
         </div>
       </section>
 
-      <section id="catalog" class="panel" aria-labelledby="release-title">
+      <section id="catalog" data-workspace="catalog" class="panel" aria-labelledby="release-title">
         <div class="panel-top">
           <div class="section-heading"><span class="icon-box violet" aria-hidden="true"><i class="icon layers"></i></span><div><h2 id="release-title">Revision catalog</h2><p class="muted">Validate a candidate before promotion or roll back to the prior revision.</p></div></div>
           <span id="generation" class="pill">Generation —</span>
@@ -264,7 +303,7 @@
         <p id="release-result" class="feedback" aria-live="polite"></p>
       </section>
 
-      <section id="benchmarks" class="panel" aria-labelledby="benchmarks-title">
+      <section id="benchmarks" data-workspace="benchmarks" class="panel" aria-labelledby="benchmarks-title">
         <div class="panel-top benchmark-heading">
           <div class="section-heading"><span class="icon-box cyan" aria-hidden="true"><i class="icon bars"></i></span><div><h2 id="benchmarks-title">Synthetic benchmarks</h2><p class="muted">Compare balanced English and Arabic load profiles and export the results.</p></div></div>
           <div class="benchmark-visual"><img src="./assets/accelerator-fins.webp" alt="" width="760" height="255" loading="lazy"><span id="benchmark-policy" class="pill">Checking policy</span></div>
@@ -283,7 +322,7 @@
         <p id="comparison-result" class="feedback" aria-live="polite"></p>
       </section>
 
-      <section id="audit" class="panel" aria-labelledby="audit-title">
+      <section id="audit" data-workspace="audit" class="panel" aria-labelledby="audit-title">
         <div class="panel-top">
           <div class="section-heading"><span class="icon-box mint" aria-hidden="true"><i class="icon ledger"></i></span><div><h2 id="audit-title">Release audit history</h2><p class="muted">Review operator actions, approval outcomes, and revision changes.</p></div></div>
         </div>

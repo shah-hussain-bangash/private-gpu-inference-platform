@@ -85,6 +85,13 @@ class ReleaseStore:
             ).fetchall()
         return [{**dict(row), "detail": json.loads(row["detail"])} for row in rows]
 
+    def recent_history(self, limit: int) -> list[dict]:
+        with closing(self.connect()) as db:
+            rows = db.execute(
+                "SELECT * FROM release_events ORDER BY generation DESC LIMIT ?", (limit,),
+            ).fetchall()
+        return [{**dict(row), "detail": json.loads(row["detail"])} for row in rows]
+
     @staticmethod
     def expect_generation(state: dict, expected: int) -> None:
         if state["generation"] != expected:

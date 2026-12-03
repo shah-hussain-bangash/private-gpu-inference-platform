@@ -9,6 +9,7 @@ let refreshing = false;
 let benchmarkReports = [];
 let selectedRequest = null;
 const dateText = (value) => new Date(value).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
+const clockText = (value) => new Date(value).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
 
 function notice(text, isError = false) {
   const item = el("message");
@@ -30,6 +31,15 @@ async function request(path, options = {}) {
     throw new Error(response.status === 401 ? "Operator authorization is required." : reason || "Request failed (" + response.status + ").");
   }
   return body;
+}
+
+function downloadJson(data, filename) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: "application/json"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function cell(value) {
@@ -66,7 +76,19 @@ function targetNote(passed, target) {
 
 function drawTraffic(data) {
   const chart = el("traffic");
-  const maximum = Math.max(1, ...data.traffic.map(bucket => bucket.completed + bucket.unsuccessful));
+  const peak = Math.max(1, ...data.traffic.map(bucket => bucket.completed + bucket.unsuccessful));
+  const interval = Math.max(1, Math.ceil(peak / 2));
+  const maximum = interval * 2;
+  el("traffic-scale").replaceChildren(...[maximum, interval, 0].map(amount => {
+    const label = document.createElement("span");
+    label.textContent = amount.toLocaleString();
+    return label;
+  }));
+  el("traffic-labels").replaceChildren(...[data.traffic[0].start, data.traffic[6].start, data.window_ends_at].map(value => {
+    const label = document.createElement("span");
+    label.textContent = clockText(value);
+    return label;
+  }));
   const fragments = data.traffic.map(bucket => {
     const group = document.createElement("div");
     group.className = "bucket";
@@ -82,7 +104,6 @@ function drawTraffic(data) {
   chart.replaceChildren(...fragments);
   chart.setAttribute("aria-label", data.completed_count + " completed and " + (data.request_count - data.completed_count) +
     " unsuccessful requests over " + data.window_minutes + " minutes");
-  el("traffic-time").textContent = dateText(data.traffic[0].start) + " – " + dateText(data.window_ends_at);
   el("traffic-period").textContent = data.retention_may_truncate_window
     ? "Retention may truncate this window. Use a shorter interval for complete recent coverage."
     : "Authorized requests by time bucket";
@@ -104,6 +125,24 @@ function showOverview(snapshot) {
     : "Incomplete observation window";
   el("first-delta").textContent = "p95 first text · " + (t.p95_first_delta_ms === null ? "—" : t.p95_first_delta_ms + " ms");
   el("generation").textContent = "Generation " + release.generation;
+  el("last-refresh").textContent = "Updated " + clockText(t.window_ends_at);
+  const readyCount = health.filter(item => item.ready).length;
+  el("serving-caption").textContent = readyCount + " of " + health.length + " endpoints ready";
+  el("revision-health").replaceChildren(...health.map(item => {
+    const row = document.createElement("li");
+    const name = document.createElement("strong");
+    const state = document.createElement("span");
+    name.textContent = item.revision;
+    if (item.revision === release.active) {
+      const tag = document.createElement("small");
+      tag.textContent = "Active";
+      name.append(tag);
+    }
+    state.className = item.ready ? "revision-ready" : "revision-unready";
+    state.textContent = item.ready ? "Ready" : "Unavailable";
+    row.append(name, state);
+    return row;
+  }));
   drawTraffic(t);
   el("outcomes").replaceChildren(...Object.entries(t.by_outcome).map(([name, count]) => {
     const item = document.createElement("span");
@@ -169,12 +208,7 @@ function showReports(reports) {
     const download = action("Export JSON", async () => {
       try {
         const data = await request("internal/operations/benchmarks/" + report.id);
-        const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: "application/json"}));
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "benchmark-" + report.id + ".json";
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        downloadJson(data, "benchmark-" + report.id + ".json");
       } catch (error) {
         notice(error.message, true);
       }
@@ -216,6 +250,7 @@ async function refresh() {
       request("internal/operations/benchmarks"),
     ]);
     overview = snapshot;
+    el("export-handover").disabled = false;
     showOverview(snapshot);
     showReports(payload.reports);
     await Promise.all([loadAudit(), loadIncidents(), loadRequests(), loadReadiness()]);
@@ -260,6 +295,7 @@ function releaseAction(verb, revision) {
 
 el("connect").addEventListener("click", async () => {
   token = el("operator-token").value.trim();
+  el("export-handover").disabled = true;
   el("operator-token").value = "";
   notice(token ? "" : "Enter your release-operator token.", !token);
   await refresh();
@@ -268,6 +304,19 @@ el("operator-token").addEventListener("keydown", event => {
   if (event.key === "Enter") el("connect").click();
 });
 el("refresh").addEventListener("click", refresh);
+el("export-handover").addEventListener("click", async () => {
+  const button = el("export-handover");
+  button.disabled = true;
+  try {
+    const snapshot = await request("internal/operations/handover?minutes=" + el("window").value);
+    downloadJson(snapshot, "gpu-operations-handover.json");
+    notice("Handover snapshot exported.");
+  } catch (error) {
+    notice(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
 el("window").addEventListener("change", refresh);
 el("audit-prev").addEventListener("click", () => { if (auditCursors.length > 1) auditCursors.pop(); loadAudit().catch(error => notice(error.message, true)); });
 el("audit-next").addEventListener("click", () => { if (el("audit-next").dataset.cursor) auditCursors.push(el("audit-next").dataset.cursor); loadAudit().catch(error => notice(error.message, true)); });
@@ -315,6 +364,7 @@ function showIncidents(data) {
   const status = count === 0 ? "No open incidents" : count + (count === 1 ? " open incident" : " open incidents");
   el("incident-open-count").textContent = status;
   el("incident-signal-text").textContent = status;
+  el("overview-incident-note").textContent = status + " · Open incident timeline";
   el("incident-signal").classList.toggle("alert", count > 0);
   const list = el("incident-list");
   if (!data.incidents.length) {
@@ -504,6 +554,10 @@ function renderReadiness(data) {
     return card;
   });
   el("readiness-tracks").replaceChildren(...cards);
+  const total = Object.values(data.tracks).flat().length;
+  const counted = matches ? Object.values(report.checks).filter(check => ["passed", "attested"].includes(check.status)).length : 0;
+  el("review-progress").textContent = counted + " of " + total + " checks supported";
+  el("review-caption").textContent = matches ? "Latest revision evidence" : "Awaiting current revision evidence";
   el("readiness-meta").textContent = matches
     ? report.deployment + " · " + report.git_revision.slice(0, 8) + " · archived " + dateText(latest.recorded_at)
     : latest ? "The latest archived review applies to a different code revision."
@@ -552,19 +606,43 @@ async function initialize() {
 initialize();
 setInterval(() => { if (!document.hidden && !busy) refresh(); }, 15000);
 
-const sectionLinks = document.querySelectorAll("nav a");
-function highlightNavigation() {
-  const section = window.location.hash || "#overview";
+const sectionLinks = [...document.querySelectorAll("nav a")];
+const workspaces = [...document.querySelectorAll("[data-workspace]")];
+let activeView = null;
+
+function showWorkspace(focusHeading = false) {
+  const hash = window.location.hash.slice(1);
+  const target = hash ? document.getElementById(hash) : null;
+  const destination = target?.closest("[data-workspace]")?.dataset.workspace || "overview";
+  const changed = activeView !== destination;
+  activeView = destination;
+  for (const view of workspaces) view.hidden = view.dataset.workspace !== destination;
+  const selected = sectionLinks.find(link => link.hash === "#" + destination);
+  el("view-title").textContent = selected?.textContent.trim() || "Overview";
   for (const link of sectionLinks) {
-    if (link.hash === section || (section === "#traffic-section" && link.hash === "#overview")) {
-      link.setAttribute("aria-current", "location");
-    } else {
-      link.removeAttribute("aria-current");
-    }
+    if (link === selected) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
   }
+
+  if (!focusHeading && (!target || target.id === destination)) return;
+  requestAnimationFrame(() => {
+    if (target && target.id !== destination && !target.closest("[hidden]")) {
+      target.scrollIntoView({block: "start"});
+    } else if (changed) {
+      window.scrollTo({top: 0, behavior: "instant"});
+    }
+    if (focusHeading && changed) {
+      const heading = document.getElementById(destination)?.querySelector("h1, h2");
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({preventScroll: true});
+      }
+    }
+  });
 }
-window.addEventListener("hashchange", highlightNavigation);
-highlightNavigation();
+
+window.addEventListener("hashchange", () => showWorkspace(true));
+showWorkspace();
 
 const capabilityFilters = [...document.querySelectorAll("[data-capability-filter]")];
 const capabilityCards = [...document.querySelectorAll("[data-capability-status]")];

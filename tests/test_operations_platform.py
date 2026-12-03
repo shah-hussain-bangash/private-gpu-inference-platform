@@ -68,18 +68,20 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
             headers={**OPS_HEADERS, "X-Release-Generation": str(generation)},
         )
 
-    async def test_console_shows_fourteen_capabilities_with_evidence(self):
+    async def test_console_shows_fifteen_capabilities_with_evidence(self):
         client = await self.client()
         page = (await client.get("/operations/")).raise_for_status()
-        self.assertEqual(page.text.count('class="capability-card"'), 14)
-        self.assertEqual(page.text.count('data-capability-status="cpu"'), 7)
+        self.assertEqual(page.text.count('class="capability-card"'), 15)
+        self.assertEqual(page.text.count('data-capability-status="cpu"'), 8)
         self.assertEqual(page.text.count('data-capability-status="staging"'), 7)
-        self.assertEqual(page.text.count("<summary>Evidence and next step</summary>"), 14)
+        self.assertEqual(page.text.count("<summary>Evidence and next step</summary>"), 15)
+        for workspace in ("overview", "incidents", "diagnostics", "catalog", "benchmarks", "production-readiness", "capabilities", "audit"):
+            self.assertEqual(page.text.count(f'data-workspace="{workspace}"'), 1)
 
     async def test_console_serves_both_webp_images(self):
         client = await self.client()
         page = await client.get("/operations/")
-        for asset in ("compute-facility.webp", "accelerator-fins.webp"):
+        for asset in ("private-gpu-hall.webp", "compute-facility.webp", "accelerator-fins.webp"):
             self.assertIn("./assets/" + asset, page.text)
             image = (await client.get("/operations/assets/" + asset)).raise_for_status()
             self.assertEqual(image.headers["content-type"], "image/webp")
@@ -232,3 +234,24 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
         archive = (await reopened.get(endpoint, headers=OPS_HEADERS)).raise_for_status().json()["latest"]
         self.assertEqual(archive["tracks"], {"gpu": "pending", "recovery_cost": "pending", "staging": "pending"})
         self.assertEqual(archive["actor"], "local-release")
+
+    async def test_handover_export_is_operator_only_and_payload_free(self):
+        client = await self.client()
+        await client.post("/v1/chat/completions", headers=APP_HEADERS, json={
+            "model": "local-test", "messages": [{"role": "user", "content": "private-marker"}],
+            "stream": False,
+        })
+        await self.release(client, "validate", "candidate", 0)
+        endpoint = "/internal/operations/handover?minutes=15"
+        self.assertEqual((await client.get(endpoint, headers=APP_HEADERS)).status_code, 401)
+        response = (await client.get(endpoint, headers=OPS_HEADERS)).raise_for_status()
+        self.assertIn("attachment", response.headers["content-disposition"])
+        self.assertEqual(response.headers["cache-control"], "no-store")
+        snapshot = response.json()
+        self.assertEqual(snapshot["release"]["active"], "stable")
+        self.assertEqual(snapshot["telemetry"]["window_minutes"], 15)
+        self.assertEqual(snapshot["telemetry"]["completed_count"], 1)
+        self.assertEqual(snapshot["recent_release_actions"][0]["action"], "validate")
+        self.assertIsNone(snapshot["production_review"])
+        for token in ("private-marker", "app-test", "operator-test"):
+            self.assertNotIn(token, response.text)
