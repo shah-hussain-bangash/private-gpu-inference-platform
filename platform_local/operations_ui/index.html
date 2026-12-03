@@ -4,48 +4,61 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Axiom GPU | Private Inference Operations</title>
-  <link rel="icon" href="./assets/axiom-mark.webp" type="image/webp">
+  <title>GPU Operations | Private inference platform</title>
+  <link rel="icon" href="./assets/gpu-mark.webp" type="image/webp">
   <link rel="stylesheet" href="./assets/ops.css">
   <script src="./assets/ops.js" defer></script>
 </head>
 <body>
   <main class="access-shell" id="sign-in" aria-labelledby="access-title">
-    <section class="access-brand">
-      <img class="access-photo" src="./assets/private-gpu-hall.webp" width="1440" height="760" alt="">
+    <header class="access-header">
+      <div class="access-wordmark"><span class="gpu-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><strong>GPU Operations</strong><span>Private inference platform</span></div>
+      <button id="access-support" class="text-button" type="button" aria-haspopup="dialog">Contact support</button>
+    </header>
+    <section class="access-brand" aria-labelledby="access-brand-title">
       <div class="access-brand-content">
-        <div class="access-wordmark"><img src="./assets/axiom-mark.webp" width="58" height="58" alt=""><strong>Axiom GPU</strong></div>
-        <p>Private inference<br>operations</p>
-        <div class="access-facts" aria-label="Workspace capabilities">
-          <span><i class="icon chip" aria-hidden="true"></i>GPU fleet</span>
-          <span><i class="icon layers" aria-hidden="true"></i>Release control</span>
-          <span><i class="icon check" aria-hidden="true"></i>Staging evidence</span>
-        </div>
+        <h2 id="access-brand-title">Private GPU<br>inference</h2>
+        <p>Access release controls, diagnostics, and audit history.</p>
       </div>
     </section>
     <section class="access-panel">
       <div class="access-card">
         <span id="access-mode" class="pill">Checking workspace</span>
-        <h1 id="access-title">Operator sign-in</h1>
+        <h1 id="access-title">Sign in</h1>
         <p id="access-description" class="muted">Checking the workspace access requirements.</p>
         <form id="operator-sign-in" hidden>
           <label for="operator-token">Release-operator token</label>
           <div class="access-input">
             <input id="operator-token" type="password" required maxlength="8192" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="access-credentials" placeholder="Paste your operator token">
-            <button id="toggle-token" type="button" aria-controls="operator-token">Show token</button>
+            <button id="toggle-token" type="button" aria-controls="operator-token" aria-label="Show token"><i class="icon eye" aria-hidden="true"></i></button>
           </div>
           <p id="access-credentials" class="muted">Use the token issued by your organization. It stays in this tab until you sign out or reload.</p>
-          <button id="connect" class="primary" type="submit">Sign in <span aria-hidden="true">↗</span></button>
+          <button id="access-help" class="text-button" type="button" aria-haspopup="dialog">Need access?</button>
+          <button id="connect" class="primary" type="submit">Sign in</button>
         </form>
-        <button id="open-demo" class="primary access-primary" type="button" hidden>Open demo dashboard <span aria-hidden="true">↗</span></button>
+        <button id="open-demo" class="primary access-primary" type="button" hidden>Open demo dashboard</button>
         <button id="retry-access" type="button" hidden>Retry connection</button>
         <p id="access-feedback" role="status"></p>
       </div>
     </section>
   </main>
   <div class="layout" id="operator-console" hidden>
+    <header class="command-bar console-header">
+      <a class="brand console-brand" href="#overview"><span class="gpu-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>GPU Operations<small>Private inference platform</small></span></a>
+      <div class="workspace-location" aria-label="Current view"><span>Workspace</span><span aria-hidden="true">/</span><strong id="view-title">Overview</strong></div>
+      <div class="toolbar command-actions">
+        <button id="find-view" class="icon-button" type="button" aria-haspopup="dialog"><i class="icon search" aria-hidden="true"></i>Find a view <kbd>⌘ K</kbd></button>
+        <button id="export-handover" class="icon-button handover-button" type="button" disabled><i class="icon export" aria-hidden="true"></i>Export handover</button>
+        <details class="account-menu" id="account-menu">
+          <summary aria-label="Workspace menu"><i class="icon account" aria-hidden="true"></i><span aria-hidden="true">⌄</span></summary>
+          <div class="account-actions">
+            <button id="workspace-refresh" type="button">Refresh workspace</button>
+            <button id="sign-out" type="button" hidden>Sign out</button>
+          </div>
+        </details>
+      </div>
+    </header>
     <aside class="sidebar">
-      <a class="brand" href="#overview"><span class="brand-mark"><img src="./assets/axiom-mark.webp" width="32" height="32" alt=""></span><span>Axiom GPU<small>Private inference operations</small></span></a>
       <nav aria-label="Operations">
         <p class="nav-label">Monitor</p>
         <a href="#overview" aria-current="page"><i class="icon grid" aria-hidden="true"></i>Overview</a>
@@ -67,52 +80,29 @@
       </div>
     </aside>
     <main id="workspace-main">
-      <header class="command-bar">
-        <div class="workspace-location" aria-label="Current view"><span>Workspace</span><span aria-hidden="true">/</span><strong id="view-title">Overview</strong></div>
-        <div class="toolbar command-actions">
-          <button id="find-view" class="icon-button" type="button" aria-haspopup="dialog"><i class="icon search" aria-hidden="true"></i>Find a view <kbd>/</kbd></button>
-          <button id="refresh" class="icon-button" type="button"><i class="icon refresh" aria-hidden="true"></i>Refresh</button>
-          <button id="export-handover" class="icon-button handover-button" type="button" disabled><i class="icon export" aria-hidden="true"></i>Export handover</button>
-          <button id="sign-out" type="button" class="icon-button" hidden>Sign out</button>
-        </div>
-      </header>
       <p id="message" class="notice" role="status" hidden></p>
 
       <div id="overview" class="overview-view" data-workspace="overview">
-        <section class="hero" aria-labelledby="overview-title">
-          <img class="hero-photo" src="./assets/private-gpu-hall.webp" alt="" width="1440" height="760" fetchpriority="high">
-          <div class="hero-copy">
-            <p class="eyebrow">PRIVATE INFERENCE PLATFORM</p>
-            <h1 id="overview-title">Operations overview</h1>
-            <p>Monitor serving health, investigate incidents, and control model releases.</p>
-            <div class="hero-actions">
-              <a class="hero-link" href="#catalog"><i class="icon layers" aria-hidden="true"></i>Release control <span aria-hidden="true">↗</span></a>
-              <a class="hero-link hero-secondary" href="#roadmap"><i class="icon check" aria-hidden="true"></i>Remaining work</a>
-            </div>
-          </div>
-          <a class="hero-signal" id="incident-signal" href="#incidents"><i class="icon bell" aria-hidden="true"></i><span id="incident-signal-text">Checking incidents</span></a>
-        </section>
-        <div class="metrics-heading">
-          <h2>Platform health</h2>
-          <div class="toolbar">
-            <span class="telemetry-status" id="telemetry-state" data-state="waiting" role="status">Waiting for telemetry</span>
-            <span class="sync-text" id="last-refresh" hidden>Awaiting telemetry</span>
-            <label for="window">Traffic window</label>
+        <header class="overview-heading">
+          <h1 id="overview-title">Operations overview</h1>
+          <div class="toolbar overview-actions">
+            <label for="window" class="sr-only">Traffic window</label>
             <select id="window"><option value="15">15 minutes</option><option value="60" selected>1 hour</option><option value="360">6 hours</option><option value="1440">24 hours</option></select>
+            <button id="refresh" class="icon-button" type="button"><i class="icon refresh" aria-hidden="true"></i>Refresh</button>
           </div>
-        </div>
-      <div class="metrics" aria-label="Inference metrics">
-        <article><span class="icon-box cyan" aria-hidden="true"><i class="icon chip"></i></span><p>Active revision</p><strong id="active">—</strong><small id="active-note">Awaiting telemetry</small></article>
-        <article><span class="icon-box violet" aria-hidden="true"><i class="icon bars"></i></span><p>Requests</p><strong id="requests">—</strong><small id="throughput">— requests/sec</small></article>
-        <article><span class="icon-box mint" aria-hidden="true"><i class="icon check"></i></span><p>Success rate</p><strong id="success">—</strong><small id="success-target">—</small></article>
-        <article><span class="icon-box blue" aria-hidden="true"><i class="icon clock"></i></span><p>p95 gateway duration</p><strong id="duration">—</strong><small id="latency-target">—</small></article>
+        </header>
+      <div class="metrics overview-metrics" aria-label="Inference metrics">
+        <article class="metric-active"><p>Active revision</p><strong id="active">—</strong><small id="active-note" class="sr-only">Awaiting telemetry</small></article>
+        <article><p>Requests</p><strong id="requests">—</strong><small id="throughput" class="sr-only">— requests/sec</small></article>
+        <article><p>Success rate</p><strong id="success">—</strong><small id="success-target" class="sr-only">—</small></article>
+        <article><p>p95 gateway duration</p><strong id="duration">—</strong><small id="latency-target" class="sr-only">—</small></article>
       </div>
 
       <div class="overview-grid">
       <section class="panel traffic-panel" id="traffic-section" aria-labelledby="traffic-title">
         <div class="panel-top">
-          <div class="section-heading"><span class="icon-box cyan" aria-hidden="true"><i class="icon pulse"></i></span><div><h2 id="traffic-title">Inference traffic</h2><p class="muted" id="traffic-period">Authorized requests by time bucket</p></div></div>
-          <span id="first-delta" class="pill">p95 first text · —</span>
+          <div><h2 id="traffic-title">Inference traffic</h2><p class="muted sr-only" id="traffic-period">Authorized requests by time bucket</p></div>
+          <span id="first-delta" class="pill" hidden>p95 first text · —</span>
         </div>
         <div class="traffic-plot">
           <div id="traffic-scale" class="traffic-scale" aria-hidden="true"><span>—</span><span>—</span><span>0</span></div>
@@ -123,27 +113,37 @@
         <div class="chart-caption"><span><i class="key-key completed"></i>Completed</span><span><i class="key-key failed"></i>Unsuccessful</span></div>
         <div id="outcomes" class="outcome-list" aria-label="Request outcomes"></div>
         <div id="demo-probes" class="toolbar probe-toolbar" hidden>
-          <button id="probe-en" type="button">Send English probe</button>
-          <button id="probe-ar" type="button">Send Arabic probe</button>
+          <button id="probe-en" class="primary" type="button"><i class="icon play" aria-hidden="true"></i>Send English probe</button>
+          <button id="probe-ar" type="button"><i class="icon play" aria-hidden="true"></i>Send Arabic probe</button>
           <output id="probe-result" aria-live="polite"></output>
         </div>
       </section>
 
-        <section class="panel health-panel" aria-labelledby="serving-title">
-          <div class="panel-top"><div class="section-heading"><span class="icon-box mint" aria-hidden="true"><i class="icon chip"></i></span><div><h2 id="serving-title">Serving revisions</h2><p class="muted" id="serving-caption">Waiting for readiness checks.</p></div></div></div>
-          <ul id="revision-health" class="revision-health"><li class="empty-text">No readiness data yet.</li></ul>
-          <div class="health-footer">
-            <div><strong id="review-progress">Awaiting evidence</strong><p class="muted" id="review-caption">Production readiness</p></div>
-            <a class="capability-link" href="#production-readiness">Review <span aria-hidden="true">↗</span></a>
-          </div>
-        </section>
+        <div class="overview-status">
+          <a class="panel incident-summary" id="incident-signal" href="#incidents">
+            <h2>Incident center</h2>
+            <p><span class="status-check" aria-hidden="true"></span><strong id="incident-signal-text">Checking incidents</strong></p>
+          </a>
+          <section class="panel readiness-overview" aria-labelledby="overview-readiness-title">
+            <h2 id="overview-readiness-title">Production readiness</h2>
+            <strong id="review-progress">—</strong>
+            <p class="muted" id="review-caption">Staging areas recorded</p>
+            <a class="capability-link" href="#production-readiness">Review evidence <span aria-hidden="true">→</span></a>
+          </section>
+        </div>
       </div>
-
-      <section class="workflow-grid" aria-label="Operator workflows">
-        <a class="workflow-link" href="#incidents"><span class="icon-box violet" aria-hidden="true"><i class="icon bell"></i></span><span><strong>Incident center</strong><small id="overview-incident-note">Acknowledge and resolve alerts.</small></span><span class="workflow-arrow" aria-hidden="true">↗</span></a>
-        <a class="workflow-link" href="#diagnostics"><span class="icon-box cyan" aria-hidden="true"><i class="icon search"></i></span><span><strong>Request diagnostics</strong><small>Find a request by outcome or ID.</small></span><span class="workflow-arrow" aria-hidden="true">↗</span></a>
-        <a class="workflow-link" href="#benchmarks"><span class="icon-box blue" aria-hidden="true"><i class="icon bars"></i></span><span><strong>Benchmark lab</strong><small>Run and compare synthetic load profiles.</small></span><span class="workflow-arrow" aria-hidden="true">↗</span></a>
+      <section class="panel health-panel" aria-labelledby="serving-title">
+        <h2 id="serving-title">Serving revisions</h2>
+        <p class="sr-only" id="serving-caption">Waiting for readiness checks.</p>
+        <div class="table-wrap"><table class="serving-table">
+          <thead><tr><th scope="col">Revision</th><th scope="col">Status</th></tr></thead>
+          <tbody id="revision-health"><tr><td colspan="2">No readiness data yet.</td></tr></tbody>
+        </table></div>
       </section>
+      <div class="overview-sync">
+        <span class="telemetry-status" id="telemetry-state" data-state="waiting" role="status">Waiting for telemetry</span>
+        <span class="sync-text" id="last-refresh" hidden>Awaiting telemetry</span>
+      </div>
       </div>
 
         <section id="incidents" data-workspace="incidents" class="panel" aria-labelledby="incidents-title">
@@ -626,6 +626,11 @@
       </section>
     </main>
   </div>
+  <dialog id="access-support-dialog" aria-labelledby="access-support-title">
+    <div class="finder-heading"><h2 id="access-support-title">Workspace access</h2><form method="dialog"><button type="submit">Close</button></form></div>
+    <p class="muted">For managed access, contact your platform administrator for a release-operator token or to replace an expired token.</p>
+    <p><a class="capability-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/OPERATIONS-CONSOLE.md">Open access documentation <span aria-hidden="true">↗</span></a></p>
+  </dialog>
   <dialog id="evidence-dialog" aria-labelledby="evidence-dialog-title">
     <form id="evidence-form">
       <div class="finder-heading"><h2 id="evidence-dialog-title">Record staging evidence</h2><button id="close-evidence" type="button">Close</button></div>

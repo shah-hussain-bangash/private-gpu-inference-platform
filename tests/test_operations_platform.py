@@ -90,8 +90,10 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
     async def test_console_serves_both_webp_images(self):
         client = await self.client()
         page = await client.get("/operations/")
-        for asset in ("private-gpu-hall.webp", "compute-facility.webp", "accelerator-fins.webp"):
-            self.assertIn("./assets/" + asset, page.text)
+        css = (await client.get("/operations/assets/ops.css")).raise_for_status().text
+        for asset in ("compute-facility.webp", "accelerator-fins.webp", "gpu-mark.webp",
+                      "signin-hardware.webp", "overview-fan.webp"):
+            self.assertTrue("./assets/" + asset in page.text or "./" + asset in css)
             image = (await client.get("/operations/assets/" + asset)).raise_for_status()
             self.assertEqual(image.headers["content-type"], "image/webp")
             self.assertTrue(image.content.startswith(b"RIFF"))
@@ -99,10 +101,10 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
     async def test_console_sign_in_verifies_the_release_operator(self):
         client = await self.client()
         page = (await client.get("/operations/")).raise_for_status().text
-        self.assertIn("Axiom GPU | Private Inference Operations", page)
+        self.assertIn("GPU Operations | Private inference platform", page)
         self.assertIn('id="operator-console" hidden', page)
         self.assertIn('id="operator-sign-in" hidden', page)
-        logo = (await client.get("/operations/assets/axiom-mark.webp")).raise_for_status()
+        logo = (await client.get("/operations/assets/gpu-mark.webp")).raise_for_status()
         self.assertEqual(logo.headers["content-type"], "image/webp")
         self.assertTrue(logo.content.startswith(b"RIFF"))
         path = "/internal/operations/session"

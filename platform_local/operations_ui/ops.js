@@ -98,13 +98,14 @@ function drawTraffic(data) {
   emptyChart.textContent = "No requests in this window";
   const peak = Math.max(1, ...data.traffic.map(bucket => bucket.completed + bucket.unsuccessful));
   const interval = Math.max(1, Math.ceil(peak / 2));
-  const maximum = interval * 2;
-  el("traffic-scale").replaceChildren(...[maximum, interval, 0].map(amount => {
+  const maximum = data.request_count === 0 ? 1 : interval * 2;
+  chart.classList.toggle("traffic-no-requests", data.request_count === 0);
+  el("traffic-scale").replaceChildren(...Array.from({length: 6}, (_, index) => maximum * (5 - index) / 5).map(amount => {
     const label = document.createElement("span");
-    label.textContent = amount.toLocaleString();
+    label.textContent = amount.toLocaleString([], {maximumFractionDigits: 1});
     return label;
   }));
-  el("traffic-labels").replaceChildren(...[data.traffic[0].start, data.traffic[6].start, data.window_ends_at].map(value => {
+  el("traffic-labels").replaceChildren(...[...data.traffic.filter((_, index) => index % 2 === 0).map(bucket => bucket.start), data.window_ends_at].map(value => {
     const label = document.createElement("span");
     label.textContent = clockText(value);
     return label;
@@ -156,8 +157,10 @@ function showCanary(snapshot) {
 function showOverview(snapshot) {
   const {release, telemetry: t, slo, health} = snapshot;
   showCanary(snapshot);
+  const activeReady = health.some(item => item.revision === release.active && item.ready);
   el("active").textContent = release.active;
-  el("active-note").textContent = health.find(item => item.revision === release.active)?.ready ? "Endpoint ready" : "Endpoint unavailable";
+  el("active").closest("article").classList.toggle("active-healthy", activeReady);
+  el("active-note").textContent = activeReady ? "Endpoint ready" : "Endpoint unavailable";
   el("requests").textContent = t.request_count.toLocaleString();
   el("throughput").textContent = t.requests_per_second + " requests/sec";
   el("success").textContent = t.success_percent === null ? "—" : t.success_percent + "%";
@@ -168,6 +171,7 @@ function showOverview(snapshot) {
   el("latency-target").textContent = slo.sample_complete
     ? targetNote(slo.latency_target_met, "Target ≤ " + slo.p95_target_ms + " ms")
     : "Incomplete observation window";
+  el("first-delta").hidden = t.p95_first_delta_ms === null;
   el("first-delta").textContent = "p95 first text · " + (t.p95_first_delta_ms === null ? "—" : t.p95_first_delta_ms + " ms");
   el("generation").textContent = "Generation " + release.generation;
   el("last-refresh").hidden = false;
@@ -175,19 +179,11 @@ function showOverview(snapshot) {
   const readyCount = health.filter(item => item.ready).length;
   el("serving-caption").textContent = readyCount + " of " + health.length + " endpoints ready";
   el("revision-health").replaceChildren(...health.map(item => {
-    const row = document.createElement("li");
-    const name = document.createElement("strong");
     const state = document.createElement("span");
-    name.textContent = item.revision;
-    if (item.revision === release.active) {
-      const tag = document.createElement("small");
-      tag.textContent = "Active";
-      name.append(tag);
-    }
-    state.className = item.ready ? "revision-ready" : "revision-unready";
-    state.textContent = item.ready ? "Ready" : "Unavailable";
-    row.append(name, state);
-    return row;
+    const active = item.revision === release.active;
+    state.className = "revision-pill " + (item.ready ? "revision-ready" : "revision-unready");
+    state.textContent = item.ready ? (active ? "Active" : "Ready") : (active ? "Active · unavailable" : "Unavailable");
+    return row(item.revision, state);
   }));
   drawTraffic(t);
   el("outcomes").replaceChildren(...Object.entries(t.by_outcome).map(([name, count]) => {
@@ -390,20 +386,22 @@ const tokenVisibility = el("toggle-token");
 
 function maskOperatorToken() {
   operatorInput.type = "password";
-  tokenVisibility.textContent = "Show token";
+  tokenVisibility.setAttribute("aria-label", "Show token");
+  tokenVisibility.classList.remove("revealed");
 }
 
 tokenVisibility.addEventListener("click", () => {
   if (operatorInput.type === "password") {
     operatorInput.type = "text";
-    tokenVisibility.textContent = "Hide token";
+    tokenVisibility.setAttribute("aria-label", "Hide token");
+    tokenVisibility.classList.add("revealed");
   } else maskOperatorToken();
 });
 
 function setConsoleVisible(visible) {
   el("operator-console").hidden = !visible;
   el("sign-in").hidden = visible;
-  document.title = visible ? "Axiom GPU | Private Inference Operations" : "Axiom GPU | Sign in";
+  document.title = visible ? "GPU Operations | Private inference platform" : "GPU Operations | Sign in";
 }
 
 function lockConsole(reason) {
@@ -465,7 +463,24 @@ el("operator-sign-in").addEventListener("submit", async event => {
 });
 
 el("open-demo").addEventListener("click", openConsole);
+const workspaceMenu = el("account-menu");
+el("access-support").addEventListener("click", () => el("access-support-dialog").showModal());
+el("access-help").addEventListener("click", () => el("access-support-dialog").showModal());
+el("workspace-refresh").addEventListener("click", () => {
+  workspaceMenu.open = false;
+  refresh();
+});
+document.addEventListener("click", event => {
+  if (workspaceMenu.open && !workspaceMenu.contains(event.target)) workspaceMenu.open = false;
+});
+workspaceMenu.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    workspaceMenu.open = false;
+    workspaceMenu.querySelector("summary").focus();
+  }
+});
 el("sign-out").addEventListener("click", () => {
+  workspaceMenu.open = false;
   if (flags.demo) {
     location.hash = "#sign-in";
   } else {
@@ -535,7 +550,6 @@ function showIncidents(data) {
   const status = count === 0 ? "No open incidents" : count + (count === 1 ? " open incident" : " open incidents");
   el("incident-open-count").textContent = status;
   el("incident-signal-text").textContent = status;
-  el("overview-incident-note").textContent = status + " · Open incident timeline";
   el("incident-signal").classList.toggle("alert", count > 0);
   const list = el("incident-list");
   if (!data.incidents.length) {
@@ -1129,8 +1143,8 @@ function renderReadiness(data) {
   el("readiness-tracks").replaceChildren(...cards);
   const areas = data.staging_checklist;
   const recorded = areas.filter(item => item.status === "recorded").length;
-  el("review-progress").textContent = recorded + " of " + areas.length + " staging areas recorded";
-  el("review-caption").textContent = matches ? "Current revision evidence" : "Awaiting current revision evidence";
+  el("review-progress").textContent = recorded + " of " + areas.length;
+  el("review-caption").textContent = "Staging areas recorded";
   el("readiness-meta").textContent = matches
     ? report.deployment + " · " + report.git_revision.slice(0, 8) + " · archived " + dateText(latest.recorded_at)
     : latest ? "The latest archived review applies to a different code revision."
@@ -1198,10 +1212,9 @@ async function initialize() {
     flags = await request("operations/config");
     const demo = flags.demo === true;
     el("access-mode").textContent = demo ? "CPU demo workspace" : "Private gateway access";
-    el("access-title").textContent = demo ? "Enter the demo" : "Operator sign-in";
     el("access-description").textContent = demo
-      ? "Explore serving, release controls, and staging evidence with CPU fixtures."
-      : "Sign in to manage workloads, model releases, and staging evidence.";
+      ? "Access the operations workspace with CPU fixtures."
+      : "Access your operations workspace.";
     el("open-demo").hidden = !demo;
     el("operator-sign-in").hidden = demo;
     el("sign-out").hidden = false;
