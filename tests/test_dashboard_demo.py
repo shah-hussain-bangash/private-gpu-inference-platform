@@ -23,6 +23,20 @@ class DashboardDemoTests(unittest.IsolatedAsyncioTestCase):
             response = await self.client.get(f"/assets/{image}")
             self.assertEqual(response.headers["content-type"], "image/webp")
 
+    async def test_portfolio_link_assets_and_demo_boundaries(self):
+        index = await self.client.get("/")
+        self.assertIn('href="/portfolio/"', index.text)
+        page = await self.client.get("/portfolio/")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("Guided release rehearsal", page.text)
+        self.assertIn("GPU staging pending", page.text)
+        self.assertEqual(page.headers["cache-control"], "no-store")
+        self.assertIn("connect-src 'self'", page.headers["content-security-policy"])
+        for asset in ("portfolio.css", "portfolio.js"):
+            self.assertEqual((await self.client.get(f"/assets/{asset}")).status_code, 200)
+        self.assertEqual((await self.client.post("/demo/release")).status_code, 403)
+        self.assertEqual((await self.client.get("/ops/operations/")).status_code, 404)
+
     async def test_probe_counts_both_languages(self):
         self.assertEqual((await self.client.get("/healthz")).json(), {"status": "alive"})
         self.assertEqual((await self.client.get("/demo/status")).json()["completed"], 0)

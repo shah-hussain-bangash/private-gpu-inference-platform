@@ -46,9 +46,8 @@ def create_app(*, operations_console: str | None = None):
             headers={"Authorization": f"Bearer {token}"},
         )
 
-    @app.get("/")
-    async def index():
-        return FileResponse(ASSETS / "index.html", headers={
+    def page(filename: str):
+        return FileResponse(ASSETS / filename, headers={
             "Cache-Control": "no-store",
             "Content-Security-Policy": (
                 "default-src 'self'; connect-src 'self'; form-action 'none'; "
@@ -56,6 +55,14 @@ def create_app(*, operations_console: str | None = None):
             ),
             "X-Content-Type-Options": "nosniff",
         })
+
+    @app.get("/", include_in_schema=False)
+    async def index():
+        return page("index.html")
+
+    @app.get("/portfolio/", include_in_schema=False)
+    async def portfolio():
+        return page("portfolio.html")
 
     @app.get("/healthz")
     async def health():
