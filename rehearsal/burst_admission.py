@@ -1,4 +1,4 @@
-"""Verify overload handling and stream-slot recovery over real loopback HTTP."""
+"""Verify overload handling and generation deadlines over real loopback HTTP."""
 
 import argparse
 import asyncio
@@ -24,6 +24,7 @@ from rehearsal.protocol_fixture import HOLD_PROMPT
 
 BURST_SIZE = 24
 CAPACITY = 2
+STALL_DEADLINE_SECONDS = 2
 CHAT = "/v1/chat/completions"
 
 
@@ -43,7 +44,9 @@ async def hold_stream(client):
         async with aclosing(event_data(response)) as events:
             first = json.loads(await anext(events))
             require(first["type"] == "delta" and first["delta"] == "begin:original", "Fixture did not hold the stream.")
-            yield events
+            request_id = response.headers["X-Request-ID"]
+            require(first["request_id"] == request_id, "The first stream event had the wrong request ID.")
+            yield events, request_id
 
 
 async def metrics(client):
@@ -79,8 +82,16 @@ async def exact_answer(client, case):
             f"Fixture answer failed for {case['id']}.")
 
 
+async def exact_answers_by_language(client, cases):
+    by_language = Counter()
+    for case in cases:
+        await exact_answer(client, case)
+        by_language[case["language"]] += 1
+    return dict(by_language)
+
+
 async def exercise(client, marker, cases):
-    async with hold_stream(client) as survivor:
+    async with hold_stream(client) as (survivor, _):
         async with hold_stream(client):
             saturated = await metrics(client)
             require(saturated["active"] == CAPACITY, "Both streams must hold admission slots.")
@@ -101,10 +112,7 @@ async def exercise(client, marker, cases):
                 and tail[0]["delta"] == "end:original", "The remaining stream did not complete cleanly.")
 
     after_drain = await await_slots(client, 0)
-    by_language = Counter()
-    for case in cases:
-        await exact_answer(client, case)
-        by_language[case["language"]] += 1
+    by_language = await exact_answers_by_language(client, cases)
     final = await metrics(client)
     require(final == {"active": 0, "outcomes": {
         "capacity_exceeded": BURST_SIZE, "cancelled": 1, "completed": len(cases) + 2,
@@ -122,9 +130,71 @@ async def exercise(client, marker, cases):
         "exact_answer_while_survivor_held": True,
         "surviving_stream_completed": True,
         "active_after_drain": after_drain["active"],
-        "post_burst_exact_by_language": dict(by_language),
+        "post_burst_exact_by_language": by_language,
         "final_gateway_metrics": final,
     }
+
+
+async def recover_after_stall(client, cases):
+    started = perf_counter()
+    async with hold_stream(client) as (events, request_id):
+        require((await metrics(client))["active"] == 1, "The stalled stream did not occupy its slot.")
+        require(await status_code(client, "/readyz") == 200, "Upstream stopped reporting healthy.")
+        tail = [json.loads(event) async for event in events]
+        require(tail == [{"type": "generation_timeout", "request_id": request_id}],
+                "The partial stream did not end with exactly one correlated timeout event.")
+    streaming_ms = round((perf_counter() - started) * 1000, 3)
+    after_stream = await await_slots(client, 0)
+    require(after_stream["outcomes"] == {"generation_timeout": 1}, "Stream timeout was not counted.")
+    await exact_answer(client, cases[0])
+
+    started = perf_counter()
+    response = await client.post(CHAT, json=payload(HOLD_PROMPT))
+    json_ms = round((perf_counter() - started) * 1000, 3)
+    require(response.status_code == 504, "The stalled JSON request did not return HTTP 504.")
+    require(response.json() == {"error": {
+        "category": "generation_timeout", "request_id": response.headers["X-Request-ID"],
+    }}, "The JSON timeout returned unexpected content or an uncorrelated error.")
+
+    after_json = await await_slots(client, 0)
+    require(after_json["outcomes"] == {"generation_timeout": 2, "completed": 1},
+            "JSON timeout and mid-rehearsal recovery counters did not reconcile.")
+    by_language = await exact_answers_by_language(client, cases)
+    final = await metrics(client)
+    require(final == {"active": 0, "outcomes": {"generation_timeout": 2, "completed": len(cases) + 1}},
+            "Post-timeout gateway counters did not reconcile.")
+    return {
+        "max_concurrent": 1, "generation_deadline_seconds": STALL_DEADLINE_SECONDS,
+        "stream": {
+            "http_status": 200, "partial_delta_observed": True, "terminal_event": "generation_timeout",
+            "elapsed_ms": streaming_ms, "active_after_timeout": after_stream["active"],
+            "fresh_answer_exact": True, "ready_while_stalled": True,
+        },
+        "json": {"http_status": response.status_code, "error_category": response.json()["error"]["category"],
+                 "elapsed_ms": json_ms, "active_after_timeout": after_json["active"]},
+        "post_timeout_exact_by_language": by_language, "final_gateway_metrics": final,
+    }
+
+
+async def gateway_client(stack, upstream, upstream_address, capacity, deadline, token):
+    gateway, address = await start_server(
+        stack, "platform_local.vllm_backend:create_vllm_app", socket.create_server(("127.0.0.1", 0)),
+        factory=True,
+        environment={
+            **os.environ, "VLLM_ORIGIN": f"http://127.0.0.1:{upstream_address[1]}", "VLLM_MODEL": "fixture",
+            "VLLM_UPSTREAM_TOKEN": "", "LOCAL_GATEWAY_TOKEN": token,
+            "GATEWAY_MAX_CONCURRENT": str(capacity), "GATEWAY_TIMEOUT_SECONDS": str(deadline),
+        },
+    )
+    client = await stack.enter_async_context(httpx.AsyncClient(
+        base_url=f"http://127.0.0.1:{address[1]}", headers={"Authorization": f"Bearer {token}"},
+        timeout=5, trust_env=False,
+    ))
+    async with asyncio.timeout(10):
+        while await status_code(client, "/readyz") != 200:
+            require(upstream.returncode is None and gateway.returncode is None, "Serving process exited at startup.")
+            await asyncio.sleep(0.05)
+    return client
 
 
 async def rehearse(revision, revision_source):
@@ -134,36 +204,24 @@ async def rehearse(revision, revision_source):
     async with AsyncExitStack() as stack:
         directory = stack.enter_context(tempfile.TemporaryDirectory(prefix="inference-admission-"))
         marker = Path(directory) / "resume"
-        upstream, address = await start_server(
+        upstream, upstream_address = await start_server(
             stack, "rehearsal.protocol_fixture:app", socket.create_server(("127.0.0.1", 0)),
             environment={
                 **os.environ, "FIXTURE_DATASET": str(dataset_path), "FIXTURE_FAULT": "",
                 "FIXTURE_HOLD_ORIGIN": "original", "FIXTURE_HOLD_MARKER": str(marker),
             },
         )
-        gateway, address = await start_server(
-            stack, "platform_local.vllm_backend:create_vllm_app", socket.create_server(("127.0.0.1", 0)),
-            factory=True,
-            environment={
-                **os.environ, "VLLM_ORIGIN": f"http://127.0.0.1:{address[1]}", "VLLM_MODEL": "fixture",
-                "VLLM_UPSTREAM_TOKEN": "", "LOCAL_GATEWAY_TOKEN": token,
-                "GATEWAY_MAX_CONCURRENT": str(CAPACITY), "GATEWAY_TIMEOUT_SECONDS": "20",
-            },
-        )
-        client = await stack.enter_async_context(httpx.AsyncClient(
-            base_url=f"http://127.0.0.1:{address[1]}", headers={"Authorization": f"Bearer {token}"},
-            timeout=5, trust_env=False,
-        ))
-        async with asyncio.timeout(10):
-            while await status_code(client, "/readyz") != 200:
-                require(upstream.returncode is None and gateway.returncode is None, "Serving process exited at startup.")
-                await asyncio.sleep(0.05)
+        async with AsyncExitStack() as deadline_stack:
+            client = await gateway_client(deadline_stack, upstream, upstream_address, 1, STALL_DEADLINE_SECONDS, token)
+            async with asyncio.timeout(12):
+                stall = await recover_after_stall(client, cases)
+        client = await gateway_client(stack, upstream, upstream_address, CAPACITY, 20, token)
         async with asyncio.timeout(14):
             result = await exercise(client, marker, cases)
     return {
         "schema_version": 1, "environment": "loopback-protocol-fixture-no-gpu",
         "git_revision": revision, "revision_source": revision_source, "dataset": dataset,
-        "dataset_sha256": digest, **result,
+        "dataset_sha256": digest, **result, "upstream_stall": stall,
     }
 
 
@@ -175,7 +233,7 @@ def main():
         revision, source = (args.revision, "operator-declared") if args.revision else git_revision()
         report = asyncio.run(rehearse(revision, source))
     except (OSError, RuntimeError, TimeoutError, ValueError, httpx.HTTPError) as error:
-        parser.exit(1, f"Admission rehearsal failed: {error}\n")
+        parser.exit(1, f"Gateway rehearsal failed: {error}\n")
     print(json.dumps(report, indent=2))
 
 
