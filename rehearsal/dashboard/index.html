@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Private Inference Platform</title>
+  <link rel="stylesheet" href="/assets/dashboard.css">
+  <script src="/assets/dashboard.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="#overview"><span class="brand-icon" aria-hidden="true"></span><span>Private Inference <small>Platform console</small></span></a>
+      <nav aria-label="Workspace">
+        <a href="#overview">Overview</a>
+        <a href="#inference">Inference</a>
+        <a href="#releases">Model releases</a>
+        <a href="#activity">Activity</a>
+      </nav>
+      <div class="workspace"><span class="workspace-mark" aria-hidden="true"></span><div>Demo workspace <small>CPU · Synthetic fixtures</small></div></div>
+    </aside>
+    <main id="overview">
+      <header class="masthead">
+        <div>
+          <p class="eyebrow">PLATFORM OPERATIONS</p>
+          <h1>Inference overview</h1>
+          <p class="subtitle">Run a bilingual request and verify the model release workflow.</p>
+        </div>
+        <button type="button" id="refresh" class="secondary">Refresh status</button>
+      </header>
+
+      <section class="metrics" aria-label="Platform status">
+        <article class="metric"><p>Gateway status</p><strong id="gateway-state" class="state">Checking</strong><small>Upstream readiness</small></article>
+        <article class="metric"><p>Serving environment</p><strong>CPU demo</strong><small>Deterministic responses</small></article>
+        <article class="metric"><p>Completed requests</p><strong id="request-count">—</strong><small>Since gateway startup</small></article>
+      </section>
+
+      <div class="tools">
+        <section class="panel inference" id="inference" aria-labelledby="inference-title">
+          <div class="section-heading"><span class="section-icon" aria-hidden="true">›_</span><div><h2 id="inference-title">Inference playground</h2><p>Send a predefined request through the gateway.</p></div></div>
+          <fieldset class="language-group">
+            <legend>Request language</legend>
+            <div class="language-options">
+              <label><input type="radio" name="language" value="en" checked><span>English</span></label>
+              <label><input type="radio" name="language" value="ar"><span lang="ar" dir="rtl">العربية</span></label>
+            </div>
+          </fieldset>
+          <div class="prompt-block"><span>Prompt</span><p id="prompt" dir="auto">Return exactly the word approved with no punctuation.</p></div>
+          <button type="button" id="run-inference" class="primary">Run inference <span aria-hidden="true">→</span></button>
+          <div class="result" aria-live="polite"><span>Response</span><output id="output" dir="auto">Run a request to see its response.</output><small id="inference-meta"></small></div>
+        </section>
+
+        <section class="panel releases" id="releases" aria-labelledby="release-title">
+          <div class="section-heading"><span class="section-icon" aria-hidden="true">↺</span><div><h2 id="release-title">Model release rehearsal</h2><p>Validate, promote, restart, and roll back with synthetic data.</p></div></div>
+          <div id="release-summary" class="result release-message" aria-live="polite">Run the rehearsal to see the gate decisions and recovery results.</div>
+          <ol id="release-steps" class="steps">
+            <li><span>Reject a bilingual regression</span><small>Pending</small></li>
+            <li><span>Promote the passing candidate</span><small>Pending</small></li>
+            <li><span>Recover after gateway restart</span><small>Pending</small></li>
+            <li><span>Restore the stable revision</span><small>Pending</small></li>
+          </ol>
+          <button type="button" id="run-release" class="secondary">Run release rehearsal <span aria-hidden="true">→</span></button>
+        </section>
+      </div>
+
+      <section id="activity" class="panel activity" aria-labelledby="activity-title">
+        <div class="section-heading"><div><h2 id="activity-title">Session activity</h2><p>Results from this browser session.</p></div></div>
+        <p id="empty-activity" class="empty">Run an inference request or a release rehearsal to log an event.</p>
+        <ul id="events" class="events" aria-live="polite"></ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

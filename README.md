@@ -12,6 +12,16 @@ The managed gateway persists the active model, candidate approvals, rollback tar
 
 Run the complete CPU demonstration with `python -m rehearsal.managed_loopback` after installing dependencies. See [durable releases](docs/MANAGED-RELEASES.md) for the API, two-GPU deployment, and Kubernetes staging configuration.
 
+## Open the browser demo
+
+After installing the dependencies, start the dashboard from a Git checkout.
+
+```bash
+python -m uvicorn rehearsal.dashboard_app:create_app --factory --host 127.0.0.1 --port 8000
+```
+
+Open the root URL at `http://127.0.0.1:8000/`. In GitHub Codespaces, open the forwarded address for **port 8000** and keep its visibility **Private**. The dashboard runs synthetic English and Arabic requests and the isolated CPU release rehearsal. It uses the existing gateway and release tooling with disposable test data. The dashboard factory is for the fixture demo. The regular inference factories continue to serve the authenticated API.
+
 ## Run locally
 
 Python 3.11 or newer. Install the pinned dependencies, set a disposable local token, and run the server on loopback.
