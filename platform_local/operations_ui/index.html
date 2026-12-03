@@ -16,6 +16,7 @@
         <a href="#overview" aria-current="location"><i class="icon grid" aria-hidden="true"></i>Overview</a>
         <a href="#incidents"><i class="icon bell" aria-hidden="true"></i>Incident center</a>
         <a href="#diagnostics"><i class="icon search" aria-hidden="true"></i>Request diagnostics</a>
+        <a href="#production-readiness"><i class="icon check" aria-hidden="true"></i>Production readiness</a>
         <a href="#capabilities"><i class="icon grid" aria-hidden="true"></i>Capabilities</a>
         <a href="#catalog"><i class="icon layers" aria-hidden="true"></i>Release control</a>
         <a href="#benchmarks"><i class="icon bars" aria-hidden="true"></i>Benchmarks</a>
@@ -36,7 +37,7 @@
           <p>Monitor inference traffic, control model releases, and compare benchmark results.</p>
           <div class="hero-actions">
             <a class="hero-link" href="#capabilities">Explore 14 capabilities <span aria-hidden="true">↘</span></a>
-            <a class="hero-link hero-secondary" href="#incidents">Incident center <span aria-hidden="true">↘</span></a>
+            <a class="hero-link hero-secondary" href="#production-readiness">Production readiness <span aria-hidden="true">↘</span></a>
           </div>
         </div>
         <a class="hero-signal" id="incident-signal" href="#incidents"><i class="icon bell" aria-hidden="true"></i><span id="incident-signal-text">Checking incidents</span></a>
@@ -122,6 +123,25 @@
           <dl id="request-details" class="request-details" hidden></dl>
         </section>
       </div>
+
+      <section id="production-readiness" class="panel readiness-panel" aria-labelledby="production-readiness-title">
+        <div class="panel-top readiness-heading">
+          <div class="section-heading"><span class="icon-box mint" aria-hidden="true"><i class="icon check"></i></span><div><h2 id="production-readiness-title">Production readiness</h2><p class="muted">Review GPU measurements, recovery and cost, and staging controls.</p></div></div>
+          <a class="capability-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/PRODUCTION-READINESS.md">Run the verification workflow <span aria-hidden="true">↗</span></a>
+        </div>
+        <div id="readiness-tracks" class="readiness-tracks">
+          <article><span class="icon-box cyan" aria-hidden="true"><i class="icon chip"></i></span><h3>Real GPU serving</h3><p>Hardware, bilingual quality, capacity</p></article>
+          <article><span class="icon-box violet" aria-hidden="true"><i class="icon refresh"></i></span><h3>Recovery and cost</h3><p>Timed recovery, hosting, attributable cost</p></article>
+          <article><span class="icon-box mint" aria-hidden="true"><i class="icon ledger"></i></span><h3>Staging controls</h3><p>Identity, restore, isolation, alerts, sign-off</p></article>
+        </div>
+        <div class="readiness-upload">
+          <div><strong>Archive a review</strong><p class="muted" id="readiness-meta">Connect to view archived evidence.</p></div>
+          <div class="toolbar">
+            <label class="sr-only" for="readiness-file">Readiness report JSON</label><input id="readiness-file" type="file" accept="application/json,.json">
+            <button type="button" id="import-readiness" disabled>Import report</button>
+          </div>
+        </div>
+      </section>
 
       <section id="capabilities" class="panel capability-panel" aria-labelledby="capabilities-title">
         <div class="panel-top capability-heading">

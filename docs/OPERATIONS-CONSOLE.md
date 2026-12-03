@@ -51,6 +51,10 @@ Run the existing managed gateway with the deployment configuration and workload 
 - A synthetic benchmark uses fixed English and Arabic prompts, a bounded concurrency profile, and a 45-second execution budget. Benchmarks and release operations are serialized. The archive preserves revision identity, run timing, exact-match totals and the profile. It records timed-out and incomplete runs. For GPU utilization, measured cost and a controlled private-versus-managed comparison, use the [session tools and hosting review](HOSTING-COMPARISON.md).
 - Keep the console on the protected operator network, use organization-issued workload and operator tokens, and verify TLS, monitoring and retention in staging. Run the [GPU rehearsal](GPU-REHEARSAL.md) for hardware capacity, node recovery and cost evidence.
 
+## Production readiness
+
+The [production-readiness workflow](PRODUCTION-READINESS.md) covers GPU serving evidence, recovery and attributable cost, and staging controls. The console archives a review for the current revision and keeps operator attestations separate from measured checks.
+
 ## API examples
 
 An operator can use the UI or call these routes with an authorized bearer token.
@@ -58,6 +62,8 @@ An operator can use the UI or call these routes with an authorized bearer token.
 | Method and path | Result |
 | --- | --- |
 | `GET /internal/operations/overview?minutes=60` | Readiness, active revision, request outcomes, timing and SLO status |
+| `GET /internal/operations/production-review` | Read the current production-readiness checklist and latest archived review |
+| `POST /internal/operations/production-review` | Archive an operator-submitted review bound to the deployed Git revision |
 | `POST /internal/operations/benchmarks/candidate-v2?requests=8&concurrency=2` | Execute and persist a bounded synthetic profile when policy allows it |
 | `GET /internal/operations/benchmarks` | List retained benchmark reports |
 | `GET /internal/operations/benchmarks/{report_id}` | Export one retained report as JSON |

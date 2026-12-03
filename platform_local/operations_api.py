@@ -11,11 +11,13 @@ import httpx
 from fastapi import FastAPI, Header, HTTPException, Path as RoutePath, Query, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import ValidationError
 
 from platform_local.benchmark import FIXTURES, run
 from platform_local.gateway import Revision, create_app as inference_app
 from platform_local.incidents import IncidentStore
 from platform_local.operations_store import OperationsStore, timestamp
+from platform_local.production_evidence import TRACKS, ProductionReview, ReviewStore
 
 
 ASSETS = Path(__file__).with_name("operations_ui")
@@ -25,8 +27,9 @@ def mount_operations(
     app: FastAPI, *, storage: OperationsStore, incidents: IncidentStore, revisions: dict[str, Revision],
     require_operator: Callable[[Request], Awaitable[str]], work_lock: asyncio.Lock,
     allow_benchmarks: bool, max_concurrent: int, request_timeout: float,
-    target_success: float, target_p95_ms: int, demo: bool,
+    target_success: float, target_p95_ms: int, demo: bool, code_revision: str,
 ):
+    reviews = ReviewStore(storage.store)
     app.mount("/operations/assets", StaticFiles(directory=ASSETS), name="operations-assets")
 
     @app.get("/operations/")
@@ -103,6 +106,33 @@ def mount_operations(
         if incident["resolved_at"] is not None and incident["acknowledged_at"] is None:
             raise HTTPException(409, "incident_already_resolved")
         return incident
+
+    @app.get("/internal/operations/production-review")
+    async def production_review(request: Request):
+        await require_operator(request)
+        return {
+            "tracks": TRACKS, "deployed_git_revision": code_revision,
+            "latest": await asyncio.to_thread(reviews.latest),
+        }
+
+    @app.post("/internal/operations/production-review", status_code=201)
+    async def archive_review(request: Request):
+        actor = await require_operator(request)
+        body = bytearray()
+        try:
+            async with asyncio.timeout(5):
+                async for chunk in request.stream():
+                    if len(body) + len(chunk) > 24_576:
+                        raise HTTPException(413, "readiness_report_too_large")
+                    body.extend(chunk)
+            review = ProductionReview.model_validate_json(body)
+        except ValidationError as error:
+            raise HTTPException(422, "invalid_readiness_report") from error
+        except TimeoutError as error:
+            raise HTTPException(408, "readiness_report_timeout") from error
+        if review.git_revision != code_revision:
+            raise HTTPException(409, "readiness_report_revision_mismatch")
+        return await asyncio.to_thread(reviews.save, review, actor)
 
     @app.get("/internal/operations/benchmarks")
     async def benchmarks(request: Request, limit: Annotated[int, Query(ge=1, le=50)] = 20):

@@ -218,7 +218,7 @@ async function refresh() {
     overview = snapshot;
     showOverview(snapshot);
     showReports(payload.reports);
-    await Promise.all([loadAudit(), loadIncidents(), loadRequests()]);
+    await Promise.all([loadAudit(), loadIncidents(), loadRequests(), loadReadiness()]);
   } catch (error) {
     notice(error.message, true);
   } finally {
@@ -452,6 +452,83 @@ function readinessDrill(command) {
 
 el("interrupt-demo").addEventListener("click", () => readinessDrill("interrupt"));
 el("recover-demo").addEventListener("click", () => readinessDrill("recover"));
+
+const readinessStyles = {
+  gpu: ["Real GPU serving", "chip", "cyan"],
+  recovery_cost: ["Recovery and cost", "refresh", "violet"],
+  staging: ["Staging controls", "ledger", "mint"],
+};
+const readinessLabels = {
+  pending: "Pending", passed: "Passed", failed: "Failed", attested: "Attested", recorded: "Evidence recorded",
+};
+
+function badge(status) {
+  const tag = document.createElement("span");
+  tag.className = "readiness-status " + status;
+  tag.textContent = readinessLabels[status] || "Pending";
+  return tag;
+}
+
+function renderReadiness(data) {
+  const {latest} = data;
+  const report = latest?.report;
+  const matches = report?.git_revision === data.deployed_git_revision;
+  const cards = Object.entries(data.tracks).map(([track, names]) => {
+    const [title, icon, color] = readinessStyles[track];
+    const card = document.createElement("article");
+    const heading = document.createElement("div");
+    heading.className = "readiness-card-heading";
+    const iconBox = document.createElement("span");
+    iconBox.className = "icon-box " + color;
+    iconBox.setAttribute("aria-hidden", "true");
+    const mark = document.createElement("i");
+    mark.className = "icon " + icon;
+    iconBox.append(mark);
+    heading.append(iconBox, badge(matches ? latest.tracks[track] : "pending"));
+    const titleNode = document.createElement("h3");
+    titleNode.textContent = title;
+    const checks = document.createElement("ul");
+    checks.className = "readiness-checks";
+    for (const name of names) {
+      const check = matches ? report.checks[name] : null;
+      const item = document.createElement("li");
+      const label = document.createElement("span");
+      label.textContent = name;
+      const detail = document.createElement("p");
+      detail.className = "muted";
+      detail.textContent = check?.detail || "Awaiting evidence.";
+      item.append(label, badge(check?.status || "pending"), detail);
+      checks.append(item);
+    }
+    card.append(heading, titleNode, checks);
+    return card;
+  });
+  el("readiness-tracks").replaceChildren(...cards);
+  el("readiness-meta").textContent = matches
+    ? report.deployment + " · " + report.git_revision.slice(0, 8) + " · archived " + dateText(latest.recorded_at)
+    : latest ? "The latest archived review applies to a different code revision."
+      : "No evidence archived for revision " + data.deployed_git_revision.slice(0, 8) + ".";
+  el("import-readiness").disabled = !el("readiness-file").files.length;
+}
+
+async function loadReadiness() {
+  renderReadiness(await request("internal/operations/production-review"));
+}
+
+el("readiness-file").addEventListener("change", () => {
+  el("import-readiness").disabled = (!flags.demo && !token) || !el("readiness-file").files.length;
+});
+
+el("import-readiness").addEventListener("click", () => busyAction(async () => {
+  const file = el("readiness-file").files[0];
+  if (!file || file.size > 24576) throw new Error("Choose a readiness report no larger than 24 KB.");
+  await request("internal/operations/production-review", {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: await file.text(),
+  });
+  el("readiness-file").value = "";
+  await loadReadiness();
+  notice("Readiness review archived.");
+}));
 
 async function initialize() {
   try {

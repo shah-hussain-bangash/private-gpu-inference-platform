@@ -200,6 +200,7 @@ def build_managed_gateway(
         work_lock=validation_lock, allow_benchmarks=config.enable_synthetic_benchmarks,
         max_concurrent=config.max_concurrent, request_timeout=config.request_timeout_seconds,
         target_success=config.slo_success_percent, target_p95_ms=config.slo_p95_ms, demo=demo_workspace,
+        code_revision=config.code_revision,
     )
 
     @app.exception_handler(ReleaseConflict)

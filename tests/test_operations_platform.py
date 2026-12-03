@@ -212,3 +212,23 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
         await monitor.sample()
         await monitor.sample()
         self.assertEqual(ledger.list()["open_count"], 2)
+
+    async def test_production_review_archives_only_same_revision_and_requires_operator(self):
+        from platform_local.production_evidence import CHECKS
+
+        client = await self.client()
+        endpoint = "/internal/operations/production-review"
+        report = {"schema_version": 1, "deployment": "gpu-staging", "git_revision": "a" * 40,
+                  "checks": {name: {} for name in CHECKS}}
+        self.assertEqual((await client.get(endpoint, headers=APP_HEADERS)).status_code, 401)
+        self.assertEqual((await client.post(endpoint, headers=APP_HEADERS, json=report)).status_code, 401)
+        self.assertEqual((await client.get(endpoint, headers=OPS_HEADERS)).json()["latest"], None)
+        wrong = {**report, "git_revision": "b" * 40}
+        self.assertEqual((await client.post(endpoint, headers=OPS_HEADERS, json=wrong)).status_code, 409)
+        first = (await client.post(endpoint, headers=OPS_HEADERS, json=report)).raise_for_status().json()
+        second = (await client.post(endpoint, headers=OPS_HEADERS, json=report)).raise_for_status().json()
+        self.assertEqual(first["id"], second["id"])
+        reopened = await self.client()
+        archive = (await reopened.get(endpoint, headers=OPS_HEADERS)).raise_for_status().json()["latest"]
+        self.assertEqual(archive["tracks"], {"gpu": "pending", "recovery_cost": "pending", "staging": "pending"})
+        self.assertEqual(archive["actor"], "local-release")
