@@ -330,3 +330,46 @@ main > .panel[data-workspace] th, main > .panel[data-workspace] td { padding-blo
 }
 .readiness-visual img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 65% 42%; }
 .readiness-visual a { padding: 4px 7px; border-radius: 5px; background: #112b3b; }
+
+/* Telemetry feedback and view search */
+.telemetry-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 11px; }
+.telemetry-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.telemetry-status[data-state="live"] { color: #a0f0da; background: #13332f; border-color: #265c50; }
+.telemetry-status[data-state="unavailable"] { color: #ffd49a; background: #352b25; border-color: #705338; }
+.traffic-surface { position: relative; }
+.traffic-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; text-align: center; color: var(--muted); font-size: 12px; pointer-events: none; }
+#find-view kbd { color: var(--muted); font-size: 10px; padding-inline: 5px; border: 1px solid #465971; border-radius: 4px; }
+#view-finder {
+  width: min(100% - 28px, 460px); max-height: min(76vh, 520px); margin: min(12vh, 85px) auto auto;
+  padding: 17px; border: 1px solid #406079; border-radius: 14px; background: #131f33; color: inherit;
+  box-shadow: 0 22px 70px #000a;
+}
+#view-finder::backdrop { background: #080e1bb8; }
+.finder-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+#finder-query { width: 100%; }
+#finder-results { margin: 8px 0 0; padding: 0; list-style: none; }
+#finder-results a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 7px; }
+#finder-results a .icon { color: var(--accent); }
+#finder-results a:hover, #finder-results a:focus-visible { background: #233c56; }
+#finder-empty { padding: 7px; }
+
+/* Production roadmap */
+.roadmap-hero .hero-photo { object-position: 70% 57%; }
+.roadmap-priority { display: flex; align-items: center; gap: 13px; padding: 15px; border: 1px solid #39695f; border-radius: 10px; background: linear-gradient(105deg,#173832,#15253c); }
+.roadmap-priority p { margin-top: 4px; color: #bdcede; }
+.roadmap-controls { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 18px 0 10px; }
+.roadmap-controls .capability-filters { margin: 0; }
+.roadmap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 12px; }
+.roadmap-card { display: flex; flex-direction: column; gap: 8px; padding: 15px; border: 1px solid var(--line); background: #131f34; border-radius: 10px; }
+.roadmap-card h2 { margin-top: 1px; }
+.roadmap-card-top { display: flex; justify-content: space-between; gap: 7px; align-items: center; }
+.roadmap-stage { border: 1px solid; border-radius: 999px; padding: 3px 7px; font-size: 11px; text-align: center; }
+.roadmap-stage.build { color: #d7c5ff; border-color: #655189; background: #302745; }
+.roadmap-stage.validate { color: #ffd6a1; border-color: #795d38; background: #392d25; }
+.roadmap-next { border-top: 1px solid var(--line); padding-top: 8px; color: #e1ebf7; }
+.roadmap-card .capability-link { align-self: flex-start; margin-top: auto; padding-top: 2px; }
+@media (max-width: 640px) {
+  #find-view kbd { display: none; }
+  .command-bar { flex-wrap: wrap; }
+  .command-actions { justify-content: flex-start; }
+}

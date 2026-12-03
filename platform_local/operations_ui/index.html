@@ -24,6 +24,7 @@
         <p class="nav-label">Govern</p>
         <a href="#production-readiness"><i class="icon check" aria-hidden="true"></i>Production readiness</a>
         <a href="#capabilities"><i class="icon grid" aria-hidden="true"></i>Capabilities</a>
+        <a href="#roadmap"><i class="icon layers" aria-hidden="true"></i>Roadmap</a>
         <a href="#audit"><i class="icon ledger" aria-hidden="true"></i>Audit history</a>
       </nav>
       <div class="sidebar-foot">
@@ -35,6 +36,7 @@
       <header class="command-bar">
         <div class="workspace-location" aria-label="Current view"><span>Workspace</span><span aria-hidden="true">/</span><strong id="view-title">Overview</strong></div>
         <div class="toolbar command-actions">
+          <button id="find-view" class="icon-button" type="button" aria-haspopup="dialog"><i class="icon search" aria-hidden="true"></i>Find a view <kbd>/</kbd></button>
           <button id="refresh" class="icon-button" type="button"><i class="icon refresh" aria-hidden="true"></i>Refresh</button>
           <button id="export-handover" class="icon-button handover-button" type="button" disabled><i class="icon export" aria-hidden="true"></i>Export handover</button>
         </div>
@@ -56,7 +58,7 @@
             <p>Monitor serving health, investigate incidents, and control model releases.</p>
             <div class="hero-actions">
               <a class="hero-link" href="#catalog"><i class="icon layers" aria-hidden="true"></i>Release control <span aria-hidden="true">↗</span></a>
-              <a class="hero-link hero-secondary" href="#production-readiness"><i class="icon check" aria-hidden="true"></i>Production readiness</a>
+              <a class="hero-link hero-secondary" href="#roadmap"><i class="icon check" aria-hidden="true"></i>Remaining work</a>
             </div>
           </div>
           <a class="hero-signal" id="incident-signal" href="#incidents"><i class="icon bell" aria-hidden="true"></i><span id="incident-signal-text">Checking incidents</span></a>
@@ -64,7 +66,8 @@
         <div class="metrics-heading">
           <h2>Platform health</h2>
           <div class="toolbar">
-            <span class="sync-text" id="last-refresh">Awaiting telemetry</span>
+            <span class="telemetry-status" id="telemetry-state" data-state="waiting" role="status">Waiting for telemetry</span>
+            <span class="sync-text" id="last-refresh" hidden>Awaiting telemetry</span>
             <label for="window">Traffic window</label>
             <select id="window"><option value="15">15 minutes</option><option value="60" selected>1 hour</option><option value="360">6 hours</option><option value="1440">24 hours</option></select>
           </div>
@@ -84,7 +87,8 @@
         </div>
         <div class="traffic-plot">
           <div id="traffic-scale" class="traffic-scale" aria-hidden="true"><span>—</span><span>—</span><span>0</span></div>
-          <div><div id="traffic" class="traffic" role="img" aria-label="No traffic in this window"></div>
+          <div><div class="traffic-surface"><div id="traffic" class="traffic" role="img" aria-label="Waiting for telemetry"></div>
+          <p id="traffic-empty" class="traffic-empty">Waiting for telemetry</p></div>
           <div id="traffic-labels" class="traffic-labels" aria-hidden="true"></div></div>
         </div>
         <div class="chart-caption"><span><i class="key-key completed"></i>Completed</span><span><i class="key-key failed"></i>Unsuccessful</span></div>
@@ -313,6 +317,113 @@
         </div>
       </section>
 
+
+      <section id="roadmap" data-workspace="roadmap" aria-labelledby="roadmap-title" hidden>
+        <header class="hero roadmap-hero">
+          <img class="hero-photo" src="./assets/compute-facility.webp" alt="" loading="lazy">
+          <div class="hero-copy">
+            <h1 id="roadmap-title">Production roadmap</h1>
+            <p>See what exists today and what each capability needs before production.</p>
+            <div class="hero-actions"><a class="hero-link" href="#production-readiness"><i class="icon check" aria-hidden="true"></i>Open evidence checklist <span aria-hidden="true">↗</span></a></div>
+          </div>
+        </header>
+        <div class="roadmap-priority"><span class="icon-box mint" aria-hidden="true"><i class="icon chip"></i></span><div><h2>Start with real GPU staging</h2><p>Capture NVIDIA and vLLM serving performance, failure recovery and cost per successful request.</p></div></div>
+        <div class="roadmap-controls">
+          <div class="toolbar capability-filters" role="group" aria-label="Filter roadmap">
+            <button type="button" data-roadmap-filter="all" aria-pressed="true">All work</button>
+            <button type="button" data-roadmap-filter="build" aria-pressed="false">Needs engineering</button>
+            <button type="button" data-roadmap-filter="validate" aria-pressed="false">Needs staging</button>
+          </div>
+          <span class="pill" id="roadmap-count" role="status">12 of 12 work items</span>
+        </div>
+        <div class="roadmap-grid">
+          <article class="roadmap-card" data-roadmap-stage="validate">
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon chip"></i></span><span class="roadmap-stage validate">Needs staging</span></div>
+            <h2>GPU fleet and real inference</h2>
+            <p class="muted">CPU fixtures verify the release workflow.</p>
+            <p class="roadmap-next">Run real NVIDIA and vLLM load and failure drills. Add fleet inventory, GPU utilization, VRAM and capacity alerts.</p>
+            <a class="capability-link" href="#production-readiness">Review GPU evidence <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="roadmap-card" data-roadmap-stage="build">
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon layers"></i></span><span class="roadmap-stage build">Needs engineering</span></div>
+            <h2>Highly available gateway</h2>
+            <p class="muted">The release state is durable in a single gateway.</p>
+            <p class="roadmap-next">Use shared release state and verify failover and traffic consistency across replicas.</p>
+            <a class="capability-link" href="#catalog">Open release control <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="roadmap-card" data-roadmap-stage="validate">
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon grid"></i></span><span class="roadmap-stage validate">Needs staging</span></div>
+            <h2>Application integration</h2>
+            <p class="muted">Bilingual NAWA probes run with an enrolled fixture identity.</p>
+            <p class="roadmap-next">Connect deployed NAWA and capture a full document-to-inference trace.</p>
+            <a class="capability-link" href="#workloads">Review workload probes <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="roadmap-card" data-roadmap-stage="build">
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon check"></i></span><span class="roadmap-stage build">Needs engineering</span></div>
+            <h2>Shared workload quotas</h2>
+            <p class="muted">Identity-based limits are enforced by each gateway.</p>
+            <p class="roadmap-next">Coordinate rate and concurrency limits across replicas and validate isolation under load.</p>
+            <a class="capability-link" href="#workloads">Review workload limits <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="roadmap-card" data-roadmap-stage="validate">
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon layers"></i></span><span class="roadmap-stage validate">Needs staging</span></div>
+            <h2>Repeatable cloud provisioning</h2>
+            <p class="muted">The repository renders a pinned Kubernetes deployment.</p>
+            <p class="roadmap-next">Provision staging GPU nodes, private networking and persistent storage reproducibly.</p>
+            <a class="capability-link" href="#production-readiness">Open staging checklist <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="roadmap-card" data-roadmap-stage="build">
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon layers"></i></span><span class="roadmap-stage build">Needs engineering</span></div>
+            <h2>Model registry and releases</h2>
+            <p class="muted">A manifest verifier checks expected artifact hashes.</p>
+            <p class="roadmap-next">Integrate a signed registry and automate canary promotion and rollback from measured gates.</p>
+            <a class="capability-link" href="#catalog">Open release control <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="roadmap-card" data-roadmap-stage="build">
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon pulse"></i></span><span class="roadmap-stage build">Needs engineering</span></div>
+            <h2>Central observability</h2>
+            <p class="muted">The gateway exports authenticated Prometheus metrics.</p>
+            <p class="roadmap-next">Deploy metrics collection and correlate request traces across the gateway and model servers.</p>
+            <a class="capability-link" href="#diagnostics">Open request diagnostics <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="roadmap-card" data-roadmap-stage="validate">
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon bell"></i></span><span class="roadmap-stage validate">Needs staging</span></div>
+            <h2>External paging</h2>
+            <p class="muted">A durable HTTPS outbox supports retries in controlled tests.</p>
+            <p class="roadmap-next">Verify routing and escalation at the approved on-call destination.</p>
+            <a class="capability-link" href="#incidents">Open incident center <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="roadmap-card" data-roadmap-stage="validate">
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon refresh"></i></span><span class="roadmap-stage validate">Needs staging</span></div>
+            <h2>Backup and disaster recovery</h2>
+            <p class="muted">Backup and isolated restore are available.</p>
+            <p class="roadmap-next">Schedule off-host copies and measure recovery time and data loss in staging.</p>
+            <a class="capability-link" href="#production-readiness">Open recovery checklist <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="roadmap-card" data-roadmap-stage="validate">
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon ledger"></i></span><span class="roadmap-stage validate">Needs staging</span></div>
+            <h2>Production security and audit</h2>
+            <p class="muted">Workload enrollment and operator audit history are available.</p>
+            <p class="roadmap-next">Validate organization identity, network controls, secret rotation and independent audit retention.</p>
+            <a class="capability-link" href="#audit">Open audit history <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="roadmap-card" data-roadmap-stage="build">
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon check"></i></span><span class="roadmap-stage build">Needs engineering</span></div>
+            <h2>Ongoing bilingual model quality</h2>
+            <p class="muted">English and Arabic release checks gate promotion.</p>
+            <p class="roadmap-next">Track post-release quality and drift for both languages and alert on regressions.</p>
+            <a class="capability-link" href="#catalog">Review release quality gates <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="roadmap-card" data-roadmap-stage="validate">
+            <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon bars"></i></span><span class="roadmap-stage validate">Needs staging</span></div>
+            <h2>Cost and usage governance</h2>
+            <p class="muted">Workload counts and hosting comparison tooling are available.</p>
+            <p class="roadmap-next">Measure cost per successful request, attribute spend and check budget alerts.</p>
+            <a class="capability-link" href="#benchmarks">Open benchmark lab <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+      </section>
+
       <section id="workloads" data-workspace="workloads" class="panel" aria-labelledby="workloads-title">
         <div class="panel-top">
           <div class="section-heading"><span class="icon-box mint" aria-hidden="true"><i class="icon layers"></i></span><div><h2 id="workloads-title">Workload isolation</h2><p class="muted">Review enrolled applications, quotas, and observed usage.</p></div></div>
@@ -374,5 +485,12 @@
       </section>
     </main>
   </div>
+  <dialog id="view-finder" aria-labelledby="finder-title">
+    <div class="finder-heading"><h2 id="finder-title">Find a view</h2><form method="dialog"><button type="submit">Close</button></form></div>
+    <label class="sr-only" for="finder-query">Search dashboard views</label>
+    <input type="search" id="finder-query" placeholder="Search views…" autofocus>
+    <ul id="finder-results" aria-label="Matching views"></ul>
+    <p id="finder-empty" class="muted" role="status" hidden>No matching views.</p>
+  </dialog>
 </body>
 </html>

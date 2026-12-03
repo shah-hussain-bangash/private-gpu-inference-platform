@@ -75,8 +75,17 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(page.text.count('data-capability-status="cpu"'), 10)
         self.assertEqual(page.text.count('data-capability-status="staging"'), 7)
         self.assertEqual(page.text.count("<summary>Evidence and next step</summary>"), 17)
-        for workspace in ("overview", "incidents", "diagnostics", "workloads", "catalog", "benchmarks", "production-readiness", "capabilities", "audit"):
+        for workspace in ("overview", "incidents", "diagnostics", "workloads", "catalog", "benchmarks", "production-readiness", "capabilities", "roadmap", "audit"):
             self.assertEqual(page.text.count(f'data-workspace="{workspace}"'), 1)
+
+    async def test_console_roadmap_and_view_finder_are_available(self):
+        client = await self.client()
+        page = (await client.get("/operations/")).raise_for_status()
+        self.assertEqual(page.text.count('data-roadmap-stage="build"'), 5)
+        self.assertEqual(page.text.count('data-roadmap-stage="validate"'), 7)
+        self.assertIn('href="#roadmap"', page.text)
+        self.assertIn('id="view-finder"', page.text)
+        self.assertIn('id="telemetry-state"', page.text)
 
     async def test_console_serves_both_webp_images(self):
         client = await self.client()

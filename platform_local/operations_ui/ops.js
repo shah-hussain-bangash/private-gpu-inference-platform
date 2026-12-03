@@ -6,6 +6,7 @@ let overview;
 let auditCursors = [0];
 let busy = false;
 let refreshing = false;
+let refreshError = "";
 let benchmarkReports = [];
 let selectedRequest = null;
 const dateText = (value) => new Date(value).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
@@ -18,6 +19,16 @@ function notice(text, isError = false) {
   item.classList.toggle("error", isError);
 }
 
+function showTelemetryState(state, label) {
+  const badge = el("telemetry-state");
+  badge.dataset.state = state;
+  badge.textContent = label;
+  if (!overview && state !== "live") {
+    el("traffic-empty").textContent = label;
+    el("traffic").setAttribute("aria-label", label);
+  }
+}
+
 async function request(path, options = {}) {
   const {allowRejected = false, ...init} = options;
   const headers = new Headers(init.headers || {});
@@ -28,7 +39,9 @@ async function request(path, options = {}) {
   if (!response.ok && !(allowRejected && response.status === 422 && body.validation)) {
     const category = body.error?.category || (typeof body.detail === "string" ? body.detail : "");
     const reason = category.replaceAll("_", " ");
-    throw new Error(response.status === 401 ? "Operator authorization is required." : reason || "Request failed (" + response.status + ").");
+    const error = new Error(response.status === 401 ? "Operator authorization is required." : reason || "Request failed (" + response.status + ").");
+    error.status = response.status;
+    throw error;
   }
   return body;
 }
@@ -76,6 +89,9 @@ function targetNote(passed, target) {
 
 function drawTraffic(data) {
   const chart = el("traffic");
+  const emptyChart = el("traffic-empty");
+  emptyChart.hidden = data.request_count !== 0;
+  emptyChart.textContent = "No requests in this window";
   const peak = Math.max(1, ...data.traffic.map(bucket => bucket.completed + bucket.unsuccessful));
   const interval = Math.max(1, Math.ceil(peak / 2));
   const maximum = interval * 2;
@@ -125,7 +141,8 @@ function showOverview(snapshot) {
     : "Incomplete observation window";
   el("first-delta").textContent = "p95 first text · " + (t.p95_first_delta_ms === null ? "—" : t.p95_first_delta_ms + " ms");
   el("generation").textContent = "Generation " + release.generation;
-  el("last-refresh").textContent = "Updated " + clockText(t.window_ends_at);
+  el("last-refresh").hidden = false;
+  el("last-refresh").textContent = "Window ends " + dateText(t.window_ends_at);
   const readyCount = health.filter(item => item.ready).length;
   el("serving-caption").textContent = readyCount + " of " + health.length + " endpoints ready";
   el("revision-health").replaceChildren(...health.map(item => {
@@ -244,20 +261,38 @@ async function loadAudit() {
 async function refresh() {
   if (refreshing || (!flags.demo && !token)) return;
   refreshing = true;
+  const minutes = el("window").value;
+  el("refresh").disabled = true;
+  el("window").disabled = true;
   try {
-    const [snapshot, payload] = await Promise.all([
-      request("internal/operations/overview?minutes=" + el("window").value),
-      request("internal/operations/benchmarks"),
-    ]);
-    overview = snapshot;
-    el("export-handover").disabled = false;
+    if (!overview) showTelemetryState("waiting", "Loading telemetry");
+    const snapshot = await request("internal/operations/overview?minutes=" + minutes);
     showOverview(snapshot);
-    showReports(payload.reports);
-    await Promise.all([loadAudit(), loadIncidents(), loadRequests(), loadReadiness(), loadWorkloads()]);
+    overview = snapshot;
+    showTelemetryState("live", "Telemetry current");
+    el("export-handover").disabled = false;
+    const sections = await Promise.allSettled([
+      request("internal/operations/benchmarks").then(payload => showReports(payload.reports)),
+      loadAudit(), loadIncidents(), loadRequests(), loadReadiness(), loadWorkloads(),
+    ]);
+    const failed = sections.find(result => result.status === "rejected");
+    if (failed) {
+      refreshError = "Some views could not refresh. " + failed.reason.message;
+      notice(refreshError, true);
+    } else {
+      if (el("message").textContent === refreshError) notice("");
+      refreshError = "";
+    }
   } catch (error) {
-    notice(error.message, true);
+    const status = error.status === 401 ? "Operator access required"
+      : overview ? "Telemetry refresh delayed" : "Telemetry unavailable";
+    showTelemetryState("unavailable", status);
+    refreshError = error.message;
+    notice(refreshError, true);
   } finally {
     refreshing = false;
+    el("refresh").disabled = false;
+    el("window").disabled = false;
   }
 }
 
@@ -627,6 +662,7 @@ async function initialize() {
     el("readiness-drill").hidden = !flags.demo;
     el("workload-fixtures").hidden = !flags.demo;
     if (!flags.demo && !token) {
+      showTelemetryState("waiting", "Operator access required");
       el("incident-open-count").textContent = "Operator access required";
       el("incident-signal-text").textContent = "Operator access required";
     }
@@ -635,6 +671,7 @@ async function initialize() {
     el("run-benchmark").disabled = true;
     await refresh();
   } catch (error) {
+    showTelemetryState("unavailable", "Telemetry unavailable");
     notice(error.message, true);
   }
 }
@@ -679,17 +716,64 @@ function showWorkspace(focusHeading = false) {
 window.addEventListener("hashchange", () => showWorkspace(true));
 showWorkspace();
 
-const capabilityFilters = [...document.querySelectorAll("[data-capability-filter]")];
-const capabilityCards = [...document.querySelectorAll("[data-capability-status]")];
-for (const filter of capabilityFilters) {
-  filter.addEventListener("click", () => {
-    const selected = filter.dataset.capabilityFilter;
-    let visible = 0;
-    for (const card of capabilityCards) {
-      card.hidden = selected !== "all" && card.dataset.capabilityStatus !== selected;
-      if (!card.hidden) visible += 1;
-    }
-    for (const button of capabilityFilters) button.setAttribute("aria-pressed", String(button === filter));
-    el("capability-count").textContent = visible + " of " + capabilityCards.length + " capabilities";
-  });
+function wireFilters(filterName, statusName, countId, noun) {
+  const filters = [...document.querySelectorAll("[data-" + filterName + "]")];
+  const cards = [...document.querySelectorAll("[data-" + statusName + "]")];
+  for (const filter of filters) {
+    filter.addEventListener("click", () => {
+      const selected = filter.getAttribute("data-" + filterName);
+      let visible = 0;
+      for (const card of cards) {
+        card.hidden = selected !== "all" && card.getAttribute("data-" + statusName) !== selected;
+        if (!card.hidden) visible += 1;
+      }
+      for (const button of filters) button.setAttribute("aria-pressed", String(button === filter));
+      el(countId).textContent = visible + " of " + cards.length + " " + noun;
+    });
+  }
 }
+
+wireFilters("capability-filter", "capability-status", "capability-count", "capabilities");
+wireFilters("roadmap-filter", "roadmap-stage", "roadmap-count", "work items");
+
+const finder = el("view-finder");
+const finderQuery = el("finder-query");
+const finderResults = el("finder-results");
+
+function showMatchingViews() {
+  const query = finderQuery.value.trim().toLowerCase();
+  const matches = sectionLinks.filter(link => link.textContent.trim().toLowerCase().includes(query));
+  finderResults.replaceChildren(...matches.map(source => {
+    const item = document.createElement("li");
+    const link = source.cloneNode(true);
+    link.addEventListener("click", () => finder.close());
+    item.append(link);
+    return item;
+  }));
+  el("finder-empty").hidden = matches.length !== 0;
+}
+
+function openFinder() {
+  if (finder.open) return;
+  finderQuery.value = "";
+  showMatchingViews();
+  finder.showModal();
+}
+
+el("find-view").addEventListener("click", openFinder);
+finderQuery.addEventListener("input", showMatchingViews);
+finderQuery.addEventListener("keydown", event => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  finderResults.querySelector("a")?.click();
+});
+document.addEventListener("keydown", event => {
+  if (event.defaultPrevented || event.isComposing || finder.open) return;
+  const commandKey = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
+  const slash = event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey
+    && !event.target.closest("input, textarea, select, [contenteditable]");
+  if (commandKey || slash) {
+    event.preventDefault();
+    openFinder();
+  }
+});
