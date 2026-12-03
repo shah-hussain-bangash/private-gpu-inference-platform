@@ -25,6 +25,10 @@ The [hosted CI run](https://github.com/shah-hussain-bangash/private-gpu-inferenc
 | Kubernetes admission and network | Server dry runs passed on Kubernetes **v1.37.0**. Applied policy allowed the approved client, blocked the wrong label and namespace, and blocked direct sidecar access and the tested outbound path. |
 | Controlled serving restart | In the **CPU loopback fixture**, 0.5523 seconds elapsed from first observed unready to first successful inference. The gateway stayed live. The outage and acknowledgement persisted in the local journal. |
 
+### Protecting in-flight streams during overload
+
+A [CPU-only admission rehearsal](../evidence/gateway-burst-admission-47043053916.json) held both gateway slots open over HTTP and issued 24 concurrent calls. All 24 received HTTP 429 with `Retry-After: 1` and distinct request IDs. Disconnecting one client freed exactly one slot, and a fresh inference request succeeded while the other stream stayed open. The remaining stream completed, all 24 English and Arabic holdout checks passed after the burst, and the gateway counters reconciled to 24 rejections, one cancellation, 26 completions and zero active requests. Reproduce with `python -m rehearsal.burst_admission`. The [CI run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47043053916) exercised the gateway, its vLLM adapter and a deterministic upstream fixture in separate local processes. Real-model capacity and latency require separate measurements.
+
 ### The release that readiness alone would have accepted
 
 | Kubernetes fixture stage | English exact response | Arabic exact response | Unauthenticated request |
