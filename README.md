@@ -31,10 +31,10 @@ The guided walkthrough runs this sequence in an isolated rehearsal. The full Ope
 
 ## Run the CPU demo
 
-Use Python 3.11 or newer. The full console and walkthrough are on the `feature/durable-private-gpu-platform` branch.
+Use Python 3.11 or newer.
 
 ```bash
-git clone --branch feature/durable-private-gpu-platform https://github.com/shah-hussain-bangash/private-gpu-inference-platform.git
+git clone https://github.com/shah-hussain-bangash/private-gpu-inference-platform.git
 cd private-gpu-inference-platform
 python3 -m venv .venv
 source .venv/bin/activate
