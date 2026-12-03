@@ -149,6 +149,11 @@ function showReports(reports) {
     if (complete.some(report => report.id === existing)) select.value = existing;
     else if (complete[index]) select.value = complete[index].id;
   }
+  const baseline = el("benchmark-baseline");
+  const comparison = el("benchmark-comparison");
+  if (complete.length > 1 && comparison.value === baseline.value) {
+    comparison.value = complete.find(report => report.id !== baseline.value).id;
+  }
   const target = el("reports");
   if (!reports.length) {
     empty(target, 6, "No benchmark reports yet.");
