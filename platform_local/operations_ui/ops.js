@@ -1,0 +1,322 @@
+const el = (id) => document.getElementById(id);
+const base = new URL("../", window.location.href);
+let token = "";
+let flags = {};
+let overview;
+let auditCursors = [0];
+let busy = false;
+let refreshing = false;
+let benchmarkReports = [];
+const dateText = (value) => new Date(value).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
+
+function notice(text, isError = false) {
+  const item = el("message");
+  item.hidden = !text;
+  item.textContent = text;
+  item.classList.toggle("error", isError);
+}
+
+async function request(path, options = {}) {
+  const {allowRejected = false, ...init} = options;
+  const headers = new Headers(init.headers || {});
+  headers.set("X-Operations-Console", "1");
+  if (token) headers.set("Authorization", "Bearer " + token);
+  const response = await fetch(new URL(path, base), { ...init, headers, cache: "no-store" });
+  const body = await response.json();
+  if (!response.ok && !(allowRejected && response.status === 422 && body.validation)) {
+    const category = body.error?.category || (typeof body.detail === "string" ? body.detail : "");
+    const reason = category.replaceAll("_", " ");
+    throw new Error(response.status === 401 ? "Operator authorization is required." : reason || "Request failed (" + response.status + ").");
+  }
+  return body;
+}
+
+function cell(value) {
+  const td = document.createElement("td");
+  if (value instanceof Node) td.append(value);
+  else td.textContent = value;
+  return td;
+}
+
+function row(...values) {
+  const tr = document.createElement("tr");
+  tr.append(...values.map(cell));
+  return tr;
+}
+
+function empty(target, columns, message) {
+  const tr = row(message);
+  tr.firstChild.colSpan = columns;
+  target.replaceChildren(tr);
+}
+
+function action(label, callback, disabled = false) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.disabled = disabled;
+  button.addEventListener("click", callback);
+  return button;
+}
+
+function targetNote(passed, target) {
+  return target + (passed === null ? " · Awaiting traffic" : passed ? " · Met in this window" : " · Missed in this window");
+}
+
+function drawTraffic(data) {
+  const chart = el("traffic");
+  const maximum = Math.max(1, ...data.traffic.map(bucket => bucket.completed + bucket.unsuccessful));
+  const fragments = data.traffic.map(bucket => {
+    const group = document.createElement("div");
+    group.className = "bucket";
+    group.title = dateText(bucket.start) + " · " + bucket.completed + " completed, " + bucket.unsuccessful + " unsuccessful";
+    for (const [key, style] of [["unsuccessful", "failed"], ["completed", "completed"]]) {
+      const bar = document.createElement("i");
+      bar.className = style;
+      bar.style.height = bucket[key] / maximum * 100 + "%";
+      group.append(bar);
+    }
+    return group;
+  });
+  chart.replaceChildren(...fragments);
+  chart.setAttribute("aria-label", data.completed_count + " completed and " + (data.request_count - data.completed_count) +
+    " unsuccessful requests over " + data.window_minutes + " minutes");
+  el("traffic-time").textContent = dateText(data.traffic[0].start) + " – " + dateText(data.window_ends_at);
+  el("traffic-period").textContent = data.retention_may_truncate_window
+    ? "Retention may truncate this window. Use a shorter interval for complete recent coverage."
+    : "Authorized requests by time bucket";
+}
+
+function showOverview(snapshot) {
+  const {release, telemetry: t, slo, health} = snapshot;
+  el("active").textContent = release.active;
+  el("active-note").textContent = health.find(item => item.revision === release.active)?.ready ? "Endpoint ready" : "Endpoint unavailable";
+  el("requests").textContent = t.request_count.toLocaleString();
+  el("throughput").textContent = t.requests_per_second + " requests/sec";
+  el("success").textContent = t.success_percent === null ? "—" : t.success_percent + "%";
+  el("success-target").textContent = slo.sample_complete
+    ? targetNote(slo.success_target_met, "Target " + slo.success_target_percent + "%")
+    : "Incomplete observation window";
+  el("duration").textContent = t.p95_gateway_duration_ms === null ? "—" : t.p95_gateway_duration_ms + " ms";
+  el("latency-target").textContent = slo.sample_complete
+    ? targetNote(slo.latency_target_met, "Target ≤ " + slo.p95_target_ms + " ms")
+    : "Incomplete observation window";
+  el("first-delta").textContent = "p95 first text · " + (t.p95_first_delta_ms === null ? "—" : t.p95_first_delta_ms + " ms");
+  el("generation").textContent = "Generation " + release.generation;
+  drawTraffic(t);
+  el("outcomes").replaceChildren(...Object.entries(t.by_outcome).map(([name, count]) => {
+    const item = document.createElement("span");
+    item.textContent = name.replaceAll("_", " ") + " · " + count;
+    return item;
+  }));
+
+  const select = el("benchmark-revision");
+  const previousSelection = select.value;
+  const benchTargets = health.filter(item => flags.demo || item.revision !== release.active);
+  select.replaceChildren(...benchTargets.map(({revision}) => new Option(revision, revision)));
+  if (benchTargets.some(item => item.revision === previousSelection)) select.value = previousSelection;
+  else if (flags.demo && previousSelection === "" && benchTargets.some(item => item.revision === release.active)) select.value = release.active;
+  el("run-benchmark").disabled = busy || !flags.synthetic_benchmarks || !benchTargets.length;
+
+  const rows = health.map(item => {
+    const actions = document.createElement("div");
+    actions.className = "toolbar";
+    const revision = item.revision;
+    if (revision !== release.active) {
+      actions.append(action("Validate", () => releaseAction("validate", revision), busy || !item.ready));
+      if (release.approval?.revision === revision) {
+        actions.append(action("Promote", () => releaseAction("promote", revision), busy || !item.ready));
+      }
+    }
+    if (revision === release.previous) {
+      actions.append(action("Rollback", () => releaseAction("rollback", revision), busy || !item.ready));
+    }
+    const route = revision === release.active ? "Active" : revision === release.previous ? "Rollback target" : "Inactive";
+    return row(revision, item.ready ? "Ready" : "Unavailable", route, actions);
+  });
+  el("revisions").replaceChildren(...rows);
+}
+
+function showReports(reports) {
+  benchmarkReports = reports;
+  const complete = reports.filter(report => report.outcome === "completed" && report.result);
+  el("compare-reports").hidden = complete.length < 2;
+  for (const [index, id] of ["benchmark-baseline", "benchmark-comparison"].entries()) {
+    const select = el(id);
+    const existing = select.value;
+    select.replaceChildren(...complete.map(report => new Option(report.revision + " · " +
+      dateText(report.finished_at) + " · " + report.id.slice(0, 6), report.id)));
+    if (complete.some(report => report.id === existing)) select.value = existing;
+    else if (complete[index]) select.value = complete[index].id;
+  }
+  const target = el("reports");
+  if (!reports.length) {
+    empty(target, 6, "No benchmark reports yet.");
+    return;
+  }
+  target.replaceChildren(...reports.map(report => {
+    const metrics = report.result;
+    const matches = metrics ? ["en", "ar"].map(lang => {
+      const result = metrics.exact_match[lang];
+      return lang.toUpperCase() + " " + result.matched + "/" + result.attempted;
+    }).join(" · ") : "—";
+    const download = action("Export JSON", async () => {
+      try {
+        const data = await request("internal/operations/benchmarks/" + report.id);
+        const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: "application/json"}));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "benchmark-" + report.id + ".json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (error) {
+        notice(error.message, true);
+      }
+    });
+    const firstDelta = metrics?.p95_time_to_first_delta_ms;
+    return row(report.revision, report.outcome + " · " + report.profile.requests + " calls / " +
+      report.profile.concurrency + " concurrent", firstDelta == null ? "—" : firstDelta + " ms",
+      metrics?.successful_requests_per_second ?? "—", matches, download);
+  }));
+}
+
+async function loadAudit() {
+  const cursor = auditCursors.at(-1);
+  const {events} = await request("internal/releases/history?after=" + cursor + "&limit=11");
+  const visible = events.slice(0, 10);
+  el("audit-prev").disabled = auditCursors.length === 1;
+  el("audit-next").disabled = events.length <= 10;
+  el("audit-next").dataset.cursor = visible.at(-1)?.generation || "";
+  if (!visible.length) {
+    empty(el("audit-events"), 5, "No release events yet.");
+    return;
+  }
+  el("audit-events").replaceChildren(...visible.map(event => {
+    const scores = event.detail.scores;
+    const evidence = event.action === "validate"
+      ? (event.detail.passed ? "Approved" : "Blocked") + (scores ? " · EN " + scores.en.matched + "/" + scores.en.attempted +
+        " · AR " + scores.ar.matched + "/" + scores.ar.attempted : "")
+      : "Previous route " + event.detail.from;
+    return row(dateText(event.event_time * 1000), event.action, event.revision, event.actor, evidence);
+  }));
+}
+
+async function refresh() {
+  if (refreshing || (!flags.demo && !token)) return;
+  refreshing = true;
+  try {
+    const [snapshot, payload] = await Promise.all([
+      request("internal/operations/overview?minutes=" + el("window").value),
+      request("internal/operations/benchmarks"),
+    ]);
+    overview = snapshot;
+    showOverview(snapshot);
+    showReports(payload.reports);
+    await loadAudit();
+  } catch (error) {
+    notice(error.message, true);
+  } finally {
+    refreshing = false;
+  }
+}
+
+async function busyAction(callback) {
+  if (busy) return;
+  busy = true;
+  notice("");
+  if (overview) showOverview(overview);
+  try {
+    await callback();
+  } catch (error) {
+    notice(error.message, true);
+  } finally {
+    busy = false;
+    await refresh();
+  }
+}
+
+function releaseAction(verb, revision) {
+  return busyAction(async () => {
+    const data = await request("internal/releases/" + verb, {
+      method: "POST", allowRejected: true,
+      headers: {"Content-Type": "application/json", "X-Release-Generation": String(overview.release.generation)},
+      body: JSON.stringify({revision}),
+    });
+    const check = data.validation;
+    const counts = check?.scores;
+    const details = counts ? " · EN " + counts.en.matched + "/" + counts.en.attempted +
+      " · AR " + counts.ar.matched + "/" + counts.ar.attempted : "";
+    el("release-result").textContent = check
+      ? revision + (check.passed ? " approved" : " blocked") + details
+      : "Active revision · " + data.active;
+  });
+}
+
+el("connect").addEventListener("click", async () => {
+  token = el("operator-token").value.trim();
+  el("operator-token").value = "";
+  notice(token ? "" : "Enter your release-operator token.", !token);
+  await refresh();
+});
+el("operator-token").addEventListener("keydown", event => {
+  if (event.key === "Enter") el("connect").click();
+});
+el("refresh").addEventListener("click", refresh);
+el("window").addEventListener("change", refresh);
+el("audit-prev").addEventListener("click", () => { if (auditCursors.length > 1) auditCursors.pop(); loadAudit().catch(error => notice(error.message, true)); });
+el("audit-next").addEventListener("click", () => { if (el("audit-next").dataset.cursor) auditCursors.push(el("audit-next").dataset.cursor); loadAudit().catch(error => notice(error.message, true)); });
+
+el("compare-benchmarks").addEventListener("click", () => {
+  const first = benchmarkReports.find(report => report.id === el("benchmark-baseline").value);
+  const second = benchmarkReports.find(report => report.id === el("benchmark-comparison").value);
+  const target = el("comparison-result");
+  if (!first || !second || first.id === second.id) {
+    target.textContent = "Choose two different completed reports.";
+    return;
+  }
+  if (first.environment !== second.environment || first.profile.requests !== second.profile.requests ||
+      first.profile.concurrency !== second.profile.concurrency || first.profile.warmup !== second.profile.warmup ||
+      first.result.workload !== second.result.workload) {
+    target.textContent = "Choose reports with the same environment, workload, and load settings.";
+    return;
+  }
+  const a = first.result;
+  const b = second.result;
+  const count = (item) => item.exact_match.en.matched + item.exact_match.ar.matched;
+  target.textContent = first.revision + " → " + second.revision + " · p95 first text " +
+    a.p95_time_to_first_delta_ms + " → " + b.p95_time_to_first_delta_ms +
+    " ms · throughput " + a.successful_requests_per_second + " → " +
+    b.successful_requests_per_second + " req/s · exact answers " + count(a) + " → " + count(b);
+});
+
+el("run-benchmark").addEventListener("click", () => busyAction(async () => {
+  const revision = encodeURIComponent(el("benchmark-revision").value);
+  const concurrency = el("benchmark-concurrency").value;
+  notice("Benchmark running on " + el("benchmark-revision").value + "…");
+  const report = await request("internal/operations/benchmarks/" + revision + "?requests=8&concurrency=" + concurrency, {method: "POST"});
+  notice("Saved benchmark " + report.id.slice(0, 8) + " · " + report.outcome);
+}));
+
+for (const language of ["en", "ar"]) {
+  el("probe-" + language).addEventListener("click", () => busyAction(async () => {
+    const result = await request("internal/operations/demo/probe/" + language, {method: "POST"});
+    el("probe-result").textContent = result.answer + (result.exact ? " · Exact match · " : " · Mismatch · ") + result.revision;
+  }));
+}
+
+async function initialize() {
+  try {
+    flags = await request("operations/config");
+    el("sign-in").hidden = flags.demo;
+    el("demo-home").hidden = !flags.demo;
+    el("demo-probes").hidden = !flags.demo;
+    el("workspace-name").firstChild.textContent = flags.demo ? "CPU fixture workspace" : "Operator workspace";
+    el("benchmark-policy").textContent = flags.synthetic_benchmarks ? "Synthetic only" : "Disabled by policy";
+    el("run-benchmark").disabled = true;
+    await refresh();
+  } catch (error) {
+    notice(error.message, true);
+  }
+}
+initialize();
+setInterval(() => { if (!document.hidden && !busy) refresh(); }, 15000);

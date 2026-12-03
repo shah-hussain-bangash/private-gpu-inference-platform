@@ -1,0 +1,160 @@
+"""Authenticated operations console, telemetry and synthetic benchmark controls."""
+
+import asyncio
+from collections.abc import Awaitable, Callable
+from pathlib import Path
+from time import time
+from typing import Annotated, Literal
+from uuid import uuid4
+
+import httpx
+from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from platform_local.benchmark import FIXTURES, run
+from platform_local.gateway import Revision, create_app as inference_app
+from platform_local.operations_store import OperationsStore, timestamp
+
+
+ASSETS = Path(__file__).with_name("operations_ui")
+
+
+def mount_operations(
+    app: FastAPI, *, storage: OperationsStore, revisions: dict[str, Revision],
+    require_operator: Callable[[Request], Awaitable[str]], work_lock: asyncio.Lock,
+    allow_benchmarks: bool, max_concurrent: int, request_timeout: float,
+    target_success: float, target_p95_ms: int, demo: bool,
+):
+    app.mount("/operations/assets", StaticFiles(directory=ASSETS), name="operations-assets")
+
+    @app.get("/operations/")
+    async def operations_page():
+        return FileResponse(ASSETS / "index.html", headers={
+            "Cache-Control": "no-store",
+            "Content-Security-Policy": (
+                "default-src 'self'; connect-src 'self'; form-action 'none'; "
+                "frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+            ),
+            "X-Content-Type-Options": "nosniff",
+        })
+
+    @app.get("/operations/config")
+    async def capabilities():
+        return {"demo": demo, "synthetic_benchmarks": allow_benchmarks}
+
+    async def probe_revision(name: str) -> dict:
+        try:
+            healthy = await asyncio.wait_for(revisions[name].backend.ready(), timeout=3)
+        except (httpx.HTTPError, TimeoutError):
+            healthy = False
+        return {"revision": name, "ready": healthy}
+
+    @app.get("/internal/operations/overview")
+    async def overview(request: Request, minutes: Annotated[int, Query(ge=5, le=1440)] = 60):
+        await require_operator(request)
+        state, metrics, health = await asyncio.gather(
+            asyncio.to_thread(storage.store.status),
+            asyncio.to_thread(storage.telemetry, minutes),
+            asyncio.gather(*(probe_revision(name) for name in sorted(revisions))),
+        )
+        complete = not metrics["retention_may_truncate_window"]
+        count = metrics["request_count"]
+        p95 = metrics["p95_gateway_duration_ms"]
+        success = 100 * metrics["completed_count"] / count if complete and count else None
+        return {
+            "release": state,
+            "health": health,
+            "telemetry": metrics,
+            "slo": {
+                "success_target_percent": target_success, "p95_target_ms": target_p95_ms,
+                "success_target_met": None if success is None else success >= target_success,
+                "latency_target_met": p95 <= target_p95_ms if complete and p95 is not None else None,
+                "sample_complete": complete,
+            },
+        }
+
+    @app.get("/internal/operations/benchmarks")
+    async def benchmarks(request: Request, limit: Annotated[int, Query(ge=1, le=50)] = 20):
+        await require_operator(request)
+        return {"reports": await asyncio.to_thread(storage.benchmarks, limit)}
+
+    @app.get("/internal/operations/benchmarks/{report_id}")
+    async def benchmark_report(request: Request, report_id: str):
+        await require_operator(request)
+        report = await asyncio.to_thread(storage.benchmark, report_id)
+        if report is None:
+            raise HTTPException(404, "benchmark_not_found")
+        return JSONResponse(report, headers={
+            "Content-Disposition": f'attachment; filename="benchmark-{report["id"]}.json"',
+            "Cache-Control": "no-store",
+        })
+
+    @app.post("/internal/operations/benchmarks/{revision}")
+    async def benchmark(
+        request: Request, revision: str, requests: Annotated[int, Query(ge=8, le=24)] = 8,
+        concurrency: Annotated[int, Query(ge=1, le=4)] = 2,
+    ):
+        actor = await require_operator(request)
+        if not allow_benchmarks:
+            raise HTTPException(403, "synthetic_benchmarks_disabled")
+        if revision not in revisions:
+            raise HTTPException(404, "unknown_revision")
+        if requests % 2:
+            raise HTTPException(422, "requests_must_be_even_for_bilingual_balance")
+        if concurrency > max_concurrent:
+            raise HTTPException(422, "concurrency_exceeds_configured_limit")
+        if work_lock.locked():
+            raise HTTPException(429, "release_or_benchmark_in_progress", headers={"Retry-After": "1"})
+        run_id = uuid4().hex
+        async with work_lock:
+            started = timestamp(time())
+            state = await asyncio.to_thread(storage.store.status)
+            if revision == state["active"] and not demo:
+                raise HTTPException(409, "benchmark_requires_inactive_revision")
+            token = uuid4().hex
+            probe_gateway = inference_app(
+                token=token, release_token="", backend=revisions[revision].backend,
+                max_concurrent=concurrency, timeout_seconds=request_timeout,
+            )
+            result = None
+            outcome = "timeout"
+            try:
+                async with asyncio.timeout(45):
+                    async with httpx.AsyncClient(
+                        transport=httpx.ASGITransport(app=probe_gateway), base_url="http://benchmark",
+                        headers={"Authorization": f"Bearer {token}"},
+                    ) as client:
+                        result = await run(client, requests, concurrency, 2, run_label=f"ops-{revision}")
+                outcome = "completed" if result["outcomes"].get("completed", 0) == requests else "incomplete"
+            except TimeoutError:
+                pass
+            report = {
+                "id": run_id, "revision": revision, "revision_fingerprint": storage.store.revisions[revision],
+                "actor": actor, "started_at": started, "finished_at": timestamp(time()),
+                "environment": "cpu-fixtures" if demo else "staging-synthetic", "outcome": outcome,
+                "profile": {"requests": requests, "concurrency": concurrency, "warmup": 2},
+                "result": result,
+            }
+            return await asyncio.to_thread(storage.save_benchmark, report)
+
+    if demo:
+        @app.post("/internal/operations/demo/probe/{language}")
+        async def demo_probe(
+            request: Request, language: Literal["en", "ar"],
+            marker: Annotated[str, Header(alias="X-Operations-Console")],
+        ):
+            await require_operator(request)
+            _, prompt, expected = next(case for case in FIXTURES if case[0] == language)
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://fixture",
+                headers={"X-Operations-Console": marker},
+            ) as client:
+                response = await client.post("/v1/chat/completions", json={
+                    "model": "local-test", "messages": [{"role": "user", "content": prompt}],
+                    "max_tokens": 16,
+                })
+            if not response.is_success:
+                raise HTTPException(response.status_code, "probe_failed")
+            output = response.json()["result"]
+            return {"answer": output, "exact": output == expected, "revision": response.headers["x-model-revision"]}

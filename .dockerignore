@@ -6,3 +6,5 @@
 !rehearsal/evaluate.py
 !evaluation/
 !evaluation/bilingual*.json
+!platform_local/operations_ui/
+!platform_local/operations_ui/*

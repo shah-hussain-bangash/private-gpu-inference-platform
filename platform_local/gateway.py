@@ -7,6 +7,7 @@ from collections import Counter
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import aclosing
 from dataclasses import dataclass
+from time import perf_counter
 from typing import Literal
 from uuid import uuid4
 
@@ -47,6 +48,16 @@ async def deterministic_backend(request: GenerationRequest) -> AsyncIterator[str
 async def candidate_test_backend(request: GenerationRequest) -> AsyncIterator[str]:
     for word in ("candidate", " test", " response")[:request.max_tokens]:
         yield word
+
+
+@dataclass(frozen=True)
+class Observation:
+    request_id: str
+    revision: str | None
+    outcome: str
+    streaming: bool
+    duration_ms: float
+    first_delta_ms: float | None
 
 
 @dataclass(frozen=True)
@@ -121,6 +132,7 @@ def create_app(
     readiness_check: Callable[[], Awaitable[bool]] | None = None,
     authenticate: Callable[[Request], Awaitable[bool]] | None = None,
     select_revision: Callable[[], Awaitable[Revision]] | None = None,
+    observe: Callable[[Observation], Awaitable[None]] | None = None,
 ) -> FastAPI:
     secret = token if token is not None else os.environ.get("LOCAL_GATEWAY_TOKEN", "")
     if not secret and authenticate is None:
@@ -238,6 +250,7 @@ def create_app(
     async def generate(request: Request):
         nonlocal active
         request_id = uuid4().hex
+        start = perf_counter()
         if not await is_application(request):
             return error(request_id, 401, "unauthorized")
         try:
@@ -249,11 +262,25 @@ def create_app(
         except TimeoutError:
             return error(request_id, 408, "body_timeout")
 
+        first_delta_ms = None
+
+        async def report(category: str, revision_name: str | None) -> None:
+            if observe is not None:
+                try:
+                    await observe(Observation(
+                        request_id, revision_name, category, generation.stream,
+                        (perf_counter() - start) * 1000, first_delta_ms,
+                    ))
+                except Exception:
+                    LOG.warning("inference telemetry write failed", exc_info=False)
+
         try:
             revision = await select_revision() if select_revision is not None else release_state.active
         except Exception:
+            await report("release_unavailable", None)
             return error(request_id, 503, "release_unavailable")
         if active >= max_concurrent:
+            await report("capacity_exceeded", revision.name)
             return error(request_id, 429, "capacity_exceeded")
         active += 1
         response_headers = {"X-Request-ID": request_id, "X-Model-Revision": revision.name}
@@ -263,6 +290,7 @@ def create_app(
             active -= 1
 
         async def events():
+            nonlocal first_delta_ms
             loop = asyncio.get_running_loop()
             deadline = loop.time() + timeout_seconds
             terminal = "cancelled"
@@ -281,6 +309,8 @@ def create_app(
                     output_size += len(delta.encode("utf-8"))
                     if output_size > OUTPUT_LIMIT:
                         raise ValueError("Backend output exceeded the byte limit.")
+                    if delta and first_delta_ms is None:
+                        first_delta_ms = (perf_counter() - start) * 1000
                     yield "delta", delta
                 terminal = "completed"
             except TimeoutError:
@@ -295,6 +325,7 @@ def create_app(
                             await close()
                 finally:
                     record(request_id, terminal)
+                    await report(terminal, revision.name)
             yield terminal, None
 
         if generation.stream:

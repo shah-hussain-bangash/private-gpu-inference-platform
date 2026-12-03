@@ -12,6 +12,10 @@ The managed gateway persists the active model, candidate approvals, rollback tar
 
 Run the complete CPU demonstration with `python -m rehearsal.managed_loopback` after installing dependencies. See [durable releases](docs/MANAGED-RELEASES.md) for the API, two-GPU deployment, and Kubernetes staging configuration.
 
+## GPU operations console
+
+The [operations console](docs/OPERATIONS-CONSOLE.md) adds persistent traffic telemetry, readiness and SLO views, revision controls, release audit history, and saved bilingual benchmark reports. Run the complete synthetic workspace with `python -m uvicorn rehearsal.operations_demo:create_app --factory --host 127.0.0.1 --port 8000`, then open `/ops/operations/`.
+
 ## Open the browser demo
 
 After installing the dependencies, start the dashboard from a Git checkout.

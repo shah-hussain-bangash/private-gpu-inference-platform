@@ -26,7 +26,7 @@ def demo_request(marker: Annotated[str | None, Header(alias="X-Demo-Request")] =
         raise HTTPException(HTTPStatus.FORBIDDEN, "Use the dashboard to run the CPU demonstration.")
 
 
-def create_app():
+def create_app(*, operations_console: str | None = None):
 
     async def fixture(request):
         for prompt, answer in PROMPTS.values():
@@ -70,6 +70,7 @@ def create_app():
             "ready": checks.is_success,
             "completed": metrics.raise_for_status().json()["outcomes"].get("completed", 0),
             "release_running": release_lock.locked(),
+            "operations_console": operations_console,
         }
 
     @app.post("/demo/inference/{language}", dependencies=[Depends(demo_request)])

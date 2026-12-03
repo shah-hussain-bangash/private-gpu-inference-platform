@@ -17,6 +17,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from platform_local.gateway import Revision, create_app
+from platform_local.operations_api import mount_operations
+from platform_local.operations_store import OperationsStore
 from platform_local.platform_auth import IdentityUnavailable, IntrospectionIdentity, LocalIdentity, RoleChecker
 from platform_local.release_store import ReleaseConflict, ReleaseStore
 from platform_local.vllm_backend import VllmBackend, validated_origin
@@ -64,6 +66,9 @@ class PlatformConfig(BaseModel):
     request_timeout_seconds: float = Field(default=20, gt=0, le=120)
     validation_timeout_seconds: float = Field(default=180, gt=0, le=900)
     approval_ttl_seconds: int = Field(default=1800, ge=10, le=86400)
+    enable_synthetic_benchmarks: bool = False
+    slo_success_percent: float = Field(default=99.0, gt=0, le=100)
+    slo_p95_ms: int = Field(default=2000, ge=1, le=120000)
 
     @model_validator(mode="after")
     def check_catalog(self):
@@ -120,6 +125,7 @@ def build_managed_gateway(
     identity: RoleChecker,
     *,
     backend_factory: Callable[[ServingRevision], VllmBackend] = serving_backend,
+    demo_workspace: bool = False,
 ):
     dataset_path = DATASETS[config.dataset]
     dataset, dataset_digest, _ = load_dataset(dataset_path)
@@ -134,6 +140,7 @@ def build_managed_gateway(
     }
     revisions = {spec.name: Revision(spec.name, backend_factory(spec)) for spec in config.revisions}
     store = ReleaseStore(state_path, config.initial_revision, fingerprints)
+    operations = OperationsStore(store)
     validation_lock = asyncio.Lock()
 
     async def actor(request: Request, role: str) -> str | None:
@@ -158,10 +165,19 @@ def build_managed_gateway(
     async def ready() -> bool:
         return await (await selected()).backend.ready()
 
+    async def record_observation(observation):
+        await asyncio.to_thread(operations.observe, observation)
+
     app = create_app(
         token="", release_token="", readiness_check=ready, authenticate=authenticate,
         select_revision=selected, max_concurrent=config.max_concurrent,
-        timeout_seconds=config.request_timeout_seconds,
+        timeout_seconds=config.request_timeout_seconds, observe=record_observation,
+    )
+    mount_operations(
+        app, storage=operations, revisions=revisions, require_operator=operator,
+        work_lock=validation_lock, allow_benchmarks=config.enable_synthetic_benchmarks,
+        max_concurrent=config.max_concurrent, request_timeout=config.request_timeout_seconds,
+        target_success=config.slo_success_percent, target_p95_ms=config.slo_p95_ms, demo=demo_workspace,
     )
 
     @app.exception_handler(ReleaseConflict)
@@ -248,8 +264,8 @@ def build_managed_gateway(
             raise ReleaseConflict("revision_already_active")
         if validation_lock.locked():
             raise HTTPException(429, "validation_in_progress", headers={"Retry-After": "1"})
-        if action == "validate":
-            async with validation_lock:
+        async with validation_lock:
+            if action == "validate":
                 try:
                     result = await validate(name)
                 except TimeoutError:
@@ -261,16 +277,16 @@ def build_managed_gateway(
                 }
                 current = await asyncio.to_thread(store.record_validation, generation, actor=subject, detail=detail)
                 return JSONResponse({"state": current, "validation": detail}, status_code=200 if detail["passed"] else 422)
-        try:
-            healthy = await asyncio.wait_for(revisions[name].backend.ready(), timeout=config.request_timeout_seconds)
-        except (httpx.HTTPError, TimeoutError):
-            healthy = False
-        if not healthy:
-            raise HTTPException(503, "target_unready")
-        return await asyncio.to_thread(
-            store.switch, generation, action=action, actor=subject, revision=name, policy=policy,
-            ttl=config.approval_ttl_seconds,
-        )
+            try:
+                healthy = await asyncio.wait_for(revisions[name].backend.ready(), timeout=config.request_timeout_seconds)
+            except (httpx.HTTPError, TimeoutError):
+                healthy = False
+            if not healthy:
+                raise HTTPException(503, "target_unready")
+            return await asyncio.to_thread(
+                store.switch, generation, action=action, actor=subject, revision=name, policy=policy,
+                ttl=config.approval_ttl_seconds,
+            )
 
     return app
 

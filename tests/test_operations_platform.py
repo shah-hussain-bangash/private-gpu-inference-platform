@@ -1,0 +1,116 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+import httpx
+
+from platform_local.gateway import Observation
+from platform_local.managed_gateway import PlatformConfig, build_managed_gateway
+from platform_local.operations_store import OperationsStore
+from platform_local.platform_auth import LocalIdentity
+from platform_local.release_store import ReleaseStore
+from rehearsal.operations_demo import FixtureRevision
+
+
+APP_HEADERS = {"Authorization": "Bearer app-test"}
+OPS_HEADERS = {"Authorization": "Bearer operator-test"}
+
+
+def configuration(**options):
+    return PlatformConfig.model_validate({
+        "initial_revision": "stable", "minimum_ar": "1", "minimum_en": "1",
+        "code_revision": "a" * 40, **options,
+        "revisions": [
+            {"name": name, "origin": f"http://127.0.0.1:{8800 + index}", "served_model": "test",
+             "model_digest": f"sha256:{index:064x}", "runtime_digest": f"sha256:{0:064x}"}
+            for index, name in enumerate(("stable", "candidate", "regressed"), 1)
+        ],
+    })
+
+
+class OperationsStoreTests(unittest.TestCase):
+    def test_slo_window_counts_failures_and_deduplicates_request_ids(self):
+        with tempfile.TemporaryDirectory() as temp:
+            store = OperationsStore(ReleaseStore(Path(temp) / "state.sqlite", "stable", {"stable": "x"}))
+            good = Observation("a", "stable", "completed", True, 30, 10)
+            slow = Observation("b", "stable", "completed", True, 70, 40)
+            rejected = Observation("c", "stable", "capacity_exceeded", False, 5, None)
+            for index, item in enumerate((good, slow, rejected, good)):
+                store.observe(item, now=1000 + index)
+            store.observe(Observation("old", "stable", "completed", False, 800, 400), now=500)
+            m = store.telemetry(5, now=1010)
+        self.assertEqual(m["request_count"], 3)
+        self.assertEqual(m["success_percent"], 66.67)
+        self.assertEqual(m["p95_gateway_duration_ms"], 70)
+        self.assertEqual(m["p95_first_delta_ms"], 40)
+        self.assertEqual(sum(x["unsuccessful"] for x in m["traffic"]), 1)
+
+
+class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.db = Path(temp.name) / "workspace.sqlite"
+
+    async def client(self, **options):
+        app = build_managed_gateway(
+            configuration(**options), self.db, LocalIdentity("app-test", "operator-test"),
+            backend_factory=lambda spec: FixtureRevision(spec.name),
+        )
+        client = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://fixture")
+        self.addAsyncCleanup(client.aclose)
+        return client
+
+    async def release(self, client, action, revision, generation):
+        return await client.post(
+            f"/internal/releases/{action}", json={"revision": revision},
+            headers={**OPS_HEADERS, "X-Release-Generation": str(generation)},
+        )
+
+    async def test_telemetry_is_authorized_and_survives_gateway_rebuild(self):
+        client = await self.client()
+        endpoint = "/internal/operations/overview"
+        self.assertEqual((await client.get(endpoint, headers=APP_HEADERS)).status_code, 401)
+        self.assertEqual((await client.get("/operations/")).status_code, 200)
+        for streaming in (False, True):
+            response = await client.post("/v1/chat/completions", headers=APP_HEADERS, json={
+                "model": "local-test", "messages": [{"role": "user", "content": "synthetic marker"}],
+                "stream": streaming,
+            })
+            self.assertEqual(response.status_code, 200)
+        new_client = await self.client()
+        data = (await new_client.get(endpoint, headers=OPS_HEADERS)).raise_for_status().json()
+        self.assertEqual(data["telemetry"]["by_outcome"], {"completed": 2})
+        self.assertEqual(data["telemetry"]["by_revision"], {"stable": 2})
+        self.assertTrue(data["slo"]["success_target_met"])
+        self.assertIsNotNone(data["telemetry"]["p95_first_delta_ms"])
+        self.assertEqual(len(data["health"]), 3)
+
+    async def test_release_controls_and_persisted_benchmarks(self):
+        client = await self.client(enable_synthetic_benchmarks=True)
+        rejected = await self.release(client, "validate", "regressed", 0)
+        self.assertEqual(rejected.status_code, 422)
+        self.assertEqual(rejected.json()["validation"]["scores"]["ar"]["matched"], 11)
+        active = await client.post("/internal/operations/benchmarks/stable", headers=OPS_HEADERS)
+        self.assertEqual(active.status_code, 409)
+        good = await self.release(client, "validate", "candidate", 1)
+        self.assertEqual(good.status_code, 200)
+        benchmark = (await client.post(
+            "/internal/operations/benchmarks/candidate?requests=8&concurrency=2", headers=OPS_HEADERS,
+        )).raise_for_status().json()
+        self.assertEqual(benchmark["environment"], "staging-synthetic")
+        self.assertEqual(benchmark["result"]["exact_match"]["ar"], {"attempted": 4, "matched": 4})
+        self.assertEqual((await self.release(client, "promote", "candidate", 2)).json()["active"], "candidate")
+        rebuilt = await self.client(enable_synthetic_benchmarks=True)
+        report = (await rebuilt.get(
+            "/internal/operations/benchmarks/" + benchmark["id"], headers=OPS_HEADERS,
+        )).raise_for_status()
+        self.assertEqual(report.json(), benchmark)
+        self.assertIn("attachment", report.headers["content-disposition"])
+        self.assertEqual((await self.release(rebuilt, "rollback", "stable", 3)).json()["active"], "stable")
+
+    async def test_benchmarks_are_disabled_by_default(self):
+        client = await self.client()
+        response = await client.post("/internal/operations/benchmarks/candidate", headers=OPS_HEADERS)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json()["detail"], "synthetic_benchmarks_disabled")

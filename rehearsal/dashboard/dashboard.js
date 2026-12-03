@@ -46,6 +46,11 @@ async function refreshStatus() {
     gatewayState.textContent = result.ready ? "Ready" : "Unavailable";
     gatewayState.className = result.ready ? "state ready" : "state error";
     requestCount.textContent = result.completed.toLocaleString();
+    if (result.operations_console) {
+      const operations = byId("operations-console");
+      operations.href = result.operations_console;
+      operations.hidden = false;
+    }
   } catch {
     gatewayState.textContent = "Disconnected";
     gatewayState.className = "state error";

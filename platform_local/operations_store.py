@@ -1,0 +1,120 @@
+"""Bounded, payload-free inference telemetry and synthetic benchmark evidence."""
+
+import json
+import math
+from collections import Counter
+from contextlib import closing
+from dataclasses import astuple
+from datetime import datetime, timezone
+from time import time
+
+from platform_local.gateway import Observation
+from platform_local.release_store import ReleaseStore
+
+
+MAX_OBSERVATIONS = 50_000
+MAX_REPORTS = 250
+
+
+def timestamp(epoch: float) -> str:
+    return datetime.fromtimestamp(epoch, tz=timezone.utc).isoformat(timespec="seconds")
+
+
+def percentile95(values: list[float]) -> float | None:
+    if not values:
+        return None
+    return round(sorted(values)[math.ceil(len(values) * .95) - 1], 1)
+
+
+class OperationsStore:
+    def __init__(self, release_store: ReleaseStore):
+        self.store = release_store
+        with closing(self.store.connect()) as db, db:
+            db.executescript("""
+                CREATE TABLE IF NOT EXISTS inference_observations (
+                    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+                    captured REAL NOT NULL,
+                    request_id TEXT NOT NULL UNIQUE,
+                    revision TEXT,
+                    outcome TEXT NOT NULL,
+                    streaming INTEGER NOT NULL,
+                    duration_ms REAL NOT NULL,
+                    first_delta_ms REAL
+                );
+                CREATE INDEX IF NOT EXISTS inference_observations_time
+                    ON inference_observations(captured, seq);
+                CREATE TABLE IF NOT EXISTS benchmark_reports (
+                    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+                    id TEXT NOT NULL UNIQUE,
+                    captured REAL NOT NULL,
+                    report TEXT NOT NULL
+                );
+            """)
+
+    def observe(self, observation: Observation, *, now: float | None = None) -> None:
+        captured = time() if now is None else now
+        with self.store.write() as db:
+            cursor = db.execute(
+                """INSERT OR IGNORE INTO inference_observations
+                   (captured, request_id, revision, outcome, streaming, duration_ms, first_delta_ms)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                (captured, *astuple(observation)),
+            )
+            if cursor.rowcount and cursor.lastrowid > MAX_OBSERVATIONS:
+                db.execute("DELETE FROM inference_observations WHERE seq <= ?", (cursor.lastrowid - MAX_OBSERVATIONS,))
+
+    def telemetry(self, minutes: int, *, now: float | None = None) -> dict:
+        end = time() if now is None else now
+        start = end - minutes * 60
+        with closing(self.store.connect()) as db, db:
+            db.execute("BEGIN")
+            oldest = db.execute("SELECT seq, captured FROM inference_observations ORDER BY seq LIMIT 1").fetchone()
+            rows = db.execute(
+                """SELECT * FROM inference_observations WHERE captured >= ? AND captured <= ?
+                   ORDER BY captured, seq""", (start, end),
+            ).fetchall()
+        counts = Counter(row["outcome"] for row in rows)
+        completed = counts["completed"]
+        successful = [row for row in rows if row["outcome"] == "completed"]
+        bucket_seconds = minutes * 5
+        buckets = [{"start": timestamp(start + index * bucket_seconds), "completed": 0, "unsuccessful": 0}
+                   for index in range(12)]
+        for row in rows:
+            index = min(int((row["captured"] - start) / bucket_seconds), 11)
+            key = "completed" if row["outcome"] == "completed" else "unsuccessful"
+            buckets[index][key] += 1
+        return {
+            "window_minutes": minutes,
+            "window_ends_at": timestamp(end),
+            "retention_may_truncate_window": bool(oldest and oldest["seq"] > 1 and oldest["captured"] > start),
+            "request_count": len(rows),
+            "completed_count": completed,
+            "success_percent": round(100 * completed / len(rows), 2) if rows else None,
+            "requests_per_second": round(len(rows) / (minutes * 60), 4),
+            "p95_gateway_duration_ms": percentile95([row["duration_ms"] for row in successful]),
+            "p95_first_delta_ms": percentile95([
+                row["first_delta_ms"] for row in successful if row["first_delta_ms"] is not None
+            ]),
+            "by_outcome": dict(counts),
+            "by_revision": dict(Counter(row["revision"] or "unassigned" for row in rows)),
+            "traffic": buckets,
+        }
+
+    def save_benchmark(self, report: dict) -> dict:
+        with self.store.write() as db:
+            cursor = db.execute(
+                "INSERT INTO benchmark_reports(id, captured, report) VALUES (?, ?, ?)",
+                (report["id"], time(), json.dumps(report, allow_nan=False)),
+            )
+            db.execute("DELETE FROM benchmark_reports WHERE seq <= ?", (cursor.lastrowid - MAX_REPORTS,))
+        return report
+
+    def benchmarks(self, limit: int) -> list[dict]:
+        with closing(self.store.connect()) as db:
+            rows = db.execute("SELECT report FROM benchmark_reports ORDER BY seq DESC LIMIT ?", (limit,)).fetchall()
+        return [json.loads(row["report"]) for row in rows]
+
+    def benchmark(self, report_id: str) -> dict | None:
+        with closing(self.store.connect()) as db:
+            row = db.execute("SELECT report FROM benchmark_reports WHERE id = ?", (report_id,)).fetchone()
+        return json.loads(row["report"]) if row else None

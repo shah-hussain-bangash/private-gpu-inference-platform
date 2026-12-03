@@ -138,3 +138,5 @@ button span { margin-left: 8px; font-size: 14px; }
 @media(prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
+
+.hero-action[hidden] { display: none; }
