@@ -144,6 +144,31 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(data["passed"])
         self.assertNotIn("synthetic payload", json.dumps(data))
 
+    async def test_nawa_correlation_requires_matching_gateway_revision(self):
+        request_id = "a" * 32
+        app_reply = {"result": "46", "inference_request_id": request_id, "model_revision": "candidate"}
+
+        def gateway_reply(request):
+            self.assertEqual(request.url.params["request_id"], request_id)
+            return httpx.Response(200, json={"requests": [{
+                "request_id": request_id, "revision": "stable", "outcome": "completed",
+            }]})
+
+        async with (
+            httpx.AsyncClient(base_url="https://nawa.example", transport=httpx.MockTransport(
+                lambda _: httpx.Response(200, json=app_reply),
+            )) as client,
+            httpx.AsyncClient(base_url="https://gateway.example", transport=httpx.MockTransport(gateway_reply)) as gateway,
+        ):
+            cases = [{"id": lang, "language": lang, "document": "fixture", "expected": "46"} for lang in ("en", "ar")]
+            rejected = await check_nawa(client, "/inference-check", cases, gateway)
+            self.assertFalse(rejected["passed"])
+            self.assertTrue(rejected["gateway_correlation_required"])
+            app_reply["model_revision"] = "stable"
+            accepted = await check_nawa(client, "/inference-check", cases, gateway)
+            self.assertTrue(accepted["passed"])
+            self.assertTrue(all(case["gateway_correlated"] for case in accepted["cases"]))
+
     @unittest.skipUnless(os.getenv("PLATFORM_TEST_POSTGRES_DSN"), "Requires isolated PostgreSQL service.")
     async def test_shared_postgres_routes_release_and_quota_across_two_apps(self):
         dsn = os.environ["PLATFORM_TEST_POSTGRES_DSN"]

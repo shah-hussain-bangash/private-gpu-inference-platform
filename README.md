@@ -38,7 +38,7 @@ git clone --branch feature/durable-private-gpu-platform https://github.com/shah-
 cd private-gpu-inference-platform
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install --require-hashes -r requirements.lock.txt
 python -m uvicorn rehearsal.operations_demo:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
@@ -76,6 +76,7 @@ The gateway applies identity and admission controls before routing requests to t
 | Guide | What it covers |
 | --- | --- |
 | [System architecture](docs/ARCHITECTURE.md) | Request paths, trust boundaries, and model release design |
+| [Architecture decisions](docs/ARCHITECTURE-DECISIONS.md) | Hosting options, data placement, recovery objectives, and accountable owners |
 | [Durable releases](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/MANAGED-RELEASES.md) | Candidate validation, route changes, rollback, and audit |
 | [Operations console](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/OPERATIONS-CONSOLE.md) | Workloads, telemetry, incident response, benchmarks, and shift handover |
 | [Enterprise staging runbook](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/ENTERPRISE-STAGING.md) | Signed deployment, private GPU infrastructure, identity, monitoring, and shared state |

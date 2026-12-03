@@ -7,13 +7,21 @@ from contextlib import closing
 
 from datetime import datetime, timezone
 from time import time
+from typing import Literal, TypedDict
 
 from platform_local.gateway import Observation
+from platform_local.operations_migrations import migrate_operations
 from platform_local.release_store import ReleaseStore
 
 
 MAX_OBSERVATIONS = 50_000
 MAX_REPORTS = 250
+
+
+class TrafficBucket(TypedDict):
+    start: str
+    completed: int
+    unsuccessful: int
 
 
 def timestamp(epoch: float) -> str:
@@ -30,31 +38,7 @@ class OperationsStore:
     def __init__(self, release_store: ReleaseStore):
         self.store = release_store
         with self.store.write() as db:
-            db.executescript("""
-                CREATE TABLE IF NOT EXISTS inference_observations (
-                    seq INTEGER PRIMARY KEY AUTOINCREMENT,
-                    captured REAL NOT NULL,
-                    request_id TEXT NOT NULL UNIQUE,
-                    revision TEXT,
-                    outcome TEXT NOT NULL,
-                    streaming INTEGER NOT NULL,
-                    duration_ms REAL NOT NULL,
-                    first_delta_ms REAL
-                );
-                CREATE INDEX IF NOT EXISTS inference_observations_time
-                    ON inference_observations(captured, seq);
-                CREATE TABLE IF NOT EXISTS benchmark_reports (
-                    seq INTEGER PRIMARY KEY AUTOINCREMENT,
-                    id TEXT NOT NULL UNIQUE,
-                    captured REAL NOT NULL,
-                    report TEXT NOT NULL
-                );
-            """)
-
-        with self.store.write() as db:
-            self.store.initialize_operations(db)
-            db.execute("""CREATE INDEX IF NOT EXISTS inference_canary_generation
-                          ON inference_observations(canary_generation) WHERE canary_generation IS NOT NULL""")
+            migrate_operations(db, self.store.operation_columns)
 
     def observe(self, observation: Observation, *, now: float | None = None) -> None:
         captured = time() if now is None else now
@@ -84,11 +68,11 @@ class OperationsStore:
         completed = counts["completed"]
         successful = [row for row in rows if row["outcome"] == "completed"]
         bucket_seconds = minutes * 5
-        buckets = [{"start": timestamp(start + index * bucket_seconds), "completed": 0, "unsuccessful": 0}
+        buckets: list[TrafficBucket] = [{"start": timestamp(start + index * bucket_seconds), "completed": 0, "unsuccessful": 0}
                    for index in range(12)]
         for row in rows:
             index = min(int((row["captured"] - start) / bucket_seconds), 11)
-            key = "completed" if row["outcome"] == "completed" else "unsuccessful"
+            key: Literal["completed", "unsuccessful"] = "completed" if row["outcome"] == "completed" else "unsuccessful"
             buckets[index][key] += 1
         return {
             "window_minutes": minutes,

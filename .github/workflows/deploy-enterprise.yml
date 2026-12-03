@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m venv "$RUNNER_TEMP/gpuops-venv"
-          "$RUNNER_TEMP/gpuops-venv/bin/python" -m pip install -r requirements-enterprise.txt
+          "$RUNNER_TEMP/gpuops-venv/bin/python" -m pip install --require-hashes -r requirements-enterprise.lock.txt
           options=()
           if [[ "$RUN_APPLY" == "true" ]]; then options+=(--apply); fi
           if [[ -n "$BILLING_PVC" ]]; then options+=(--billing-pvc "$BILLING_PVC"); fi

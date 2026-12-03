@@ -1,0 +1,36 @@
+name: Publish verified portfolio release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version, for example v0.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  checks: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency: gpuops-release
+    steps:
+      - name: Verify current main and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          test "$current" = "$GITHUB_SHA"
+          checks="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?filter=latest&per_page=100")"
+          for name in 'Tests and loopback rehearsal' 'Shared PostgreSQL and staging workflows' 'Software quality gates' 'Gateway image security'; do
+            jq -e --arg name "$name" 'any(.check_runs[]; .name == $name and .app.slug == "github-actions" and .conclusion == "success")' <<< "$checks"
+          done
+          gh release create "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "GPU Operations $RELEASE_VERSION" --generate-notes --prerelease

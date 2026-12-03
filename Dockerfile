@@ -3,9 +3,13 @@ FROM ${PYTHON_BASE}
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
-COPY requirements.txt requirements-enterprise.txt ./
+COPY requirements.lock.txt requirements-enterprise.lock.txt ./
 ARG PLATFORM_REQUIREMENTS=requirements.txt
-RUN python -m pip install --no-cache-dir -r "$PLATFORM_REQUIREMENTS"
+RUN case "$PLATFORM_REQUIREMENTS" in \
+      requirements.txt|requirements.lock.txt) lock=requirements.lock.txt ;; \
+      requirements-enterprise.txt|requirements-enterprise.lock.txt) lock=requirements-enterprise.lock.txt ;; \
+      *) echo 'Unknown gateway dependency profile' >&2; exit 1 ;; \
+    esac && python -m pip install --no-cache-dir --require-hashes -r "$lock"
 COPY platform_local ./platform_local
 COPY rehearsal ./rehearsal
 COPY evaluation ./evaluation

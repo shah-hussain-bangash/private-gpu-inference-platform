@@ -81,12 +81,8 @@ class ReleaseStore:
             yield db
 
     @staticmethod
-    def initialize_operations(db):
-        columns = {row["name"] for row in db.execute("PRAGMA table_info(inference_observations)")}
-        if "workload" not in columns:
-            db.execute("ALTER TABLE inference_observations ADD COLUMN workload TEXT")
-        if "canary_generation" not in columns:
-            db.execute("ALTER TABLE inference_observations ADD COLUMN canary_generation BIGINT")
+    def operation_columns(db):
+        return {row["name"] for row in db.execute("PRAGMA table_info(inference_observations)")}
 
     @staticmethod
     def begin_snapshot(db):

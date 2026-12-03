@@ -80,9 +80,13 @@ class PostgresReleaseStore(ReleaseStore):
             yield db
 
     @staticmethod
-    def initialize_operations(db):
-        db.execute("ALTER TABLE inference_observations ADD COLUMN IF NOT EXISTS workload TEXT")
-        db.execute("ALTER TABLE inference_observations ADD COLUMN IF NOT EXISTS canary_generation BIGINT")
+    def operation_columns(db):
+        rows = db.execute(
+            """SELECT a.attname AS name FROM pg_attribute AS a
+               WHERE a.attrelid = 'inference_observations'::regclass
+                 AND a.attnum > 0 AND NOT a.attisdropped"""
+        )
+        return {row["name"] for row in rows}
 
     @staticmethod
     def begin_snapshot(db):

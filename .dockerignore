@@ -1,5 +1,5 @@
 *
-!requirements.txt
+!requirements.lock.txt
 !platform_local/
 !platform_local/*.py
 !rehearsal/
@@ -8,7 +8,7 @@
 !evaluation/bilingual*.json
 !platform_local/operations_ui/
 !platform_local/operations_ui/*
-!requirements-enterprise.txt
+!requirements-enterprise.lock.txt
 !rehearsal/workload_smoke.py
 !rehearsal/quality_cycle.py
 !rehearsal/production_checks.py

@@ -8,6 +8,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 from time import monotonic
 
 import httpx
@@ -42,17 +43,33 @@ def cost_report(source, budget):
             "budget": str(budget), "budget_exceeded": total > budget, "workloads": workloads}
 
 
-async def check_nawa(client, path, cases):
+async def check_nawa(client, path, cases, gateway=None):
     results = []
     for case in cases:
         response = await client.post(path, json={"language": case["language"], "document": case["document"]})
         data = response.json() if response.is_success else {}
         request_id = data.get("inference_request_id")
+        revision = data.get("model_revision")
+        matched = bool(request_id) and bool(revision) and data.get("result") == case["expected"]
+        correlated = None if gateway is None else matched and await correlate_request(gateway, request_id, revision)
         results.append({"case": case["id"], "language": case["language"], "status": response.status_code,
-                        "inference_request_id": request_id, "passed": bool(request_id)
-                        and bool(data.get("model_revision")) and data.get("result") == case["expected"]})
+                        "inference_request_id": request_id, "model_revision": revision,
+                        "gateway_correlated": correlated, "passed": matched and correlated is not False})
     return {"passed": bool(results) and {row["language"] for row in results} == {"en", "ar"}
-            and all(row["passed"] for row in results), "cases": results}
+            and all(row["passed"] for row in results), "gateway_correlation_required": gateway is not None,
+            "cases": results}
+
+
+async def correlate_request(gateway, request_id, revision):
+    if not isinstance(request_id, str) or not re.fullmatch(r"[0-9a-f]{32}", request_id):
+        return False
+    response = await gateway.get("/internal/operations/requests", params={
+        "request_id": request_id, "minutes": 5, "limit": 1,
+    })
+    response.raise_for_status()
+    records = response.json()["requests"]
+    return any(record["request_id"] == request_id and record["revision"] == revision
+               and record["outcome"] == "completed" for record in records)
 
 
 async def observe_recovery(client, expected, limit, consecutive=3):
@@ -94,7 +111,18 @@ async def remote(args):
         if args.command == "nawa":
             if not args.path.startswith("/") or args.path.startswith("//") or "?" in args.path or "#" in args.path:
                 raise ValueError("Use an absolute path on the supplied application origin.")
-            return await check_nawa(client, args.path, json.loads(args.cases.read_text()))
+            cases = json.loads(args.cases.read_text())
+            if not args.gateway_origin:
+                return await check_nawa(client, args.path, cases)
+            gateway_origin = validated_origin(args.gateway_origin)
+            operator_token = os.environ["LOCAL_RELEASE_TOKEN"]
+            if not gateway_origin.startswith("https://") or not operator_token or operator_token == token:
+                raise ValueError("Use a private HTTPS gateway and a distinct operator credential.")
+            async with httpx.AsyncClient(
+                base_url=gateway_origin, timeout=5, trust_env=False, follow_redirects=False,
+                headers={"Authorization": "Bearer " + operator_token},
+            ) as gateway:
+                return await check_nawa(client, args.path, cases, gateway)
         if not 5 <= args.limit <= 900:
             raise ValueError("Set a recovery observation limit between 5 and 900 seconds.")
         return await observe_recovery(client, args.expected_revision, args.limit)
@@ -109,6 +137,7 @@ def main():
     nawa = commands.add_parser("nawa")
     nawa.add_argument("--origin", required=True)
     nawa.add_argument("--path", required=True)
+    nawa.add_argument("--gateway-origin", help="Correlate the returned request IDs with protected gateway telemetry.")
     nawa.add_argument("--cases", required=True, type=Path)
     recovery = commands.add_parser("recovery")
     recovery.add_argument("--origin", required=True)
