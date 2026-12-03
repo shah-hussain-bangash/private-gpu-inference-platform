@@ -8,12 +8,13 @@ from typing import Annotated, Literal
 from uuid import uuid4
 
 import httpx
-from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi import FastAPI, Header, HTTPException, Path as RoutePath, Query, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from platform_local.benchmark import FIXTURES, run
 from platform_local.gateway import Revision, create_app as inference_app
+from platform_local.incidents import IncidentStore
 from platform_local.operations_store import OperationsStore, timestamp
 
 
@@ -21,7 +22,7 @@ ASSETS = Path(__file__).with_name("operations_ui")
 
 
 def mount_operations(
-    app: FastAPI, *, storage: OperationsStore, revisions: dict[str, Revision],
+    app: FastAPI, *, storage: OperationsStore, incidents: IncidentStore, revisions: dict[str, Revision],
     require_operator: Callable[[Request], Awaitable[str]], work_lock: asyncio.Lock,
     allow_benchmarks: bool, max_concurrent: int, request_timeout: float,
     target_success: float, target_p95_ms: int, demo: bool,
@@ -73,6 +74,35 @@ def mount_operations(
                 "sample_complete": complete,
             },
         }
+
+    @app.get("/internal/operations/requests")
+    async def requests(
+        request: Request, minutes: Annotated[int, Query(ge=5, le=1440)] = 60,
+        limit: Annotated[int, Query(ge=1, le=100)] = 25,
+        outcome: Literal["completed", "capacity_exceeded", "release_unavailable",
+                         "generation_timeout", "backend_failure", "cancelled"] | None = None,
+        request_id: Annotated[str | None, Query(pattern=r"^[0-9a-f]{32}$")] = None,
+    ):
+        await require_operator(request)
+        rows = await asyncio.to_thread(
+            storage.recent_requests, minutes=minutes, limit=limit, outcome=outcome, request_id=request_id,
+        )
+        return {"requests": rows}
+
+    @app.get("/internal/operations/incidents")
+    async def list_incidents(request: Request):
+        await require_operator(request)
+        return await asyncio.to_thread(incidents.list)
+
+    @app.post("/internal/operations/incidents/{incident_id}/acknowledge")
+    async def acknowledge(request: Request, incident_id: Annotated[str, RoutePath(pattern=r"^[0-9a-f]{32}$")]):
+        actor = await require_operator(request)
+        incident = await asyncio.to_thread(incidents.acknowledge, incident_id, actor)
+        if incident is None:
+            raise HTTPException(404, "incident_not_found")
+        if incident["resolved_at"] is not None and incident["acknowledged_at"] is None:
+            raise HTTPException(409, "incident_already_resolved")
+        return incident
 
     @app.get("/internal/operations/benchmarks")
     async def benchmarks(request: Request, limit: Annotated[int, Query(ge=1, le=50)] = 20):

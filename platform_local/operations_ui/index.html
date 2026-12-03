@@ -14,6 +14,8 @@
       <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><i class="icon chip"></i></span><span>GPU Operations<small>Private inference platform</small></span></a>
       <nav aria-label="Operations">
         <a href="#overview" aria-current="location"><i class="icon grid" aria-hidden="true"></i>Overview</a>
+        <a href="#incidents"><i class="icon bell" aria-hidden="true"></i>Incident center</a>
+        <a href="#diagnostics"><i class="icon search" aria-hidden="true"></i>Request diagnostics</a>
         <a href="#capabilities"><i class="icon grid" aria-hidden="true"></i>Capabilities</a>
         <a href="#catalog"><i class="icon layers" aria-hidden="true"></i>Release control</a>
         <a href="#benchmarks"><i class="icon bars" aria-hidden="true"></i>Benchmarks</a>
@@ -33,10 +35,11 @@
           <h1>Operations overview</h1>
           <p>Monitor inference traffic, control model releases, and compare benchmark results.</p>
           <div class="hero-actions">
-            <a class="hero-link" href="#capabilities">Explore 12 capabilities <span aria-hidden="true">↘</span></a>
-            <a class="hero-link hero-secondary" href="#traffic-section">View telemetry <span aria-hidden="true">↘</span></a>
+            <a class="hero-link" href="#capabilities">Explore 14 capabilities <span aria-hidden="true">↘</span></a>
+            <a class="hero-link hero-secondary" href="#incidents">Incident center <span aria-hidden="true">↘</span></a>
           </div>
         </div>
+        <a class="hero-signal" id="incident-signal" href="#incidents"><i class="icon bell" aria-hidden="true"></i><span id="incident-signal-text">Checking incidents</span></a>
       </header>
       <div class="metrics-heading">
         <h2>Platform health</h2>
@@ -77,10 +80,53 @@
         </div>
       </section>
 
+      <div class="operations-split">
+        <section id="incidents" class="panel" aria-labelledby="incidents-title">
+          <div class="panel-top">
+            <div class="section-heading"><span class="icon-box violet" aria-hidden="true"><i class="icon bell"></i></span><div><h2 id="incidents-title">Incident center</h2><p class="muted">Acknowledge alerts and review recovery.</p></div></div>
+            <span id="incident-open-count" class="pill">Checking</span>
+          </div>
+          <div class="notice drill" id="readiness-drill" hidden>
+            <div><strong>Readiness drill</strong><p class="muted">Interrupt the CPU fixture, acknowledge the alert, then restore service.</p></div>
+            <div class="toolbar">
+              <button id="interrupt-demo" type="button">Simulate outage</button>
+              <button id="recover-demo" type="button">Restore service</button>
+            </div>
+            <p id="drill-status" class="muted" role="status"></p>
+          </div>
+          <ul id="incident-list" class="incident-list" aria-live="polite">
+            <li class="empty-text">Waiting for monitoring data.</li>
+          </ul>
+        </section>
+
+        <section id="diagnostics" class="panel" aria-labelledby="diagnostics-title">
+          <div class="panel-top">
+            <div class="section-heading"><span class="icon-box cyan" aria-hidden="true"><i class="icon search"></i></span><div><h2 id="diagnostics-title">Request diagnostics</h2><p class="muted">Trace request timing and outcomes without collecting prompts.</p></div></div>
+          </div>
+          <div class="toolbar diagnostics-toolbar" role="group" aria-label="Request filters">
+            <label for="request-outcome">Outcome</label>
+            <select id="request-outcome">
+              <option value="">All outcomes</option>
+              <option value="completed">Completed</option>
+              <option value="backend_failure">Backend failure</option>
+              <option value="generation_timeout">Timed out</option>
+              <option value="capacity_exceeded">Capacity exceeded</option>
+              <option value="release_unavailable">Release unavailable</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <label for="request-id" class="sr-only">Exact request ID</label>
+            <input id="request-id" size="16" maxlength="32" placeholder="Exact request ID" autocomplete="off">
+            <button id="search-requests" type="button">Search</button>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Request</th><th>Revision</th><th>Outcome</th><th>Duration</th></tr></thead><tbody id="recent-requests"><tr><td colspan="4">Waiting for requests.</td></tr></tbody></table></div>
+          <dl id="request-details" class="request-details" hidden></dl>
+        </section>
+      </div>
+
       <section id="capabilities" class="panel capability-panel" aria-labelledby="capabilities-title">
         <div class="panel-top capability-heading">
           <div class="section-heading"><span class="icon-box mint" aria-hidden="true"><i class="icon grid"></i></span><div><h2 id="capabilities-title">Production capabilities</h2><p class="muted">What the platform demonstrates today and what needs staging evidence.</p></div></div>
-          <span class="pill" id="capability-count" role="status">12 of 12 capabilities</span>
+          <span class="pill" id="capability-count" role="status">14 of 14 capabilities</span>
         </div>
         <div class="toolbar capability-filters" role="group" aria-label="Filter capabilities">
           <button type="button" data-capability-filter="all" aria-pressed="true">All</button>
@@ -164,6 +210,20 @@
             <p>Review health, releases, benchmark reports, and audit events together.</p>
             <details><summary>Evidence and next step</summary><p>The CPU console demonstrates release actions and report export. The managed console requires a release-operator credential for operational data and actions.</p></details>
             <a class="capability-link" href="#audit">Open audit history <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="capability-card" data-capability-status="cpu" aria-labelledby="cap-incidents">
+            <div class="capability-top"><span class="icon-box violet" aria-hidden="true"><i class="icon bell"></i></span><span class="capability-status cpu">CPU workflow verified</span></div>
+            <h3 id="cap-incidents">Incident detection and response</h3>
+            <p>Detect readiness and service-target alerts, record acknowledgements, and track recovery.</p>
+            <details><summary>Evidence and next step</summary><p>The CPU workspace exercises the incident lifecycle. Verify alert thresholds and on-call ownership in the target environment.</p></details>
+            <a class="capability-link" href="#incidents">Open incident center <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="capability-card" data-capability-status="cpu" aria-labelledby="cap-requests">
+            <div class="capability-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon search"></i></span><span class="capability-status cpu">CPU workflow verified</span></div>
+            <h3 id="cap-requests">Request-level diagnostics</h3>
+            <p>Search by request ID or outcome and inspect revision, timing, and response mode.</p>
+            <details><summary>Evidence and next step</summary><p>The operator console exposes bounded, payload-free request observations. Correlate gateway timing with upstream GPU telemetry in staging.</p></details>
+            <a class="capability-link" href="#diagnostics">Open request diagnostics <span aria-hidden="true">↗</span></a>
           </article>
           <article class="capability-card" data-capability-status="staging" aria-labelledby="cap-acceptance">
             <div class="capability-top"><span class="icon-box blue" aria-hidden="true"><i class="icon ledger"></i></span><span class="capability-status staging">Staging validation pending</span></div>

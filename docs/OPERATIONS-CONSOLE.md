@@ -23,6 +23,14 @@ Try this workflow:
 
 Set `PLATFORM_DEMO_OPERATIONS_DB` to a different file to create a separate workspace. The default file and SQLite sidecars are ignored by Git.
 
+## Incident response and request diagnostics
+
+The monitor samples the active revision's actual readiness. It opens or resolves an incident after two consecutive observations agree. It also checks the five-minute success rate and successful gateway p95 against the configured targets once it has enough observations. A missing or incomplete sample does not resolve an existing SLO incident.
+
+In the CPU workspace, choose **Simulate outage**, wait for the readiness incident, then **Acknowledge** and **Restore service**. The drill only changes a deterministic fixture within the demo process. The managed gateway has no synthetic fault route. The incident record preserves the opening, first operator acknowledgement and recovery timestamps in SQLite. The monitor runs while the application is up. External paging and platform-outage monitoring require staging integration.
+
+Request diagnostics lets a release operator inspect the serving revision, outcome, response mode and timings associated with an exact request ID, or filter a bounded list by outcome. Prompts, completions, and bearer tokens are excluded. The incident history retains the latest 250 resolved incidents in addition to open incidents.
+
 ## Use the managed gateway
 
 Run the existing managed gateway with the deployment configuration and workload identity from [durable releases](MANAGED-RELEASES.md). Open its `/operations/` page on the private gateway origin. Connect with a release-operator bearer token. The browser retains it only during the page session. The console uses the existing authenticated release APIs, including revision identity checks and generation conflict handling. Enable `enable_synthetic_benchmarks` only in a staging environment with an isolated inactive revision and approved load budget. An inactive configured URL can still share capacity with the active service, so deployment isolation requires operator verification.
@@ -31,6 +39,7 @@ Run the existing managed gateway with the deployment configuration and workload 
 | --- | --- | --- |
 | `slo_success_percent` | 99.0 | Observed request success-rate target for the selected window |
 | `slo_p95_ms` | 2000 | Observed successful completion duration target in milliseconds |
+| `monitoring_interval_seconds` | 20 | Poll interval for readiness and SLO evaluation |
 | `enable_synthetic_benchmarks` | false | Enables synthetic benchmark operation against an inactive revision |
 | `max_concurrent` | 2 | Gateway concurrency and the maximum allowed synthetic benchmark concurrency |
 
@@ -53,3 +62,6 @@ An operator can use the UI or call these routes with an authorized bearer token.
 | `GET /internal/operations/benchmarks` | List retained benchmark reports |
 | `GET /internal/operations/benchmarks/{report_id}` | Export one retained report as JSON |
 | `GET /internal/releases/history?after=0&limit=50` | Read audited validation, promotion and rollback events |
+| `GET /internal/operations/requests?minutes=60&outcome=backend_failure` | Fetch recent payload-free request diagnostics |
+| `GET /internal/operations/incidents` | Read open and recently resolved incidents |
+| `POST /internal/operations/incidents/{incident_id}/acknowledge` | Record first operator acknowledgement |

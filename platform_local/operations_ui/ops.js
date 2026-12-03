@@ -7,6 +7,7 @@ let auditCursors = [0];
 let busy = false;
 let refreshing = false;
 let benchmarkReports = [];
+let selectedRequest = null;
 const dateText = (value) => new Date(value).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
 
 function notice(text, isError = false) {
@@ -217,7 +218,7 @@ async function refresh() {
     overview = snapshot;
     showOverview(snapshot);
     showReports(payload.reports);
-    await loadAudit();
+    await Promise.all([loadAudit(), loadIncidents(), loadRequests()]);
   } catch (error) {
     notice(error.message, true);
   } finally {
@@ -309,12 +310,160 @@ for (const language of ["en", "ar"]) {
   }));
 }
 
+function showIncidents(data) {
+  const count = data.open_count;
+  const status = count === 0 ? "No open incidents" : count + (count === 1 ? " open incident" : " open incidents");
+  el("incident-open-count").textContent = status;
+  el("incident-signal-text").textContent = status;
+  el("incident-signal").classList.toggle("alert", count > 0);
+  const list = el("incident-list");
+  if (!data.incidents.length) {
+    const empty = document.createElement("li");
+    empty.className = "empty-text";
+    empty.textContent = "No incident history yet.";
+    list.replaceChildren(empty);
+    return;
+  }
+  list.replaceChildren(...data.incidents.map(incident => {
+    const item = document.createElement("li");
+    item.className = "incident-item" + (incident.resolved_at ? "" : " open");
+    const heading = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = incident.summary;
+    const state = document.createElement("span");
+    state.className = "incident-state";
+    const severity = incident.severity === "critical" ? "Critical" : "Warning";
+    state.textContent = incident.resolved_at ? "Resolved" : severity + (incident.acknowledged_at ? " · Acknowledged" : " · Open");
+    heading.append(title, state);
+    const description = document.createElement("p");
+    description.className = "muted";
+    description.textContent = incident.detail;
+    const timeline = document.createElement("p");
+    timeline.className = "muted";
+    const entries = ["Opened " + dateText(incident.opened_at)];
+    if (incident.acknowledged_by) entries.push("Acknowledged by " + incident.acknowledged_by);
+    if (incident.resolved_at) entries.push("Resolved " + dateText(incident.resolved_at));
+    timeline.textContent = entries.join(" · ");
+    item.append(heading, description, timeline);
+    if (!incident.resolved_at && !incident.acknowledged_at) {
+      item.append(action("Acknowledge", () => busyAction(async () => {
+        await request("internal/operations/incidents/" + incident.id + "/acknowledge", {method:"POST"});
+        await loadIncidents();
+      })));
+    }
+    return item;
+  }));
+}
+
+async function loadIncidents() {
+  const data = await request("internal/operations/incidents");
+  showIncidents(data);
+  return data;
+}
+
+function showRequestDetail(sample) {
+  selectedRequest = sample?.request_id || null;
+  const details = el("request-details");
+  details.hidden = !sample;
+  if (!sample) {
+    details.replaceChildren();
+    return;
+  }
+  const pairs = [
+    ["Request ID", sample.request_id], ["Captured", dateText(sample.captured_at)],
+    ["Serving revision", sample.revision || "Unassigned"], ["Response mode", sample.streaming ? "Streaming" : "JSON"],
+    ["Gateway duration", sample.duration_ms + " ms"],
+    ["First backend text", sample.first_delta_ms === null ? "—" : sample.first_delta_ms + " ms"],
+  ];
+  details.replaceChildren(...pairs.flatMap(([name, value]) => {
+    const term = document.createElement("dt");
+    const definition = document.createElement("dd");
+    term.textContent = name;
+    definition.textContent = value;
+    return [term, definition];
+  }));
+}
+
+let activeRequestId = "";
+async function loadRequests() {
+  const params = new URLSearchParams({minutes: el("window").value});
+  const outcome = el("request-outcome").value;
+  if (outcome) params.set("outcome", outcome);
+  if (activeRequestId) params.set("request_id", activeRequestId);
+  const data = await request("internal/operations/requests?" + params.toString());
+  const target = el("recent-requests");
+  if (!data.requests.length) {
+    empty(target, 4, "No requests match the selected filters.");
+    showRequestDetail(null);
+    return;
+  }
+  target.replaceChildren(...data.requests.map(sample => {
+    const button = action(sample.request_id.slice(0, 8), () => showRequestDetail(sample));
+    button.title = "Inspect " + sample.request_id;
+    const result = document.createElement("span");
+    result.textContent = sample.outcome.replaceAll("_", " ");
+    if (sample.outcome !== "completed") result.className = "detail-alert";
+    return row(button, sample.revision ?? "—", result, sample.duration_ms + " ms");
+  }));
+  showRequestDetail(data.requests.find(sample => sample.request_id === selectedRequest) || null);
+}
+
+function searchRequests() {
+  const id = el("request-id").value.trim().toLowerCase();
+  if (id && !/^[a-f0-9]{32}$/.test(id)) {
+    notice("Enter a complete 32-character request ID.", true);
+    return;
+  }
+  if (!flags.demo && !token) {
+    notice("Connect with an operator token to search requests.", true);
+    return;
+  }
+  activeRequestId = id;
+  notice("");
+  loadRequests().catch(error => notice(error.message, true));
+}
+el("search-requests").addEventListener("click", searchRequests);
+el("request-id").addEventListener("keydown", event => { if (event.key === "Enter") searchRequests(); });
+el("request-outcome").addEventListener("change", searchRequests);
+
+function readinessDrill(command) {
+  return busyAction(async () => {
+    const status = el("drill-status");
+    const button = el(command === "interrupt" ? "interrupt-demo" : "recover-demo");
+    button.disabled = true;
+    try {
+      await request("internal/operations/demo/readiness/" + command, {method:"POST"});
+      status.textContent = command === "interrupt" ? "Fixture interrupted. Waiting for the monitor…" : "Fixture restored. Waiting for recovery confirmation…";
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        const data = await loadIncidents();
+        const open = data.incidents.some(item => item.signal === "serving_readiness" && !item.resolved_at);
+        if (open === (command === "interrupt")) {
+          status.textContent = open ? "The monitor opened a readiness incident." : "Service restored and the readiness incident resolved.";
+          return;
+        }
+      }
+      status.textContent = "The monitor is still evaluating the readiness signal.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+el("interrupt-demo").addEventListener("click", () => readinessDrill("interrupt"));
+el("recover-demo").addEventListener("click", () => readinessDrill("recover"));
+
 async function initialize() {
   try {
     flags = await request("operations/config");
     el("sign-in").hidden = flags.demo;
     el("demo-home").hidden = !flags.demo;
     el("demo-probes").hidden = !flags.demo;
+    el("readiness-drill").hidden = !flags.demo;
+    if (!flags.demo && !token) {
+      el("incident-open-count").textContent = "Operator access required";
+      el("incident-signal-text").textContent = "Operator access required";
+    }
     el("workspace-name").firstChild.textContent = flags.demo ? "CPU fixture workspace" : "Operator workspace";
     el("benchmark-policy").textContent = flags.synthetic_benchmarks ? "Synthetic only" : "Disabled by policy";
     el("run-benchmark").disabled = true;

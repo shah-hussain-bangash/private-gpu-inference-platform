@@ -5,6 +5,7 @@ from pathlib import Path
 import httpx
 
 from platform_local.gateway import Observation
+from platform_local.incidents import IncidentStore, OperationsMonitor
 from platform_local.managed_gateway import PlatformConfig, build_managed_gateway
 from platform_local.operations_store import OperationsStore
 from platform_local.platform_auth import LocalIdentity
@@ -67,13 +68,13 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
             headers={**OPS_HEADERS, "X-Release-Generation": str(generation)},
         )
 
-    async def test_console_shows_twelve_capabilities_with_evidence(self):
+    async def test_console_shows_fourteen_capabilities_with_evidence(self):
         client = await self.client()
         page = (await client.get("/operations/")).raise_for_status()
-        self.assertEqual(page.text.count('class="capability-card"'), 12)
-        self.assertEqual(page.text.count('data-capability-status="cpu"'), 5)
+        self.assertEqual(page.text.count('class="capability-card"'), 14)
+        self.assertEqual(page.text.count('data-capability-status="cpu"'), 7)
         self.assertEqual(page.text.count('data-capability-status="staging"'), 7)
-        self.assertEqual(page.text.count("<summary>Evidence and next step</summary>"), 12)
+        self.assertEqual(page.text.count("<summary>Evidence and next step</summary>"), 14)
 
     async def test_console_serves_both_webp_images(self):
         client = await self.client()
@@ -131,3 +132,83 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
         response = await client.post("/internal/operations/benchmarks/candidate", headers=OPS_HEADERS)
         self.assertEqual(response.status_code, 403)
         self.assertEqual(response.json()["detail"], "synthetic_benchmarks_disabled")
+
+    async def test_request_diagnostics_preserve_exact_id_and_redact_payloads(self):
+        client = await self.client()
+        response = (await client.post("/v1/chat/completions", headers=APP_HEADERS, json={
+            "model": "local-test", "messages": [{"role": "user", "content": "unlogged-sensitive-marker"}],
+        })).raise_for_status()
+        request_id = response.headers["x-request-id"]
+        url = "/internal/operations/requests"
+        self.assertEqual((await client.get(url, headers=APP_HEADERS)).status_code, 401)
+        requested = (await client.get(
+            url, headers=OPS_HEADERS, params={"request_id": request_id, "outcome": "completed"},
+        )).raise_for_status()
+        self.assertNotIn("unlogged-sensitive-marker", requested.text)
+        sample, = requested.json()["requests"]
+        self.assertEqual(sample["request_id"], request_id)
+        self.assertEqual(sample["revision"], "stable")
+        missing = await client.get(url, headers=OPS_HEADERS, params={"request_id": "0" * 32})
+        self.assertEqual(missing.json()["requests"], [])
+
+    async def test_readiness_alert_is_debounced_acknowledged_and_resolved(self):
+        client = await self.client()
+        revisions = self._revision_fingerprints()
+        operations = OperationsStore(ReleaseStore(self.db, "stable", revisions))
+        ledger = IncidentStore(operations)
+        healthy = True
+
+        async def ready(_revision):
+            return healthy
+
+        monitor = OperationsMonitor(
+            operations, ledger, ready, target_success=99, target_p95_ms=2000, interval_seconds=2,
+        )
+        self.assertEqual((await client.get("/internal/operations/incidents", headers=APP_HEADERS)).status_code, 401)
+        healthy = False
+        await monitor.sample()
+        self.assertEqual(ledger.list()["open_count"], 0)
+        await monitor.sample()
+        incident, = ledger.list()["incidents"]
+        url = "/internal/operations/incidents/" + incident["id"] + "/acknowledge"
+        acknowledged = (await client.post(url, headers=OPS_HEADERS)).raise_for_status().json()
+        self.assertEqual(acknowledged["acknowledged_by"], "local-release")
+        self.assertEqual(ledger.acknowledge(incident["id"], "different")["acknowledged_by"], "local-release")
+        healthy = True
+        await monitor.sample()
+        self.assertEqual(ledger.list()["open_count"], 1)
+        await monitor.sample()
+        restored = IncidentStore(OperationsStore(ReleaseStore(self.db, "stable", revisions))).list()
+        self.assertEqual(restored["open_count"], 0)
+        self.assertIsNotNone(restored["incidents"][0]["resolved_at"])
+
+    @staticmethod
+    def _revision_fingerprints():
+        from platform_local.managed_gateway import fingerprint
+        return {
+            spec.name: fingerprint(spec.model_dump(exclude={"upstream_token_env"}))
+            for spec in configuration().revisions
+        }
+
+    async def test_low_sample_does_not_close_service_target_incidents(self):
+        await self.client()
+        operations = OperationsStore(ReleaseStore(self.db, "stable", self._revision_fingerprints()))
+        ledger = IncidentStore(operations)
+
+        async def ready(_revision):
+            return True
+
+        monitor = OperationsMonitor(
+            operations, ledger, ready, target_success=99, target_p95_ms=100, interval_seconds=2, min_samples=2,
+        )
+        for index in range(2):
+            operations.observe(Observation(f"slow-{index}", "stable", "completed", False, 500, 20))
+        operations.observe(Observation("failure", "stable", "backend_failure", False, 600, None))
+        await monitor.sample()
+        await monitor.sample()
+        self.assertEqual({item["signal"] for item in ledger.list()["incidents"]},
+                         {"gateway_latency", "request_success"})
+        monitor.min_samples = 10
+        await monitor.sample()
+        await monitor.sample()
+        self.assertEqual(ledger.list()["open_count"], 2)

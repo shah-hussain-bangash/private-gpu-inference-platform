@@ -100,6 +100,27 @@ class OperationsStore:
             "traffic": buckets,
         }
 
+    def recent_requests(
+        self, *, minutes: int, limit: int, outcome: str | None, request_id: str | None,
+    ) -> list[dict]:
+        cutoff = time() - minutes * 60
+        with closing(self.store.connect()) as db:
+            rows = db.execute(
+                """SELECT captured, request_id, revision, outcome, streaming, duration_ms, first_delta_ms
+                   FROM inference_observations
+                   WHERE captured >= ? AND (? IS NULL OR outcome = ?) AND (? IS NULL OR request_id = ?)
+                   ORDER BY captured DESC, seq DESC LIMIT ?""",
+                (cutoff, outcome, outcome, request_id, request_id, limit),
+            ).fetchall()
+        return [
+            {
+                "request_id": row["request_id"], "revision": row["revision"], "outcome": row["outcome"],
+                "streaming": bool(row["streaming"]), "captured_at": timestamp(row["captured"]),
+                "duration_ms": round(row["duration_ms"], 1),
+                "first_delta_ms": round(row["first_delta_ms"], 1) if row["first_delta_ms"] is not None else None,
+            } for row in rows
+        ]
+
     def save_benchmark(self, report: dict) -> dict:
         with self.store.write() as db:
             cursor = db.execute(

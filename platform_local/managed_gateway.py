@@ -6,6 +6,7 @@ import json
 import os
 import sqlite3
 from collections.abc import Callable
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from time import time
 from typing import Annotated, Literal
@@ -17,6 +18,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from platform_local.gateway import Revision, create_app
+from platform_local.incidents import IncidentStore, OperationsMonitor
 from platform_local.operations_api import mount_operations
 from platform_local.operations_store import OperationsStore
 from platform_local.platform_auth import IdentityUnavailable, IntrospectionIdentity, LocalIdentity, RoleChecker
@@ -69,6 +71,7 @@ class PlatformConfig(BaseModel):
     enable_synthetic_benchmarks: bool = False
     slo_success_percent: float = Field(default=99.0, gt=0, le=100)
     slo_p95_ms: int = Field(default=2000, ge=1, le=120000)
+    monitoring_interval_seconds: float = Field(default=20, ge=2, le=300)
 
     @model_validator(mode="after")
     def check_catalog(self):
@@ -141,6 +144,7 @@ def build_managed_gateway(
     revisions = {spec.name: Revision(spec.name, backend_factory(spec)) for spec in config.revisions}
     store = ReleaseStore(state_path, config.initial_revision, fingerprints)
     operations = OperationsStore(store)
+    incidents = IncidentStore(operations)
     validation_lock = asyncio.Lock()
 
     async def actor(request: Request, role: str) -> str | None:
@@ -173,8 +177,26 @@ def build_managed_gateway(
         select_revision=selected, max_concurrent=config.max_concurrent,
         timeout_seconds=config.request_timeout_seconds, observe=record_observation,
     )
+    monitor = OperationsMonitor(
+        operations, incidents, lambda revision: revisions[revision].backend.ready(),
+        target_success=config.slo_success_percent, target_p95_ms=config.slo_p95_ms,
+        interval_seconds=config.monitoring_interval_seconds,
+    )
+
+    @asynccontextmanager
+    async def monitor_lifespan(_app):
+        task = asyncio.create_task(monitor.run())
+        try:
+            yield
+        finally:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
+
+    app.router.lifespan_context = monitor_lifespan
+    app.state.release_store = store
     mount_operations(
-        app, storage=operations, revisions=revisions, require_operator=operator,
+        app, storage=operations, incidents=incidents, revisions=revisions, require_operator=operator,
         work_lock=validation_lock, allow_benchmarks=config.enable_synthetic_benchmarks,
         max_concurrent=config.max_concurrent, request_timeout=config.request_timeout_seconds,
         target_success=config.slo_success_percent, target_p95_ms=config.slo_p95_ms, demo=demo_workspace,
