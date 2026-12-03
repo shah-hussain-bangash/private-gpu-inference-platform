@@ -86,6 +86,8 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('href="#roadmap"', page.text)
         self.assertIn('id="view-finder"', page.text)
         self.assertIn('id="telemetry-state"', page.text)
+        self.assertIn('aria-controls="operations-navigation" aria-expanded="false"', page.text)
+        self.assertIn('id="traffic-reading" hidden', page.text)
 
     async def test_console_serves_both_webp_images(self):
         client = await self.client()

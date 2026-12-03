@@ -92,8 +92,41 @@ function targetNote(passed, target) {
   return target + (passed === null ? " · Awaiting traffic" : passed ? " · Met in this window" : " · Missed in this window");
 }
 
+let trafficWindow;
+let selectedTrafficBucket = 0;
+
+function inspectTrafficBucket(index, moveFocus = false) {
+  if (!trafficWindow) return;
+  const {traffic, window_ends_at: end} = trafficWindow;
+  selectedTrafficBucket = Math.max(0, Math.min(index, traffic.length - 1));
+  const bucket = traffic[selectedTrafficBucket];
+  const next = traffic[selectedTrafficBucket + 1]?.start || end;
+  el("traffic-reading").hidden = false;
+  el("traffic-bucket-label").textContent = clockText(bucket.start) + " – " + clockText(next);
+  el("traffic-bucket-completed").textContent = bucket.completed;
+  el("traffic-bucket-unsuccessful").textContent = bucket.unsuccessful;
+  const buttons = [...el("traffic").children];
+  for (const [position, button] of buttons.entries()) {
+    const current = position === selectedTrafficBucket;
+    button.tabIndex = current ? 0 : -1;
+    button.setAttribute("aria-pressed", String(current));
+    if (current && moveFocus) button.focus({preventScroll: true});
+  }
+}
+
+el("traffic").addEventListener("keydown", event => {
+  const keys = {ArrowLeft: selectedTrafficBucket - 1, ArrowRight: selectedTrafficBucket + 1,
+    Home: 0, End: (trafficWindow?.traffic.length ?? 1) - 1};
+  if (!Object.hasOwn(keys, event.key)) return;
+  event.preventDefault();
+  inspectTrafficBucket(keys[event.key], true);
+});
+
 function drawTraffic(data) {
   const chart = el("traffic");
+  const hasFocus = chart.contains(document.activeElement);
+  if (trafficWindow?.window_minutes !== data.window_minutes) selectedTrafficBucket = data.traffic.length - 1;
+  trafficWindow = data;
   const emptyChart = el("traffic-empty");
   emptyChart.hidden = data.request_count !== 0;
   emptyChart.textContent = "No requests in this window";
@@ -111,10 +144,14 @@ function drawTraffic(data) {
     label.textContent = clockText(value);
     return label;
   }));
-  const fragments = data.traffic.map(bucket => {
-    const group = document.createElement("div");
+  const fragments = data.traffic.map((bucket, index) => {
+    const group = document.createElement("button");
+    group.type = "button";
     group.className = "bucket";
-    group.title = dateText(bucket.start) + " · " + bucket.completed + " completed, " + bucket.unsuccessful + " unsuccessful";
+    const label = clockText(bucket.start) + " · " + bucket.completed + " completed, " + bucket.unsuccessful + " unsuccessful";
+    group.title = label;
+    group.setAttribute("aria-label", label);
+    group.addEventListener("click", () => inspectTrafficBucket(index, true));
     for (const [key, style] of [["unsuccessful", "failed"], ["completed", "completed"]]) {
       const bar = document.createElement("i");
       bar.className = style;
@@ -124,8 +161,10 @@ function drawTraffic(data) {
     return group;
   });
   chart.replaceChildren(...fragments);
+  inspectTrafficBucket(selectedTrafficBucket, hasFocus);
   chart.setAttribute("aria-label", data.completed_count + " completed and " + (data.request_count - data.completed_count) +
     " unsuccessful requests over " + data.window_minutes + " minutes");
+  el("traffic-period").classList.toggle("sr-only", !data.retention_may_truncate_window);
   el("traffic-period").textContent = data.retention_may_truncate_window
     ? "Retention may truncate this window. Use a shorter interval for complete recent coverage."
     : "Authorized requests by time bucket";
@@ -476,23 +515,34 @@ function mountDemoForm() {
   el("demo-credentials").textContent = "Username " + username + " · Password " + password;
   const demoPassword = el("demo-password");
   const demoToggle = el("toggle-demo-password");
+  const form = el("demo-sign-in");
+  const feedback = el("access-feedback");
+  const clearError = () => {
+    demoPassword.removeAttribute("aria-invalid");
+    feedback.classList.remove("access-error");
+    feedback.textContent = "";
+  };
+  form.addEventListener("input", clearError);
   demoToggle.addEventListener("click", () =>
     togglePassword(demoPassword, demoToggle, "password", demoPassword.type === "password"));
 
   el("fill-demo").addEventListener("click", () => {
     if (!flags.demo_credentials) return;
+    clearError();
     el("demo-username").value = flags.demo_credentials.username;
     demoPassword.value = flags.demo_credentials.password;
     togglePassword(demoPassword, demoToggle, "password");
     el("open-demo").focus();
   });
 
-  el("demo-sign-in").addEventListener("submit", async event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
     const button = el("open-demo");
     if (!flags.demo || button.disabled) return;
-    const feedback = el("access-feedback");
+    clearError();
     button.disabled = true;
+    form.setAttribute("aria-busy", "true");
+    button.textContent = "Signing in…";
     feedback.textContent = "Checking demo credentials…";
     try {
       await request("internal/operations/demo/sign-in", {
@@ -507,11 +557,16 @@ function mountDemoForm() {
     } catch (error) {
       demoPassword.value = "";
       togglePassword(demoPassword, demoToggle, "password");
-      feedback.textContent = error.status === 401 || error.status === 400
-        ? "Incorrect demo username or password. Use the sample credentials shown below."
+      const rejected = error.status === 401 || error.status === 400;
+      if (rejected) demoPassword.setAttribute("aria-invalid", "true");
+      feedback.classList.add("access-error");
+      feedback.textContent = rejected
+        ? "Incorrect demo username or password. Use the sample credentials above."
         : "The demo sign-in service is unavailable. Try again.";
       demoPassword.focus();
     } finally {
+      form.removeAttribute("aria-busy");
+      button.textContent = "Sign in";
       button.disabled = false;
     }
   });
@@ -1298,6 +1353,26 @@ setInterval(() => { if (!document.hidden && !busy) refresh(); }, 15000);
 
 const sectionLinks = [...document.querySelectorAll("nav a")];
 const workspaces = [...document.querySelectorAll("[data-workspace]")];
+const mobileNav = el("mobile-nav-toggle");
+
+function closeMobileNav() {
+  mobileNav.setAttribute("aria-expanded", "false");
+}
+
+mobileNav.addEventListener("click", () => {
+  mobileNav.setAttribute("aria-expanded", String(mobileNav.getAttribute("aria-expanded") !== "true"));
+});
+el("operations-navigation").addEventListener("click", event => {
+  if (!event.target.closest("a")) return;
+  closeMobileNav();
+  if (mobileNav.getClientRects().length) mobileNav.focus();
+});
+el("operations-navigation").addEventListener("keydown", event => {
+  if (event.key === "Escape" && mobileNav.getAttribute("aria-expanded") === "true") {
+    closeMobileNav();
+    mobileNav.focus();
+  }
+});
 let activeView = null;
 
 function showWorkspace(focusHeading = false) {
@@ -1309,7 +1384,9 @@ function showWorkspace(focusHeading = false) {
   if (destination === "production-readiness" && readinessData && currentReadinessPane === "fleet") refreshFleet();
   for (const view of workspaces) view.hidden = view.dataset.workspace !== destination;
   const selected = sectionLinks.find(link => link.hash === "#" + destination);
-  el("view-title").textContent = selected?.textContent.trim() || "Overview";
+  const title = selected?.textContent.trim() || "Overview";
+  el("view-title").textContent = title;
+  el("mobile-view-title").textContent = title;
   for (const link of sectionLinks) {
     if (link === selected) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");

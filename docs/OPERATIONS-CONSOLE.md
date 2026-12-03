@@ -106,3 +106,8 @@ The launch review summarizes the five staging evidence areas and the archived op
 The console opens with a workspace access screen. The overview places inference traffic beside incident and staging status, with serving revisions below. On a managed gateway, enter an organization-issued release-operator token. The gateway verifies the release role before the browser opens the console. The browser keeps the credential in the tab. Signing out clears the tab's credential and reloads the locked console. Token issuance and revocation remain with the configured identity provider.
 
 In the private CPU Codespace, use the sample username `demo` and password `gpu-demo`, or select **Use demo credentials** to fill the form. These sample values run the demo sign-in flow. GitHub manages access to the private Codespace. Direct links to demo views open the requested view after sign-in. Select **Return to sign-in** in the workspace menu to reset the demo sign-in state.
+
+
+### Overview interactions
+
+On a narrow screen, select **Navigate** to open the grouped workspace menu. On the overview, select a bar or time bucket to see completed and unsuccessful requests for that interval. With the chart focused, use the arrow keys, Home, or End to move between buckets. The overview displays current telemetry status and target details beside the headline metrics.

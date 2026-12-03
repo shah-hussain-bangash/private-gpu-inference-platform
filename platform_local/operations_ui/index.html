@@ -17,7 +17,7 @@
     </header>
     <section class="access-brand" aria-labelledby="access-brand-title">
       <div class="access-brand-content">
-        <h2 id="access-brand-title">Private GPU<br>inference</h2>
+        <h2 id="access-brand-title">Private GPU<br> inference</h2>
         <p>Access release controls, diagnostics, and audit history.</p>
       </div>
     </section>
@@ -30,7 +30,7 @@
           <form id="operator-sign-in">
             <label for="operator-token">Release-operator token</label>
             <div class="access-input">
-              <input id="operator-token" type="password" required maxlength="8192" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="access-credentials" placeholder="Paste your operator token">
+              <input id="operator-token" type="password" required maxlength="8192" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="access-credentials access-feedback" placeholder="Paste your operator token">
               <button id="toggle-token" type="button" aria-controls="operator-token" aria-label="Show token"><i class="icon eye" aria-hidden="true"></i></button>
             </div>
             <p id="access-credentials" class="muted">Use the token issued by your organization. It stays in this tab until you sign out or reload.</p>
@@ -40,15 +40,17 @@
         </template>
         <template id="demo-sign-in-template">
           <form id="demo-sign-in" autocomplete="off">
+            <div class="demo-access-hint">
+              <div><strong>Demo credentials</strong><p id="demo-credentials" class="muted"></p></div>
+              <button id="fill-demo" type="button">Use demo credentials</button>
+            </div>
             <label for="demo-username">Username</label>
             <input id="demo-username" type="text" required maxlength="64" autocapitalize="none" spellcheck="false" placeholder="Enter demo username">
             <label for="demo-password">Password</label>
             <div class="access-input">
-              <input id="demo-password" type="password" required maxlength="128" placeholder="Enter demo password">
+              <input id="demo-password" type="password" required maxlength="128" aria-describedby="access-feedback" placeholder="Enter demo password">
               <button id="toggle-demo-password" type="button" aria-controls="demo-password" aria-label="Show password"><i class="icon eye" aria-hidden="true"></i></button>
             </div>
-            <button id="fill-demo" class="text-button" type="button">Use demo credentials</button>
-            <p id="demo-credentials" class="muted"></p>
             <button id="open-demo" class="primary access-primary" type="submit">Sign in</button>
           </form>
         </template>
@@ -62,8 +64,8 @@
       <a class="brand console-brand" href="#overview"><span class="gpu-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>GPU Operations<small>Private inference platform</small></span></a>
       <div class="workspace-location" aria-label="Current view"><span>Workspace</span><span aria-hidden="true">/</span><strong id="view-title">Overview</strong></div>
       <div class="toolbar command-actions">
-        <button id="find-view" class="icon-button" type="button" aria-haspopup="dialog"><i class="icon search" aria-hidden="true"></i>Find a view <kbd>⌘ K</kbd></button>
-        <button id="export-handover" class="icon-button handover-button" type="button" disabled><i class="icon export" aria-hidden="true"></i>Export handover</button>
+        <button id="find-view" class="icon-button" type="button" aria-haspopup="dialog" aria-label="Find a view"><i class="icon search" aria-hidden="true"></i><span class="header-action-label">Find a view</span> <kbd>⌘ K</kbd></button>
+        <button id="export-handover" class="icon-button handover-button" type="button" aria-label="Export handover" disabled><i class="icon export" aria-hidden="true"></i><span class="header-action-label">Export handover</span></button>
         <details class="account-menu" id="account-menu">
           <summary aria-label="Workspace menu"><i class="icon account" aria-hidden="true"></i><span aria-hidden="true">⌄</span></summary>
           <div class="account-actions">
@@ -74,7 +76,10 @@
       </div>
     </header>
     <aside class="sidebar">
-      <nav aria-label="Operations">
+      <button id="mobile-nav-toggle" class="icon-button mobile-nav-toggle" type="button" aria-controls="operations-navigation" aria-expanded="false">
+        <i class="icon grid" aria-hidden="true"></i><span>Navigate</span><strong id="mobile-view-title">Overview</strong><span class="mobile-nav-arrow" aria-hidden="true">⌄</span>
+      </button>
+      <nav id="operations-navigation" aria-label="Operations">
         <p class="nav-label">Monitor</p>
         <a href="#overview" aria-current="page"><i class="icon grid" aria-hidden="true"></i>Overview</a>
         <a href="#incidents"><i class="icon bell" aria-hidden="true"></i>Incident center</a>
@@ -105,12 +110,16 @@
             <select id="window"><option value="15">15 minutes</option><option value="60" selected>1 hour</option><option value="360">6 hours</option><option value="1440">24 hours</option></select>
             <button id="refresh" class="icon-button" type="button"><i class="icon refresh" aria-hidden="true"></i>Refresh</button>
           </div>
+          <div class="overview-sync">
+            <span class="telemetry-status" id="telemetry-state" data-state="waiting" role="status">Waiting for telemetry</span>
+            <span class="sync-text" id="last-refresh" hidden>Awaiting telemetry</span>
+          </div>
         </header>
       <div class="metrics overview-metrics" aria-label="Inference metrics">
-        <article class="metric-active"><p>Active revision</p><strong id="active">—</strong><small id="active-note" class="sr-only">Awaiting telemetry</small></article>
-        <article><p>Requests</p><strong id="requests">—</strong><small id="throughput" class="sr-only">— requests/sec</small></article>
-        <article><p>Success rate</p><strong id="success">—</strong><small id="success-target" class="sr-only">—</small></article>
-        <article><p>p95 gateway duration</p><strong id="duration">—</strong><small id="latency-target" class="sr-only">—</small></article>
+        <article class="metric-active"><p>Active revision</p><strong id="active">—</strong><small id="active-note" class="metric-context">Awaiting telemetry</small></article>
+        <article><p>Requests</p><strong id="requests">—</strong><small id="throughput" class="metric-context">— requests/sec</small></article>
+        <article><p>Success rate</p><strong id="success">—</strong><small id="success-target" class="metric-context">—</small></article>
+        <article><p>p95 gateway duration</p><strong id="duration">—</strong><small id="latency-target" class="metric-context">—</small></article>
       </div>
 
       <div class="overview-grid">
@@ -121,11 +130,16 @@
         </div>
         <div class="traffic-plot">
           <div id="traffic-scale" class="traffic-scale" aria-hidden="true"><span>—</span><span>—</span><span>0</span></div>
-          <div><div class="traffic-surface"><div id="traffic" class="traffic" role="img" aria-label="Waiting for telemetry"></div>
+          <div><div class="traffic-surface"><div id="traffic" class="traffic" role="group" aria-label="Waiting for telemetry" aria-describedby="traffic-keys"></div>
           <p id="traffic-empty" class="traffic-empty">Waiting for telemetry</p></div>
           <div id="traffic-labels" class="traffic-labels" aria-hidden="true"></div></div>
         </div>
-        <div class="chart-caption"><span><i class="key-key completed"></i>Completed</span><span><i class="key-key failed"></i>Unsuccessful</span></div>
+        <p class="sr-only" id="traffic-keys">Use the left and right arrow keys to inspect time buckets.</p>
+        <div class="traffic-reading" id="traffic-reading" hidden>
+          <strong id="traffic-bucket-label"></strong>
+          <span><i class="key-key completed"></i><b id="traffic-bucket-completed"></b> completed</span>
+          <span><i class="key-key failed"></i><b id="traffic-bucket-unsuccessful"></b> unsuccessful</span>
+        </div>
         <div id="outcomes" class="outcome-list" aria-label="Request outcomes"></div>
         <div id="demo-probes" class="toolbar probe-toolbar" hidden>
           <button id="probe-en" class="primary" type="button"><i class="icon play" aria-hidden="true"></i>Send English probe</button>
@@ -155,10 +169,6 @@
           <tbody id="revision-health"><tr><td colspan="2">No readiness data yet.</td></tr></tbody>
         </table></div>
       </section>
-      <div class="overview-sync">
-        <span class="telemetry-status" id="telemetry-state" data-state="waiting" role="status">Waiting for telemetry</span>
-        <span class="sync-text" id="last-refresh" hidden>Awaiting telemetry</span>
-      </div>
       </div>
 
         <section id="incidents" data-workspace="incidents" class="panel" aria-labelledby="incidents-title">
