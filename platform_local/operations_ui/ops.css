@@ -630,6 +630,11 @@ main > .panel[data-workspace] th, main > .panel[data-workspace] td { padding-blo
   #operator-console .sidebar nav a { white-space: normal; line-height: 1.25; min-height: 39px; }
 }
 @media (max-width: 620px) {
+  .access-shell { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
+  .access-header { margin-inline: 0; min-width: 0; gap: 7px; padding-inline: clamp(10px, 4vw, 24px); }
+  .access-wordmark { gap: 7px; }
+  #access-support { padding-inline: 4px; }
+  .access-panel, .access-brand { margin-inline: clamp(14px, 5vw, 24px); }
   .overview-heading .overview-sync { order: 3; margin-left: 0; width: 100%; }
   .overview-heading h1 { flex-basis: 100%; }
   .access-panel { grid-row: 2; }
