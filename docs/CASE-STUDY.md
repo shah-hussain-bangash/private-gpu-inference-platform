@@ -29,6 +29,10 @@ The [hosted CI run](https://github.com/shah-hussain-bangash/private-gpu-inferenc
 
 A [CPU-only admission rehearsal](../evidence/gateway-burst-admission-47043053916.json) held both gateway slots open over HTTP and issued 24 concurrent calls. All 24 received HTTP 429 with `Retry-After: 1` and distinct request IDs. Disconnecting one client freed exactly one slot, and a fresh inference request succeeded while the other stream stayed open. The remaining stream completed, all 24 English and Arabic holdout checks passed after the burst, and the gateway counters reconciled to 24 rejections, one cancellation, 26 completions and zero active requests. Reproduce with `python -m rehearsal.burst_admission`. The [CI run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47043053916) exercised the gateway, its vLLM adapter and a deterministic upstream fixture in separate local processes. Real-model capacity and latency require separate measurements.
 
+### Recovering when generation stalls
+
+A [loopback HTTP rehearsal](../evidence/gateway-upstream-stall-47056923474.json) kept upstream health green while the fixture emitted a partial answer and then stopped producing tokens. With one admission slot and a two-second generation deadline, the stream ended with a request-correlated `generation_timeout` event on its open HTTP 200 response. A separate non-streaming request returned HTTP 504 with a correlated error and no partial answer. Each timeout freed the slot, and a fresh request succeeded immediately after the stream timed out. All 24 bilingual holdout checks passed after the JSON timeout. Gateway metrics recorded two timeouts, 25 completions, and zero active requests. This verifies the gateway contract with a deterministic CPU fixture. The two-second deadline was a rehearsal setting.
+
 ### The release that readiness alone would have accepted
 
 | Kubernetes fixture stage | English exact response | Arabic exact response | Unauthenticated request |
