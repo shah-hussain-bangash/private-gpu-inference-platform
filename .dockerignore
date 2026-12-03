@@ -2,3 +2,7 @@
 !requirements.txt
 !platform_local/
 !platform_local/*.py
+!rehearsal/
+!rehearsal/evaluate.py
+!evaluation/
+!evaluation/bilingual*.json

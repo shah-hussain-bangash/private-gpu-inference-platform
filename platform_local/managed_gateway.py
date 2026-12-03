@@ -1,0 +1,280 @@
+"""Serve one active model revision and control releases against isolated candidates."""
+
+import asyncio
+import hashlib
+import json
+import os
+import sqlite3
+from collections.abc import Callable
+from pathlib import Path
+from time import time
+from typing import Annotated, Literal
+from urllib.parse import urlsplit
+
+import httpx
+from fastapi import Header, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+
+from platform_local.gateway import Revision, create_app
+from platform_local.platform_auth import IdentityUnavailable, IntrospectionIdentity, LocalIdentity, RoleChecker
+from platform_local.release_store import ReleaseConflict, ReleaseStore
+from platform_local.vllm_backend import VllmBackend, validated_origin
+from rehearsal.evaluate import DATASETS, evaluate, load_dataset, parse_threshold
+
+
+Name = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]{0,62}$")]
+Digest = Annotated[str, Field(pattern=r"^sha256:[a-f0-9]{64}$")]
+Minimum = Annotated[str, Field(pattern=r"^(?:0\.[0-9]{1,4}|1(?:\.0{1,4})?)$")]
+
+
+def fingerprint(value) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+class ServingRevision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: Name
+    origin: str
+    served_model: Annotated[str, Field(min_length=1, max_length=200)]
+    model_digest: Digest
+    runtime_digest: Digest
+    upstream_token_env: Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9_]{0,63}$")] | None = None
+
+    @model_validator(mode="after")
+    def check_origin(self):
+        self.origin = validated_origin(self.origin)
+        if not self.served_model.strip():
+            raise ValueError("A served model name is required.")
+        return self
+
+
+class PlatformConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    initial_revision: Name
+    revisions: list[ServingRevision] = Field(min_length=2, max_length=16)
+    code_revision: Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")]
+    dataset: Literal["bilingual-v1", "bilingual-holdout-v1"] = "bilingual-holdout-v1"
+    minimum_en: Minimum
+    minimum_ar: Minimum
+    max_output_tokens: int = Field(default=64, ge=1, le=128)
+    max_concurrent: int = Field(default=2, ge=1, le=64)
+    request_timeout_seconds: float = Field(default=20, gt=0, le=120)
+    validation_timeout_seconds: float = Field(default=180, gt=0, le=900)
+    approval_ttl_seconds: int = Field(default=1800, ge=10, le=86400)
+
+    @model_validator(mode="after")
+    def check_catalog(self):
+        origins = [item.origin for item in self.revisions]
+        names = {item.name for item in self.revisions}
+        if len(set(origins)) != len(origins) or len(names) != len(origins) or self.initial_revision not in names:
+            raise ValueError("Use unique revision names and origins and an initial revision in the catalog.")
+        if min(parse_threshold(self.minimum_en), parse_threshold(self.minimum_ar)) <= 0:
+            raise ValueError("Set positive minimum accuracy for both languages.")
+        return self
+
+
+class CandidateSelection(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    revision: Name
+
+
+def identity_from_env() -> RoleChecker:
+    mode = os.environ.get("PLATFORM_AUTH_MODE")
+    if mode == "local":
+        return LocalIdentity(os.environ["LOCAL_GATEWAY_TOKEN"], os.environ["LOCAL_RELEASE_TOKEN"])
+    if mode != "introspection":
+        raise ValueError("Set PLATFORM_AUTH_MODE to local or introspection.")
+    endpoint = os.environ["PLATFORM_INTROSPECTION_URL"]
+    url = urlsplit(endpoint)
+    if url.scheme != "https" or not url.hostname or url.username or url.password or url.query or url.fragment:
+        raise ValueError("Use a trusted HTTPS introspection endpoint without credentials, query or fragment.")
+    scopes = {"inference": os.environ["PLATFORM_APP_SCOPE"], "release": os.environ["PLATFORM_RELEASE_SCOPE"]}
+    if len(set(scopes.values())) != 2 or any(not scope or len(scope.split()) != 1 or scope != scope.strip()
+                                           for scope in scopes.values()):
+        raise ValueError("Set one distinct application scope and one distinct operator scope.")
+    settings = {
+        "issuer": os.environ["PLATFORM_TOKEN_ISSUER"],
+        "audience": os.environ["PLATFORM_TOKEN_AUDIENCE"],
+        "client_id": os.environ["PLATFORM_INTROSPECTION_CLIENT_ID"],
+        "client_secret": os.environ["PLATFORM_INTROSPECTION_CLIENT_SECRET"],
+    }
+    if not all(settings.values()):
+        raise ValueError("Introspection issuer, audience and client credentials are required.")
+    return IntrospectionIdentity(endpoint=endpoint, scopes=scopes, **settings)
+
+
+def serving_backend(spec: ServingRevision) -> VllmBackend:
+    token = os.environ[spec.upstream_token_env] if spec.upstream_token_env else None
+    if spec.upstream_token_env and not token:
+        raise ValueError(f"Missing upstream token for {spec.name}.")
+    return VllmBackend(spec.origin, spec.served_model, token)
+
+
+def build_managed_gateway(
+    config: PlatformConfig,
+    state_path: Path,
+    identity: RoleChecker,
+    *,
+    backend_factory: Callable[[ServingRevision], VllmBackend] = serving_backend,
+):
+    dataset_path = DATASETS[config.dataset]
+    dataset, dataset_digest, _ = load_dataset(dataset_path)
+    minima = {"en": parse_threshold(config.minimum_en), "ar": parse_threshold(config.minimum_ar)}
+    policy = fingerprint({
+        "code": config.code_revision, "dataset": dataset_digest,
+        "minimum_en": config.minimum_en, "minimum_ar": config.minimum_ar,
+        "max_output_tokens": config.max_output_tokens, "request_timeout": config.request_timeout_seconds,
+    })
+    fingerprints = {
+        spec.name: fingerprint(spec.model_dump(exclude={"upstream_token_env"})) for spec in config.revisions
+    }
+    revisions = {spec.name: Revision(spec.name, backend_factory(spec)) for spec in config.revisions}
+    store = ReleaseStore(state_path, config.initial_revision, fingerprints)
+    validation_lock = asyncio.Lock()
+
+    async def actor(request: Request, role: str) -> str | None:
+        try:
+            return await asyncio.wait_for(identity(request, role), timeout=5)
+        except TimeoutError as error:
+            raise IdentityUnavailable from error
+
+    async def authenticate(request: Request) -> bool:
+        return await actor(request, "inference") is not None
+
+    async def operator(request: Request) -> str:
+        subject = await actor(request, "release")
+        if subject is None:
+            raise HTTPException(401, "operator_required")
+        return subject
+
+    async def selected() -> Revision:
+        state = await asyncio.to_thread(store.status)
+        return revisions[state["active"]]
+
+    async def ready() -> bool:
+        return await (await selected()).backend.ready()
+
+    app = create_app(
+        token="", release_token="", readiness_check=ready, authenticate=authenticate,
+        select_revision=selected, max_concurrent=config.max_concurrent,
+        timeout_seconds=config.request_timeout_seconds,
+    )
+
+    @app.exception_handler(ReleaseConflict)
+    async def conflict(_request, error):
+        return JSONResponse({"error": {"category": str(error)}}, status_code=409)
+
+    @app.exception_handler(sqlite3.Error)
+    @app.exception_handler(IdentityUnavailable)
+    async def dependency_unavailable(_request, error):
+        category = "identity_unavailable" if isinstance(error, IdentityUnavailable) else "release_store_unavailable"
+        return JSONResponse({"error": {"category": category}}, status_code=503)
+
+    @app.get("/internal/releases")
+    async def status(request: Request):
+        await operator(request)
+        return {
+            **await asyncio.to_thread(store.status),
+            "configured_revisions": sorted(revisions),
+            "policy": policy,
+        }
+
+    @app.get("/internal/releases/history")
+    async def history(
+        request: Request, after: Annotated[int, Query(ge=0, lt=2**63)] = 0,
+        limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    ):
+        await operator(request)
+        return {"events": await asyncio.to_thread(store.history, after, limit)}
+
+    async def validate(name: str) -> dict:
+        backend = revisions[name].backend
+        gate_token = "internal-asgi-transport"
+        candidate = create_app(
+            token=gate_token, backend=backend, release_token="",
+            timeout_seconds=config.request_timeout_seconds, max_concurrent=1,
+        )
+        async with asyncio.timeout(config.validation_timeout_seconds):
+            async with httpx.AsyncClient(
+                base_url="http://validation.local", transport=httpx.ASGITransport(app=candidate),
+                headers={"Authorization": f"Bearer {gate_token}"},
+            ) as client:
+                report = await evaluate(
+                    client, label=f"release-{name}", revision=config.code_revision,
+                    environment="operator-approved-endpoint", max_output_tokens=config.max_output_tokens,
+                    dataset_path=dataset_path,
+                )
+        if report["dataset_sha256"] != dataset_digest:
+            raise RuntimeError("Frozen evaluation dataset changed while the gateway was running.")
+        scores = report["by_language"]
+        passed = all(
+            row["attempted"] == row["completed"] and row["matched"] >= minima[lang] * row["attempted"]
+            for lang, row in scores.items()
+        )
+        return {"passed": passed, "scores": scores, "failed_cases": [
+            row["id"] for row in report["cases"] if not row["exact_match"]
+        ]}
+
+    async def revision_body(request: Request) -> str:
+        raw = bytearray()
+        try:
+            async with asyncio.timeout(config.request_timeout_seconds):
+                async for chunk in request.stream():
+                    if len(raw) + len(chunk) > 1024:
+                        raise HTTPException(413, "release_body_too_large")
+                    raw.extend(chunk)
+            return CandidateSelection.model_validate_json(raw).revision
+        except ValidationError as error:
+            raise HTTPException(400, "invalid_release_request") from error
+        except TimeoutError as error:
+            raise HTTPException(408, "release_body_timeout") from error
+
+    @app.post("/internal/releases/{action}")
+    async def release(
+        action: Literal["validate", "promote", "rollback"], request: Request,
+        generation: Annotated[int, Header(alias="X-Release-Generation", ge=0, lt=2**63)],
+    ):
+        subject = await operator(request)
+        name = await revision_body(request)
+        if name not in revisions:
+            raise HTTPException(404, "unknown_revision")
+        state = await asyncio.to_thread(store.status)
+        store.expect_generation(state, generation)
+        if name == state["active"]:
+            raise ReleaseConflict("revision_already_active")
+        if validation_lock.locked():
+            raise HTTPException(429, "validation_in_progress", headers={"Retry-After": "1"})
+        if action == "validate":
+            async with validation_lock:
+                try:
+                    result = await validate(name)
+                except TimeoutError:
+                    result = {"passed": False, "reason": "validation_timeout"}
+                detail = {
+                    **result, "revision": name, "policy": policy, "fingerprint": fingerprints[name],
+                    "checked_at": int(time()), "dataset": dataset, "dataset_sha256": dataset_digest,
+                    "minimum_by_language": {lang: str(minimum) for lang, minimum in minima.items()},
+                }
+                current = await asyncio.to_thread(store.record_validation, generation, actor=subject, detail=detail)
+                return JSONResponse({"state": current, "validation": detail}, status_code=200 if detail["passed"] else 422)
+        try:
+            healthy = await asyncio.wait_for(revisions[name].backend.ready(), timeout=config.request_timeout_seconds)
+        except (httpx.HTTPError, TimeoutError):
+            healthy = False
+        if not healthy:
+            raise HTTPException(503, "target_unready")
+        return await asyncio.to_thread(
+            store.switch, generation, action=action, actor=subject, revision=name, policy=policy,
+            ttl=config.approval_ttl_seconds,
+        )
+
+    return app
+
+
+def create_managed_app():
+    config = PlatformConfig.model_validate_json(Path(os.environ["PLATFORM_CONFIG"]).read_bytes())
+    return build_managed_gateway(config, Path(os.environ["PLATFORM_STATE_DB"]), identity_from_env())

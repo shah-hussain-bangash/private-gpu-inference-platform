@@ -85,6 +85,17 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Rehearse durable releases across serving processes
+        run: python -m rehearsal.managed_loopback > "$RUNNER_TEMP/managed-release.json"
+
+      - name: Retain durable release evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: managed-release-evidence
+          path: ${{ runner.temp }}/managed-release.json
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Verify burst admission and stream recovery
         run: python -m rehearsal.burst_admission > "$RUNNER_TEMP/burst-admission.json"
 

@@ -119,17 +119,19 @@ def create_app(
     release_token: str | None = None,
     candidate_backend: Backend = candidate_test_backend,
     readiness_check: Callable[[], Awaitable[bool]] | None = None,
+    authenticate: Callable[[Request], Awaitable[bool]] | None = None,
+    select_revision: Callable[[], Awaitable[Revision]] | None = None,
 ) -> FastAPI:
     secret = token if token is not None else os.environ.get("LOCAL_GATEWAY_TOKEN", "")
-    if not secret:
+    if not secret and authenticate is None:
         raise ValueError("Set LOCAL_GATEWAY_TOKEN before starting the local gateway.")
     if max_concurrent < 1 or timeout_seconds <= 0:
         raise ValueError("Concurrency and timeout must be positive.")
 
     expected_authorization = f"Bearer {secret}".encode()
     operator_secret = release_token if release_token is not None else os.environ.get("LOCAL_RELEASE_TOKEN", "")
-    if operator_secret and operator_secret == secret:
-        raise ValueError("Use different tokens for application requests and release operations.")
+    if operator_secret and (operator_secret == secret or select_revision is not None):
+        raise ValueError("Use separate release credentials and only one release controller.")
     operator_authorization = f"Bearer {operator_secret}".encode()
     stable = Revision("local-stable", backend)
     candidate = Revision("local-candidate", candidate_backend)
@@ -153,6 +155,11 @@ def create_app(
             headers=headers,
         )
 
+    async def is_application(request: Request) -> bool:
+        if authenticate is not None:
+            return await authenticate(request)
+        return hmac.compare_digest(request.headers.get("Authorization", "").encode(), expected_authorization)
+
     @app.get("/healthz")
     async def health() -> dict[str, str]:
         return {"status": "alive"}
@@ -170,7 +177,7 @@ def create_app(
 
     @app.get("/metrics")
     async def metrics(request: Request):
-        if not hmac.compare_digest(request.headers.get("Authorization", "").encode(), expected_authorization):
+        if not await is_application(request):
             return error(uuid4().hex, 401, "unauthorized")
         return {"active": active, "outcomes": dict(outcomes)}
 
@@ -231,7 +238,7 @@ def create_app(
     async def generate(request: Request):
         nonlocal active
         request_id = uuid4().hex
-        if not hmac.compare_digest(request.headers.get("Authorization", "").encode(), expected_authorization):
+        if not await is_application(request):
             return error(request_id, 401, "unauthorized")
         try:
             generation = await asyncio.wait_for(read_generation(request), timeout_seconds)
@@ -242,10 +249,13 @@ def create_app(
         except TimeoutError:
             return error(request_id, 408, "body_timeout")
 
+        try:
+            revision = await select_revision() if select_revision is not None else release_state.active
+        except Exception:
+            return error(request_id, 503, "release_unavailable")
         if active >= max_concurrent:
             return error(request_id, 429, "capacity_exceeded")
         active += 1
-        revision = release_state.active
         response_headers = {"X-Request-ID": request_id, "X-Model-Revision": revision.name}
 
         def release() -> None:

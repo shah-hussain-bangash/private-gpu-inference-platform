@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: managed-inference
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: managed-inference}
+  template:
+    metadata:
+      labels: {app: managed-inference}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: gateway
+          image: REPLACE_WITH_IMMUTABLE_GATEWAY_IMAGE
+          command: [python, -m, uvicorn]
+          args:
+            - platform_local.managed_gateway:create_managed_app
+            - --factory
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8000"
+          ports:
+            - {name: http, containerPort: 8000}
+          env:
+            - {name: PLATFORM_CONFIG, value: /etc/private-inference/platform.json}
+            - {name: PLATFORM_STATE_DB, value: /var/lib/private-inference/releases.sqlite3}
+            - {name: PLATFORM_AUTH_MODE, value: introspection}
+          envFrom:
+            - secretRef: {name: managed-inference-credentials}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            timeoutSeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            timeoutSeconds: 2
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: configuration, mountPath: /etc/private-inference, readOnly: true}
+            - {name: release-state, mountPath: /var/lib/private-inference}
+      volumes:
+        - name: configuration
+          configMap: {name: managed-inference-config}
+        - name: release-state
+          persistentVolumeClaim: {claimName: managed-inference-state}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: managed-inference
+spec:
+  type: ClusterIP
+  selector: {app: managed-inference}
+  ports:
+    - {name: http, port: 8000, targetPort: http}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: managed-inference-ingress
+spec:
+  podSelector:
+    matchLabels: {app: managed-inference}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {private-inference-access: approved}
+          podSelector:
+            matchLabels: {private-inference-client: approved}
+      ports:
+        - {protocol: TCP, port: 8000}
+  egress: []

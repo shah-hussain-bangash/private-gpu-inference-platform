@@ -1,0 +1,73 @@
+services:
+  gateway:
+    image: ${GATEWAY_IMAGE:?Set an immutable gateway image reference}
+    command: []
+    entrypoint:
+      - python
+      - -m
+      - uvicorn
+      - platform_local.managed_gateway:create_managed_app
+      - --factory
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    environment:
+      PLATFORM_CONFIG: /app/platform.json
+      PLATFORM_STATE_DB: /var/lib/private-inference/releases.sqlite3
+      PLATFORM_AUTH_MODE: local
+      LOCAL_GATEWAY_TOKEN: ${LOCAL_GATEWAY_TOKEN:?Set a disposable application token}
+      LOCAL_RELEASE_TOKEN: ${LOCAL_RELEASE_TOKEN:?Set a separate disposable release token}
+      STABLE_UPSTREAM_TOKEN: ${STABLE_UPSTREAM_TOKEN:?Set the stable vLLM token}
+      CANDIDATE_UPSTREAM_TOKEN: ${CANDIDATE_UPSTREAM_TOKEN:?Set the candidate vLLM token}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ${PLATFORM_CONFIG_FILE:?Set the absolute path to the platform JSON}:/app/platform.json:ro
+      - platform-state:/var/lib/private-inference
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+  stable:
+    image: ${STABLE_VLLM_IMAGE:?Set the immutable stable runtime image}
+    network_mode: service:gateway
+    depends_on: [gateway]
+    command: [/model, --host, 127.0.0.1, --port, "8001", --served-model-name, stable, --max-model-len, "2048"]
+    environment:
+      VLLM_API_KEY: ${STABLE_UPSTREAM_TOKEN:?Set the stable vLLM token}
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    shm_size: 2gb
+    volumes:
+      - ${STABLE_MODEL_DIRECTORY:?Set the absolute stable model directory}:/model:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${STABLE_GPU_ID:?Set the stable GPU ID}"]
+              capabilities: [gpu]
+
+  candidate:
+    image: ${CANDIDATE_VLLM_IMAGE:?Set the immutable candidate runtime image}
+    network_mode: service:gateway
+    depends_on: [gateway]
+    command: [/model, --host, 127.0.0.1, --port, "8002", --served-model-name, candidate, --max-model-len, "2048"]
+    environment:
+      VLLM_API_KEY: ${CANDIDATE_UPSTREAM_TOKEN:?Set the candidate vLLM token}
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    shm_size: 2gb
+    volumes:
+      - ${CANDIDATE_MODEL_DIRECTORY:?Set the absolute candidate model directory}:/model:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${CANDIDATE_GPU_ID:?Set a different candidate GPU ID}"]
+              capabilities: [gpu]
+
+volumes:
+  platform-state:

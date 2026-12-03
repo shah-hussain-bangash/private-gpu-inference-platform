@@ -6,6 +6,12 @@ Architecture and production delivery plan for privately serving an open-weight l
 
 **Start here:** [Architecture case study and verified evidence](docs/CASE-STUDY.md).
 
+## Durable releases
+
+The managed gateway persists the active model, candidate approvals, rollback target, and release history. It supports separate application and operator identities and evaluates an isolated candidate over its real serving interface before promotion.
+
+Run the complete CPU demonstration with `python -m rehearsal.managed_loopback` after installing dependencies. See [durable releases](docs/MANAGED-RELEASES.md) for the API, two-GPU deployment, and Kubernetes staging configuration.
+
 ## Run locally
 
 Python 3.11 or newer. Install the pinned dependencies, set a disposable local token, and run the server on loopback.
