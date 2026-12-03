@@ -13,7 +13,7 @@ from platform_local.benchmark import FIXTURES
 
 app = FastAPI()
 HOLD_PROMPT = "Fixture: hold stream until release"
-HOLD_MARKER = Path("/tmp/kind-resume-stream")
+HOLD_MARKER = Path(os.environ.get("FIXTURE_HOLD_MARKER", "/tmp/kind-resume-stream"))
 HOLD_ORIGIN = os.environ.get("FIXTURE_HOLD_ORIGIN")
 ANSWERS = {prompt: expected for _, prompt, expected in FIXTURES}
 if dataset := os.environ.get("FIXTURE_DATASET"):
