@@ -2,6 +2,7 @@
 
 import json
 import os
+import ssl
 from collections.abc import AsyncIterator
 from urllib.parse import urlsplit
 
@@ -50,7 +51,7 @@ async def event_data(response: httpx.Response) -> AsyncIterator[str]:
 
 class VllmBackend:
     def __init__(
-        self, origin: str, model: str, token: str | None = None, *, grammar: str | None = None, transport=None,
+        self, origin: str, model: str, token: str | None = None, *, grammar: str | None = None, transport=None, ca_bundle: str | None = None,
     ):
         self.origin = validated_origin(origin)
         self.model = model.strip()
@@ -59,12 +60,17 @@ class VllmBackend:
         self.headers = {"Authorization": f"Bearer {token}"} if token else {}
         self.grammar = grammar
         self.transport = transport
+        self.verify = ssl.create_default_context(cafile=ca_bundle) if ca_bundle else True
+        self.instrument_client = None
 
     def client(self) -> httpx.AsyncClient:
-        return httpx.AsyncClient(
+        client = httpx.AsyncClient(
             base_url=self.origin, headers=self.headers, transport=self.transport,
-            follow_redirects=False, trust_env=False, timeout=5,
+            follow_redirects=False, trust_env=False, timeout=5, verify=self.verify,
         )
+        if self.instrument_client:
+            self.instrument_client(client)
+        return client
 
     async def ready(self) -> bool:
         async with self.client() as client, client.stream("GET", "/health") as response:

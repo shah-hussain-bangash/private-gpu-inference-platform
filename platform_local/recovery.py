@@ -5,6 +5,7 @@ import asyncio
 import json
 import math
 import os
+import re
 import sys
 from collections.abc import Callable
 from datetime import datetime, timezone
@@ -105,19 +106,25 @@ async def run_cli(args) -> dict:
         base_url=origin, headers={"Authorization": f"Bearer {token}"},
         timeout=5, trust_env=False, follow_redirects=False,
     ) as client:
-        return await observe_recovery(
+        result = await observe_recovery(
             client, label=args.label, timeout=args.timeout, interval=args.interval,
             announce=lambda message: print(message, file=sys.stderr, flush=True),
         )
+        if args.capture_id is not None:
+            result["declared_capture_id"] = args.capture_id
+        return result
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--origin", default="http://127.0.0.1:8000")
     parser.add_argument("--label", required=True)
+    parser.add_argument("--capture-id", help="Bind the drill to the private GPU session capture ID.")
     parser.add_argument("--timeout", type=float, default=120)
     parser.add_argument("--interval", type=float, default=0.5)
     args = parser.parse_args()
+    if args.capture_id is not None and not re.fullmatch(r"[0-9a-f]{32}", args.capture_id):
+        parser.error("Capture ID must be 32 lowercase hexadecimal characters.")
     try:
         result = asyncio.run(run_cli(args))
     except ValueError as error:

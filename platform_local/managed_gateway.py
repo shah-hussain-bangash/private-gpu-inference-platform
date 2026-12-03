@@ -1,0 +1,456 @@
+"""Serve one active model revision and control releases against isolated candidates."""
+
+import asyncio
+import hashlib
+import json
+import logging
+import os
+import sqlite3
+from collections.abc import Callable
+from contextlib import asynccontextmanager, suppress
+from pathlib import Path
+from time import time
+from typing import Annotated, Literal
+from urllib.parse import urlsplit
+
+import httpx
+from fastapi import Header, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+
+from platform_local.alert_delivery import AlertOutbox
+from platform_local.browser_sso import BrowserSSO, BrowserSSOSettings
+from platform_local.canary import CanaryPolicy, canary_bucket
+from platform_local.catalog_signature import verify_catalog
+from platform_local.gateway import Revision, create_app
+from platform_local.incidents import IncidentStore, OperationsMonitor
+from platform_local.operations_api import mount_operations
+from platform_local.operations_store import OperationsStore
+from platform_local.platform_auth import IdentityUnavailable, IntrospectionIdentity, LocalIdentity, RoleChecker
+from platform_local.release_store import ReleaseConflict, ReleaseStore
+from platform_local.shared_state import PostgresReleaseStore, SharedStateUnavailable
+from platform_local.vllm_backend import VllmBackend, validated_origin
+from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter, WorkloadPolicy
+from rehearsal.evaluate import DATASETS, evaluate, load_dataset, parse_threshold
+
+
+LOG = logging.getLogger(__name__)
+
+
+Name = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]{0,62}$")]
+Digest = Annotated[str, Field(pattern=r"^sha256:[a-f0-9]{64}$")]
+Minimum = Annotated[str, Field(pattern=r"^(?:0\.[0-9]{1,4}|1(?:\.0{1,4})?)$")]
+
+
+def fingerprint(value) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+class ServingRevision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: Name
+    origin: str
+    served_model: Annotated[str, Field(min_length=1, max_length=200)]
+    model_digest: Digest
+    runtime_digest: Digest
+    upstream_token_env: Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9_]{0,63}$")] | None = None
+
+    @model_validator(mode="after")
+    def check_origin(self):
+        self.origin = validated_origin(self.origin)
+        if not self.served_model.strip():
+            raise ValueError("A served model name is required.")
+        return self
+
+
+class PlatformConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    initial_revision: Name
+    revisions: list[ServingRevision] = Field(min_length=2, max_length=16)
+    code_revision: Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")]
+    dataset: Literal["bilingual-v1", "bilingual-holdout-v1"] = "bilingual-holdout-v1"
+    minimum_en: Minimum
+    minimum_ar: Minimum
+    max_output_tokens: int = Field(default=64, ge=1, le=128)
+    max_concurrent: int = Field(default=2, ge=1, le=64)
+    request_timeout_seconds: float = Field(default=20, gt=0, le=120)
+    validation_timeout_seconds: float = Field(default=180, gt=0, le=900)
+    approval_ttl_seconds: int = Field(default=1800, ge=10, le=86400)
+    enable_synthetic_benchmarks: bool = False
+    metrics_reader_only: bool = False
+    workloads: list[WorkloadPolicy] = Field(default_factory=list, max_length=128)
+    slo_success_percent: float = Field(default=99.0, gt=0, le=100)
+    slo_p95_ms: int = Field(default=2000, ge=1, le=120000)
+    monitoring_interval_seconds: float = Field(default=20, ge=2, le=300)
+    canary: CanaryPolicy = Field(default_factory=CanaryPolicy)
+
+    @model_validator(mode="after")
+    def check_catalog(self):
+        origins = [item.origin for item in self.revisions]
+        names = {item.name for item in self.revisions}
+        if len(set(origins)) != len(origins) or len(names) != len(origins) or self.initial_revision not in names:
+            raise ValueError("Use unique revision names and origins and an initial revision in the catalog.")
+        if min(parse_threshold(self.minimum_en), parse_threshold(self.minimum_ar)) <= 0:
+            raise ValueError("Set positive minimum accuracy for both languages.")
+        WorkloadLimiter(self.workloads)
+        if any(row.max_inflight > self.max_concurrent for row in self.workloads):
+            raise ValueError("Workload concurrency cannot exceed the gateway capacity.")
+        return self
+
+
+class CandidateSelection(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    revision: Name
+
+
+class CanarySelection(CandidateSelection):
+    percent: int = Field(ge=1, le=50)
+
+
+def identity_from_env() -> RoleChecker:
+    mode = os.environ.get("PLATFORM_AUTH_MODE")
+    if mode == "local":
+        return LocalIdentity(os.environ["LOCAL_GATEWAY_TOKEN"], os.environ["LOCAL_RELEASE_TOKEN"])
+    if mode != "introspection":
+        raise ValueError("Set PLATFORM_AUTH_MODE to local or introspection.")
+    endpoint = os.environ["PLATFORM_INTROSPECTION_URL"]
+    url = urlsplit(endpoint)
+    if url.scheme != "https" or not url.hostname or url.username or url.password or url.query or url.fragment:
+        raise ValueError("Use a trusted HTTPS introspection endpoint without credentials, query or fragment.")
+    scopes = {"inference": os.environ["PLATFORM_APP_SCOPE"], "release": os.environ["PLATFORM_RELEASE_SCOPE"]}
+    if metrics_scope := os.environ.get("PLATFORM_METRICS_SCOPE"):
+        scopes["metrics"] = metrics_scope
+    if len(set(scopes.values())) != len(scopes) or any(not scope or len(scope.split()) != 1 or scope != scope.strip()
+                                           for scope in scopes.values()):
+        raise ValueError("Set one distinct application scope and one distinct operator scope.")
+    settings = {
+        "issuer": os.environ["PLATFORM_TOKEN_ISSUER"],
+        "audience": os.environ["PLATFORM_TOKEN_AUDIENCE"],
+        "client_id": os.environ["PLATFORM_INTROSPECTION_CLIENT_ID"],
+        "client_secret": os.environ["PLATFORM_INTROSPECTION_CLIENT_SECRET"],
+    }
+    if not all(settings.values()):
+        raise ValueError("Introspection issuer, audience and client credentials are required.")
+    return IntrospectionIdentity(endpoint=endpoint, scopes=scopes, **settings)
+
+
+def serving_backend(spec: ServingRevision) -> VllmBackend:
+    token = os.environ[spec.upstream_token_env] if spec.upstream_token_env else None
+    if spec.upstream_token_env and not token:
+        raise ValueError(f"Missing upstream token for {spec.name}.")
+    return VllmBackend(spec.origin, spec.served_model, token,
+                       ca_bundle=os.environ.get("PLATFORM_UPSTREAM_CA_BUNDLE"))
+
+
+def build_managed_gateway(
+    config: PlatformConfig,
+    state_path: Path,
+    identity: RoleChecker,
+    *,
+    backend_factory: Callable[[ServingRevision], VllmBackend] = serving_backend,
+    demo_workspace: bool = False,
+    shared_dsn: str | None = None,
+    browser_sso: BrowserSSOSettings | None = None,
+):
+    dataset_path = DATASETS[config.dataset]
+    dataset, dataset_digest, _ = load_dataset(dataset_path)
+    minima = {"en": parse_threshold(config.minimum_en), "ar": parse_threshold(config.minimum_ar)}
+    policy_inputs = {
+        "code": config.code_revision, "dataset": dataset_digest,
+        "minimum_en": config.minimum_en, "minimum_ar": config.minimum_ar,
+        "max_output_tokens": config.max_output_tokens, "request_timeout": config.request_timeout_seconds,
+    }
+    if config.canary.max_percent:
+        policy_inputs["canary"] = config.canary.model_dump()
+    policy = fingerprint(policy_inputs)
+    fingerprints = {
+        spec.name: fingerprint(spec.model_dump(exclude={"upstream_token_env"})) for spec in config.revisions
+    }
+    revisions = {spec.name: Revision(spec.name, backend_factory(spec)) for spec in config.revisions}
+    store = (PostgresReleaseStore(shared_dsn, config.initial_revision, fingerprints) if shared_dsn
+             else ReleaseStore(state_path, config.initial_revision, fingerprints))
+    if browser_sso and demo_workspace:
+        raise ValueError("Browser organization sign-in is available only on the managed gateway.")
+    browser_identity = BrowserSSO(store, identity, browser_sso) if browser_sso else None
+    operations = OperationsStore(store)
+    alerts = AlertOutbox.from_env(store) if not demo_workspace else None
+    incidents = IncidentStore(operations, alerts)
+    validation_lock = asyncio.Lock()
+    workloads = None
+    if config.workloads:
+        workloads = (SharedWorkloadLimiter(config.workloads, store, config.request_timeout_seconds) if shared_dsn
+                     else WorkloadLimiter(config.workloads))
+
+    async def actor(request: Request, role: str) -> str | None:
+        try:
+            return await asyncio.wait_for(identity(request, role), timeout=5)
+        except TimeoutError as error:
+            raise IdentityUnavailable from error
+
+    async def authenticate(request: Request) -> bool:
+        subject = await actor(request, "inference")
+        request.state.workload_subject = subject
+        return subject is not None
+
+    async def operator(request: Request) -> str:
+        subject = await actor(request, "release")
+        if subject is None:
+            raise HTTPException(401, "operator_required")
+        return subject
+
+    async def metrics_reader(request: Request) -> str:
+        if not config.metrics_reader_only:
+            return await operator(request)
+        subject = await actor(request, "metrics")
+        if subject is None:
+            raise HTTPException(401, "metrics_reader_required")
+        return subject
+
+    async def route_request(request_id: str) -> tuple[Revision, int | None]:
+        state = await asyncio.to_thread(store.status)
+        canary = state["canary"]
+        if (
+            canary and canary["policy"] == policy and canary["expires_at"] > time()
+            and canary["revision"] in revisions and canary_bucket(request_id) < canary["percent"]
+        ):
+            return revisions[canary["revision"]], canary["generation"]
+        return revisions[state["active"]], None
+
+    async def healthy(name: str, timeout: float | None = None) -> bool:
+        try:
+            return await asyncio.wait_for(revisions[name].backend.ready(),
+                                          timeout=timeout or config.request_timeout_seconds)
+        except (httpx.HTTPError, TimeoutError):
+            return False
+
+    async def ready() -> bool:
+        state = await asyncio.to_thread(store.status)
+        return await healthy(state["active"])
+
+    async def guard_canary() -> None:
+        while True:
+            try:
+                snapshot = await asyncio.to_thread(store.canary_status, config.canary)
+                canary = snapshot["release"]["canary"]
+                reason = None
+                if canary and canary["policy"] == policy:
+                    if canary["expires_at"] <= time():
+                        reason = "window_expired"
+                    elif snapshot["evidence"]["degraded"]:
+                        reason = "quality_gate_failed"
+                    elif not await healthy(canary["revision"], timeout=min(3, config.request_timeout_seconds)):
+                        reason = "candidate_unready"
+                if reason:
+                    await asyncio.to_thread(store.stop_canary, snapshot["release"]["generation"],
+                                            actor="system:canary-guard", reason=reason, limits=config.canary)
+            except ReleaseConflict:
+                pass  # A replica or operator already changed the rollout.
+            except (sqlite3.Error, SharedStateUnavailable):
+                LOG.warning("Canary guard state temporarily unavailable")
+            await asyncio.sleep(min(5, config.monitoring_interval_seconds))
+
+    async def record_observation(observation):
+        await asyncio.to_thread(operations.observe, observation)
+
+    app = create_app(
+        token="", release_token="", readiness_check=ready, authenticate=authenticate,
+        route_request=route_request, max_concurrent=config.max_concurrent,
+        timeout_seconds=config.request_timeout_seconds, observe=record_observation, workloads=workloads,
+    )
+    monitor = OperationsMonitor(
+        operations, incidents, lambda revision: revisions[revision].backend.ready(),
+        target_success=config.slo_success_percent, target_p95_ms=config.slo_p95_ms,
+        interval_seconds=config.monitoring_interval_seconds,
+    )
+
+    @asynccontextmanager
+    async def monitor_lifespan(_app):
+        tasks = [asyncio.create_task(monitor.run())]
+        if alerts:
+            tasks.append(asyncio.create_task(alerts.run()))
+        if config.canary.max_percent:
+            tasks.append(asyncio.create_task(guard_canary()))
+        try:
+            yield
+        finally:
+            for task in tasks:
+                task.cancel()
+            for task in tasks:
+                with suppress(asyncio.CancelledError):
+                    await task
+
+    app.router.lifespan_context = monitor_lifespan
+    app.state.release_store = store
+    app.state.serving_backends = [item.backend for item in revisions.values()]
+    mount_operations(
+        app, storage=operations, incidents=incidents, revisions=revisions, require_operator=operator,
+        work_lock=validation_lock, allow_benchmarks=config.enable_synthetic_benchmarks,
+        max_concurrent=config.max_concurrent, request_timeout=config.request_timeout_seconds,
+        target_success=config.slo_success_percent, target_p95_ms=config.slo_p95_ms, demo=demo_workspace,
+        code_revision=config.code_revision, workloads=workloads, alerts=alerts, require_metrics=metrics_reader,
+        canary_limits=config.canary, browser_sso=browser_identity is not None,
+    )
+
+    if browser_identity:
+        browser_identity.mount(app)
+
+    @app.exception_handler(ReleaseConflict)
+    async def conflict(_request, error):
+        return JSONResponse({"error": {"category": str(error)}}, status_code=409)
+
+    @app.exception_handler(sqlite3.Error)
+    @app.exception_handler(SharedStateUnavailable)
+    @app.exception_handler(IdentityUnavailable)
+    async def dependency_unavailable(_request, error):
+        category = "identity_unavailable" if isinstance(error, IdentityUnavailable) else "release_store_unavailable"
+        return JSONResponse({"error": {"category": category}}, status_code=503)
+
+    @app.get("/internal/releases")
+    async def status(request: Request):
+        await operator(request)
+        return {
+            **await asyncio.to_thread(store.status),
+            "configured_revisions": sorted(revisions),
+            "policy": policy,
+            "canary_max_percent": config.canary.max_percent,
+        }
+
+    @app.get("/internal/releases/history")
+    async def history(
+        request: Request, after: Annotated[int, Query(ge=0, lt=2**63)] = 0,
+        limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    ):
+        await operator(request)
+        return {"events": await asyncio.to_thread(store.history, after, limit)}
+
+    async def validate(name: str) -> dict:
+        backend = revisions[name].backend
+        gate_token = "internal-asgi-transport"
+        candidate = create_app(
+            token=gate_token, backend=backend, release_token="",
+            timeout_seconds=config.request_timeout_seconds, max_concurrent=1,
+        )
+        async with asyncio.timeout(config.validation_timeout_seconds):
+            async with httpx.AsyncClient(
+                base_url="http://validation.local", transport=httpx.ASGITransport(app=candidate),
+                headers={"Authorization": f"Bearer {gate_token}"},
+            ) as client:
+                report = await evaluate(
+                    client, label=f"release-{name}", revision=config.code_revision,
+                    environment="operator-approved-endpoint", max_output_tokens=config.max_output_tokens,
+                    dataset_path=dataset_path,
+                )
+        if report["dataset_sha256"] != dataset_digest:
+            raise RuntimeError("Frozen evaluation dataset changed while the gateway was running.")
+        scores = report["by_language"]
+        passed = all(
+            row["attempted"] == row["completed"] and row["matched"] >= minima[lang] * row["attempted"]
+            for lang, row in scores.items()
+        )
+        return {"passed": passed, "scores": scores, "failed_cases": [
+            row["id"] for row in report["cases"] if not row["exact_match"]
+        ]}
+
+    async def release_body(request: Request, model: type[CandidateSelection]) -> CandidateSelection:
+        raw = bytearray()
+        try:
+            async with asyncio.timeout(config.request_timeout_seconds):
+                async for chunk in request.stream():
+                    if len(raw) + len(chunk) > 1024:
+                        raise HTTPException(413, "release_body_too_large")
+                    raw.extend(chunk)
+            return model.model_validate_json(raw)
+        except ValidationError as error:
+            raise HTTPException(400, "invalid_release_request") from error
+        except TimeoutError as error:
+            raise HTTPException(408, "release_body_timeout") from error
+
+    @app.post("/internal/releases/canary")
+    async def set_canary(request: Request, generation: Annotated[int, Header(alias="X-Release-Generation", ge=0, lt=2**63)]):
+        subject = await operator(request)
+        selection = await release_body(request, CanarySelection)
+        if not config.canary.max_percent:
+            raise HTTPException(409, "canary_disabled")
+        if selection.revision not in revisions:
+            raise HTTPException(404, "unknown_revision")
+        if not await healthy(selection.revision):
+            raise HTTPException(503, "target_unready")
+        return await asyncio.to_thread(
+            store.set_canary, generation, actor=subject, revision=selection.revision,
+            percent=selection.percent, policy=policy, ttl=config.approval_ttl_seconds, limits=config.canary,
+        )
+
+    @app.delete("/internal/releases/canary")
+    async def stop_canary(request: Request, generation: Annotated[int, Header(alias="X-Release-Generation", ge=0, lt=2**63)]):
+        subject = await operator(request)
+        return await asyncio.to_thread(store.stop_canary, generation, actor=subject,
+                                       reason="operator_stopped", limits=config.canary)
+
+    @app.post("/internal/releases/{action}")
+    async def release(
+        action: Literal["validate", "promote", "rollback"], request: Request,
+        generation: Annotated[int, Header(alias="X-Release-Generation", ge=0, lt=2**63)],
+    ):
+        subject = await operator(request)
+        name = (await release_body(request, CandidateSelection)).revision
+        if name not in revisions:
+            raise HTTPException(404, "unknown_revision")
+        state = await asyncio.to_thread(store.status)
+        store.expect_generation(state, generation)
+        if name == state["active"]:
+            raise ReleaseConflict("revision_already_active")
+        if validation_lock.locked():
+            raise HTTPException(429, "validation_in_progress", headers={"Retry-After": "1"})
+        async with validation_lock:
+            if action == "validate":
+                if state["canary"]:
+                    raise ReleaseConflict("stop_canary_before_validation")
+                try:
+                    result = await validate(name)
+                except TimeoutError:
+                    result = {"passed": False, "reason": "validation_timeout"}
+                detail = {
+                    **result, "revision": name, "policy": policy, "fingerprint": fingerprints[name],
+                    "checked_at": int(time()), "dataset": dataset, "dataset_sha256": dataset_digest,
+                    "minimum_by_language": {lang: str(minimum) for lang, minimum in minima.items()},
+                }
+                current = await asyncio.to_thread(store.record_validation, generation, actor=subject, detail=detail)
+                return JSONResponse({"state": current, "validation": detail}, status_code=200 if detail["passed"] else 422)
+            if not await healthy(name):
+                raise HTTPException(503, "target_unready")
+            return await asyncio.to_thread(
+                store.switch, generation, action=action, actor=subject, revision=name, policy=policy,
+                ttl=config.approval_ttl_seconds, limits=config.canary,
+            )
+
+    return app
+
+
+def create_managed_app():
+    raw_config = Path(os.environ["PLATFORM_CONFIG"]).read_bytes()
+    trust_anchor = os.environ.get("PLATFORM_CATALOG_PUBLIC_KEY")
+    signature = os.environ.get("PLATFORM_CATALOG_SIGNATURE")
+    if trust_anchor or signature or os.environ.get("PLATFORM_REQUIRE_SIGNED_CATALOG") == "1":
+        if not trust_anchor or not signature:
+            raise ValueError("Set the catalog trust anchor and signature.")
+        verify_catalog(raw_config, Path(trust_anchor), signature)
+    config = PlatformConfig.model_validate_json(raw_config)
+    shared_dsn = os.environ.get("PLATFORM_POSTGRES_DSN")
+    if os.environ.get("PLATFORM_REQUIRE_SHARED_STATE") == "1" and not shared_dsn:
+        raise ValueError("Shared-state deployment requires PLATFORM_POSTGRES_DSN.")
+    if config.metrics_reader_only and (
+        os.environ.get("PLATFORM_AUTH_MODE") != "introspection" or not os.environ.get("PLATFORM_METRICS_SCOPE")
+    ):
+        raise ValueError("Dedicated metrics access requires introspection and PLATFORM_METRICS_SCOPE.")
+    app = build_managed_gateway(
+        config, Path(os.environ.get("PLATFORM_STATE_DB", "/var/lib/private-inference/releases.sqlite3")),
+        identity_from_env(), shared_dsn=shared_dsn, browser_sso=BrowserSSOSettings.from_env(),
+    )
+    if endpoint := os.environ.get("PLATFORM_OTLP_TRACES_ENDPOINT"):
+        from platform_local.telemetry_traces import instrument_gateway
+
+        instrument_gateway(app, endpoint)
+    return app

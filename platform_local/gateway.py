@@ -7,12 +7,15 @@ from collections import Counter
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import aclosing
 from dataclasses import dataclass
+from time import perf_counter
 from typing import Literal
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter
 
 
 LOG = logging.getLogger("platform_local.gateway")
@@ -47,6 +50,18 @@ async def deterministic_backend(request: GenerationRequest) -> AsyncIterator[str
 async def candidate_test_backend(request: GenerationRequest) -> AsyncIterator[str]:
     for word in ("candidate", " test", " response")[:request.max_tokens]:
         yield word
+
+
+@dataclass(frozen=True)
+class Observation:
+    request_id: str
+    revision: str | None
+    outcome: str
+    streaming: bool
+    duration_ms: float
+    first_delta_ms: float | None
+    workload: str | None = None
+    canary_generation: int | None = None
 
 
 @dataclass(frozen=True)
@@ -86,19 +101,21 @@ class BodyTooLarge(Exception):
 
 
 class AdmittedStream(StreamingResponse):
-    def __init__(self, body, release, **kwargs):
+    def __init__(self, body, release, *, delivery_timeout=None, **kwargs):
         super().__init__(body, **kwargs)
         self.close_body = body.aclose
         self.release = release
+        self.delivery_timeout = delivery_timeout
 
     async def __call__(self, scope, receive, send):
         try:
-            await super().__call__(scope, receive, send)
+            async with asyncio.timeout(self.delivery_timeout):
+                await super().__call__(scope, receive, send)
         finally:
             try:
                 await self.close_body()
             finally:
-                self.release()
+                await self.release()
 
 
 async def read_generation(request: Request) -> GenerationRequest:
@@ -119,17 +136,22 @@ def create_app(
     release_token: str | None = None,
     candidate_backend: Backend = candidate_test_backend,
     readiness_check: Callable[[], Awaitable[bool]] | None = None,
+    authenticate: Callable[[Request], Awaitable[bool]] | None = None,
+    select_revision: Callable[[], Awaitable[Revision]] | None = None,
+    route_request: Callable[[str], Awaitable[tuple[Revision, int | None]]] | None = None,
+    observe: Callable[[Observation], Awaitable[None]] | None = None,
+    workloads: WorkloadLimiter | None = None,
 ) -> FastAPI:
     secret = token if token is not None else os.environ.get("LOCAL_GATEWAY_TOKEN", "")
-    if not secret:
+    if not secret and authenticate is None:
         raise ValueError("Set LOCAL_GATEWAY_TOKEN before starting the local gateway.")
     if max_concurrent < 1 or timeout_seconds <= 0:
         raise ValueError("Concurrency and timeout must be positive.")
 
     expected_authorization = f"Bearer {secret}".encode()
     operator_secret = release_token if release_token is not None else os.environ.get("LOCAL_RELEASE_TOKEN", "")
-    if operator_secret and operator_secret == secret:
-        raise ValueError("Use different tokens for application requests and release operations.")
+    if operator_secret and (operator_secret == secret or select_revision is not None or route_request is not None):
+        raise ValueError("Use separate release credentials and only one release controller.")
     operator_authorization = f"Bearer {operator_secret}".encode()
     stable = Revision("local-stable", backend)
     candidate = Revision("local-candidate", candidate_backend)
@@ -142,16 +164,21 @@ def create_app(
         outcomes[outcome] += 1
         LOG.info("request_id=%s outcome=%s", request_id, outcome)
 
-    def error(request_id: str, status: int, category: str) -> JSONResponse:
+    def error(request_id: str, status: int, category: str, *, retry_after: int = 1) -> JSONResponse:
         record(request_id, category)
         headers = {"X-Request-ID": request_id}
         if status == 429:
-            headers["Retry-After"] = "1"
+            headers["Retry-After"] = str(retry_after)
         return JSONResponse(
             {"error": {"category": category, "request_id": request_id}},
             status_code=status,
             headers=headers,
         )
+
+    async def is_application(request: Request) -> bool:
+        if authenticate is not None:
+            return await authenticate(request)
+        return hmac.compare_digest(request.headers.get("Authorization", "").encode(), expected_authorization)
 
     @app.get("/healthz")
     async def health() -> dict[str, str]:
@@ -170,7 +197,7 @@ def create_app(
 
     @app.get("/metrics")
     async def metrics(request: Request):
-        if not hmac.compare_digest(request.headers.get("Authorization", "").encode(), expected_authorization):
+        if not await is_application(request):
             return error(uuid4().hex, 401, "unauthorized")
         return {"active": active, "outcomes": dict(outcomes)}
 
@@ -231,7 +258,8 @@ def create_app(
     async def generate(request: Request):
         nonlocal active
         request_id = uuid4().hex
-        if not hmac.compare_digest(request.headers.get("Authorization", "").encode(), expected_authorization):
+        start = perf_counter()
+        if not await is_application(request):
             return error(request_id, 401, "unauthorized")
         try:
             generation = await asyncio.wait_for(read_generation(request), timeout_seconds)
@@ -242,17 +270,67 @@ def create_app(
         except TimeoutError:
             return error(request_id, 408, "body_timeout")
 
+        workload = workloads.get(getattr(request.state, "workload_subject", None)) if workloads is not None else None
+        if workloads is not None and workload is None:
+            return error(request_id, 403, "workload_not_enrolled")
+
+        first_delta_ms = None
+        canary_generation = None
+        workload_name = workload.policy.name if workload else None
+
+        async def report(category: str, revision_name: str | None) -> None:
+            if observe is not None:
+                try:
+                    await observe(Observation(
+                        request_id, revision_name, category, generation.stream,
+                        (perf_counter() - start) * 1000, first_delta_ms, workload_name, canary_generation,
+                    ))
+                except Exception:
+                    LOG.warning("inference telemetry write failed", exc_info=False)
+
+        if workload and generation.max_tokens > workload.policy.max_output_tokens:
+            await report("workload_output_limit_exceeded", None)
+            return error(request_id, 422, "workload_output_limit_exceeded")
+
+        try:
+            if route_request:
+                revision, canary_generation = await route_request(request_id)
+            else:
+                revision = await select_revision() if select_revision is not None else release_state.active
+        except Exception:
+            await report("release_unavailable", None)
+            return error(request_id, 503, "release_unavailable")
         if active >= max_concurrent:
+            await report("capacity_exceeded", revision.name)
             return error(request_id, 429, "capacity_exceeded")
         active += 1
-        revision = release_state.active
+        if workload:
+            try:
+                rejected, retry_after = await workloads.admit(workload, request_id)
+            except asyncio.CancelledError:
+                active -= 1
+                raise
+            except Exception:
+                active -= 1
+                await report("workload_admission_unavailable", revision.name)
+                return error(request_id, 503, "workload_admission_unavailable")
+            if rejected:
+                active -= 1
+                await report(rejected, revision.name)
+                return error(request_id, 429, rejected, retry_after=retry_after)
         response_headers = {"X-Request-ID": request_id, "X-Model-Revision": revision.name}
 
-        def release() -> None:
+        async def release() -> None:
             nonlocal active
             active -= 1
+            if workload:
+                try:
+                    await asyncio.shield(workloads.complete(workload, request_id))
+                except Exception:
+                    LOG.warning("workload lease release failed; lease will expire", exc_info=False)
 
         async def events():
+            nonlocal first_delta_ms
             loop = asyncio.get_running_loop()
             deadline = loop.time() + timeout_seconds
             terminal = "cancelled"
@@ -271,6 +349,8 @@ def create_app(
                     output_size += len(delta.encode("utf-8"))
                     if output_size > OUTPUT_LIMIT:
                         raise ValueError("Backend output exceeded the byte limit.")
+                    if delta and first_delta_ms is None:
+                        first_delta_ms = (perf_counter() - start) * 1000
                     yield "delta", delta
                 terminal = "completed"
             except TimeoutError:
@@ -285,6 +365,7 @@ def create_app(
                             await close()
                 finally:
                     record(request_id, terminal)
+                    await report(terminal, revision.name)
             yield terminal, None
 
         if generation.stream:
@@ -300,7 +381,8 @@ def create_app(
                     await iterator.aclose()
 
             return AdmittedStream(
-                stream(), release, media_type="text/event-stream", headers=response_headers
+                stream(), release, media_type="text/event-stream", headers=response_headers,
+                delivery_timeout=timeout_seconds + 5 if isinstance(workloads, SharedWorkloadLimiter) else None,
             )
 
         deltas = []
@@ -309,7 +391,7 @@ def create_app(
                 if delta is not None:
                     deltas.append(delta)
         finally:
-            release()
+            await release()
         if kind != "completed":
             status = 504 if kind == "generation_timeout" else 502
             return JSONResponse(

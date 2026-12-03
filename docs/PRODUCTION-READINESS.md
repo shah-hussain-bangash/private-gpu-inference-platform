@@ -1,0 +1,80 @@
+# Production readiness workflow
+
+The Operations Console has three review tracks. **Real GPU serving** reviews hardware measurements, bilingual quality, and capacity. **Recovery and cost** reviews a timed recovery drill, a matched private and managed comparison, and attributable costs. **Staging controls** reviews identity, an isolated database restore, network isolation, alert delivery, and sign-off.
+
+An archived review is operator-submitted evidence for one deployment and Git revision. The compiler checks linked source measurements and records their SHA-256 digests. The console validates the report format and revision. It does not independently authenticate the original evidence or authorize production traffic. Keep source artifacts and their approved reviewers in the team's evidence repository.
+
+## 1. Real NVIDIA and vLLM run
+
+Deploy the approved model on the GPU visible to `nvidia-smi` using the [GPU rehearsal guide](GPU-REHEARSAL.md). Record the actual Git SHA, model and runtime versions, device UUID, and workload limits. Use synthetic data. Agree latency, throughput and per-language quality thresholds before the run.
+
+Create a private session report with sampled GPU metrics and a linked bilingual quality report:
+
+```bash
+python -m platform_local.session --gpu-uuid "$GPU_UUID" --origin "$GPU_GATEWAY" \
+  --label private-gpu --revision "$GIT_REVISION" --model-revision "$MODEL_REVISION" \
+  --runtime-revision "$RUNTIME_REVISION" --requests 40 --concurrency 2 --warmup 4 > private-session.json
+
+CAPTURE_ID=$(python -c 'import json; print(json.load(open("private-session.json"))["capture_id"])')
+python -m rehearsal.evaluate --origin "$GPU_GATEWAY" --label private-gpu-quality \
+  --revision "$GIT_REVISION" --environment operator-approved-endpoint \
+  --dataset bilingual-holdout-v1 --capture-id "$CAPTURE_ID" \
+  --max-output-tokens 16 --min-exact-match 0.9 > private-quality.json
+```
+
+Use the pre-agreed quality threshold in place of the example `0.9`. Set `LOCAL_GATEWAY_TOKEN` through your credential mechanism for each approved endpoint. Keep it out of source and reports. A session needs at least one in-window GPU sample with memory and utilization values. Increase the allowed sample size or duration if the profile ends before a GPU reading is collected. See [session evidence capture](SESSION-EVIDENCE.md).
+
+## 2. Recovery and attributable cost
+
+With the same private session configured, start the observer and interrupt only the approved serving process in the rehearsal environment. Follow the prompts to restore it. The observer measures when successful inference returns and binds the record to the private capture ID.
+
+```bash
+python -m platform_local.recovery --origin "$GPU_GATEWAY" --label private-gpu-restart \
+  --capture-id "$CAPTURE_ID" > recovery.json
+```
+
+Run the equivalent session against one approved managed endpoint with `platform_local.session --managed` and a linked `rehearsal.evaluate` report. Use the same code revision, dataset, load shape, warm-up and quality threshold. For cost, record actual positive attributable amounts for both runs using `--cost-amount`, `--cost-basis actual`, the same `--cost-currency`, and the same `--cost-scope`. Use a run scope backed by actual charges and retain the cost receipts. See [hosting comparison](HOSTING-COMPARISON.md).
+
+## 3. Staging identity, restore, and attestations
+
+With an approved HTTPS staging gateway, separate operator and workload credentials, and read access to its SQLite state, execute:
+
+```bash
+python -m rehearsal.staging_checks --origin "$STAGING_GATEWAY" --deployment "$DEPLOYMENT_ID" \
+  --revision "$GIT_REVISION" --state-db "$AUTHORIZED_STATE_DB" > staging.json
+```
+
+Supply `LOCAL_GATEWAY_TOKEN` and `LOCAL_RELEASE_TOKEN` via your credential mechanism. The verifier sends a synthetic inference, tests anonymous and invalid requests and role separation, then validates a backup and restore in a separate temporary directory. It reads the live database and does not restore over it. Running in fixture mode cannot satisfy the staging track.
+
+Run network isolation and alert delivery checks from the intended staging paths. Save the observed denied-access and paging results. Obtain application, platform, and operations acceptance. Record references to those external artifacts in an operator attestation file:
+
+```json
+{
+  "deployment": "replace-with-your-deployment-id",
+  "git_revision": "replace-with-tested-full-git-sha",
+  "network": {"reviewer": "network-reviewer-id", "reference": "tested-network-evidence-id"},
+  "alerting": {"reviewer": "oncall-reviewer-id", "reference": "alert-delivery-evidence-id"},
+  "signoff": {
+    "application": {"reviewer": "application-owner-id", "reference": "application-approval-id"},
+    "platform": {"reviewer": "platform-owner-id", "reference": "platform-approval-id"},
+    "operations": {"reviewer": "operations-owner-id", "reference": "operations-approval-id"}
+  }
+}
+```
+
+Omit any entry while it is pending. The compiler records these items as **Attested**. The console keeps measured checks separate from operator attestations.
+
+## Compile and archive
+
+Use measured files if available. Each input group can be omitted to leave its check pending. Set the pre-agreed capacity and recovery thresholds when compiling.
+
+```bash
+python -m rehearsal.production_review --revision "$GIT_REVISION" --deployment "$DEPLOYMENT_ID" \
+  --private-session private-session.json --private-quality private-quality.json \
+  --recovery recovery.json --managed-session managed-session.json --managed-quality managed-quality.json \
+  --staging staging.json --attestations attestations.json \
+  --max-p95-first-delta-ms 1500 --max-p95-completion-ms 8000 \
+  --min-throughput 1 --max-recovery-seconds 60 > production-review.json
+```
+
+Open **Operations Console → Production readiness → Reports and history → Import report**, and select `production-review.json`. In a managed workspace, authenticate as a release operator first. The console requires the evidence revision to match its deployed commit. Failed checks are retained. If a check fails its target, the compiler still emits the report and returns exit status 1. An invalid or mismatched input returns status 2. Benchmark and staging fixture reports cannot pass real GPU or staging checks.

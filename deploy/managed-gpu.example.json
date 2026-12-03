@@ -1,0 +1,30 @@
+{
+  "initial_revision": "stable-v1",
+  "code_revision": "REPLACE_WITH_THE_DEPLOYED_GIT_COMMIT",
+  "dataset": "bilingual-holdout-v1",
+  "minimum_en": "0.90",
+  "minimum_ar": "0.90",
+  "max_output_tokens": 64,
+  "max_concurrent": 2,
+  "request_timeout_seconds": 30,
+  "validation_timeout_seconds": 240,
+  "approval_ttl_seconds": 1800,
+  "revisions": [
+    {
+      "name": "stable-v1",
+      "origin": "http://127.0.0.1:8001",
+      "served_model": "stable",
+      "model_digest": "REPLACE_WITH_THE_STABLE_MODEL_SHA256",
+      "runtime_digest": "REPLACE_WITH_THE_STABLE_VLLM_IMAGE_SHA256",
+      "upstream_token_env": "STABLE_UPSTREAM_TOKEN"
+    },
+    {
+      "name": "candidate-v2",
+      "origin": "http://127.0.0.1:8002",
+      "served_model": "candidate",
+      "model_digest": "REPLACE_WITH_THE_CANDIDATE_MODEL_SHA256",
+      "runtime_digest": "REPLACE_WITH_THE_CANDIDATE_VLLM_IMAGE_SHA256",
+      "upstream_token_env": "CANDIDATE_UPSTREAM_TOKEN"
+    }
+  ]
+}

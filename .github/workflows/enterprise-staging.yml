@@ -1,0 +1,50 @@
+name: Enterprise staging rehearsal
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shared-state:
+    name: Shared PostgreSQL and staging workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Install enterprise dependencies
+        run: python -m pip install --disable-pip-version-check --require-hashes -r requirements-enterprise.lock.txt
+      - name: Start PostgreSQL with verified TLS
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/inference-postgres"
+          mkdir -m 700 "$dir"
+          openssl req -new -x509 -nodes -newkey rsa:2048 -days 1 -subj "/CN=localhost" \
+            -addext "subjectAltName=DNS:localhost" -keyout "$dir/server.key" -out "$dir/server.crt"
+          docker run -d --name inference-postgres -p 127.0.0.1:55432:5432 \
+            -e POSTGRES_PASSWORD=fixture-only -e POSTGRES_DB=inference postgres:16
+          for attempt in {1..30}; do
+            if docker exec inference-postgres pg_isready -h 127.0.0.1 -U postgres -d inference; then break; fi
+            sleep 1
+          done
+          docker cp "$dir/server.key" inference-postgres:/tmp/server.key
+          docker cp "$dir/server.crt" inference-postgres:/tmp/server.crt
+          docker exec -u root inference-postgres install -o postgres -g postgres -m 600 /tmp/server.key /var/lib/postgresql/data/server.key
+          docker exec -u root inference-postgres install -o postgres -g postgres -m 644 /tmp/server.crt /var/lib/postgresql/data/server.crt
+          docker exec -u postgres inference-postgres psql -v ON_ERROR_STOP=1 -d inference -c "ALTER SYSTEM SET ssl = on"
+          docker exec -u postgres inference-postgres psql -v ON_ERROR_STOP=1 -d inference -c "SELECT pg_reload_conf()"
+          printf 'PLATFORM_TEST_POSTGRES_DSN=%s\n' \
+            "postgresql://postgres:fixture-only@localhost:55432/inference?sslmode=verify-full&sslrootcert=$dir/server.crt" >> "$GITHUB_ENV"
+      - name: Test two gateway instances against the same database
+        run: python -m unittest discover -s tests -v
