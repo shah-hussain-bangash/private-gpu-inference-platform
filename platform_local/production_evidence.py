@@ -23,6 +23,36 @@ TRACKS = {
     ),
 }
 CHECKS = tuple(name for names in TRACKS.values() for name in names)
+STAGING_CHECKLIST = {
+    "gpu": (
+        "NVIDIA and vLLM deployment",
+        "Record GPU utilization, peak VRAM, throughput, p95 latency, and error rate under representative load.",
+        ("GPU hardware measurements", "Capacity targets", "Bilingual model quality"),
+    ),
+    "canary": (
+        "Canary and failover",
+        "Archive the 5% rollout, forced failure, and measured time for traffic to return to stable.",
+        ("GPU canary and failover", "Timed serving recovery"),
+    ),
+    "integrations": (
+        "NAWA and on-call integrations",
+        "Capture a deployed NAWA request trace and confirm receipt in the intended on-call destination.",
+        ("NAWA document trace", "Alert delivery"),
+    ),
+    "recovery": (
+        "Disaster recovery and security",
+        "Verify an isolated restore from off-host storage, record recovery time and data loss, and test identity and network controls.",
+        ("State backup and restore", "Recovery time and data loss", "Staging identity", "Network isolation"),
+    ),
+    "cost": (
+        "Operating cost",
+        "Record actual billed spend and successful request count for the same window, including cost per 1,000 successes.",
+        ("Cost per 1,000 successful requests",),
+    ),
+}
+CHECKLIST_KEYS = tuple(dict.fromkeys(name for _, _, checks in STAGING_CHECKLIST.values() for name in checks))
+ALL_CHECKS = tuple(dict.fromkeys((*CHECKS, *CHECKLIST_KEYS)))
+ATTESTED_CHECKS = {"Network isolation", "Alert delivery", "Operational sign-off"}
 TABLES = (
     "revisions", "release_state", "release_events", "inference_observations",
     "benchmark_reports", "operation_incidents",
@@ -57,13 +87,12 @@ class ProductionReview(BaseModel):
 
     @model_validator(mode="after")
     def validate_checks(self):
-        if set(self.checks) != set(CHECKS):
+        if not set(CHECKS) <= self.checks.keys() <= set(ALL_CHECKS):
             raise ValueError("Provide all canonical readiness checks.")
-        attested = {"Network isolation", "Alert delivery", "Operational sign-off"}
         for name, check in self.checks.items():
-            if name in attested and check.status not in {"attested", "pending"}:
+            if name in ATTESTED_CHECKS and check.status not in {"attested", "pending"}:
                 raise ValueError("The network, paging, and sign-off checks require operator attestation.")
-            if name not in attested and check.status == "attested":
+            if name not in ATTESTED_CHECKS and check.status == "attested":
                 raise ValueError("Measured checks cannot be satisfied by an attestation.")
         return self
 
@@ -73,6 +102,45 @@ class ProductionReview(BaseModel):
             statuses = {self.checks[name].status for name in names}
             result[track] = "failed" if "failed" in statuses else "pending" if "pending" in statuses else "recorded"
         return result
+
+
+class ChecklistUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    git_revision: GitSHA
+    deployment: Deployment
+    name: str
+    check: EvidenceCheck
+    base_review: EvidenceHash | None = None
+
+    @model_validator(mode="after")
+    def validate_check(self):
+        if self.name not in CHECKLIST_KEYS:
+            raise ValueError("Choose a staging checklist check.")
+        if self.name in ATTESTED_CHECKS:
+            allowed = {"pending", "attested"}
+        else:
+            allowed = {"pending", "passed", "failed"}
+        if self.check.status not in allowed:
+            raise ValueError("This check requires a different form of evidence.")
+        return self
+
+
+class ReviewChanged(Exception):
+    pass
+
+
+def staging_checklist(review: dict | None, revision: str) -> list[dict]:
+    report = review["report"] if review and review["report"]["git_revision"] == revision else None
+    checks = report["checks"] if report else {}
+    result = []
+    for key, (title, required, names) in STAGING_CHECKLIST.items():
+        items = [{"name": name, "attestation": name in ATTESTED_CHECKS,
+                  **(checks.get(name) or EvidenceCheck().model_dump())} for name in names]
+        statuses = {item["status"] for item in items}
+        status = "failed" if "failed" in statuses else "pending" if "pending" in statuses else "recorded"
+        result.append({"key": key, "title": title, "required": required, "checks": items, "status": status})
+    return result
 
 
 class ReviewStore:
@@ -105,21 +173,57 @@ class ReviewStore:
                 "SELECT * FROM production_reviews ORDER BY sequence DESC LIMIT 1"
             ).fetchone())
 
+    def current(self, db) -> dict | None:
+        return self.decode(db.execute("SELECT * FROM production_reviews ORDER BY sequence DESC LIMIT 1").fetchone())
+
+    @staticmethod
+    def targets(review, git_revision, deployment):
+        return review and (review["report"]["git_revision"], review["report"]["deployment"]) == (git_revision, deployment)
+
     def save(self, review: ProductionReview, actor: str) -> dict:
+        with self.store.write() as db:
+            latest = self.current(db)
+            if self.targets(latest, review.git_revision, review.deployment):
+                extra = {name: EvidenceCheck.model_validate(check) for name, check in latest["report"]["checks"].items()
+                         if name not in CHECKS and name not in review.checks}
+                review = ProductionReview(git_revision=review.git_revision, deployment=review.deployment,
+                                          checks={**extra, **review.checks})
+                if latest["report"] == review.model_dump(mode="json"):
+                    return latest
+            return self.archive(db, review, actor, latest_id=latest["id"] if latest else None)
+
+    def update_check(self, update: ChecklistUpdate, actor: str) -> dict:
+        with self.store.write() as db:
+            latest = self.current(db)
+            current_id = latest["id"] if latest else None
+            if update.base_review != current_id:
+                raise ReviewChanged
+            checks = {name: EvidenceCheck() for name in CHECKS}
+            if self.targets(latest, update.git_revision, update.deployment):
+                checks.update({name: EvidenceCheck.model_validate(check) for name, check in latest["report"]["checks"].items()})
+                if checks.get(update.name) == update.check:
+                    return latest
+            checks[update.name] = update.check
+            review = ProductionReview(git_revision=update.git_revision, deployment=update.deployment, checks=checks)
+            return self.archive(db, review, actor, latest_id=current_id)
+
+    def archive(self, db, review: ProductionReview, actor: str, *, latest_id: str | None = None) -> dict:
         canonical = ProductionReview(
             git_revision=review.git_revision, deployment=review.deployment,
-            checks={name: review.checks[name] for name in CHECKS},
+            checks={name: review.checks[name] for name in ALL_CHECKS if name in review.checks},
         ).model_dump_json()
         digest = sha256(canonical.encode()).hexdigest()
-        with self.store.write() as db:
-            db.execute(
-                "INSERT INTO production_reviews(digest, recorded_at, actor, report) VALUES (?, ?, ?, ?) ON CONFLICT(digest) DO NOTHING",
-                (digest, datetime.now(timezone.utc).isoformat(), actor, canonical),
+        if latest_id and digest != latest_id:
+            # Distinguish a new checklist edit from an identical older snapshot.
+            digest = sha256((latest_id + canonical).encode()).hexdigest()
+        db.execute(
+            "INSERT INTO production_reviews(digest, recorded_at, actor, report) VALUES (?, ?, ?, ?) ON CONFLICT(digest) DO NOTHING",
+            (digest, datetime.now(timezone.utc).isoformat(), actor, canonical),
+        )
+        row = db.execute("SELECT * FROM production_reviews WHERE digest = ?", (digest,)).fetchone()
+        db.execute("""
+            DELETE FROM production_reviews WHERE sequence NOT IN (
+                SELECT sequence FROM production_reviews ORDER BY sequence DESC LIMIT 50
             )
-            row = db.execute("SELECT * FROM production_reviews WHERE digest = ?", (digest,)).fetchone()
-            db.execute("""
-                DELETE FROM production_reviews WHERE sequence NOT IN (
-                    SELECT sequence FROM production_reviews ORDER BY sequence DESC LIMIT 50
-                )
-            """)
+        """)
         return self.decode(row)

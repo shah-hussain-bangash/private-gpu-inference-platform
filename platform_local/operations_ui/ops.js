@@ -607,7 +607,119 @@ function badge(status) {
   return tag;
 }
 
+const stagingIcons = {
+  gpu: ["chip", "cyan"], canary: ["refresh", "violet"], integrations: ["layers", "blue"],
+  recovery: ["check", "mint"], cost: ["bars", "cyan"],
+};
+let currentChecklist;
+let evidenceEdit;
+const evidenceDialog = el("evidence-dialog");
+
+function updateDigestInput() {
+  const measured = ["passed", "failed"].includes(el("evidence-status").value);
+  el("evidence-sha-field").hidden = !measured;
+  el("evidence-sha").required = measured;
+}
+
+function openEvidence(data, check) {
+  const report = data.latest?.report;
+  const current = report?.git_revision === data.deployed_git_revision;
+  evidenceEdit = {git_revision: data.deployed_git_revision, name: check.name, base_review: data.latest?.id || null};
+  el("evidence-dialog-title").textContent = check.name;
+  el("evidence-scope").textContent = (data.demo ? "CPU demo workspace · " : "") +
+    "Git revision " + data.deployed_git_revision.slice(0, 8);
+  el("evidence-deployment").value = current ? report.deployment : "";
+  el("evidence-deployment").readOnly = current;
+  const options = check.attestation ? ["pending", "attested"] : ["pending", "passed", "failed"];
+  el("evidence-status").replaceChildren(...options.map(status => new Option(readinessLabels[status], status)));
+  el("evidence-status").value = check.status;
+  el("evidence-detail").value = check.status === "pending" && check.detail === "Awaiting evidence." ? "" : check.detail;
+  el("evidence-sha").value = check.sha256 || "";
+  el("evidence-feedback").textContent = "";
+  updateDigestInput();
+  evidenceDialog.showModal();
+}
+
+function renderStagingChecklist(data) {
+  const key = (data.latest?.id || "") + data.deployed_git_revision;
+  if (key === currentChecklist) return;
+  currentChecklist = key;
+  const items = data.staging_checklist;
+  const completed = items.filter(item => item.status === "recorded").length;
+  el("staging-progress").textContent = completed + " of " + items.length + " areas recorded";
+  el("staging-context").textContent = (data.demo ? "CPU demo workspace · " : "") +
+    "Evidence for Git revision " + data.deployed_git_revision.slice(0, 8);
+  el("staging-checklist").replaceChildren(...items.map(item => {
+    const card = document.createElement("article");
+    const [icon, color] = stagingIcons[item.key];
+    const top = document.createElement("div");
+    top.className = "staging-card-top";
+    const mark = document.createElement("span");
+    mark.className = "icon-box " + color;
+    mark.setAttribute("aria-hidden", "true");
+    const symbol = document.createElement("i");
+    symbol.className = "icon " + icon;
+    mark.append(symbol);
+    top.append(mark, badge(item.status));
+    const title = document.createElement("h4");
+    title.textContent = item.title;
+    const requirements = document.createElement("p");
+    requirements.className = "muted";
+    requirements.textContent = item.required;
+    const checks = document.createElement("ul");
+    checks.className = "staging-checks";
+    for (const check of item.checks) {
+      const row = document.createElement("li");
+      const button = action(check.name, () => openEvidence(data, check));
+      button.className = "staging-check-edit";
+      button.setAttribute("aria-label", "Edit evidence for " + check.name);
+      row.append(button, badge(check.status));
+      if (check.status !== "pending" || check.detail !== "Awaiting evidence.") {
+        const detail = document.createElement("p");
+        detail.className = "muted";
+        detail.textContent = check.detail;
+        row.append(detail);
+      }
+      checks.append(row);
+    }
+    card.append(top, title, requirements, checks);
+    return card;
+  }));
+}
+
+el("evidence-status").addEventListener("change", updateDigestInput);
+el("close-evidence").addEventListener("click", () => evidenceDialog.close());
+el("evidence-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const save = el("save-evidence");
+  if (save.disabled) return;
+  const summary = el("evidence-detail").value.trim();
+  if (!summary) {
+    el("evidence-feedback").textContent = "Enter an evidence summary.";
+    return;
+  }
+  save.disabled = true;
+  try {
+    const digest = el("evidence-sha").required ? el("evidence-sha").value : null;
+    await request("internal/operations/production-review", {
+      method: "PATCH",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({...evidenceEdit, deployment: el("evidence-deployment").value,
+        check: {status: el("evidence-status").value, detail: summary, sha256: digest}}),
+    });
+    await loadReadiness();
+    evidenceDialog.close();
+    notice("Staging evidence saved.");
+  } catch (error) {
+    el("evidence-feedback").textContent = error.message.includes("readiness review changed")
+      ? "This review changed. Close this form and reopen the check to see the latest evidence." : error.message;
+  } finally {
+    save.disabled = false;
+  }
+});
+
 function renderReadiness(data) {
+  renderStagingChecklist(data);
   const {latest} = data;
   const report = latest?.report;
   const matches = report?.git_revision === data.deployed_git_revision;
@@ -642,10 +754,10 @@ function renderReadiness(data) {
     return card;
   });
   el("readiness-tracks").replaceChildren(...cards);
-  const total = Object.values(data.tracks).flat().length;
-  const counted = matches ? Object.values(report.checks).filter(check => ["passed", "attested"].includes(check.status)).length : 0;
-  el("review-progress").textContent = counted + " of " + total + " checks supported";
-  el("review-caption").textContent = matches ? "Latest revision evidence" : "Awaiting current revision evidence";
+  const areas = data.staging_checklist;
+  const recorded = areas.filter(item => item.status === "recorded").length;
+  el("review-progress").textContent = recorded + " of " + areas.length + " staging areas recorded";
+  el("review-caption").textContent = matches ? "Current revision evidence" : "Awaiting current revision evidence";
   el("readiness-meta").textContent = matches
     ? report.deployment + " · " + report.git_revision.slice(0, 8) + " · archived " + dateText(latest.recorded_at)
     : latest ? "The latest archived review applies to a different code revision."

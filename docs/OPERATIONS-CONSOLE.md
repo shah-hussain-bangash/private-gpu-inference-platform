@@ -76,3 +76,10 @@ An operator can use the UI or call these routes with an authorized bearer token.
 | `GET /internal/operations/requests?minutes=60&outcome=backend_failure` | Fetch recent payload-free request diagnostics |
 | `GET /internal/operations/incidents` | Read open and recently resolved incidents |
 | `POST /internal/operations/incidents/{incident_id}/acknowledge` | Record first operator acknowledgement |
+
+
+### Staging evidence checklist
+
+Open **Production readiness** to record real GPU serving, canary and failover, NAWA and on-call integrations, restore and security, and actual operating cost. Select a check, enter the deployment name on the first edit, and save the result and evidence summary. Measured results require the SHA-256 of the source report. Network isolation and on-call receipt use operator attestations.
+
+The dashboard groups evidence for the deployed Git revision and shows each area as pending, failed, or recorded. A recorded badge reflects the submitted evidence. The Codespace dashboard identifies itself as a CPU demo workspace. Run the [enterprise staging checklist](ENTERPRISE-STAGING.md) on the approved infrastructure to collect measured results. Existing JSON readiness reports can still be imported.

@@ -20,7 +20,9 @@ from platform_local.gateway import Revision, create_app as inference_app
 from platform_local.incidents import IncidentStore
 from platform_local.metrics_export import encode_overview
 from platform_local.operations_store import OperationsStore, timestamp
-from platform_local.production_evidence import TRACKS, ProductionReview, ReviewStore
+from platform_local.production_evidence import (
+    TRACKS, ChecklistUpdate, ProductionReview, ReviewChanged, ReviewStore, staging_checklist,
+)
 from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter
 from rehearsal.evaluate import DATASETS, load_dataset
 
@@ -184,14 +186,11 @@ def mount_operations(
     @app.get("/internal/operations/production-review")
     async def production_review(request: Request):
         await require_operator(request)
-        return {
-            "tracks": TRACKS, "deployed_git_revision": code_revision,
-            "latest": await asyncio.to_thread(reviews.latest),
-        }
+        latest = await asyncio.to_thread(reviews.latest)
+        return {"tracks": TRACKS, "deployed_git_revision": code_revision, "latest": latest,
+                "staging_checklist": staging_checklist(latest, code_revision), "demo": demo}
 
-    @app.post("/internal/operations/production-review", status_code=201)
-    async def archive_review(request: Request):
-        actor = await require_operator(request)
+    async def read_review_body(request: Request, model):
         body = bytearray()
         try:
             async with asyncio.timeout(5):
@@ -199,14 +198,30 @@ def mount_operations(
                     if len(body) + len(chunk) > 24_576:
                         raise HTTPException(413, "readiness_report_too_large")
                     body.extend(chunk)
-            review = ProductionReview.model_validate_json(body)
+            return model.model_validate_json(body)
         except ValidationError as error:
             raise HTTPException(422, "invalid_readiness_report") from error
         except TimeoutError as error:
             raise HTTPException(408, "readiness_report_timeout") from error
+
+    @app.post("/internal/operations/production-review", status_code=201)
+    async def archive_review(request: Request):
+        actor = await require_operator(request)
+        review = await read_review_body(request, ProductionReview)
         if review.git_revision != code_revision:
             raise HTTPException(409, "readiness_report_revision_mismatch")
         return await asyncio.to_thread(reviews.save, review, actor)
+
+    @app.patch("/internal/operations/production-review")
+    async def update_checklist(request: Request):
+        actor = await require_operator(request)
+        update = await read_review_body(request, ChecklistUpdate)
+        if update.git_revision != code_revision:
+            raise HTTPException(409, "readiness_report_revision_mismatch")
+        try:
+            return await asyncio.to_thread(reviews.update_check, update, actor)
+        except ReviewChanged as error:
+            raise HTTPException(409, "readiness_review_changed") from error
 
     @app.get("/internal/operations/benchmarks")
     async def benchmarks(request: Request, limit: Annotated[int, Query(ge=1, le=50)] = 20):

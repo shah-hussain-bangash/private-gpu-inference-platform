@@ -171,18 +171,26 @@
             <a class="capability-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/PRODUCTION-READINESS.md">Run the verification workflow <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <div id="readiness-tracks" class="readiness-tracks">
-          <article><span class="icon-box cyan" aria-hidden="true"><i class="icon chip"></i></span><h3>Real GPU serving</h3><p>Hardware, bilingual quality, capacity</p></article>
-          <article><span class="icon-box violet" aria-hidden="true"><i class="icon refresh"></i></span><h3>Recovery and cost</h3><p>Timed recovery, hosting, attributable cost</p></article>
-          <article><span class="icon-box mint" aria-hidden="true"><i class="icon ledger"></i></span><h3>Staging controls</h3><p>Identity, restore, isolation, alerts, sign-off</p></article>
+        <div class="staging-heading">
+          <div><h3>Staging evidence checklist</h3><p class="muted" id="staging-context">Waiting for the deployed revision.</p></div>
+          <span id="staging-progress" class="pill" aria-live="polite">Awaiting evidence</span>
         </div>
-        <div class="readiness-upload">
-          <div><strong>Archive a review</strong><p class="muted" id="readiness-meta">Connect to view archived evidence.</p></div>
-          <div class="toolbar">
-            <label class="sr-only" for="readiness-file">Readiness report JSON</label><input id="readiness-file" type="file" accept="application/json,.json">
-            <button type="button" id="import-readiness" disabled>Import report</button>
+        <div id="staging-checklist" class="staging-grid"></div>
+        <details class="staging-review">
+          <summary>Readiness report and JSON import</summary>
+          <div id="readiness-tracks" class="readiness-tracks">
+            <article><span class="icon-box cyan" aria-hidden="true"><i class="icon chip"></i></span><h3>Real GPU serving</h3><p>Hardware, bilingual quality, capacity</p></article>
+            <article><span class="icon-box violet" aria-hidden="true"><i class="icon refresh"></i></span><h3>Recovery and cost</h3><p>Timed recovery, hosting, attributable cost</p></article>
+            <article><span class="icon-box mint" aria-hidden="true"><i class="icon ledger"></i></span><h3>Staging controls</h3><p>Identity, restore, isolation, alerts, sign-off</p></article>
           </div>
-        </div>
+          <div class="readiness-upload">
+            <div><strong>Archive a review</strong><p class="muted" id="readiness-meta">Connect to view archived evidence.</p></div>
+            <div class="toolbar">
+              <label class="sr-only" for="readiness-file">Readiness report JSON</label><input id="readiness-file" type="file" accept="application/json,.json">
+              <button type="button" id="import-readiness" disabled>Import report</button>
+            </div>
+          </div>
+        </details>
       </section>
 
       <section id="capabilities" data-workspace="capabilities" class="panel capability-panel" aria-labelledby="capabilities-title">
@@ -496,6 +504,24 @@
       </section>
     </main>
   </div>
+  <dialog id="evidence-dialog" aria-labelledby="evidence-dialog-title">
+    <form id="evidence-form">
+      <div class="finder-heading"><h2 id="evidence-dialog-title">Record staging evidence</h2><button id="close-evidence" type="button">Close</button></div>
+      <p id="evidence-scope" class="muted"></p>
+      <label for="evidence-deployment">Deployment</label>
+      <input id="evidence-deployment" name="deployment" required maxlength="80" pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{0,79}" placeholder="gpu-staging">
+      <label for="evidence-status">Result</label>
+      <select id="evidence-status" name="status" required></select>
+      <label for="evidence-detail">Evidence summary</label>
+      <textarea id="evidence-detail" name="detail" rows="3" required maxlength="450"></textarea>
+      <div id="evidence-sha-field" hidden>
+        <label for="evidence-sha">Source report SHA-256</label>
+        <input id="evidence-sha" name="sha256" minlength="64" maxlength="64" pattern="[0-9a-f]{64}" spellcheck="false">
+      </div>
+      <p id="evidence-feedback" role="status" class="muted"></p>
+      <button id="save-evidence" class="primary" type="submit">Save evidence</button>
+    </form>
+  </dialog>
   <dialog id="view-finder" aria-labelledby="finder-title">
     <div class="finder-heading"><h2 id="finder-title">Find a view</h2><form method="dialog"><button type="submit">Close</button></form></div>
     <label class="sr-only" for="finder-query">Search dashboard views</label>

@@ -36,6 +36,40 @@ class ProductionReviewTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(list(Path(tmp).glob("*backup*")), [])
 
 
+    async def test_dashboard_records_staging_checks_without_overwriting_other_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = build_managed_gateway(
+                configuration(), Path(tmp) / "staging.sqlite", LocalIdentity("app-test", "operator-test"),
+                backend_factory=lambda spec: FixtureRevision(spec.name),
+            )
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="https://test") as client:
+                auth = {"Authorization": "Bearer operator-test"}
+                path = "/internal/operations/production-review"
+                initial = (await client.get(path, headers=auth)).raise_for_status().json()
+                self.assertEqual(len(initial["staging_checklist"]), 5)
+                self.assertTrue(all(item["status"] == "pending" for item in initial["staging_checklist"]))
+                page = (await client.get("/operations/")).raise_for_status().text
+                self.assertIn("Staging evidence checklist", page)
+                self.assertIn('id="evidence-dialog"', page)
+                operation = {"git_revision": "a" * 40, "deployment": "gpu-staging", "name": "NAWA document trace",
+                             "check": {"status": "passed", "detail": "Matched trace", "sha256": "b" * 64}}
+                self.assertEqual((await client.patch(path, json=operation)).status_code, 401)
+                self.assertEqual((await client.patch(path, headers=auth, json={
+                    **operation, "check": {"status": "passed", "detail": "Missing digest"},
+                })).status_code, 422)
+                saved = (await client.patch(path, headers=auth, json=operation)).raise_for_status().json()
+                self.assertEqual((await client.patch(path, headers=auth, json=operation)).status_code, 409)
+                (await client.patch(path, headers=auth, json={
+                    **operation, "base_review": saved["id"], "name": "Alert delivery",
+                    "check": {"status": "attested", "detail": "On-call receipt staged-001"},
+                })).raise_for_status()
+                updated = (await client.get(path, headers=auth)).raise_for_status().json()
+                integration = next(item for item in updated["staging_checklist"] if item["key"] == "integrations")
+                self.assertEqual(integration["status"], "recorded")
+                self.assertEqual([row["status"] for row in integration["checks"]], ["passed", "attested"])
+                self.assertEqual(updated["latest"]["report"]["checks"]["NAWA document trace"]["sha256"], "b" * 64)
+
+
 class EvidenceCompilerTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
