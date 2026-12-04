@@ -362,7 +362,7 @@ function renderQuality() {
   const visible = qualityEvents.filter(event => filter === "all" || (event.detail.passed ? "approved" : "blocked") === filter);
   const event = visible.find(item => item.generation === qualitySelection) || visible[0];
   qualitySelection = event?.generation ?? null;
-  el("quality-status").textContent = visible.length ? visible.length + " decisions shown"
+  el("quality-status").textContent = visible.length ? visible.length + (visible.length === 1 ? " decision shown" : " decisions shown")
     : qualityEvents.length ? "No decisions match this filter." : "No validations recorded. Validate a candidate in Release control.";
   el("quality-history").replaceChildren(...visible.map(item => {
     const listItem = document.createElement("li");
@@ -395,7 +395,8 @@ function renderQuality() {
     row(name, qualityCell(scores?.en, thresholds.en), qualityCell(scores?.ar, thresholds.ar))));
   const failures = detail.failed_cases || [];
   el("quality-case-note").textContent = detail.reason ? String(detail.reason).replaceAll("_", " ")
-    : failures.length ? failures.length + " cases below the exact-match requirement" : "No failed cases recorded.";
+    : failures.length ? failures.length + (failures.length === 1 ? " case" : " cases") + " below the exact-match requirement"
+    : "No failed cases recorded.";
   el("quality-cases").replaceChildren(...failures.map(id => {
     const item = document.createElement("li");
     item.textContent = id;
