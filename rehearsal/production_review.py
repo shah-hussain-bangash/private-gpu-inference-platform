@@ -12,7 +12,7 @@ from pydantic import ValidationError
 from platform_local.production_evidence import CHECKS, EvidenceCheck, ProductionReview
 from rehearsal.compare_hosting import compare, inspect_side, number
 from rehearsal.evaluate import DATASETS
-from rehearsal.release_gate import assess
+from rehearsal.release_gate import add_category_threshold_options, assess, configured_category_minima
 
 
 IDENTITY_CHECKS = {
@@ -73,6 +73,7 @@ def compile_review(args, *, private=None, quality=None, managed=None, managed_qu
         raise ValueError("Supply the linked private GPU session before recovery or cost evidence.")
 
     if private:
+        category_minima = configured_category_minima(args)
         session, session_hash = private
         quality_report, high = quality
         if session["git_revision"] != args.revision:
@@ -108,13 +109,24 @@ def compile_review(args, *, private=None, quality=None, managed=None, managed_qu
                 report, dataset_path=DATASETS[args.dataset], revision=args.revision,
                 environment="operator-approved-endpoint", max_output_tokens=report["max_output_tokens"],
                 minima={lang: minimum for lang in ("en", "ar")},
+                category_minima=category_minima,
             )
 
         decision = gate_quality(quality_report)
-        scores = decision["by_language"]
-        metric(checks, "Bilingual model quality", decision["decision"] == "allow",
-               " · ".join(f"{lang.upper()} {scores[lang]['matched']}/{scores[lang]['attempted']}" for lang in ("en", "ar")),
-               high)
+        quality_passed = decision["decision"] == "allow"
+        details = []
+        score_groups = {"overall": decision["by_language"], **{
+            category: decision["by_category"][category] for category in category_minima
+        }}
+        for group, scores in score_groups.items():
+            results = []
+            for lang, score in scores.items():
+                result = f"{lang.upper()} {score['matched']}/{score['attempted']}"
+                if not score["all_requests_completed"] or not score["accuracy_threshold_met"]:
+                    result += " (failed)"
+                results.append(result)
+            details.append(f"{group.capitalize()} " + ", ".join(results))
+        metric(checks, "Bilingual model quality", quality_passed, " · ".join(details), high)
         concurrent = session["profiles"][1]
         completion = concurrent["p95_completion_ms"]
         passed = (summary["load_completed"] and summary["p95_threshold_met"] and summary["throughput_threshold_met"]
@@ -151,16 +163,24 @@ def compile_review(args, *, private=None, quality=None, managed=None, managed_qu
         if managed:
             managed_report, managed_hash = managed
             managed_eval, eval_hash = managed_quality
-            gate_quality(managed_eval)
+            managed_quality_passed = gate_quality(managed_eval)["decision"] == "allow"
             result = compare(session, quality_report, managed_report, managed_eval,
                              max_p95=p95_limit, min_throughput=throughput_limit)
             digest = source_digest(session_hash, high, managed_hash, eval_hash)
             managed_completion = managed_report["profiles"][1]["p95_completion_ms"]
             valid = (
-                passed_capacity and result["managed"]["technically_eligible"]
+                quality_passed and managed_quality_passed
+                and passed_capacity and result["managed"]["technically_eligible"]
                 and managed_completion is not None and number(managed_completion, "Managed completion p95") <= completion_limit
             )
-            metric(checks, "Matched hosting comparison", valid, result["status"].replace("_", " ").capitalize() + ".", digest)
+            comparison_detail = result["status"].replace("_", " ").capitalize() + "."
+            failed_quality = [
+                side for side, passed in (("Private", quality_passed), ("Managed", managed_quality_passed))
+                if not passed
+            ]
+            if failed_quality:
+                comparison_detail = " and ".join(failed_quality) + " hosting failed the bilingual quality policy."
+            metric(checks, "Matched hosting comparison", valid, comparison_detail, digest)
             cost = result["cost_per_1000_measured_successes"]
             costs_valid = cost is not None and valid and all(number(cost[key], "Cost") > 0 for key in ("private", "managed"))
             detail = (
@@ -202,6 +222,7 @@ def main():
     parser.add_argument("--revision", required=True)
     parser.add_argument("--deployment", required=True)
     parser.add_argument("--dataset", choices=tuple(DATASETS), default="bilingual-holdout-v1")
+    add_category_threshold_options(parser)
     for key in ("private-session", "private-quality", "managed-session", "managed-quality", "recovery", "staging", "attestations"):
         parser.add_argument("--" + key, type=Path)
     for key, fallback in (("max-p95-first-delta-ms", "1500"), ("max-p95-completion-ms", "8000"),

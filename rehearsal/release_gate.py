@@ -90,6 +90,19 @@ def assess(report, *, dataset_path, revision, environment, max_output_tokens, mi
     }
 
 
+def add_category_threshold_options(parser):
+    for category in sorted(CATEGORIES):
+        parser.add_argument(f"--minimum-{category}", help=f"Minimum {category} exact match in each language (0 to 1).")
+
+
+def configured_category_minima(args):
+    return {
+        category: minimum
+        for category in sorted(CATEGORIES)
+        if (minimum := getattr(args, f"minimum_{category}", None)) is not None
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
@@ -100,21 +113,15 @@ def main():
     parser.add_argument("--max-output-tokens", type=int, required=True)
     parser.add_argument("--minimum-english", required=True)
     parser.add_argument("--minimum-arabic", required=True)
-    for category in sorted(CATEGORIES):
-        parser.add_argument(f"--minimum-{category}", help=f"Minimum {category} exact match in each language (0 to 1).")
+    add_category_threshold_options(parser)
     args = parser.parse_args()
-    category_minima = {
-        category: getattr(args, f"minimum_{category}")
-        for category in CATEGORIES
-        if getattr(args, f"minimum_{category}") is not None
-    }
     try:
         raw = args.report.read_bytes()
         decision = assess(
             json.loads(raw), dataset_path=DATASETS[args.dataset], revision=args.revision,
             environment=args.environment, max_output_tokens=args.max_output_tokens,
             minima={"en": args.minimum_english, "ar": args.minimum_arabic},
-            category_minima=category_minima,
+            category_minima=configured_category_minima(args),
         )
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
         parser.exit(2, f"Invalid release evidence: {error}\n")
