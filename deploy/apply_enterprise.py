@@ -1,6 +1,7 @@
 """Render the signed deployment, run admission checks and optionally apply to an approved context."""
 
 import argparse
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,10 @@ from platform_local.managed_gateway import PlatformConfig
 
 
 def deploy(args):
+    if args.offline_check and args.apply:
+        raise ValueError("An offline check cannot apply a deployment.")
+    if not args.offline_check and not args.context:
+        raise ValueError("Supply the Kubernetes context for the server-side dry run or apply.")
     raw = args.config.read_bytes()
     config = PlatformConfig.model_validate_json(raw)
     if config.code_revision != args.expected_revision:
@@ -20,6 +25,9 @@ def deploy(args):
                       namespace=args.namespace, image=args.image, targets=targets, origin=args.origin,
                       budget=args.budget, billing_pvc=args.billing_pvc, evidence_deployment=args.evidence_deployment,
                       audit_pvc=args.audit_pvc)
+    if args.offline_check:
+        return {"mode": "offline-check", "revision": config.code_revision, "namespace": args.namespace,
+                "workers": sorted(targets), "manifest_sha256": sha256(manifest.encode("utf-8")).hexdigest()}
     kubectl = ["kubectl", "--context", args.context, "--namespace", args.namespace, "--request-timeout=30s"]
     apply = [*kubectl, "apply", "--server-side", "--field-manager=gpuops-release", "-f", "-"]
     subprocess.run([*apply, "--dry-run=server"], input=manifest, text=True, check=True, timeout=180,
@@ -42,14 +50,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("config", "signature", "public-key", "gpu-targets"):
         parser.add_argument("--" + arg, required=True, type=Path)
-    for arg in ("namespace", "image", "origin", "context", "expected-revision"):
+    for arg in ("namespace", "image", "origin", "expected-revision"):
         parser.add_argument("--" + arg, required=True)
+    parser.add_argument("--context", help="Required for server-side dry runs and applies.")
     parser.add_argument("--budget")
     parser.add_argument("--billing-pvc")
     parser.add_argument("--evidence-deployment")
     parser.add_argument("--audit-pvc")
-    parser.add_argument("--apply", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--apply", action="store_true")
+    mode.add_argument("--offline-check", action="store_true", help="Verify and render the signed bundle without Kubernetes.")
     args = parser.parse_args()
+    if not args.offline_check and not args.context:
+        parser.error("--context is required unless --offline-check is selected.")
     try:
         print(json.dumps(deploy(args)))
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:

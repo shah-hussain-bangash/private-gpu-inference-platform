@@ -28,6 +28,18 @@ kubectl apply --dry-run=server -f enterprise-stage.yml
 
 The renderer checks the signature and the GPU runtime digests. Every GPU worker verifies the model manifest against the signed SHA-256 and then verifies the mounted files before serving. The deployment requires a signature and shared-state credentials at startup. The stable and rollback revisions must remain configured until their retention period ends. Wait for the complete gateway rollout before promoting any newly configured candidate. SQLite snapshots require a separately planned migration if you need to carry over historical state into a new PostgreSQL database.
 
+Before connecting a cluster, verify the same bundle and record its manifest checksum with:
+
+```bash
+python -m deploy.apply_enterprise --offline-check \
+  --config reviewed-catalog/platform.json --signature reviewed-catalog/catalog.sig \
+  --public-key "$TRUSTED_PUBLIC_KEY" --gpu-targets gpu-targets.json \
+  --namespace "$PRIVATE_NAMESPACE" --image "$GATEWAY_AT_DIGEST" \
+  --origin "$PRIVATE_GATEWAY_ORIGIN" --expected-revision "$REVIEWED_GIT_SHA"
+```
+
+The offline check verifies the catalog signature, requires the reviewed Git revision, validates the renderer inputs, and prints the manifest checksum. Use the server-side dry run to verify Kubernetes admission after the cluster is available.
+
 A GPU targets file maps each in-cluster revision to its pinned image, model PVC, manifest ConfigMap, TLS Secret and token Secret. It may specify a replica count and a private trace endpoint. Start with enough quota for both stable and candidate revisions.
 
 ```json
