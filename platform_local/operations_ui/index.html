@@ -311,11 +311,27 @@
               <option value="cancelled">Cancelled</option>
             </select>
             <label for="request-id" class="sr-only">Exact request ID</label>
-            <input id="request-id" size="16" maxlength="32" placeholder="Exact request ID" autocomplete="off">
+            <input id="request-id" size="16" maxlength="32" placeholder="Exact request ID" autocomplete="off" spellcheck="false" aria-describedby="request-results-status">
             <button id="search-requests" type="button">Search</button>
+            <button id="clear-request-filters" type="button">Clear filters</button>
           </div>
-          <div class="table-wrap"><table><thead><tr><th>Request</th><th>Revision</th><th>Outcome</th><th>Duration</th></tr></thead><tbody id="recent-requests"><tr><td colspan="4">Waiting for requests.</td></tr></tbody></table></div>
-          <dl id="request-details" class="request-details" hidden></dl>
+          <p id="request-results-status" class="muted" role="status">Waiting for requests.</p>
+          <div class="diagnostics-workspace">
+            <section class="diagnostics-results" aria-labelledby="request-results-title">
+              <h3 id="request-results-title">Recent requests</h3>
+              <div class="table-wrap"><table><thead><tr><th scope="col">Request</th><th scope="col">Revision</th><th scope="col">Outcome</th><th scope="col">Duration</th></tr></thead><tbody id="recent-requests"><tr><td colspan="4">Waiting for requests.</td></tr></tbody></table></div>
+            </section>
+            <section class="diagnostics-detail" aria-labelledby="request-detail-title">
+              <h3 id="request-detail-title" tabindex="-1">Request details</h3>
+              <p id="request-detail-empty" class="muted">Select a row or search by exact request ID.</p>
+              <div id="request-trace" hidden>
+                <label for="request-trace-id">Request ID</label>
+                <div class="request-id-tools"><input id="request-trace-id" readonly spellcheck="false"><button id="copy-request-id" type="button">Copy ID</button></div>
+                <p id="request-copy-status" class="muted" role="status"></p>
+                <dl id="request-details" class="request-details"></dl>
+              </div>
+            </section>
+          </div>
         </section>
 
       <section id="production-readiness" data-workspace="production-readiness" class="panel readiness-panel" aria-labelledby="production-readiness-title">

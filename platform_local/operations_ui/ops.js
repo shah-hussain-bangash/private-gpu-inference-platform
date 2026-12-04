@@ -1152,15 +1152,22 @@ async function loadIncidents() {
 }
 
 function showRequestDetail(sample) {
+  if (selectedRequest !== (sample?.request_id || null)) el("request-copy-status").textContent = "";
   selectedRequest = sample?.request_id || null;
+  el("request-trace").hidden = !sample;
+  el("request-detail-empty").hidden = !!sample;
   const details = el("request-details");
-  details.hidden = !sample;
+  for (const button of el("recent-requests").querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.requestId === selectedRequest));
+  }
   if (!sample) {
     details.replaceChildren();
+    el("request-trace-id").value = "";
     return;
   }
+  el("request-trace-id").value = sample.request_id;
   const pairs = [
-    ["Request ID", sample.request_id], ["Captured", dateText(sample.captured_at)],
+    ["Outcome", sample.outcome.replaceAll("_", " ")], ["Captured", dateText(sample.captured_at)],
     ["Serving revision", sample.revision || "Unassigned"], ["Workload", sample.workload || "Unassigned"], ["Response mode", sample.streaming ? "Streaming" : "JSON"],
     ["Gateway duration", sample.duration_ms + " ms"],
     ["First backend text", sample.first_delta_ms === null ? "—" : sample.first_delta_ms + " ms"],
@@ -1175,35 +1182,65 @@ function showRequestDetail(sample) {
 }
 
 let activeRequestId = "";
+let requestLoadGeneration = 0;
+let displayedRequests = null;
 async function loadRequests() {
+  const generation = ++requestLoadGeneration;
   const params = new URLSearchParams({minutes: el("window").value});
   const outcome = el("request-outcome").value;
   if (outcome) params.set("outcome", outcome);
   if (activeRequestId) params.set("request_id", activeRequestId);
-  const data = await request("internal/operations/requests?" + params.toString());
+  let data;
+  try {
+    data = await request("internal/operations/requests?" + params.toString());
+  } catch (error) {
+    if (generation !== requestLoadGeneration) return;
+    el("request-results-status").textContent = "Request results could not refresh.";
+    throw error;
+  }
+  if (generation !== requestLoadGeneration) return;
+  const status = el("request-results-status");
+  status.textContent = data.requests.length ? `Showing ${data.requests.length} in the last ${params.get("minutes")} minutes.`
+    : "No requests match the selected filters.";
+  const signature = params.toString() + JSON.stringify(data.requests);
+  if (signature === displayedRequests) return;
+  displayedRequests = signature;
   const target = el("recent-requests");
+  const focused = target.contains(document.activeElement) ? document.activeElement.dataset.requestId : null;
   if (!data.requests.length) {
     empty(target, 4, "No requests match the selected filters.");
     showRequestDetail(null);
     return;
   }
   target.replaceChildren(...data.requests.map(sample => {
-    const button = action(sample.request_id.slice(0, 8), () => showRequestDetail(sample));
+    const button = action(sample.request_id.slice(0, 8), () => {
+      showRequestDetail(sample);
+      if (window.matchMedia("(max-width: 760px)").matches) el("request-detail-title").focus();
+    });
     button.title = "Inspect " + sample.request_id;
+    button.dataset.requestId = sample.request_id;
     const result = document.createElement("span");
     result.textContent = sample.outcome.replaceAll("_", " ");
     if (sample.outcome !== "completed") result.className = "detail-alert";
     return row(button, sample.revision ?? "—", result, sample.duration_ms + " ms");
   }));
-  showRequestDetail(data.requests.find(sample => sample.request_id === selectedRequest) || null);
+  showRequestDetail(data.requests.find(sample => sample.request_id === (activeRequestId || selectedRequest)) || null);
+  if (focused) {
+    ([...target.querySelectorAll("button")].find(button => button.dataset.requestId === focused)
+      || el("request-id")).focus({preventScroll: true});
+  }
 }
 
 function searchRequests() {
-  const id = el("request-id").value.trim().toLowerCase();
+  const field = el("request-id");
+  const id = field.value.trim().toLowerCase();
   if (id && !/^[a-f0-9]{32}$/.test(id)) {
-    notice("Enter a complete 32-character request ID.", true);
+    field.setAttribute("aria-invalid", "true");
+    el("request-results-status").textContent = "Enter a complete 32-character request ID.";
+    field.focus();
     return;
   }
+  field.removeAttribute("aria-invalid");
   if (!flags.demo && !token && !browserSession) {
     notice("Connect with an operator token to search requests.", true);
     return;
@@ -1215,6 +1252,27 @@ function searchRequests() {
 el("search-requests").addEventListener("click", searchRequests);
 el("request-id").addEventListener("keydown", event => { if (event.key === "Enter") searchRequests(); });
 el("request-outcome").addEventListener("change", searchRequests);
+el("clear-request-filters").addEventListener("click", () => {
+  el("request-id").value = "";
+  el("request-outcome").value = "";
+  activeRequestId = "";
+  showRequestDetail(null);
+  searchRequests();
+});
+el("copy-request-id").addEventListener("click", async () => {
+  const id = selectedRequest;
+  if (!id) return;
+  try {
+    await navigator.clipboard.writeText(id);
+    if (selectedRequest === id) el("request-copy-status").textContent = "Request ID copied.";
+  } catch {
+    if (selectedRequest !== id) return;
+    const field = el("request-trace-id");
+    field.focus();
+    field.select();
+    el("request-copy-status").textContent = "Request ID selected. Use your device’s copy shortcut.";
+  }
+});
 
 function readinessDrill(command) {
   return busyAction(async () => {

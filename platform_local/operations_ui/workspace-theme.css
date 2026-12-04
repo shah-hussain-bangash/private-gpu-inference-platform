@@ -359,8 +359,23 @@ body.operator-active #route-review {
 #incident-detail-timeline :is(dt, dd) { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--stroke); overflow-wrap: anywhere; }
 #incident-detail-timeline dt { font-weight: 650; padding-inline-end: 10px; }
 #incident-action-status:empty { display: none; }
+.diagnostics-workspace { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; }
+.diagnostics-results, .diagnostics-detail {
+  min-width: 0; align-self: start; border: 1px solid var(--stroke); border-radius: 13px; background: #f7f9fd;
+  padding: clamp(12px, 2vw, 18px);
+}
+.diagnostics-workspace h3 { margin: 0 0 10px; font-size: clamp(16px, 1.65vw, 22px); }
+#diagnostics .diagnostics-results table { min-width: 0; }
+.diagnostics-results th, .diagnostics-results td { white-space: normal; overflow-wrap: anywhere; }
+#operator-console #recent-requests button[aria-pressed="true"] { color: #2546ac; border-color: #7d93d5; background: #eaf0ff; }
+#request-trace label { display: block; margin-bottom: 4px; font-weight: 650; }
+.request-id-tools { display: flex; gap: 6px; }
+.request-id-tools input { flex: 1 1 0; min-width: 0; font-family: ui-monospace, monospace; }
+.request-id-tools button { white-space: nowrap; }
+#request-copy-status:empty { display: none; }
+.diagnostics-detail .request-details { margin-top: 12px; }
 @media (max-width: 760px) {
-  .incident-workspace { grid-template-columns: minmax(0, 1fr); }
+  .incident-workspace, .diagnostics-workspace { grid-template-columns: minmax(0, 1fr); }
   #incident-list { max-height: 18rem; }
   .incident-header { flex-wrap: wrap; gap: 10px; }
 }

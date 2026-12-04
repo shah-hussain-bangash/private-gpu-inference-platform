@@ -76,6 +76,26 @@ def exercise_console(page, origin: str) -> None:
     expect(page.locator("#incident-detail-state")).to_have_text("Resolved")
     page.locator("#operations-navigation").get_by_role("link", name="Overview", exact=True).click()
     expect(attention).to_contain_text("Staging evidence needs review")
+    page.get_by_role("button", name="Send English probe").click()
+    expect(page.locator("#probe-result")).to_contain_text("Exact match")
+    page.locator("#operations-navigation").get_by_role("link", name="Request diagnostics", exact=True).click()
+    page.locator("#recent-requests").get_by_role("button").first.click()
+    trace = page.get_by_label("Request ID", exact=True)
+    request_id = trace.input_value()
+    assert len(request_id) == 32
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    page.get_by_role("button", name="Copy ID", exact=True).click()
+    expect(page.locator("#request-copy-status")).to_have_text("Request ID copied.")
+    assert page.evaluate("navigator.clipboard.readText()") == request_id
+    page.get_by_role("button", name="Clear filters").click()
+    field = page.get_by_label("Exact request ID")
+    field.fill(request_id.upper())
+    field.press("Enter")
+    expect(trace).to_have_value(request_id)
+    expect(page.locator("#recent-requests").get_by_role("button")).to_have_count(1)
+    page.get_by_role("button", name="Clear filters").click()
+    page.get_by_label("Outcome", exact=True).select_option("workload_admission_unavailable")
+    expect(page.locator("#request-results-status")).to_have_text("No requests match the selected filters.")
 
 
 def exercise_rehearsal(page, origin: str) -> None:
@@ -169,6 +189,12 @@ def exercise_mobile_quality(page, origin: str) -> None:
     expect(page.get_by_role("region", name="Incident queue")).to_be_visible()
     page.locator("#incident-list").get_by_role("button").first.click()
     expect(page.locator("#incident-detail-title")).to_be_focused()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#mobile-nav-toggle").click()
+    page.locator("#operations-navigation").get_by_role("link", name="Request diagnostics", exact=True).click()
+    page.locator("#recent-requests").get_by_role("button").first.click()
+    expect(page.locator("#request-detail-title")).to_be_focused()
+    expect(page.get_by_role("button", name="Copy ID", exact=True)).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
