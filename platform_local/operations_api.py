@@ -31,6 +31,7 @@ from rehearsal.evaluate import DATASETS, load_dataset
 
 
 ASSETS = Path(__file__).with_name("operations_ui")
+WORKSTATION_ARCHIVE = ASSETS.parents[1] / "evidence" / "rtx3080-workstation-2026-12-04.json"
 DEMO_USERNAME = "demo"
 DEMO_PASSWORD = "gpu-demo"
 
@@ -113,6 +114,13 @@ def mount_operations(
     async def overview(request: Request, minutes: Annotated[int, Query(ge=5, le=1440)] = 60):
         await require_operator(request)
         return await operational_snapshot(minutes)
+
+    @app.get("/internal/operations/workstation-evidence")
+    async def workstation_evidence(request: Request):
+        await require_operator(request)
+        if not WORKSTATION_ARCHIVE.is_file():
+            raise HTTPException(404, "The workstation evidence archive is not included in this build.")
+        return FileResponse(WORKSTATION_ARCHIVE, media_type="application/json", headers={"Cache-Control": "no-store"})
 
     async def delivery_summary() -> dict:
         return await asyncio.to_thread(alerts.summary) if alerts else {"enabled": False}

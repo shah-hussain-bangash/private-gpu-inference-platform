@@ -6,6 +6,8 @@
 !rehearsal/evaluate.py
 !evaluation/
 !evaluation/bilingual*.json
+!evidence/
+!evidence/rtx3080-workstation-2026-12-04.json
 !platform_local/operations_ui/
 !platform_local/operations_ui/*
 !requirements-enterprise.lock.txt

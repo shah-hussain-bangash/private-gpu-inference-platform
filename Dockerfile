@@ -16,6 +16,7 @@ RUN case "$PLATFORM_REQUIREMENTS" in \
 COPY platform_local ./platform_local
 COPY rehearsal ./rehearsal
 COPY evaluation ./evaluation
+COPY evidence/rtx3080-workstation-2026-12-04.json ./evidence/
 COPY deploy/render.py ./deploy/render.py
 RUN install -d -m 0700 -o 10001 -g 10001 /var/lib/private-inference
 USER 10001:10001
