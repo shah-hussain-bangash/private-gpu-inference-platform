@@ -10,18 +10,24 @@ From a Git checkout, after installing `requirements.txt`:
 python -m uvicorn rehearsal.operations_demo:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Open the root page and choose **Operations console**, or open `/ops/operations/` directly. The recruiter walkthrough at `/portfolio/` links to the eleven operator views and the readiness panels. Sign in to reach the selected view. Use **Portfolio walkthrough** in the workspace menu to return. In a Codespace use the private forwarded port. The workspace runs deterministic fixtures in process and retains state in `.ops-demo.sqlite3`. It is designed for one user in an isolated dev environment. The demo uses non-secret test identities and known answers. Never expose the demo server to a public network.
+Open the root page and choose **Operations console**, or open `/ops/operations/` directly. The recruiter walkthrough at `/portfolio/` links to operator views and readiness panels. Sign in to reach the selected view. Use **Portfolio walkthrough** in the workspace menu to return. In a Codespace use the private forwarded port. The workspace runs deterministic fixtures in process and retains state in `.ops-demo.sqlite3`. It is designed for one user in an isolated dev environment. The demo uses non-secret test identities and known answers. Never expose the demo server to a public network.
 
 Try this workflow:
 
 1. Send English and Arabic probes and check the live request total, latency and outcome chart.
-2. Validate `regressed`. The Arabic citation failure blocks the release and appears in audit history.
-3. Validate `candidate` and promote it. Send another probe and check the revision it reports.
-4. Roll back to `stable`.
+2. Validate `regressed`. In **Release quality**, select **Blocked** to inspect the Arabic citation score and export the recorded decision.
+3. Validate `candidate` and review the routing change before confirming promotion. Send another probe and check the revision it reports.
+4. Review and confirm a rollback to `stable`.
 5. Run benchmarks for two revisions using the same concurrency. Compare them and export their JSON reports.
 6. Restart the demo server with the same state path and verify that telemetry, audit history and reports remain available.
 
 Set `PLATFORM_DEMO_OPERATIONS_DB` to a different file to create a separate workspace. The default file and SQLite sidecars are ignored by Git.
+
+Release Quality reads up to 30 recent validation decisions from the authenticated release history. Older records may have overall language scores only. New records can also show task scores, configured thresholds, failed case IDs, and the dataset checksum. The JSON export contains the selected audit record. Routing reviews capture the current generation so a concurrent release change requires a fresh review.
+
+Choose an earlier validation as a baseline to compare English and Arabic exact-match rates. The available baselines share the selected validation's dataset checksum. The comparison flags changes in the recorded release policy and displays deltas only for groups with complete results and equal case counts.
+When both validations completed the same case counts and recorded failed case IDs, **Changes by case** lists new failures, recovered cases, and persistent failures.
+Use **Export comparison JSON** to keep both revision and generation references, the dataset checksum, the score deltas, and case IDs in one review artifact.
 
 ## Incident response and request diagnostics
 

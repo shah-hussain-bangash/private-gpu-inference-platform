@@ -13,6 +13,11 @@ let benchmarkReports = [];
 let selectedRequest = null;
 let workstationArchive;
 let loadingWorkstation = false;
+let qualityEvents = [];
+let qualitySelection = null;
+let qualityComparison = null;
+let loadingQuality = false;
+let pendingRoute;
 const dateText = (value) => new Date(value).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
 const clockText = (value) => new Date(value).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
 
@@ -335,6 +340,231 @@ async function loadAudit() {
   }));
 }
 
+function qualityCell(score, minimum) {
+  if (!score) return "Unavailable";
+  const fragment = document.createDocumentFragment();
+  const count = document.createElement("strong");
+  count.textContent = score.matched + "/" + score.attempted;
+  const floor = score.minimum_exact_match ?? minimum;
+  const passed = score.accuracy_threshold_met ?? (floor == null ? null : score.matched >= Number(floor) * score.attempted);
+  const complete = score.completed === score.attempted;
+  const meta = document.createElement("small");
+  meta.className = "muted";
+  meta.textContent = floor == null ? "No minimum set" : "Minimum " + (Number(floor) * 100).toLocaleString(undefined, {maximumFractionDigits: 4}) + "%";
+  const status = badge(!complete || passed === false ? "failed" : passed ? "passed" : "pending");
+  if (!complete) status.textContent = "Incomplete";
+  else if (passed === null) status.textContent = "Measured";
+  fragment.append(count, status, meta);
+  return fragment;
+}
+
+function qualityScoreChange(before, after) {
+  if (!before || !after) return {status: "unavailable"};
+  if (!before.attempted || before.attempted !== after.attempted ||
+      before.completed !== before.attempted || after.completed !== after.attempted) return {status: "incomparable"};
+  return {
+    status: "comparable", attempted: after.attempted,
+    baseline_matched: before.matched, selected_matched: after.matched,
+    exact_match_delta_pp: 100 * (after.matched - before.matched) / after.attempted,
+  };
+}
+
+function qualityChange(score) {
+  if (score.status !== "comparable") return score.status === "unavailable" ? "Score unavailable" : "Incomparable scores";
+  const result = document.createDocumentFragment();
+  const scores = document.createElement("strong");
+  scores.textContent = score.baseline_matched + "/" + score.attempted + " → " + score.selected_matched + "/" + score.attempted;
+  const delta = document.createElement("small");
+  delta.className = "quality-delta";
+  const change = score.exact_match_delta_pp;
+  delta.dataset.direction = change > 0 ? "up" : change < 0 ? "down" : "flat";
+  delta.textContent = change ? new Intl.NumberFormat(undefined, {signDisplay: "always", maximumFractionDigits: 1})
+    .format(change) + " percentage points" : "No change";
+  result.append(scores, delta);
+  return result;
+}
+
+function qualityCaseChanges(before, after, overall) {
+  if (overall.en.status !== "comparable" || overall.ar.status !== "comparable" ||
+      !Array.isArray(before.failed_cases) || !Array.isArray(after.failed_cases)) return null;
+  const previous = new Set(before.failed_cases);
+  const current = new Set(after.failed_cases);
+  return {
+    new_failures: [...current].filter(id => !previous.has(id)).sort(),
+    recovered_cases: [...previous].filter(id => !current.has(id)).sort(),
+    persistent_failures: [...current].filter(id => previous.has(id)).sort(),
+  };
+}
+
+function renderQualityCaseChanges(casesByStatus) {
+  const container = el("quality-case-comparison-groups");
+  const note = el("quality-case-comparison-note");
+  container.replaceChildren();
+  if (!casesByStatus) {
+    note.textContent = "Case changes require complete results and recorded failure lists for both validations.";
+    return;
+  }
+  const changes = [
+    ["New failures", casesByStatus.new_failures, "new"],
+    ["Recovered cases", casesByStatus.recovered_cases, "recovered"],
+    ["Persistent failures", casesByStatus.persistent_failures, "persistent"],
+  ];
+  const hasFailures = changes.some(([, cases]) => cases.length);
+  note.textContent = hasFailures ? "" : "Both validations passed every case.";
+  if (!hasFailures) return;
+  container.append(...changes.map(([label, cases, state]) => {
+    const group = document.createElement("details");
+    group.dataset.state = state;
+    const heading = document.createElement("summary");
+    heading.textContent = label + " · " + cases.length;
+    group.append(heading);
+    const entries = document.createElement("ul");
+    for (const id of cases) {
+      const item = document.createElement("li");
+      item.textContent = id;
+      entries.append(item);
+    }
+    if (!cases.length) {
+      const item = document.createElement("li");
+      item.textContent = "None";
+      entries.append(item);
+    }
+    group.append(entries);
+    group.open = Boolean(cases.length);
+    return group;
+  }));
+}
+
+function renderQualityComparison() {
+  qualityComparison = null;
+  el("export-quality-comparison").disabled = true;
+  const current = qualityEvents.find(event => event.generation === qualitySelection);
+  const digest = current?.detail.dataset_sha256;
+  const select = el("quality-baseline");
+  const previous = select.value;
+  const candidates = digest && current.detail.scores ? qualityEvents.filter(event =>
+    event.generation < current.generation && event.detail.dataset_sha256 === digest && event.detail.scores) : [];
+  select.replaceChildren(new Option("Select an earlier validation", ""), ...candidates.map(event =>
+    new Option(event.revision + " · generation " + event.generation, String(event.generation))));
+  const baseline = candidates.find(event => String(event.generation) === previous);
+  select.disabled = !candidates.length;
+  select.value = baseline ? previous : "";
+  el("quality-comparison-result").hidden = !baseline;
+  const note = el("quality-comparison-note");
+  if (!baseline) {
+    note.textContent = candidates.length ? "Available baselines use the same dataset checksum."
+      : "No earlier scored validation with the same dataset checksum in this history.";
+    return;
+  }
+  const before = baseline.detail;
+  const after = current.detail;
+  note.textContent = "Baseline → selected validation. " + (before.policy && after.policy && before.policy !== after.policy
+    ? "Recorded release policies differ." : "Changes are in exact-match rate.");
+  const oldTasks = before.scores_by_category || {};
+  const newTasks = after.scores_by_category || {};
+  const tasks = [...new Set([...Object.keys(oldTasks), ...Object.keys(newTasks)])].sort();
+  const scores = Object.fromEntries([["overall", before.scores, after.scores], ...tasks.map(task =>
+    [task, oldTasks[task], newTasks[task]])].map(([name, left, right]) =>
+    [name, {en: qualityScoreChange(left?.en, right?.en), ar: qualityScoreChange(left?.ar, right?.ar)}]));
+  const changes = qualityCaseChanges(before, after, scores.overall);
+  el("quality-comparison-scores").replaceChildren(...Object.entries(scores).map(([name, values]) =>
+    row(name[0].toUpperCase() + name.slice(1), qualityChange(values.en), qualityChange(values.ar))));
+  renderQualityCaseChanges(changes);
+  const recordedDecision = event => ({
+    revision: event.revision, generation: event.generation, passed: event.detail.passed,
+    recorded_at: new Date(event.event_time * 1000).toISOString(), policy_fingerprint: event.detail.policy || null,
+  });
+  qualityComparison = {
+    schema_version: 1, dataset: after.dataset, dataset_sha256: digest,
+    baseline: recordedDecision(baseline), selected: recordedDecision(current),
+    scores, case_changes: changes,
+  };
+  el("export-quality-comparison").disabled = false;
+}
+
+function renderQuality() {
+  const filter = el("quality-filter").value;
+  const visible = qualityEvents.filter(event => filter === "all" || (event.detail.passed ? "approved" : "blocked") === filter);
+  const event = visible.find(item => item.generation === qualitySelection) || visible[0];
+  qualitySelection = event?.generation ?? null;
+  el("quality-status").textContent = visible.length ? visible.length + (visible.length === 1 ? " decision shown" : " decisions shown")
+    : qualityEvents.length ? "No decisions match this filter." : "No validations recorded. Validate a candidate in Release control.";
+  el("quality-history").replaceChildren(...visible.map(item => {
+    const listItem = document.createElement("li");
+    const button = action(item.revision, () => {
+      qualitySelection = item.generation;
+      renderQuality();
+      el("quality-history").querySelector('[aria-pressed="true"]')?.focus();
+    });
+    button.setAttribute("aria-pressed", String(item === event));
+    const time = document.createElement("small");
+    time.textContent = dateText(item.event_time * 1000);
+    const decision = badge(item.detail.passed ? "passed" : "failed");
+    decision.textContent = item.detail.passed ? "Approved" : "Blocked";
+    button.append(decision, time);
+    listItem.append(button);
+    return listItem;
+  }));
+  el("export-quality").disabled = !event;
+  el("quality-evidence").hidden = !event;
+  el("quality-detail-title").textContent = event ? event.revision + (event.detail.passed ? " approved" : " blocked") : "Decision evidence";
+  el("quality-meta").textContent = event ? "Generation " + event.generation + " · " + (event.detail.dataset || "Dataset unavailable")
+    : "Select a validation from the history.";
+  if (!event) {
+    renderQualityComparison();
+    return;
+  }
+  const detail = event.detail;
+  const checks = [["Overall", detail.scores, detail.minimum_by_language || {}]];
+  for (const [category, scores] of Object.entries(detail.scores_by_category || {})) {
+    checks.push([category[0].toUpperCase() + category.slice(1), scores, {}]);
+  }
+  el("quality-scores").replaceChildren(...checks.map(([name, scores, thresholds]) =>
+    row(name, qualityCell(scores?.en, thresholds.en), qualityCell(scores?.ar, thresholds.ar))));
+  const failures = detail.failed_cases || [];
+  el("quality-case-note").textContent = detail.reason ? String(detail.reason).replaceAll("_", " ")
+    : failures.length ? failures.length + (failures.length === 1 ? " case" : " cases") + " below the exact-match requirement"
+    : "No failed cases recorded.";
+  el("quality-cases").replaceChildren(...failures.map(id => {
+    const item = document.createElement("li");
+    item.textContent = id;
+    return item;
+  }));
+  el("quality-checksum").textContent = detail.dataset_sha256 || "Unavailable";
+  renderQualityComparison();
+}
+
+async function loadQuality() {
+  if (loadingQuality || el("operator-console").hidden) return;
+  loadingQuality = true;
+  el("refresh-quality").disabled = true;
+  el("quality-status").textContent = "Loading validation decisions…";
+  try {
+    const result = await request("internal/releases/quality");
+    if (el("operator-console").hidden) return;
+    qualityEvents = result.events;
+    renderQuality();
+  } catch (error) {
+    el("quality-status").textContent = error.message + " Retry using Refresh validation history.";
+  } finally {
+    loadingQuality = false;
+    el("refresh-quality").disabled = false;
+  }
+}
+
+el("refresh-quality").addEventListener("click", loadQuality);
+el("quality-filter").addEventListener("change", renderQuality);
+el("quality-baseline").addEventListener("change", renderQualityComparison);
+el("export-quality-comparison").addEventListener("click", () => {
+  if (!qualityComparison) return;
+  const {baseline, selected} = qualityComparison;
+  downloadJson(qualityComparison, "release-quality-comparison-" + baseline.generation + "-to-" + selected.generation + ".json");
+});
+el("export-quality").addEventListener("click", () => {
+  const event = qualityEvents.find(item => item.generation === qualitySelection);
+  if (event) downloadJson(event, "release-quality-" + event.generation + ".json");
+});
+
 async function loadReleaseActivity(generation) {
   const {events} = await request("internal/releases/history?after=" + Math.max(0, generation - 4) + "&limit=4");
   const timeline = el("recent-release-events");
@@ -432,11 +662,43 @@ async function busyAction(callback) {
   }
 }
 
+function reviewRoute(title, detail, apply) {
+  const dialog = el("route-review");
+  if (busy || dialog.open) return;
+  pendingRoute = apply;
+  el("route-review-title").textContent = title;
+  el("route-review-detail").textContent = detail;
+  el("confirm-route").textContent = title;
+  dialog.showModal();
+}
+
+el("route-review").addEventListener("cancel", () => { pendingRoute = undefined; });
+el("cancel-route").addEventListener("click", () => {
+  pendingRoute = undefined;
+  el("route-review").close();
+});
+el("confirm-route").addEventListener("click", () => {
+  const apply = pendingRoute;
+  if (!apply) return;
+  pendingRoute = undefined;
+  el("route-review").close();
+  apply();
+});
+
 function releaseAction(verb, revision) {
+  const {active, generation} = overview.release;
+  if (verb === "validate") return commitRelease(verb, revision, generation);
+  const label = verb === "promote" ? "Promote" : "Roll back";
+  reviewRoute(label + " " + revision, "New requests will switch from " + active + " to " + revision +
+    ". This change applies only if generation " + generation + " is still current.",
+    () => commitRelease(verb, revision, generation));
+}
+
+function commitRelease(verb, revision, generation) {
   return busyAction(async () => {
     const data = await request("internal/releases/" + verb, {
       method: "POST", allowRejected: true,
-      headers: {"Content-Type": "application/json", "X-Release-Generation": String(overview.release.generation)},
+      headers: {"Content-Type": "application/json", "X-Release-Generation": String(generation)},
       body: JSON.stringify({revision}),
     });
     const check = data.validation;
@@ -453,22 +715,28 @@ el("set-canary").addEventListener("click", () => {
   const field = el("canary-percent");
   if (!field.reportValidity() || !field.value || !overview.release.approval) return;
   const percent = field.valueAsNumber;
-  busyAction(async () => {
+  const {active, approval, generation} = overview.release;
+  reviewRoute("Apply " + percent + "% canary", percent + "% of eligible requests will route to " + approval.revision +
+    ". Remaining requests will stay on " + active + ".", () => busyAction(async () => {
     await request("internal/releases/canary", {
       method: "POST",
-      headers: {"Content-Type": "application/json", "X-Release-Generation": String(overview.release.generation)},
+      headers: {"Content-Type": "application/json", "X-Release-Generation": String(generation)},
       body: JSON.stringify({revision: overview.release.approval.revision, percent}),
     });
     el("release-result").textContent = "Canary traffic updated.";
-  });
+  }));
 });
 
-el("stop-canary").addEventListener("click", () => busyAction(async () => {
-  await request("internal/releases/canary", {
-    method: "DELETE", headers: {"X-Release-Generation": String(overview.release.generation)},
-  });
-  el("release-result").textContent = "Canary stopped. New requests go to the active revision.";
-}));
+el("stop-canary").addEventListener("click", () => {
+  const {active, canary, generation} = overview.release;
+  const candidate = canary?.revision;
+  if (!candidate) return;
+  reviewRoute("Stop canary", "New requests will stop routing to " + candidate + " and return to " + active + ".",
+    () => busyAction(async () => {
+      await request("internal/releases/canary", {method: "DELETE", headers: {"X-Release-Generation": String(generation)}});
+      el("release-result").textContent = "Canary stopped. New requests go to the active revision.";
+    }));
+});
 
 function togglePassword(input, button, label, reveal = false) {
   if (!input || !button) return;
@@ -1586,6 +1854,7 @@ function showWorkspace(focusHeading = false) {
   else if (destination === "production-readiness" && readinessData && currentReadinessPane === "fleet") refreshFleet();
   for (const view of workspaces) view.hidden = view.dataset.workspace !== destination;
   if (destination === "workstation-evidence") loadWorkstationArchive();
+  if (destination === "release-quality") loadQuality();
   const selected = sectionLinks.find(link => link.hash === "#" + destination);
   const title = selected?.textContent.trim() || "Overview";
   el("view-title").textContent = title;
@@ -1663,6 +1932,7 @@ const viewKeywords = {
   "#diagnostics": "request trace timing errors",
   "#workloads": "tenants quotas probes identities",
   "#catalog": "canary promotion rollback models",
+  "#release-quality": "bilingual arabic english extraction citation abstention validation thresholds",
   "#benchmarks": "performance throughput comparison",
   "#workstation-evidence": "rtx 3080 archived gpu performance bilingual quality recovery",
   "#production-readiness": "staging evidence signoff",

@@ -1,5 +1,6 @@
 """Run the CPU demo against a real Chromium browser on a temporary database."""
 
+import json
 import os
 import socket
 import subprocess
@@ -64,6 +65,74 @@ def exercise_rehearsal(page, origin: str) -> None:
     assert download.value.suggested_filename == "gpu-operations-rehearsal.json"
 
 
+def exercise_release_quality(page, origin: str) -> None:
+    page.goto(origin + "/ops/operations/#catalog")
+    expect(page.get_by_role("heading", name="Sign in to GPU Operations")).to_be_visible()
+    page.get_by_role("button", name="Use demo credentials").click()
+    page.get_by_role("button", name="Sign in", exact=True).click()
+    for revision, result in (("regressed", "blocked"), ("candidate", "approved")):
+        revision_row = page.locator("#revisions").get_by_role("row").filter(has_text=revision)
+        revision_row.get_by_role("button", name="Validate").click()
+        expect(page.locator("#release-result")).to_contain_text(f"{revision} {result}")
+    page.locator("#operations-navigation").get_by_role("link", name="Release quality", exact=True).click()
+    expect(page.locator("#quality-detail-title")).to_have_text("candidate approved")
+    page.get_by_label("Baseline validation").select_option("1")
+    compared = page.locator("#quality-comparison-scores").get_by_role("row").filter(has_text="Citation")
+    expect(compared.get_by_role("cell").nth(2)).to_contain_text("3/4 → 4/4")
+    expect(compared.get_by_role("cell").nth(2)).to_contain_text("+25 percentage points")
+    changes = page.get_by_role("region", name="Changes by case")
+    expect(changes.get_by_text("New failures · 0", exact=True)).to_be_visible()
+    expect(changes.get_by_text("Recovered cases · 1", exact=True)).to_be_visible()
+    expect(changes.get_by_text("Persistent failures · 0", exact=True)).to_be_visible()
+    expect(changes.get_by_text("holdout-source-01-ar", exact=True)).to_be_visible()
+    with page.expect_download() as comparison_download:
+        page.get_by_role("button", name="Export comparison JSON", exact=True).click()
+    assert comparison_download.value.suggested_filename == "release-quality-comparison-1-to-2.json"
+    comparison = json.loads(Path(comparison_download.value.path()).read_text())
+    assert comparison["scores"]["citation"]["ar"]["exact_match_delta_pp"] == 25
+    assert comparison["case_changes"]["recovered_cases"] == ["holdout-source-01-ar"]
+    assert comparison["baseline"]["generation"] == 1 and comparison["selected"]["generation"] == 2
+    page.get_by_label("Decision", exact=True).select_option("blocked")
+    expect(page.locator("#quality-detail-title")).to_have_text("regressed blocked")
+    expect(page.get_by_label("Baseline validation")).to_be_disabled()
+    citation = page.get_by_role("row").filter(has_text="Citation")
+    expect(citation.get_by_role("cell").nth(2)).to_contain_text("3/4")
+    expect(citation.get_by_role("cell").nth(2)).to_contain_text("Failed")
+    expect(page.locator("#quality-cases").get_by_text("holdout-source-01-ar", exact=True)).to_be_visible()
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Export JSON", exact=True).click()
+    assert download.value.suggested_filename == "release-quality-1.json"
+
+    page.locator("#operations-navigation").get_by_role("link", name="Release control").click()
+    start = page.get_by_role("button", name="Start canary", exact=True)
+    start.click()
+    review = page.get_by_role("dialog")
+    expect(review).to_contain_text("5% of eligible requests will route to candidate")
+    review.get_by_role("button", name="Cancel").click()
+    expect(start).to_be_visible()
+    start.click()
+    review.get_by_role("button", name="Apply 5% canary").click()
+    expect(page.locator("#canary-summary")).to_contain_text("candidate · 5%")
+    page.get_by_role("button", name="Stop canary", exact=True).click()
+    review.get_by_role("button", name="Stop canary", exact=True).click()
+    expect(start).to_be_visible()
+
+
+def exercise_mobile_quality(page, origin: str) -> None:
+    page.goto(origin + "/ops/operations/")
+    page.get_by_role("button", name="Use demo credentials").click()
+    page.get_by_role("button", name="Sign in", exact=True).click()
+    page.locator("#mobile-nav-toggle").click()
+    page.locator("#operations-navigation").get_by_role("link", name="Release quality", exact=True).click()
+    expect(page.locator("#mobile-nav-toggle")).to_have_attribute("aria-expanded", "false")
+    expect(page.get_by_role("heading", name="Release quality", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="Export JSON", exact=True)).to_be_enabled()
+    page.get_by_label("Baseline validation").select_option("1")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    for table in page.locator(".quality-scores").all():
+        assert table.evaluate("(table) => table.parentElement.scrollWidth <= table.parentElement.clientWidth")
+
+
 def main() -> None:
     with TemporaryDirectory() as directory, socket.create_server(("127.0.0.1", 0)) as listener:
         fd = listener.fileno()
@@ -80,6 +149,8 @@ def main() -> None:
                     try:
                         exercise_console(browser.new_page(), origin)
                         exercise_rehearsal(browser.new_page(), origin)
+                        exercise_release_quality(browser.new_page(), origin)
+                        exercise_mobile_quality(browser.new_page(viewport={"width": 390, "height": 844}), origin)
                     finally:
                         browser.close()
             finally:

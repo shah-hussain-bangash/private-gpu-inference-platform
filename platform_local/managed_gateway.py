@@ -333,6 +333,12 @@ def build_managed_gateway(
         await operator(request)
         return {"events": await asyncio.to_thread(store.history, after, limit)}
 
+    @app.get("/internal/releases/quality")
+    async def release_quality(request: Request):
+        await operator(request)
+        events = await asyncio.to_thread(store.recent_history, 30, action="validate")
+        return {"events": events}
+
     async def validate(name: str) -> dict:
         backend = revisions[name].backend
         gate_token = "internal-asgi-transport"
