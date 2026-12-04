@@ -119,13 +119,12 @@
             <h1 id="overview-title">Operations overview</h1>
             <p>Track serving health, inference traffic and release decisions.</p>
             <div class="overview-quicklinks">
-              <a class="overview-link primary" href="#catalog">Open release control</a>
-              <a class="overview-link" href="#release-quality">Review quality decisions <span aria-hidden="true">↗</span></a>
+              <a class="overview-link primary" href="#catalog"><i class="icon layers" aria-hidden="true"></i>Release control</a>
+              <a class="overview-link" href="#release-quality">Review quality decisions <span aria-hidden="true">→</span></a>
             </div>
           </div>
         </header>
         <dl class="overview-strip" aria-label="Workspace status">
-          <div><dt>Serving revision</dt><dd id="status-revision">—</dd></div>
           <div><dt>Environment</dt><dd id="status-environment">Connecting</dd></div>
           <div><dt>GPU staging</dt><dd id="status-staging">Awaiting evidence</dd></div>
         </dl>
@@ -136,6 +135,19 @@
         <article><p>p95 gateway duration</p><strong id="duration">—</strong><small id="latency-target" class="metric-context">—</small></article>
       </div>
 
+      <section id="overview-focus" class="overview-focus" data-state="waiting" aria-labelledby="overview-focus-label">
+        <span class="overview-focus-mark" aria-hidden="true"><i class="icon pulse"></i></span>
+        <div>
+          <h2 id="overview-focus-label">Operator attention</h2>
+          <div id="overview-focus-status" role="status">
+            <strong id="overview-focus-title">Checking service status</strong>
+            <p id="overview-focus-detail">Waiting for the first telemetry snapshot.</p>
+          </div>
+        </div>
+        <a id="overview-focus-link" class="overview-link" href="#traffic-section"><span id="overview-focus-action">View telemetry</span><span aria-hidden="true">→</span></a>
+      </section>
+
+      <div class="overview-grid overview-primary">
       <section class="panel traffic-panel" id="traffic-section" aria-labelledby="traffic-title">
         <div class="panel-top">
           <div><h2 id="traffic-title">Inference traffic</h2><p class="muted sr-only" id="traffic-period">Authorized requests by time bucket</p></div>
@@ -170,33 +182,28 @@
         </div>
       </section>
 
-      <div class="overview-grid">
-        <section class="panel release-activity" aria-labelledby="release-activity-title">
-          <div class="panel-top"><h2 id="release-activity-title">Release activity</h2><a class="capability-link" href="#audit">Audit history <span aria-hidden="true">↗</span></a></div>
-          <ol id="recent-release-events" class="release-events"><li class="muted">Loading release events.</li></ol>
-        </section>
-        <div class="overview-status">
           <section class="panel readiness-overview" aria-labelledby="overview-readiness-title">
-            <h2 id="overview-readiness-title">Production readiness</h2>
+            <div class="section-heading"><span class="icon-box mint" aria-hidden="true"><i class="icon check"></i></span><h2 id="overview-readiness-title">Production readiness</h2></div>
             <strong id="review-progress">—</strong>
             <p class="muted" id="review-caption">Staging areas recorded</p>
             <ul class="overview-readiness-tracks" id="overview-readiness-tracks"></ul>
             <a class="capability-link" href="#readiness-pane-launch">Review launch gates <span aria-hidden="true">→</span></a>
           </section>
-          <a class="panel incident-summary" id="incident-signal" href="#incidents">
-            <h2>Incident center</h2>
-            <p><span class="status-check" aria-hidden="true"></span><strong id="incident-signal-text">Checking incidents</strong></p>
-          </a>
-        </div>
       </div>
-      <section class="panel health-panel" aria-labelledby="serving-title">
-        <h2 id="serving-title">Serving revisions</h2>
-        <p class="sr-only" id="serving-caption">Waiting for readiness checks.</p>
+      <div class="overview-grid overview-secondary">
+        <section class="panel release-activity" aria-labelledby="release-activity-title">
+          <div class="panel-top"><h2 id="release-activity-title">Release activity</h2><a class="capability-link" href="#audit">Audit history <span aria-hidden="true">→</span></a></div>
+          <ol id="recent-release-events" class="release-events"><li class="muted">Loading release events.</li></ol>
+        </section>
+      <section id="serving-revisions" class="panel health-panel" aria-labelledby="serving-title">
+        <div class="panel-top"><div><h2 id="serving-title">Serving revisions</h2>
+        <p class="muted" id="serving-caption">Waiting for readiness checks.</p></div></div>
         <div class="table-wrap"><table class="serving-table">
           <thead><tr><th scope="col">Revision</th><th scope="col">Status</th></tr></thead>
           <tbody id="revision-health"><tr><td colspan="2">No readiness data yet.</td></tr></tbody>
         </table></div>
       </section>
+      </div>
       </div>
 
         <section id="workstation-evidence" data-workspace="workstation-evidence" aria-labelledby="workstation-evidence-title" hidden>
@@ -245,7 +252,7 @@
         </section>
 
         <section id="incidents" data-workspace="incidents" class="panel" aria-labelledby="incidents-title">
-          <div class="panel-top">
+          <div class="panel-top incident-header">
             <div class="section-heading"><span class="icon-box violet" aria-hidden="true"><i class="icon bell"></i></span><div><h2 id="incidents-title">Incident center</h2><p class="muted">Acknowledge alerts and review recovery.</p></div></div>
             <span id="incident-open-count" class="pill">Checking</span>
           </div>
@@ -258,9 +265,30 @@
             <p id="drill-status" class="muted" role="status"></p>
           </div>
           <p id="delivery-status" class="muted feedback">Checking external notification delivery.</p>
-          <ul id="incident-list" class="incident-list" aria-live="polite">
-            <li class="empty-text">Waiting for monitoring data.</li>
-          </ul>
+          <div class="incident-workspace">
+            <section class="incident-queue" aria-labelledby="incident-queue-title">
+              <h3 id="incident-queue-title">Incident queue</h3>
+              <div class="incident-filters">
+                <div><label for="incident-filter">Status</label>
+                  <select id="incident-filter"><option value="all">All incidents</option><option value="unacknowledged">Needs acknowledgement</option><option value="open">Open</option><option value="resolved">Resolved</option></select></div>
+                <div><label for="incident-search">Search incidents</label><input type="search" id="incident-search" placeholder="Search title or signal" autocomplete="off"></div>
+              </div>
+              <p id="incident-results" class="muted" role="status">Waiting for monitoring data.</p>
+              <ul id="incident-list" class="incident-list" aria-label="Recorded incidents"></ul>
+            </section>
+            <section class="incident-detail" aria-labelledby="incident-detail-title">
+              <div class="panel-top">
+                <h3 id="incident-detail-title" tabindex="-1">Incident details</h3>
+                <span id="incident-detail-state" class="incident-state" hidden></span>
+              </div>
+              <p id="incident-detail-copy" class="muted">Select an incident to inspect its recorded timeline.</p>
+              <div id="incident-detail-content" hidden>
+                <dl id="incident-detail-timeline"></dl>
+                <button id="acknowledge-incident" class="primary" type="button" hidden>Acknowledge incident</button>
+              </div>
+              <p id="incident-action-status" class="muted" role="status"></p>
+            </section>
+          </div>
         </section>
 
         <section id="diagnostics" data-workspace="diagnostics" class="panel" aria-labelledby="diagnostics-title">
@@ -283,11 +311,27 @@
               <option value="cancelled">Cancelled</option>
             </select>
             <label for="request-id" class="sr-only">Exact request ID</label>
-            <input id="request-id" size="16" maxlength="32" placeholder="Exact request ID" autocomplete="off">
+            <input id="request-id" size="16" maxlength="32" placeholder="Exact request ID" autocomplete="off" spellcheck="false" aria-describedby="request-results-status">
             <button id="search-requests" type="button">Search</button>
+            <button id="clear-request-filters" type="button">Clear filters</button>
           </div>
-          <div class="table-wrap"><table><thead><tr><th>Request</th><th>Revision</th><th>Outcome</th><th>Duration</th></tr></thead><tbody id="recent-requests"><tr><td colspan="4">Waiting for requests.</td></tr></tbody></table></div>
-          <dl id="request-details" class="request-details" hidden></dl>
+          <p id="request-results-status" class="muted" role="status">Waiting for requests.</p>
+          <div class="diagnostics-workspace">
+            <section class="diagnostics-results" aria-labelledby="request-results-title">
+              <h3 id="request-results-title">Recent requests</h3>
+              <div class="table-wrap"><table><thead><tr><th scope="col">Request</th><th scope="col">Revision</th><th scope="col">Outcome</th><th scope="col">Duration</th></tr></thead><tbody id="recent-requests"><tr><td colspan="4">Waiting for requests.</td></tr></tbody></table></div>
+            </section>
+            <section class="diagnostics-detail" aria-labelledby="request-detail-title">
+              <h3 id="request-detail-title" tabindex="-1">Request details</h3>
+              <p id="request-detail-empty" class="muted">Select a row or search by exact request ID.</p>
+              <div id="request-trace" hidden>
+                <label for="request-trace-id">Request ID</label>
+                <div class="request-id-tools"><input id="request-trace-id" readonly spellcheck="false"><button id="copy-request-id" type="button">Copy ID</button></div>
+                <p id="request-copy-status" class="muted" role="status"></p>
+                <dl id="request-details" class="request-details"></dl>
+              </div>
+            </section>
+          </div>
         </section>
 
       <section id="production-readiness" data-workspace="production-readiness" class="panel readiness-panel" aria-labelledby="production-readiness-title">

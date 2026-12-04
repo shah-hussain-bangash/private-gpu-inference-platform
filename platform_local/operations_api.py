@@ -190,7 +190,8 @@ def mount_operations(
         limit: Annotated[int, Query(ge=1, le=100)] = 25,
         outcome: Literal["completed", "capacity_exceeded", "release_unavailable",
                          "generation_timeout", "backend_failure", "cancelled", "workload_concurrency_exceeded",
-                         "workload_rate_exceeded", "workload_output_limit_exceeded"] | None = None,
+                         "workload_rate_exceeded", "workload_output_limit_exceeded",
+                         "workload_admission_unavailable"] | None = None,
         request_id: Annotated[str | None, Query(pattern=r"^[0-9a-f]{32}$")] = None,
     ):
         await require_operator(request)

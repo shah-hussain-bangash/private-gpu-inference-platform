@@ -31,6 +31,10 @@ Use **Export comparison JSON** to keep both revision and generation references, 
 
 ## Incident response and request diagnostics
 
+Use the **Incident queue** to filter recent incidents by status or search their title and signal. Select an incident to see its severity, acknowledgement, and resolution timeline. Acknowledging an incident removes it from **Needs acknowledgement** while keeping it in the **Open** queue until recovery is recorded.
+
+In **Request diagnostics**, select a result or search for the full request ID to inspect its outcome, serving revision, workload, and timings. **Copy ID** copies only the correlation ID. The results use the time window selected on the overview.
+
 The monitor samples the active revision's actual readiness. It opens or resolves an incident after two consecutive observations agree. It also checks the five-minute success rate and successful gateway p95 against the configured targets once it has enough observations. A missing or incomplete sample does not resolve an existing SLO incident.
 
 In the CPU workspace, choose **Simulate outage**, wait for the readiness incident, then **Acknowledge** and **Restore service**. The drill only changes a deterministic fixture within the demo process. The managed gateway has no synthetic fault route. The incident record preserves the opening, first operator acknowledgement and recovery timestamps in SQLite. The monitor runs while the application is up. External paging and platform-outage monitoring require staging integration.
@@ -119,5 +123,7 @@ In the private CPU Codespace, use the sample username `demo` and password `gpu-d
 
 
 ### Overview interactions
+
+The **Operator attention** card prioritizes an unavailable active endpoint, open incidents, missed service targets, and open staging evidence. Follow its action to the relevant view. The card calls out unavailable telemetry when a refresh fails.
 
 On a narrow screen, select **Navigate** to open the grouped workspace menu. On the overview, select a bar or time bucket to see completed and unsuccessful requests for that interval. With the chart focused, use the arrow keys, Home, or End to move between buckets. The overview displays current telemetry status and target details beside the headline metrics.
