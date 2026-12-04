@@ -69,6 +69,7 @@ The gateway applies identity and admission controls before routing requests to t
 | Bilingual serving and release controls | [CPU and Kubernetes CI](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47135650754) verifies the fixture workflow, including blocked releases and rollback. |
 | Shared release state | [Enterprise staging CI](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47135650776) exercises the shared PostgreSQL gateway workflow. |
 | Real-model CPU baseline | A separate [bilingual CPU run](docs/BILINGUAL-EVALUATION.md#real-model-cpu-baseline) completed 18 requests. |
+| Real GPU workstation rehearsal | [RTX 3080 results](docs/RTX3080-WORKSTATION-REHEARSAL.md) record vLLM serving, GPU telemetry, restart recovery, and the bilingual quality decision. |
 | GPU staging and production acceptance | Pending. The [evidence checklist](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/PRODUCTION-READINESS.md) covers real NVIDIA/vLLM quality, latency, throughput, recovery, cost, and operational sign-off. |
 
 ## Technical documentation
