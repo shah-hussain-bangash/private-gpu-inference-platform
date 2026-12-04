@@ -32,6 +32,7 @@ from platform_local.shared_state import PostgresReleaseStore, SharedStateUnavail
 from platform_local.vllm_backend import VllmBackend, validated_origin
 from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter, WorkloadPolicy
 from rehearsal.evaluate import DATASETS, evaluate, load_dataset, parse_threshold
+from rehearsal.release_gate import assess
 
 
 LOG = logging.getLogger(__name__)
@@ -73,6 +74,7 @@ class PlatformConfig(BaseModel):
     dataset: Literal["bilingual-v1", "bilingual-holdout-v1"] = "bilingual-holdout-v1"
     minimum_en: Minimum
     minimum_ar: Minimum
+    category_minima: dict[Literal["extraction", "citation", "abstention"], Minimum] = Field(default_factory=dict)
     max_output_tokens: int = Field(default=64, ge=1, le=128)
     max_concurrent: int = Field(default=2, ge=1, le=64)
     request_timeout_seconds: float = Field(default=20, gt=0, le=120)
@@ -94,6 +96,8 @@ class PlatformConfig(BaseModel):
             raise ValueError("Use unique revision names and origins and an initial revision in the catalog.")
         if min(parse_threshold(self.minimum_en), parse_threshold(self.minimum_ar)) <= 0:
             raise ValueError("Set positive minimum accuracy for both languages.")
+        if any(parse_threshold(value) <= 0 for value in self.category_minima.values()):
+            raise ValueError("Set positive minimum accuracy for each configured task.")
         WorkloadLimiter(self.workloads)
         if any(row.max_inflight > self.max_concurrent for row in self.workloads):
             raise ValueError("Workload concurrency cannot exceed the gateway capacity.")
@@ -165,6 +169,9 @@ def build_managed_gateway(
     }
     if config.canary.max_percent:
         policy_inputs["canary"] = config.canary.model_dump()
+    category_minima = dict(config.category_minima)
+    if category_minima:
+        policy_inputs["category_minima"] = category_minima
     policy = fingerprint(policy_inputs)
     fingerprints = {
         spec.name: fingerprint(spec.model_dump(exclude={"upstream_token_env"})) for spec in config.revisions
@@ -345,12 +352,13 @@ def build_managed_gateway(
                 )
         if report["dataset_sha256"] != dataset_digest:
             raise RuntimeError("Frozen evaluation dataset changed while the gateway was running.")
-        scores = report["by_language"]
-        passed = all(
-            row["attempted"] == row["completed"] and row["matched"] >= minima[lang] * row["attempted"]
-            for lang, row in scores.items()
+        decision = assess(
+            report, dataset_path=dataset_path, revision=config.code_revision,
+            environment="operator-approved-endpoint", max_output_tokens=config.max_output_tokens,
+            minima=minima, category_minima=category_minima,
         )
-        return {"passed": passed, "scores": scores, "failed_cases": [
+        return {"passed": decision["decision"] == "allow", "scores": report["by_language"],
+                "scores_by_category": decision["by_category"], "failed_cases": [
             row["id"] for row in report["cases"] if not row["exact_match"]
         ]}
 

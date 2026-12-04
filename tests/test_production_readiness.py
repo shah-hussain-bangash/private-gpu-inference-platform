@@ -3,6 +3,7 @@ import sqlite3
 import tempfile
 import unittest
 from argparse import Namespace
+from copy import deepcopy
 from pathlib import Path
 
 import httpx
@@ -139,6 +140,31 @@ class EvidenceCompilerTests(unittest.TestCase):
                               "git_revision": self.args.revision})
         with self.assertRaisesRegex(ValueError, "CPU fixture"):
             build(self.args)
+
+    def test_task_quality_policy_applies_to_both_hosting_endpoints(self):
+        session, quality = self.hardware_and_quality()
+        self.save("private_session", session)
+        self.save("managed_session", {**session, "capture_id": "b" * 32, "provenance": "operator-declared-managed"})
+        self.args.minimum_citation = "1"
+        for failed_side in ("private", "managed"):
+            with self.subTest(failed_side=failed_side):
+                for side, capture_id in (("private", "f" * 32), ("managed", "b" * 32)):
+                    report = deepcopy(quality)
+                    report["declared_capture_id"] = capture_id
+                    if side == failed_side:
+                        report["by_language"]["ar"]["matched"] = 11
+                        case = next(row for row in report["cases"]
+                                    if row["category"] == "citation" and row["language"] == "ar")
+                        case["exact_match"] = False
+                    self.save(f"{side}_quality", report)
+                checks = build(self.args).checks
+                quality_check = checks["Bilingual model quality"]
+                self.assertEqual(quality_check.status, "failed" if failed_side == "private" else "passed")
+                if failed_side == "private":
+                    self.assertIn("AR 3/4 (failed)", quality_check.detail)
+                self.assertEqual(checks["Matched hosting comparison"].status, "failed")
+                self.assertIn(failed_side.capitalize(), checks["Matched hosting comparison"].detail)
+                self.assertEqual(checks["Attributable cost"].status, "failed")
 
     def test_measured_evidence_cannot_be_entered_as_an_attestation(self):
         report = build(self.args).model_dump(mode="json")

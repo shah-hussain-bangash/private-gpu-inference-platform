@@ -6,10 +6,22 @@ import json
 import re
 from pathlib import Path
 
-from rehearsal.evaluate import DATASETS, load_dataset, parse_threshold
+from rehearsal.evaluate import CATEGORIES, DATASETS, load_dataset, parse_threshold
 
 
-def assess(report, *, dataset_path, revision, environment, max_output_tokens, minima):
+def score_threshold(tally, minimum):
+    return {
+        **tally,
+        "minimum_exact_match": str(minimum) if minimum is not None else None,
+        "all_requests_completed": tally["attempted"] == tally["completed"],
+        "accuracy_threshold_met": (
+            tally["matched"] >= minimum * tally["attempted"] if minimum is not None else None
+        ),
+    }
+
+
+def assess(report, *, dataset_path, revision, environment, max_output_tokens, minima,
+           category_minima=None):
     dataset, digest, cases = load_dataset(dataset_path)
     if not re.fullmatch(r"[a-f0-9]{40}", revision):
         raise ValueError("Supply the full lowercase Git SHA of the tested revision.")
@@ -33,6 +45,10 @@ def assess(report, *, dataset_path, revision, environment, max_output_tokens, mi
     if len(observed_cases) != len(expected_cases):
         raise ValueError("Require exactly one outcome for each frozen case.")
     tallies = {lang: {"attempted": 0, "completed": 0, "matched": 0} for lang in ("en", "ar")}
+    category_tallies = {
+        category: {lang: dict(tally) for lang, tally in tallies.items()}
+        for category in sorted(CATEGORIES)
+    }
     for row in observed_cases:
         case = expected_cases.pop(row["id"], None)
         if case != (row["language"], row["category"]):
@@ -41,26 +57,50 @@ def assess(report, *, dataset_path, revision, environment, max_output_tokens, mi
         matched = row["exact_match"]
         if not isinstance(row["outcome"], str) or type(matched) is not bool or (matched and not completed):
             raise ValueError("Invalid case outcome or exact-match result.")
-        tally = tallies[row["language"]]
-        tally["attempted"] += 1
-        tally["completed"] += int(completed)
-        tally["matched"] += int(matched)
+        language, category = case
+        for tally in (tallies[language], category_tallies[category][language]):
+            tally["attempted"] += 1
+            tally["completed"] += int(completed)
+            tally["matched"] += int(matched)
 
     if report["by_language"] != tallies:
         raise ValueError("The report summary disagrees with its case outcomes.")
-    languages = {}
-    for language, tally in tallies.items():
-        minimum = parse_threshold(str(minima[language]))
-        complete = tally["attempted"] == tally["completed"]
-        enough_matches = tally["matched"] >= minimum * tally["attempted"]
-        languages[language] = {
-            **tally,
-            "minimum_exact_match": str(minimum),
-            "all_requests_completed": complete,
-            "accuracy_threshold_met": enough_matches,
-        }
-    allowed = all(row["all_requests_completed"] and row["accuracy_threshold_met"] for row in languages.values())
-    return {**claims, "decision": "allow" if allowed else "block", "by_language": languages}
+    if "by_category" in report and report["by_category"] != category_tallies:
+        raise ValueError("The report category summary disagrees with its case outcomes.")
+    category_minima = category_minima or {}
+    if category_minima.keys() - CATEGORIES:
+        raise ValueError("Unknown category in release thresholds.")
+    thresholds = {category: parse_threshold(str(minimum)) for category, minimum in category_minima.items()}
+    languages = {
+        language: score_threshold(tally, parse_threshold(str(minima[language])))
+        for language, tally in tallies.items()
+    }
+    categories = {
+        category: {language: score_threshold(tally, thresholds.get(category))
+                   for language, tally in grouped.items()}
+        for category, grouped in category_tallies.items()
+    }
+    allowed = (
+        all(row["all_requests_completed"] and row["accuracy_threshold_met"] for row in languages.values())
+        and all(row["accuracy_threshold_met"] for category in thresholds for row in categories[category].values())
+    )
+    return {
+        **claims, "decision": "allow" if allowed else "block",
+        "by_language": languages, "by_category": categories,
+    }
+
+
+def add_category_threshold_options(parser):
+    for category in sorted(CATEGORIES):
+        parser.add_argument(f"--minimum-{category}", help=f"Minimum {category} exact match in each language (0 to 1).")
+
+
+def configured_category_minima(args):
+    return {
+        category: minimum
+        for category in sorted(CATEGORIES)
+        if (minimum := getattr(args, f"minimum_{category}", None)) is not None
+    }
 
 
 def main():
@@ -73,6 +113,7 @@ def main():
     parser.add_argument("--max-output-tokens", type=int, required=True)
     parser.add_argument("--minimum-english", required=True)
     parser.add_argument("--minimum-arabic", required=True)
+    add_category_threshold_options(parser)
     args = parser.parse_args()
     try:
         raw = args.report.read_bytes()
@@ -80,6 +121,7 @@ def main():
             json.loads(raw), dataset_path=DATASETS[args.dataset], revision=args.revision,
             environment=args.environment, max_output_tokens=args.max_output_tokens,
             minima={"en": args.minimum_english, "ar": args.minimum_arabic},
+            category_minima=configured_category_minima(args),
         )
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
         parser.exit(2, f"Invalid release evidence: {error}\n")

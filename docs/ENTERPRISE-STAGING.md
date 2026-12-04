@@ -14,6 +14,8 @@ The shared-state deployment connects two Kubernetes gateway replicas to a dedica
 
 Sign the exact `platform.json` bytes with your authorized Ed25519 signer and keep the private key out of the cluster and repository. The signature file contains the base64 encoding of the detached 64-byte signature. Publish `platform.json` and `catalog.sig` as one restricted OCI artifact and retain the registry digest. Use an independently distributed public key for verification.
 
+Set the application owner's optional task floors in `category_minima` using `extraction`, `citation`, or `abstention` as keys and positive decimal strings up to `"1"` as values. Each configured floor applies independently to English and Arabic. Changing a floor invalidates earlier candidate approvals. The renderer passes these floors to the scheduled probe. Use the matching `--minimum-extraction`, `--minimum-citation`, or `--minimum-abstention` flags in manual probes and readiness reviews. Scheduled checks also grade each observed task and language within each sampled revision. A revision with no sample for a task and language has no per-revision grade for that group.
+
 ```bash
 python -m rehearsal.signed_registry --reference "$CATALOG_AT_DIGEST" \
   --public-key "$TRUSTED_PUBLIC_KEY" --destination reviewed-catalog

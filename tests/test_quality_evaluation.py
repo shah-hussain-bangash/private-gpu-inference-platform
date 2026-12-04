@@ -125,6 +125,26 @@ class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             assess(duplicate, **args)
 
+    async def test_category_gate_blocks_independently_of_language_totals(self):
+        report = await self.score(wrong_id="cite-02-ar")
+        args = dict(dataset_path=DATASET, revision="a" * 40, environment="protocol-fixture",
+                    max_output_tokens=16, minima={"en": "0.8", "ar": "0.8"})
+        overall = assess(report, **args)
+        self.assertEqual(overall["decision"], "allow")
+        self.assertIsNone(overall["by_category"]["citation"]["ar"]["accuracy_threshold_met"])
+        decision = assess(report, **args, category_minima={"citation": "0.8"})
+        self.assertEqual(decision["decision"], "block")
+        self.assertTrue(decision["by_category"]["citation"]["en"]["accuracy_threshold_met"])
+        self.assertFalse(decision["by_category"]["citation"]["ar"]["accuracy_threshold_met"])
+        self.assertEqual(decision["by_category"]["citation"]["ar"]["matched"], 2)
+        self.assertEqual(assess(report, **args, category_minima={"citation": "0.66"})["decision"], "allow")
+        for policy in ({"citation": "1.1"}, {"unknown": "0.8"}):
+            with self.subTest(policy=policy), self.assertRaises(ValueError):
+                assess(report, **args, category_minima=policy)
+        report["by_category"]["citation"]["ar"]["matched"] = 3
+        with self.assertRaisesRegex(ValueError, "category summary"):
+            assess(report, **args, category_minima={"citation": "0.8"})
+
     def test_dataset_requires_intact_pairs_and_threshold_is_bounded(self):
         incomplete = json.loads(DATASET.read_text())
         incomplete["cases"].pop()

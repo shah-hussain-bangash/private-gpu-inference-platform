@@ -68,6 +68,8 @@ Omit any entry while it is pending. The compiler records these items as **Attest
 
 Use measured files if available. Each input group can be omitted to leave its check pending. Set the pre-agreed capacity and recovery thresholds when compiling.
 
+Pass the application owner's task minimums as `--minimum-extraction`, `--minimum-citation`, or `--minimum-abstention`. Each configured decimal minimum applies to English and Arabic independently on both endpoints. The imported report shows the private endpoint's task scores and marks any failed language. Either endpoint failing the bilingual policy blocks the hosting and cost checks.
+
 ```bash
 python -m rehearsal.production_review --revision "$GIT_REVISION" --deployment "$DEPLOYMENT_ID" \
   --private-session private-session.json --private-quality private-quality.json \

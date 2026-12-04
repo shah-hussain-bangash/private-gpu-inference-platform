@@ -50,7 +50,8 @@ jobs:
           outcome=0
           python -m rehearsal.release_gate "$RUNNER_TEMP/model-quality.json" \
             --dataset bilingual-holdout-v1 --revision "$revision" --environment cpu-model \
-            --max-output-tokens 64 --minimum-english 0.60 --minimum-arabic 0.60 \
+            --max-output-tokens 64 --minimum-english 0.55 --minimum-arabic 0.55 \
+            --minimum-extraction 0.60 \
             > "$RUNNER_TEMP/bilingual-release-decision.json" || outcome=$?
           test "$outcome" = 1
           python - "$RUNNER_TEMP/bilingual-release-decision.json" <<'PY'
@@ -62,7 +63,9 @@ jobs:
           assert decision["decision"] == "block"
           en, ar = (decision["by_language"][language] for language in ("en", "ar"))
           assert en["all_requests_completed"] and ar["all_requests_completed"]
-          assert en["accuracy_threshold_met"] and not ar["accuracy_threshold_met"]
+          assert en["accuracy_threshold_met"] and ar["accuracy_threshold_met"]
+          extraction = decision["by_category"]["extraction"]
+          assert extraction["en"]["accuracy_threshold_met"] and not extraction["ar"]["accuracy_threshold_met"]
           print(json.dumps(decision, indent=2))
           PY
 
