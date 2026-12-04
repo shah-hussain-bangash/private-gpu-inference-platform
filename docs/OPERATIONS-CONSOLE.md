@@ -120,4 +120,6 @@ In the private CPU Codespace, use the sample username `demo` and password `gpu-d
 
 ### Overview interactions
 
+The **Operator attention** card prioritizes an unavailable active endpoint, open incidents, missed service targets, and open staging evidence. Follow its action to the relevant view. The card calls out unavailable telemetry when a refresh fails.
+
 On a narrow screen, select **Navigate** to open the grouped workspace menu. On the overview, select a bar or time bucket to see completed and unsuccessful requests for that interval. With the chart focused, use the arrow keys, Home, or End to move between buckets. The overview displays current telemetry status and target details beside the headline metrics.

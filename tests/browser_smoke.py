@@ -48,6 +48,22 @@ def exercise_console(page, origin: str) -> None:
     with page.expect_download() as download:
         page.get_by_role("button", name="Download archive").click()
     assert download.value.suggested_filename == "rtx3080-workstation-evidence.json"
+    page.locator("#operations-navigation").get_by_role("link", name="Overview", exact=True).click()
+    attention = page.get_by_role("region", name="Operator attention")
+    expect(attention).to_contain_text("Staging evidence needs review")
+    attention.get_by_role("link", name="Review launch gates").click()
+    expect(page.locator("#readiness-pane-launch")).to_be_visible()
+    page.locator("#operations-navigation").get_by_role("link", name="Incident center", exact=True).click()
+    page.get_by_role("button", name="Simulate outage").click()
+    expect(page.locator("#drill-status")).to_contain_text("The monitor opened a readiness incident.", timeout=12_000)
+    page.locator("#operations-navigation").get_by_role("link", name="Overview", exact=True).click()
+    expect(attention).to_contain_text("Active endpoint unavailable")
+    expect(attention.get_by_role("link", name="Inspect serving revisions")).to_have_attribute("href", "#serving-revisions")
+    page.locator("#operations-navigation").get_by_role("link", name="Incident center", exact=True).click()
+    page.get_by_role("button", name="Restore service").click()
+    expect(page.locator("#drill-status")).to_contain_text("Service restored", timeout=12_000)
+    page.locator("#operations-navigation").get_by_role("link", name="Overview", exact=True).click()
+    expect(attention).to_contain_text("Staging evidence needs review")
 
 
 def exercise_rehearsal(page, origin: str) -> None:
@@ -131,6 +147,11 @@ def exercise_mobile_quality(page, origin: str) -> None:
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     for table in page.locator(".quality-scores").all():
         assert table.evaluate("(table) => table.parentElement.scrollWidth <= table.parentElement.clientWidth")
+    page.locator("#mobile-nav-toggle").click()
+    page.locator("#operations-navigation").get_by_role("link", name="Overview", exact=True).click()
+    expect(page.get_by_role("region", name="Operator attention")).to_be_visible()
+    expect(page.locator("#serving-revisions")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
 def main() -> None:

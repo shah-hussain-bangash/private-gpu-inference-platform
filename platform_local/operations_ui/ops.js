@@ -5,6 +5,8 @@ let demoSignedIn = false;
 let browserSession = false;
 let flags = {};
 let overview;
+let overviewIncidents = null;
+let overviewOpenGates = null;
 let auditCursors = [0];
 let busy = false;
 let refreshing = false;
@@ -36,6 +38,43 @@ function showTelemetryState(state, label) {
     el("traffic-empty").textContent = label;
     el("traffic").setAttribute("aria-label", label);
   }
+  renderOverviewFocus();
+}
+
+function renderOverviewFocus() {
+  const telemetry = el("telemetry-state").dataset.state;
+  let focus = ["waiting", "Checking service status", "Waiting for the first telemetry snapshot.", "View telemetry", "#traffic-section", "pulse"];
+  if (telemetry === "unavailable") {
+    focus = ["warning", "Telemetry refresh needed", "The latest gateway snapshot could not be loaded.", "View telemetry", "#traffic-section", "refresh"];
+  } else if (telemetry === "live" && overview) {
+    const {release, health, slo} = overview;
+    if (!health.some(item => item.revision === release.active && item.ready)) {
+      focus = ["critical", "Active endpoint unavailable", release.active + " did not pass its latest readiness check.",
+        "Inspect serving revisions", "#serving-revisions", "chip"];
+    } else if (overviewIncidents > 0) {
+      focus = ["critical", overviewIncidents === 1 ? "1 open incident" : overviewIncidents + " open incidents",
+        "Review the incident timeline and acknowledgement state.", "Open incident center", "#incidents", "bell"];
+    } else if (slo.sample_complete && (slo.success_target_met === false || slo.latency_target_met === false)) {
+      focus = ["warning", "Service target missed", "Review recent request outcomes and gateway latency.",
+        "Investigate traffic", "#traffic-section", "pulse"];
+    } else if (overviewOpenGates > 0) {
+      focus = ["warning", "Staging evidence needs review", overviewOpenGates === 1 ? "1 staging area is open." : overviewOpenGates + " staging areas are open.",
+        "Review launch gates", "#readiness-pane-launch", "ledger"];
+    } else if (overviewIncidents === null || overviewOpenGates === null) {
+      focus = ["waiting", "Checking incidents and staging evidence",
+        "The active endpoint is ready. Other checks are awaiting data.", "View incidents", "#incidents", "pulse"];
+    } else {
+      focus = ["clear", "No open incidents", "The active endpoint is ready.", "View incidents", "#incidents", "check"];
+    }
+  }
+  const [state, title, detail, actionLabel, destination, iconName] = focus;
+  const panel = el("overview-focus");
+  panel.dataset.state = state;
+  panel.querySelector(".icon").className = "icon " + iconName;
+  for (const [id, value] of [["overview-focus-title", title], ["overview-focus-detail", detail], ["overview-focus-action", actionLabel]]) {
+    if (el(id).textContent !== value) el(id).textContent = value;
+  }
+  el("overview-focus-link").href = destination;
 }
 
 async function request(path, options = {}) {
@@ -207,8 +246,6 @@ function showOverview(snapshot) {
   showCanary(snapshot);
   const activeReady = health.some(item => item.revision === release.active && item.ready);
   el("active").textContent = release.active;
-  el("status-revision").textContent = release.active;
-  el("status-revision").dataset.state = activeReady ? "passed" : "failed";
   el("active").closest("article").classList.toggle("active-healthy", activeReady);
   el("active-note").textContent = activeReady ? "Endpoint ready" : "Endpoint unavailable";
   el("requests").textContent = t.request_count.toLocaleString();
@@ -990,8 +1027,8 @@ function showIncidents(data) {
   const count = data.open_count;
   const status = count === 0 ? "No open incidents" : count + (count === 1 ? " open incident" : " open incidents");
   el("incident-open-count").textContent = status;
-  el("incident-signal-text").textContent = status;
-  el("incident-signal").classList.toggle("alert", count > 0);
+  overviewIncidents = count;
+  renderOverviewFocus();
   const list = el("incident-list");
   if (!data.incidents.length) {
     const empty = document.createElement("li");
@@ -1032,9 +1069,15 @@ function showIncidents(data) {
 }
 
 async function loadIncidents() {
-  const data = await request("internal/operations/incidents");
-  showIncidents(data);
-  return data;
+  try {
+    const data = await request("internal/operations/incidents");
+    showIncidents(data);
+    return data;
+  } catch (error) {
+    overviewIncidents = null;
+    renderOverviewFocus();
+    throw error;
+  }
 }
 
 function showRequestDetail(sample) {
@@ -1605,6 +1648,8 @@ function renderReadiness(data) {
   el("readiness-tracks").replaceChildren(...cards);
   const areas = data.staging_checklist;
   const recorded = areas.filter(item => item.status === "recorded").length;
+  overviewOpenGates = areas.length - recorded;
+  renderOverviewFocus();
   el("review-progress").textContent = recorded + " of " + areas.length;
   el("review-caption").textContent = "Staging areas recorded";
   const gpuStatus = matches ? latest.tracks.gpu : "pending";
@@ -1625,7 +1670,13 @@ function renderReadiness(data) {
 }
 
 async function loadReadiness() {
-  renderReadiness(await request("internal/operations/production-review"));
+  try {
+    renderReadiness(await request("internal/operations/production-review"));
+  } catch (error) {
+    overviewOpenGates = null;
+    renderOverviewFocus();
+    throw error;
+  }
 }
 
 el("readiness-file").addEventListener("change", () => {

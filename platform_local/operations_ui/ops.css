@@ -527,14 +527,6 @@ main > .panel[data-workspace] th, main > .panel[data-workspace] td { padding-blo
 .overview-grid { grid-template-columns: minmax(0, 2.33fr) minmax(210px, 1fr); gap: clamp(12px, 1.5vw, 23px); }
 .overview-view .panel { padding: 13px clamp(12px, 1.5vw, 22px); border-color: var(--console-edge); background: linear-gradient(151deg, #121d2bf5, #0c1521f5); border-radius: 11px; }
 .overview-view .panel h2 { font-size: clamp(17px, 1.85vw, 26px); }
-.overview-status { display: grid; grid-template-rows: auto 1fr; gap: clamp(12px, 1.5vw, 23px); }
-.overview-view .incident-summary { min-height: 104px; border-color: #44cfc8; }
-.overview-view .incident-summary.alert { border-color: #ff9580; }
-.incident-summary > p { display: flex; align-items: center; gap: 9px; margin-top: 15px; font-size: clamp(13px, 1.45vw, 19px); }
-.status-check { display: inline-grid; place-items: center; width: 25px; height: 25px; flex: 0 0 25px; border-radius: 50%; color: #0d3039; background: #61e9db; }
-.status-check::before { content: "✓"; font-weight: 800; }
-.incident-summary.alert .status-check { color: #291717; background: #ff9d8c; }
-.incident-summary.alert .status-check::before { content: "!"; }
 .overview-view .readiness-overview { border-color: #bc986b; }
 .readiness-overview > strong { display: block; margin-top: 10px; font-size: clamp(24px, 2.6vw, 38px); letter-spacing: -.04em; }
 .readiness-overview .capability-link { display: inline-flex; gap: 8px; color: #83aaff; font-size: 14px; margin-top: 18px; }
@@ -595,7 +587,6 @@ main > .panel[data-workspace] th, main > .panel[data-workspace] td { padding-blo
   .overview-heading { margin-bottom: 12px; }
   .overview-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .overview-grid { grid-template-columns: 1fr; }
-  .overview-status { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
   .traffic-labels span:nth-child(even) { display: none; }
 }
 
