@@ -35,6 +35,18 @@ def exercise_console(page, origin: str) -> None:
     expect(page.locator("#readiness-pane-fleet")).to_be_visible()
     page.get_by_role("link", name="Capabilities", exact=True).click()
     expect(page.get_by_text("17 of 17 capabilities")).to_be_visible()
+    page.get_by_role("searchbox", name="Search capabilities").fill("no-such-capability")
+    expect(page.get_by_text("No capabilities match the selected filters.")).to_be_visible()
+    page.get_by_role("searchbox", name="Search capabilities").fill("real gpu model serving")
+    page.get_by_role("link", name="View GPU evidence").click()
+    expect(page.locator("#workstation-requests")).to_have_text("80 / 80")
+    expect(page.locator("#workstation-quality")).to_have_text("13 / 18")
+    page.get_by_label("Dataset").select_option("bilingual-v1")
+    page.get_by_label("Prompt run").select_option(index=0)
+    expect(page.get_by_text("3 / 9 exact matches")).to_be_visible()
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Download archive").click()
+    assert download.value.suggested_filename == "rtx3080-workstation-evidence.json"
 
 
 def exercise_rehearsal(page, origin: str) -> None:
