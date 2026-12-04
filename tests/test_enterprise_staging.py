@@ -17,6 +17,7 @@ from platform_local.catalog_signature import verify_catalog
 from platform_local.managed_gateway import build_managed_gateway
 from platform_local.release_store import ReleaseStore
 from platform_local.workloads import SharedWorkloadLimiter, WorkloadPolicy
+from rehearsal.evaluate import DATASETS, load_dataset
 from rehearsal.operations_demo import FixtureRevision
 from rehearsal.production_checks import check_nawa, cost_report
 from rehearsal.quality_cycle import release, score
@@ -166,29 +167,38 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("synthetic payload", json.dumps(data))
 
     async def test_nawa_correlation_requires_matching_gateway_revision(self):
-        request_id = "a" * 32
-        app_reply = {"result": "46", "inference_request_id": request_id, "model_revision": "candidate"}
+        _, _, corpus = load_dataset(DATASETS["bilingual-holdout-v1"])
+        cases = [{"id": row["id"], "language": row["language"], "document": row["prompt"],
+                  "expected": row["expected"]} for row in corpus
+                 if row["id"] in {"holdout-source-01-en", "holdout-source-01-ar"}]
+        with tempfile.TemporaryDirectory() as folder:
+            backend = httpx.ASGITransport(app=self.fixture(Path(folder) / "state.sqlite"))
+            async with (
+                httpx.AsyncClient(base_url="http://fixture", headers=headers("nawa"), transport=backend) as workload,
+                httpx.AsyncClient(base_url="http://fixture", headers=headers("ops"), transport=backend) as gateway,
+            ):
+                async def adapter(request):
+                    payload = json.loads(request.content)
+                    response = (await workload.post("/v1/chat/completions", json={
+                        "model": "local-test", "messages": [{"role": "user", "content": payload["document"]}],
+                        "max_tokens": 16,
+                    })).raise_for_status()
+                    revision = response.headers["X-Model-Revision"]
+                    return httpx.Response(200, json={
+                        "result": response.json()["result"],
+                        "inference_request_id": response.headers["X-Request-ID"],
+                        "model_revision": "candidate" if request.url.params.get("mismatch") else revision,
+                    })
 
-        def gateway_reply(request):
-            self.assertEqual(request.url.params["request_id"], request_id)
-            return httpx.Response(200, json={"requests": [{
-                "request_id": request_id, "revision": "stable", "outcome": "completed",
-            }]})
-
-        async with (
-            httpx.AsyncClient(base_url="https://nawa.example", transport=httpx.MockTransport(
-                lambda _: httpx.Response(200, json=app_reply),
-            )) as client,
-            httpx.AsyncClient(base_url="https://gateway.example", transport=httpx.MockTransport(gateway_reply)) as gateway,
-        ):
-            cases = [{"id": lang, "language": lang, "document": "fixture", "expected": "46"} for lang in ("en", "ar")]
-            rejected = await check_nawa(client, "/inference-check", cases, gateway)
-            self.assertFalse(rejected["passed"])
-            self.assertTrue(rejected["gateway_correlation_required"])
-            app_reply["model_revision"] = "stable"
-            accepted = await check_nawa(client, "/inference-check", cases, gateway)
-            self.assertTrue(accepted["passed"])
-            self.assertTrue(all(case["gateway_correlated"] for case in accepted["cases"]))
+                async with httpx.AsyncClient(base_url="http://nawa-fixture",
+                                             transport=httpx.MockTransport(adapter)) as client:
+                    accepted = await check_nawa(client, "/inference-check", cases, gateway)
+                    rejected = await check_nawa(client, "/inference-check?mismatch=1", cases, gateway)
+                    self.assertTrue(accepted["passed"])
+                    self.assertEqual([case["gateway_correlated"] for case in accepted["cases"]], [True, True])
+                    self.assertFalse(rejected["passed"])
+                    self.assertTrue(rejected["gateway_correlation_required"])
+                    self.assertEqual([case["gateway_correlated"] for case in rejected["cases"]], [False, False])
 
     @unittest.skipUnless(os.getenv("PLATFORM_TEST_POSTGRES_DSN"), "Requires isolated PostgreSQL service.")
     async def test_shared_postgres_routes_release_and_quota_across_two_apps(self):
