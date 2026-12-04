@@ -4,9 +4,9 @@
 
 **Sign-in.** Open the CPU demo with the sample credentials.
 
-![GPU Operations portal showing serving status, inference traffic, and operator navigation](docs/images/gpu-operations-overview.jpg)
+![GPU Operations dashboard showing Operator attention, bilingual demo traffic, and production readiness](docs/images/gpu-operations-overview.jpg)
 
-**Operations portal.** Monitor inference, releases, and incidents.
+**Operations portal.** Prioritize operator actions, inspect inference traffic, and review production readiness. The screen shows two synthetic demo probes.
 
 ![Production Readiness showing the staging evidence checklist and release gates](docs/images/gpu-operations-production-readiness.jpg)
 
