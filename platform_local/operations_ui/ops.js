@@ -15,6 +15,7 @@ let workstationArchive;
 let loadingWorkstation = false;
 let qualityEvents = [];
 let qualitySelection = null;
+let qualityComparison = null;
 let loadingQuality = false;
 let pendingRoute;
 const dateText = (value) => new Date(value).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
@@ -357,16 +358,25 @@ function qualityCell(score, minimum) {
   return fragment;
 }
 
-function qualityChange(before, after) {
-  if (!before || !after) return "Score unavailable";
+function qualityScoreChange(before, after) {
+  if (!before || !after) return {status: "unavailable"};
   if (!before.attempted || before.attempted !== after.attempted ||
-      before.completed !== before.attempted || after.completed !== after.attempted) return "Incomparable scores";
+      before.completed !== before.attempted || after.completed !== after.attempted) return {status: "incomparable"};
+  return {
+    status: "comparable", attempted: after.attempted,
+    baseline_matched: before.matched, selected_matched: after.matched,
+    exact_match_delta_pp: 100 * (after.matched - before.matched) / after.attempted,
+  };
+}
+
+function qualityChange(score) {
+  if (score.status !== "comparable") return score.status === "unavailable" ? "Score unavailable" : "Incomparable scores";
   const result = document.createDocumentFragment();
   const scores = document.createElement("strong");
-  scores.textContent = before.matched + "/" + before.attempted + " → " + after.matched + "/" + after.attempted;
+  scores.textContent = score.baseline_matched + "/" + score.attempted + " → " + score.selected_matched + "/" + score.attempted;
   const delta = document.createElement("small");
   delta.className = "quality-delta";
-  const change = 100 * (after.matched - before.matched) / after.attempted;
+  const change = score.exact_match_delta_pp;
   delta.dataset.direction = change > 0 ? "up" : change < 0 ? "down" : "flat";
   delta.textContent = change ? new Intl.NumberFormat(undefined, {signDisplay: "always", maximumFractionDigits: 1})
     .format(change) + " percentage points" : "No change";
@@ -374,29 +384,34 @@ function qualityChange(before, after) {
   return result;
 }
 
-function renderQualityCaseChanges(before, after) {
+function qualityCaseChanges(before, after, overall) {
+  if (overall.en.status !== "comparable" || overall.ar.status !== "comparable" ||
+      !Array.isArray(before.failed_cases) || !Array.isArray(after.failed_cases)) return null;
+  const previous = new Set(before.failed_cases);
+  const current = new Set(after.failed_cases);
+  return {
+    new_failures: [...current].filter(id => !previous.has(id)).sort(),
+    recovered_cases: [...previous].filter(id => !current.has(id)).sort(),
+    persistent_failures: [...current].filter(id => previous.has(id)).sort(),
+  };
+}
+
+function renderQualityCaseChanges(casesByStatus) {
   const container = el("quality-case-comparison-groups");
   const note = el("quality-case-comparison-note");
   container.replaceChildren();
-  const complete = ["en", "ar"].every(language => {
-    const first = before.scores[language];
-    const second = after.scores[language];
-    return first?.attempted > 0 && first.attempted === second?.attempted &&
-      first.completed === first.attempted && second.completed === second.attempted;
-  });
-  if (!complete || !Array.isArray(before.failed_cases) || !Array.isArray(after.failed_cases)) {
+  if (!casesByStatus) {
     note.textContent = "Case changes require complete results and recorded failure lists for both validations.";
     return;
   }
-  const previous = new Set(before.failed_cases);
-  const current = new Set(after.failed_cases);
   const changes = [
-    ["New failures", [...current].filter(id => !previous.has(id)), "new"],
-    ["Recovered cases", [...previous].filter(id => !current.has(id)), "recovered"],
-    ["Persistent failures", [...current].filter(id => previous.has(id)), "persistent"],
+    ["New failures", casesByStatus.new_failures, "new"],
+    ["Recovered cases", casesByStatus.recovered_cases, "recovered"],
+    ["Persistent failures", casesByStatus.persistent_failures, "persistent"],
   ];
-  note.textContent = previous.size || current.size ? "" : "Both validations passed every case.";
-  if (!previous.size && !current.size) return;
+  const hasFailures = changes.some(([, cases]) => cases.length);
+  note.textContent = hasFailures ? "" : "Both validations passed every case.";
+  if (!hasFailures) return;
   container.append(...changes.map(([label, cases, state]) => {
     const group = document.createElement("details");
     group.dataset.state = state;
@@ -404,7 +419,7 @@ function renderQualityCaseChanges(before, after) {
     heading.textContent = label + " · " + cases.length;
     group.append(heading);
     const entries = document.createElement("ul");
-    for (const id of cases.sort()) {
+    for (const id of cases) {
       const item = document.createElement("li");
       item.textContent = id;
       entries.append(item);
@@ -421,6 +436,8 @@ function renderQualityCaseChanges(before, after) {
 }
 
 function renderQualityComparison() {
+  qualityComparison = null;
+  el("export-quality-comparison").disabled = true;
   const current = qualityEvents.find(event => event.generation === qualitySelection);
   const digest = current?.detail.dataset_sha256;
   const select = el("quality-baseline");
@@ -446,11 +463,23 @@ function renderQualityComparison() {
   const oldTasks = before.scores_by_category || {};
   const newTasks = after.scores_by_category || {};
   const tasks = [...new Set([...Object.keys(oldTasks), ...Object.keys(newTasks)])].sort();
-  const comparison = [["Overall", before.scores, after.scores], ...tasks.map(task =>
-    [task[0].toUpperCase() + task.slice(1), oldTasks[task], newTasks[task]])];
-  el("quality-comparison-scores").replaceChildren(...comparison.map(([name, left, right]) =>
-    row(name, qualityChange(left?.en, right?.en), qualityChange(left?.ar, right?.ar))));
-  renderQualityCaseChanges(before, after);
+  const scores = Object.fromEntries([["overall", before.scores, after.scores], ...tasks.map(task =>
+    [task, oldTasks[task], newTasks[task]])].map(([name, left, right]) =>
+    [name, {en: qualityScoreChange(left?.en, right?.en), ar: qualityScoreChange(left?.ar, right?.ar)}]));
+  const changes = qualityCaseChanges(before, after, scores.overall);
+  el("quality-comparison-scores").replaceChildren(...Object.entries(scores).map(([name, values]) =>
+    row(name[0].toUpperCase() + name.slice(1), qualityChange(values.en), qualityChange(values.ar))));
+  renderQualityCaseChanges(changes);
+  const recordedDecision = event => ({
+    revision: event.revision, generation: event.generation, passed: event.detail.passed,
+    recorded_at: new Date(event.event_time * 1000).toISOString(), policy_fingerprint: event.detail.policy || null,
+  });
+  qualityComparison = {
+    schema_version: 1, dataset: after.dataset, dataset_sha256: digest,
+    baseline: recordedDecision(baseline), selected: recordedDecision(current),
+    scores, case_changes: changes,
+  };
+  el("export-quality-comparison").disabled = false;
 }
 
 function renderQuality() {
@@ -481,7 +510,10 @@ function renderQuality() {
   el("quality-detail-title").textContent = event ? event.revision + (event.detail.passed ? " approved" : " blocked") : "Decision evidence";
   el("quality-meta").textContent = event ? "Generation " + event.generation + " · " + (event.detail.dataset || "Dataset unavailable")
     : "Select a validation from the history.";
-  if (!event) return;
+  if (!event) {
+    renderQualityComparison();
+    return;
+  }
   const detail = event.detail;
   const checks = [["Overall", detail.scores, detail.minimum_by_language || {}]];
   for (const [category, scores] of Object.entries(detail.scores_by_category || {})) {
@@ -523,6 +555,11 @@ async function loadQuality() {
 el("refresh-quality").addEventListener("click", loadQuality);
 el("quality-filter").addEventListener("change", renderQuality);
 el("quality-baseline").addEventListener("change", renderQualityComparison);
+el("export-quality-comparison").addEventListener("click", () => {
+  if (!qualityComparison) return;
+  const {baseline, selected} = qualityComparison;
+  downloadJson(qualityComparison, "release-quality-comparison-" + baseline.generation + "-to-" + selected.generation + ".json");
+});
 el("export-quality").addEventListener("click", () => {
   const event = qualityEvents.find(item => item.generation === qualitySelection);
   if (event) downloadJson(event, "release-quality-" + event.generation + ".json");

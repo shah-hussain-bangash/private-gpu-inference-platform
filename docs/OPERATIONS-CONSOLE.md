@@ -27,6 +27,7 @@ Release Quality reads up to 30 recent validation decisions from the authenticate
 
 Choose an earlier validation as a baseline to compare English and Arabic exact-match rates. The available baselines share the selected validation's dataset checksum. The comparison flags changes in the recorded release policy and displays deltas only for groups with complete results and equal case counts.
 When both validations completed the same case counts and recorded failed case IDs, **Changes by case** lists new failures, recovered cases, and persistent failures.
+Use **Export comparison JSON** to keep both revision and generation references, the dataset checksum, the score deltas, and case IDs in one review artifact.
 
 ## Incident response and request diagnostics
 

@@ -1,5 +1,6 @@
 """Run the CPU demo against a real Chromium browser on a temporary database."""
 
+import json
 import os
 import socket
 import subprocess
@@ -84,6 +85,13 @@ def exercise_release_quality(page, origin: str) -> None:
     expect(changes.get_by_text("Recovered cases · 1", exact=True)).to_be_visible()
     expect(changes.get_by_text("Persistent failures · 0", exact=True)).to_be_visible()
     expect(changes.get_by_text("holdout-source-01-ar", exact=True)).to_be_visible()
+    with page.expect_download() as comparison_download:
+        page.get_by_role("button", name="Export comparison JSON", exact=True).click()
+    assert comparison_download.value.suggested_filename == "release-quality-comparison-1-to-2.json"
+    comparison = json.loads(Path(comparison_download.value.path()).read_text())
+    assert comparison["scores"]["citation"]["ar"]["exact_match_delta_pp"] == 25
+    assert comparison["case_changes"]["recovered_cases"] == ["holdout-source-01-ar"]
+    assert comparison["baseline"]["generation"] == 1 and comparison["selected"]["generation"] == 2
     page.get_by_label("Decision", exact=True).select_option("blocked")
     expect(page.locator("#quality-detail-title")).to_have_text("regressed blocked")
     expect(page.get_by_label("Baseline validation")).to_be_disabled()

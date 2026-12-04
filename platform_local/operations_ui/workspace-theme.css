@@ -228,6 +228,7 @@ body.operator-active :is(#view-finder, #evidence-dialog) :is(button, input, text
 .quality-comparison label { display: block; margin-bottom: 5px; font-weight: 650; }
 .quality-comparison select { max-width: 100%; }
 .quality-comparison p { margin: 7px 0 0; }
+#export-quality-comparison { margin-top: 10px; }
 .quality-delta { color: var(--paper-muted); }
 .quality-delta[data-direction="up"] { color: #096147; }
 .quality-delta[data-direction="down"] { color: #a6312e; }
