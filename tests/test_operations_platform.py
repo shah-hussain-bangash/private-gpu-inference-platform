@@ -147,6 +147,15 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(valid.json(), {"authenticated": True})
             self.assertEqual(valid.headers["cache-control"], "no-store")
 
+    async def test_workstation_archive_is_operator_only(self):
+        client = await self.client()
+        endpoint = "/internal/operations/workstation-evidence"
+        self.assertEqual((await client.get(endpoint)).status_code, 401)
+        self.assertEqual((await client.get(endpoint, headers=APP_HEADERS)).status_code, 401)
+        result = (await client.get(endpoint, headers=OPS_HEADERS)).raise_for_status()
+        self.assertEqual(result.headers["cache-control"], "no-store")
+        self.assertEqual(result.json()["session"]["provenance"], "operator-selected-gpu")
+
     async def test_telemetry_is_authorized_and_survives_gateway_rebuild(self):
         client = await self.client()
         endpoint = "/internal/operations/overview"

@@ -10,7 +10,7 @@ From a Git checkout, after installing `requirements.txt`:
 python -m uvicorn rehearsal.operations_demo:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Open the root page and choose **Operations console**, or open `/ops/operations/` directly. The recruiter walkthrough at `/portfolio/` links to the ten operator views and the readiness panels. Sign in to reach the selected view. Use **Portfolio walkthrough** in the workspace menu to return. In a Codespace use the private forwarded port. The workspace runs deterministic fixtures in process and retains state in `.ops-demo.sqlite3`. It is designed for one user in an isolated dev environment. The demo uses non-secret test identities and known answers. Never expose the demo server to a public network.
+Open the root page and choose **Operations console**, or open `/ops/operations/` directly. The recruiter walkthrough at `/portfolio/` links to the eleven operator views and the readiness panels. Sign in to reach the selected view. Use **Portfolio walkthrough** in the workspace menu to return. In a Codespace use the private forwarded port. The workspace runs deterministic fixtures in process and retains state in `.ops-demo.sqlite3`. It is designed for one user in an isolated dev environment. The demo uses non-secret test identities and known answers. Never expose the demo server to a public network.
 
 Try this workflow:
 
@@ -56,6 +56,8 @@ Run the existing managed gateway with the deployment configuration and workload 
 Select **Export handover** in the Operations Console. The JSON snapshot includes the current Git revision, active and previous routes, readiness, telemetry for the selected window, recent incidents, and references to recent release actions, benchmarks, and the current-revision production review. Only a release operator can export it. Treat the result as operational evidence. Store it in the approved team workspace alongside the relevant change or incident record.
 
 ## Production readiness
+
+Open **GPU evidence** for the archived RTX 3080 workstation run. Compare load profiles, select a bilingual dataset and prompt run, and download the archive. The evidence view displays the source revision, restart observation and quality decision. Use **Production readiness** for evidence specific to the deployed environment.
 
 Open **Launch review** to see the next incomplete gate, the deployed revision, and configured gateway connections. Connection indicators describe the gateway configuration. Use the evidence checklist to record successful tests of those connections.
 

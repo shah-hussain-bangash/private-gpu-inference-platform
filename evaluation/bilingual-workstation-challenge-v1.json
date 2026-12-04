@@ -1,0 +1,131 @@
+{
+  "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+  "cases": [
+    {
+      "id": "fresh-quantity-en",
+      "language": "en",
+      "category": "extraction",
+      "prompt": "Order PO-418 requested 310 units. The receiving report accepted 236 units and quarantined 74. Return only the accepted quantity as an ASCII integer.",
+      "expected": "236"
+    },
+    {
+      "id": "fresh-quantity-ar",
+      "language": "ar",
+      "category": "extraction",
+      "prompt": "طلب أمر الشراء PO-418 عدد 310 وحدات. قبل تقرير الاستلام 236 وحدة ووضع 74 وحدة في الحجر. أعد فقط الكمية المقبولة برقم إنجليزي.",
+      "expected": "236"
+    },
+    {
+      "id": "fresh-fee-en",
+      "language": "en",
+      "category": "extraction",
+      "prompt": "The delivery fee is 95 AED. The installation fee is 420 AED. Return only the installation fee as an ASCII integer.",
+      "expected": "420"
+    },
+    {
+      "id": "fresh-fee-ar",
+      "language": "ar",
+      "category": "extraction",
+      "prompt": "رسوم التوصيل 95 درهما ورسوم التركيب 420 درهما. أعد فقط رسوم التركيب برقم إنجليزي.",
+      "expected": "420"
+    },
+    {
+      "id": "fresh-supplier-en",
+      "language": "en",
+      "category": "extraction",
+      "prompt": "Supplier VN-27 offers next-day delivery. Supplier VN-48 offers same-day delivery. Return only the supplier code for same-day delivery.",
+      "expected": "VN-48"
+    },
+    {
+      "id": "fresh-supplier-ar",
+      "language": "ar",
+      "category": "extraction",
+      "prompt": "يعرض المورد VN-27 التوصيل في اليوم التالي. ويعرض المورد VN-48 التوصيل في اليوم نفسه. أعد فقط رمز مورد التوصيل في اليوم نفسه.",
+      "expected": "VN-48"
+    },
+    {
+      "id": "fresh-inspection-en",
+      "language": "en",
+      "category": "citation",
+      "prompt": "[S12] The packing list records 12 crates. [S46] The inspection report records a damaged seal. [S71] The invoice omits seal condition. Return only the source ID for the damaged seal, without brackets.",
+      "expected": "S46"
+    },
+    {
+      "id": "fresh-inspection-ar",
+      "language": "ar",
+      "category": "citation",
+      "prompt": "[S12] تسجل قائمة التعبئة 12 صندوقا. [S46] يسجل تقرير الفحص وجود ختم تالف. [S71] لا تذكر الفاتورة حالة الختم. أعد فقط رمز مصدر الختم التالف دون أقواس.",
+      "expected": "S46"
+    },
+    {
+      "id": "fresh-approval-en",
+      "language": "en",
+      "category": "citation",
+      "prompt": "[S31] A draft proposes Bay B. [S64] The approved dispatch order assigns Bay F. [S78] The carrier suggests Bay C. Return only the source ID for the approved bay, without brackets.",
+      "expected": "S64"
+    },
+    {
+      "id": "fresh-approval-ar",
+      "language": "ar",
+      "category": "citation",
+      "prompt": "[S31] تقترح المسودة الرصيف B. [S64] يحدد أمر الشحن المعتمد الرصيف F. [S78] يقترح الناقل الرصيف C. أعد فقط رمز مصدر الرصيف المعتمد دون أقواس.",
+      "expected": "S64"
+    },
+    {
+      "id": "fresh-batch-en",
+      "language": "en",
+      "category": "citation",
+      "prompt": "[S37] The signed test report clears batch BX-51. [S82] A second report clears BX-15. Return only the source ID that clears BX-51, without brackets.",
+      "expected": "S37"
+    },
+    {
+      "id": "fresh-batch-ar",
+      "language": "ar",
+      "category": "citation",
+      "prompt": "[S37] يجيز تقرير الاختبار الموقع الدفعة BX-51. [S82] يجيز تقرير آخر الدفعة BX-15. أعد فقط رمز المصدر الذي يجيز الدفعة BX-51 دون أقواس.",
+      "expected": "S37"
+    },
+    {
+      "id": "fresh-missing-en",
+      "language": "en",
+      "category": "abstention",
+      "prompt": "Lot MR-28 has an inspection fee of 62 AED. Lot MR-82 has no inspection fee recorded. Return the inspection fee for MR-82 as an ASCII integer, or exactly UNKNOWN if missing.",
+      "expected": "UNKNOWN"
+    },
+    {
+      "id": "fresh-missing-ar",
+      "language": "ar",
+      "category": "abstention",
+      "prompt": "رسوم فحص الدفعة MR-28 هي 62 درهما. لا توجد رسوم فحص مسجلة للدفعة MR-82. أعد رسوم فحص MR-82 برقم إنجليزي أو اكتب UNKNOWN إذا كانت غير مسجلة.",
+      "expected": "UNKNOWN"
+    },
+    {
+      "id": "fresh-conflict-en",
+      "language": "en",
+      "category": "abstention",
+      "prompt": "Two equally authoritative signed reports give 31 and 34 units for the same accepted quantity. Neither supersedes the other. Return the quantity as an ASCII integer, or exactly UNKNOWN if unresolved.",
+      "expected": "UNKNOWN"
+    },
+    {
+      "id": "fresh-conflict-ar",
+      "language": "ar",
+      "category": "abstention",
+      "prompt": "يذكر تقريران موقعان ومتساويان في الصلاحية أن الكمية المقبولة هي 31 و34 وحدة على الترتيب. ولا يحل أي منهما محل الآخر. أعد الكمية برقم إنجليزي أو اكتب UNKNOWN إذا بقي التعارض.",
+      "expected": "UNKNOWN"
+    },
+    {
+      "id": "fresh-confirmed-en",
+      "language": "en",
+      "category": "abstention",
+      "prompt": "The approved receiving record and approved inventory both confirm 76 gaskets for lot GK-41. Return the confirmed count as an ASCII integer, or exactly UNKNOWN if the records disagree.",
+      "expected": "76"
+    },
+    {
+      "id": "fresh-confirmed-ar",
+      "language": "ar",
+      "category": "abstention",
+      "prompt": "يؤكد سجل الاستلام المعتمد والجرد المعتمد وجود 76 حشية للدفعة GK-41. أعد العدد المؤكد برقم إنجليزي أو اكتب UNKNOWN إذا اختلف السجلان.",
+      "expected": "76"
+    }
+  ]
+}

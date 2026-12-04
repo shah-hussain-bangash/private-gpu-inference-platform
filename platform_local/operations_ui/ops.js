@@ -11,6 +11,8 @@ let refreshing = false;
 let refreshError = "";
 let benchmarkReports = [];
 let selectedRequest = null;
+let workstationArchive;
+let loadingWorkstation = false;
 const dateText = (value) => new Date(value).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
 const clockText = (value) => new Date(value).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
 
@@ -1416,13 +1418,13 @@ async function initialize() {
     el("access-mode").textContent = demo ? "CPU demo workspace" : "Private gateway access";
     el("status-environment").textContent = demo ? "CPU demo" : "Managed gateway";
     el("access-description").textContent = demo
-      ? "Use the sample username and password to enter the CPU demo."
-      : "Access your operations workspace.";
+      ? "Use the sample credentials to explore the CPU demo workspace."
+      : "Use your organization’s sign-in or a release-operator token.";
     el("organization-sign-in").hidden = !flags.browser_sso;
     if (demo) mountDemoForm();
     else mountOperatorForm();
     el("access-support-context").textContent = demo
-      ? "Use the sample demo credentials. GitHub manages access to this private Codespace."
+      ? "Use the sample demo credentials provided on this page. If you’re in a private Codespace, GitHub controls access to its forwarded port."
       : "Contact your platform administrator for a release-operator token or to replace an expired token.";
     el("sign-out").hidden = false;
     el("sign-out").textContent = demo ? "Return to sign-in" : "Sign out";
@@ -1483,6 +1485,96 @@ el("operations-navigation").addEventListener("keydown", event => {
 });
 let activeView = null;
 
+const evidenceDatasets = {
+  "bilingual-v1": "Development set",
+  "bilingual-holdout-v1": "Original holdout and regression",
+  "bilingual-workstation-challenge-v1": "Fresh workstation challenge",
+};
+const evidencePrompts = {baseline: "Baseline", v1: "Prompt v1", v2: "Prompt v2", "task-routed": "Task-routed"};
+
+function renderWorkstationScores(resetRuns = false) {
+  const runs = workstationArchive.quality[el("workstation-corpus").value].runs;
+  const selector = el("workstation-run");
+  if (resetRuns) {
+    selector.replaceChildren(...runs.map((run, index) => new Option(
+      (evidencePrompts[run.variant] || run.variant) + " · " + run.max_output_tokens + " tokens"
+        + (run.declared_capture_id ? " · linked capture" : ""), index,
+    )));
+    selector.value = String(runs.length - 1);
+  }
+  const results = runs[Number(selector.value)].by_language;
+  el("workstation-language").replaceChildren(...[["en", "English"], ["ar", "Arabic"]].map(([key, label]) => {
+    const result = results[key];
+    const band = document.createElement("div");
+    band.className = "language-result";
+    const name = document.createElement("strong");
+    name.textContent = label;
+    const detail = document.createElement("span");
+    detail.textContent = result.matched + " / " + result.attempted + " exact matches";
+    const meter = document.createElement("meter");
+    meter.max = result.attempted;
+    meter.value = result.matched;
+    meter.setAttribute("aria-label", label + " exact matches");
+    band.append(name, detail, meter);
+    return band;
+  }));
+}
+
+async function loadWorkstationArchive() {
+  if (workstationArchive || loadingWorkstation || el("operator-console").hidden) return;
+  loadingWorkstation = true;
+  el("retry-workstation").hidden = true;
+  el("workstation-status").textContent = "Loading the workstation archive…";
+  try {
+    const archive = await request("internal/operations/workstation-evidence");
+    const profiles = archive.session.profiles;
+    const telemetry = archive.session.gpu_telemetry;
+    const challenge = archive.quality["bilingual-workstation-challenge-v1"];
+    const latest = Object.values(challenge.runs.at(-1).by_language);
+    const format = (value, unit) => value.toLocaleString([], {maximumFractionDigits: 2}) + unit;
+    el("workstation-device").textContent = archive.runtime.gpu;
+    el("workstation-runtime").textContent = "vLLM " + archive.runtime.vllm + " · " + archive.runtime.platform;
+    el("workstation-requests").textContent = profiles.reduce((total, profile) => total + profile.outcomes.completed, 0)
+      + " / " + profiles.reduce((total, profile) => total + profile.requests, 0);
+    el("workstation-recovery").textContent = archive.recovery.observed_unready_to_success_seconds + " s";
+    el("workstation-availability").textContent = archive.recovery.gateway_unavailable_polls + " gateway-unavailable polls";
+    el("workstation-quality").textContent = latest.reduce((total, language) => total + language.matched, 0)
+      + " / " + latest.reduce((total, language) => total + language.attempted, 0);
+    el("workstation-quality-status").textContent = challenge.criteria.status === "criteria_missed"
+      ? "Local quality criteria missed" : "See archive for quality criteria";
+    el("workstation-profiles").replaceChildren(...profiles.map(profile => row(
+      profile.concurrency, profile.outcomes.completed + "/" + profile.requests,
+      format(profile.successful_requests_per_second, ""), format(profile.p95_time_to_first_delta_ms, " ms"),
+      format(profile.p95_completion_ms, " ms"),
+    )));
+    el("workstation-telemetry").textContent = telemetry.sample_count + " device samples · "
+      + telemetry.observed_peak_utilization_pct + "% sampled peak utilization · "
+      + telemetry.observed_peak_memory_used_mib.toLocaleString() + " MiB sampled peak VRAM";
+    el("workstation-source").textContent = archive.date_utc + " UTC · Transcript-derived archive · "
+      + "Live deployment status is tracked in Production readiness.";
+    el("workstation-revision").textContent = archive.git_revision;
+    const corpus = el("workstation-corpus");
+    corpus.replaceChildren(...Object.keys(archive.quality).map(key => new Option(evidenceDatasets[key] || key, key)));
+    corpus.value = "bilingual-workstation-challenge-v1";
+    workstationArchive = archive;
+    renderWorkstationScores(true);
+    el("workstation-state").hidden = true;
+    el("workstation-report").hidden = false;
+  } catch (error) {
+    workstationArchive = undefined;
+    el("workstation-status").textContent = error.message;
+    el("retry-workstation").hidden = false;
+  } finally {
+    loadingWorkstation = false;
+  }
+}
+
+el("retry-workstation").addEventListener("click", loadWorkstationArchive);
+el("workstation-corpus").addEventListener("change", () => renderWorkstationScores(true));
+el("workstation-run").addEventListener("change", () => renderWorkstationScores());
+el("download-workstation").addEventListener("click", () =>
+  downloadJson(workstationArchive, "rtx3080-workstation-evidence.json"));
+
 function showWorkspace(focusHeading = false) {
   const hash = window.location.hash.slice(1);
   const target = hash ? document.getElementById(hash) : null;
@@ -1493,6 +1585,7 @@ function showWorkspace(focusHeading = false) {
   if (readinessPane) showReadinessPane(readinessPane);
   else if (destination === "production-readiness" && readinessData && currentReadinessPane === "fleet") refreshFleet();
   for (const view of workspaces) view.hidden = view.dataset.workspace !== destination;
+  if (destination === "workstation-evidence") loadWorkstationArchive();
   const selected = sectionLinks.find(link => link.hash === "#" + destination);
   const title = selected?.textContent.trim() || "Overview";
   el("view-title").textContent = title;
@@ -1531,24 +1624,33 @@ window.addEventListener("hashchange", () => {
 });
 showWorkspace();
 
-function wireFilters(filterName, statusName, countId, noun) {
+function wireFilters(filterName, statusName, countId, noun, search, noMatches) {
   const filters = [...document.querySelectorAll("[data-" + filterName + "]")];
   const cards = [...document.querySelectorAll("[data-" + statusName + "]")];
+  let selected = "all";
+  const update = () => {
+    const words = search?.value.trim().toLowerCase().split(/\s+/).filter(Boolean) || [];
+    let visible = 0;
+    for (const card of cards) {
+      const text = card.textContent.toLowerCase();
+      const matchesStatus = selected === "all" || card.getAttribute("data-" + statusName) === selected;
+      card.hidden = !matchesStatus || !words.every(word => text.includes(word));
+      if (!card.hidden) visible += 1;
+    }
+    if (noMatches) noMatches.hidden = visible !== 0;
+    el(countId).textContent = visible + " of " + cards.length + " " + noun;
+  };
   for (const filter of filters) {
     filter.addEventListener("click", () => {
-      const selected = filter.getAttribute("data-" + filterName);
-      let visible = 0;
-      for (const card of cards) {
-        card.hidden = selected !== "all" && card.getAttribute("data-" + statusName) !== selected;
-        if (!card.hidden) visible += 1;
-      }
+      selected = filter.getAttribute("data-" + filterName);
       for (const button of filters) button.setAttribute("aria-pressed", String(button === filter));
-      el(countId).textContent = visible + " of " + cards.length + " " + noun;
+      update();
     });
   }
+  search?.addEventListener("input", update);
 }
 
-wireFilters("capability-filter", "capability-status", "capability-count", "capabilities");
+wireFilters("capability-filter", "capability-status", "capability-count", "capabilities", el("capability-search"), el("capability-empty"));
 wireFilters("roadmap-filter", "roadmap-stage", "roadmap-count", "work items");
 
 const finder = el("view-finder");
@@ -1562,6 +1664,7 @@ const viewKeywords = {
   "#workloads": "tenants quotas probes identities",
   "#catalog": "canary promotion rollback models",
   "#benchmarks": "performance throughput comparison",
+  "#workstation-evidence": "rtx 3080 archived gpu performance bilingual quality recovery",
   "#production-readiness": "staging evidence signoff",
 };
 const knownViews = [
