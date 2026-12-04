@@ -357,6 +357,55 @@ function qualityCell(score, minimum) {
   return fragment;
 }
 
+function qualityChange(before, after) {
+  if (!before || !after) return "Score unavailable";
+  if (!before.attempted || before.attempted !== after.attempted ||
+      before.completed !== before.attempted || after.completed !== after.attempted) return "Incomparable scores";
+  const result = document.createDocumentFragment();
+  const scores = document.createElement("strong");
+  scores.textContent = before.matched + "/" + before.attempted + " → " + after.matched + "/" + after.attempted;
+  const delta = document.createElement("small");
+  delta.className = "quality-delta";
+  const change = 100 * (after.matched - before.matched) / after.attempted;
+  delta.dataset.direction = change > 0 ? "up" : change < 0 ? "down" : "flat";
+  delta.textContent = change ? new Intl.NumberFormat(undefined, {signDisplay: "always", maximumFractionDigits: 1})
+    .format(change) + " percentage points" : "No change";
+  result.append(scores, delta);
+  return result;
+}
+
+function renderQualityComparison() {
+  const current = qualityEvents.find(event => event.generation === qualitySelection);
+  const digest = current?.detail.dataset_sha256;
+  const select = el("quality-baseline");
+  const previous = select.value;
+  const candidates = digest && current.detail.scores ? qualityEvents.filter(event =>
+    event.generation < current.generation && event.detail.dataset_sha256 === digest && event.detail.scores) : [];
+  select.replaceChildren(new Option("Select an earlier validation", ""), ...candidates.map(event =>
+    new Option(event.revision + " · generation " + event.generation, String(event.generation))));
+  const baseline = candidates.find(event => String(event.generation) === previous);
+  select.disabled = !candidates.length;
+  select.value = baseline ? previous : "";
+  el("quality-comparison-result").hidden = !baseline;
+  const note = el("quality-comparison-note");
+  if (!baseline) {
+    note.textContent = candidates.length ? "Available baselines use the same dataset checksum."
+      : "No earlier scored validation with the same dataset checksum in this history.";
+    return;
+  }
+  const before = baseline.detail;
+  const after = current.detail;
+  note.textContent = "Baseline → selected validation. " + (before.policy && after.policy && before.policy !== after.policy
+    ? "Recorded release policies differ." : "Changes are in exact-match rate.");
+  const oldTasks = before.scores_by_category || {};
+  const newTasks = after.scores_by_category || {};
+  const tasks = [...new Set([...Object.keys(oldTasks), ...Object.keys(newTasks)])].sort();
+  const comparison = [["Overall", before.scores, after.scores], ...tasks.map(task =>
+    [task[0].toUpperCase() + task.slice(1), oldTasks[task], newTasks[task]])];
+  el("quality-comparison-scores").replaceChildren(...comparison.map(([name, left, right]) =>
+    row(name, qualityChange(left?.en, right?.en), qualityChange(left?.ar, right?.ar))));
+}
+
 function renderQuality() {
   const filter = el("quality-filter").value;
   const visible = qualityEvents.filter(event => filter === "all" || (event.detail.passed ? "approved" : "blocked") === filter);
@@ -403,6 +452,7 @@ function renderQuality() {
     return item;
   }));
   el("quality-checksum").textContent = detail.dataset_sha256 || "Unavailable";
+  renderQualityComparison();
 }
 
 async function loadQuality() {
@@ -425,6 +475,7 @@ async function loadQuality() {
 
 el("refresh-quality").addEventListener("click", loadQuality);
 el("quality-filter").addEventListener("change", renderQuality);
+el("quality-baseline").addEventListener("change", renderQualityComparison);
 el("export-quality").addEventListener("click", () => {
   const event = qualityEvents.find(item => item.generation === qualitySelection);
   if (event) downloadJson(event, "release-quality-" + event.generation + ".json");

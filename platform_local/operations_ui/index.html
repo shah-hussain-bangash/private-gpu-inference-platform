@@ -737,6 +737,18 @@
               </table></div>
               <div class="quality-case-block"><h4>Failed cases</h4><p id="quality-case-note" class="muted"></p><ul id="quality-cases"></ul></div>
               <dl class="quality-source"><dt>Dataset checksum</dt><dd id="quality-checksum"></dd></dl>
+              <section class="quality-comparison" aria-labelledby="quality-comparison-title">
+                <h4 id="quality-comparison-title">Compare with an earlier validation</h4>
+                <label for="quality-baseline">Baseline validation</label>
+                <select id="quality-baseline" aria-describedby="quality-comparison-note" disabled></select>
+                <p id="quality-comparison-note" class="muted" role="status"></p>
+                <div id="quality-comparison-result" class="table-wrap" hidden>
+                  <table class="quality-scores"><caption class="sr-only">Baseline and selected validation exact-match scores</caption>
+                    <thead><tr><th scope="col">Check</th><th scope="col">English</th><th scope="col">Arabic</th></tr></thead>
+                    <tbody id="quality-comparison-scores"></tbody>
+                  </table>
+                </div>
+              </section>
             </div>
           </section>
         </div>

@@ -75,8 +75,13 @@ def exercise_release_quality(page, origin: str) -> None:
         expect(page.locator("#release-result")).to_contain_text(f"{revision} {result}")
     page.locator("#operations-navigation").get_by_role("link", name="Release quality", exact=True).click()
     expect(page.locator("#quality-detail-title")).to_have_text("candidate approved")
+    page.get_by_label("Baseline validation").select_option("1")
+    compared = page.locator("#quality-comparison-scores").get_by_role("row").filter(has_text="Citation")
+    expect(compared.get_by_role("cell").nth(2)).to_contain_text("3/4 → 4/4")
+    expect(compared.get_by_role("cell").nth(2)).to_contain_text("+25 percentage points")
     page.get_by_label("Decision", exact=True).select_option("blocked")
     expect(page.locator("#quality-detail-title")).to_have_text("regressed blocked")
+    expect(page.get_by_label("Baseline validation")).to_be_disabled()
     citation = page.get_by_role("row").filter(has_text="Citation")
     expect(citation.get_by_role("cell").nth(2)).to_contain_text("3/4")
     expect(citation.get_by_role("cell").nth(2)).to_contain_text("Failed")
@@ -109,8 +114,10 @@ def exercise_mobile_quality(page, origin: str) -> None:
     expect(page.locator("#mobile-nav-toggle")).to_have_attribute("aria-expanded", "false")
     expect(page.get_by_role("heading", name="Release quality", exact=True)).to_be_visible()
     expect(page.get_by_role("button", name="Export JSON", exact=True)).to_be_enabled()
+    page.get_by_label("Baseline validation").select_option("1")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    assert page.locator(".quality-scores").evaluate("(table) => table.parentElement.scrollWidth <= table.parentElement.clientWidth")
+    for table in page.locator(".quality-scores").all():
+        assert table.evaluate("(table) => table.parentElement.scrollWidth <= table.parentElement.clientWidth")
 
 
 def main() -> None:

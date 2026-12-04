@@ -223,6 +223,14 @@ body.operator-active :is(#view-finder, #evidence-dialog) :is(button, input, text
 .quality-source { margin-bottom: 0; overflow-wrap: anywhere; }
 .quality-source dt { font-weight: 650; }
 .quality-source dd { margin: 4px 0 0; color: var(--paper-muted); font-size: 0.82rem; }
+.quality-comparison { border-top: 1px solid var(--stroke); margin-top: 18px; padding-top: 16px; }
+.quality-comparison h4 { margin: 0 0 12px; }
+.quality-comparison label { display: block; margin-bottom: 5px; font-weight: 650; }
+.quality-comparison select { max-width: 100%; }
+.quality-comparison p { margin: 7px 0 0; }
+.quality-delta { color: var(--paper-muted); }
+.quality-delta[data-direction="up"] { color: #096147; }
+.quality-delta[data-direction="down"] { color: #a6312e; }
 body.operator-active #route-review {
   max-width: min(32rem, calc(100vw - 28px)); background: #fff; color: var(--ink);
   border-color: var(--stroke); box-shadow: 0 24px 88px #101c4166;
