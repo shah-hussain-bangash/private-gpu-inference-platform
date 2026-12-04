@@ -742,11 +742,16 @@
                 <label for="quality-baseline">Baseline validation</label>
                 <select id="quality-baseline" aria-describedby="quality-comparison-note" disabled></select>
                 <p id="quality-comparison-note" class="muted" role="status"></p>
-                <div id="quality-comparison-result" class="table-wrap" hidden>
-                  <table class="quality-scores"><caption class="sr-only">Baseline and selected validation exact-match scores</caption>
+                <div id="quality-comparison-result" hidden>
+                  <div class="table-wrap"><table class="quality-scores"><caption class="sr-only">Baseline and selected validation exact-match scores</caption>
                     <thead><tr><th scope="col">Check</th><th scope="col">English</th><th scope="col">Arabic</th></tr></thead>
                     <tbody id="quality-comparison-scores"></tbody>
-                  </table>
+                  </table></div>
+                  <section class="quality-case-changes" aria-labelledby="quality-case-changes-title">
+                    <h5 id="quality-case-changes-title">Changes by case</h5>
+                    <p id="quality-case-comparison-note" class="muted" role="status"></p>
+                    <div id="quality-case-comparison-groups"></div>
+                  </section>
                 </div>
               </section>
             </div>

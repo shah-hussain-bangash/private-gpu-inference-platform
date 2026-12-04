@@ -26,6 +26,7 @@ Set `PLATFORM_DEMO_OPERATIONS_DB` to a different file to create a separate works
 Release Quality reads up to 30 recent validation decisions from the authenticated release history. Older records may have overall language scores only. New records can also show task scores, configured thresholds, failed case IDs, and the dataset checksum. The JSON export contains the selected audit record. Routing reviews capture the current generation so a concurrent release change requires a fresh review.
 
 Choose an earlier validation as a baseline to compare English and Arabic exact-match rates. The available baselines share the selected validation's dataset checksum. The comparison flags changes in the recorded release policy and displays deltas only for groups with complete results and equal case counts.
+When both validations completed the same case counts and recorded failed case IDs, **Changes by case** lists new failures, recovered cases, and persistent failures.
 
 ## Incident response and request diagnostics
 

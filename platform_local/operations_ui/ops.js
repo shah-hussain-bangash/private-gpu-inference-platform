@@ -374,6 +374,52 @@ function qualityChange(before, after) {
   return result;
 }
 
+function renderQualityCaseChanges(before, after) {
+  const container = el("quality-case-comparison-groups");
+  const note = el("quality-case-comparison-note");
+  container.replaceChildren();
+  const complete = ["en", "ar"].every(language => {
+    const first = before.scores[language];
+    const second = after.scores[language];
+    return first?.attempted > 0 && first.attempted === second?.attempted &&
+      first.completed === first.attempted && second.completed === second.attempted;
+  });
+  if (!complete || !Array.isArray(before.failed_cases) || !Array.isArray(after.failed_cases)) {
+    note.textContent = "Case changes require complete results and recorded failure lists for both validations.";
+    return;
+  }
+  const previous = new Set(before.failed_cases);
+  const current = new Set(after.failed_cases);
+  const changes = [
+    ["New failures", [...current].filter(id => !previous.has(id)), "new"],
+    ["Recovered cases", [...previous].filter(id => !current.has(id)), "recovered"],
+    ["Persistent failures", [...current].filter(id => previous.has(id)), "persistent"],
+  ];
+  note.textContent = previous.size || current.size ? "" : "Both validations passed every case.";
+  if (!previous.size && !current.size) return;
+  container.append(...changes.map(([label, cases, state]) => {
+    const group = document.createElement("details");
+    group.dataset.state = state;
+    const heading = document.createElement("summary");
+    heading.textContent = label + " · " + cases.length;
+    group.append(heading);
+    const entries = document.createElement("ul");
+    for (const id of cases.sort()) {
+      const item = document.createElement("li");
+      item.textContent = id;
+      entries.append(item);
+    }
+    if (!cases.length) {
+      const item = document.createElement("li");
+      item.textContent = "None";
+      entries.append(item);
+    }
+    group.append(entries);
+    group.open = Boolean(cases.length);
+    return group;
+  }));
+}
+
 function renderQualityComparison() {
   const current = qualityEvents.find(event => event.generation === qualitySelection);
   const digest = current?.detail.dataset_sha256;
@@ -404,6 +450,7 @@ function renderQualityComparison() {
     [task[0].toUpperCase() + task.slice(1), oldTasks[task], newTasks[task]])];
   el("quality-comparison-scores").replaceChildren(...comparison.map(([name, left, right]) =>
     row(name, qualityChange(left?.en, right?.en), qualityChange(left?.ar, right?.ar))));
+  renderQualityCaseChanges(before, after);
 }
 
 function renderQuality() {

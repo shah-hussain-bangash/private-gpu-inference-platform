@@ -231,6 +231,14 @@ body.operator-active :is(#view-finder, #evidence-dialog) :is(button, input, text
 .quality-delta { color: var(--paper-muted); }
 .quality-delta[data-direction="up"] { color: #096147; }
 .quality-delta[data-direction="down"] { color: #a6312e; }
+.quality-case-changes { margin-top: 16px; }
+.quality-case-changes h5 { margin: 0 0 8px; font-size: 0.94rem; }
+#quality-case-comparison-groups { display: grid; gap: 6px; }
+#quality-case-comparison-groups details { border: 1px solid var(--stroke); border-radius: 8px; padding: 7px 10px; }
+#quality-case-comparison-groups summary { cursor: pointer; font-weight: 650; }
+#quality-case-comparison-groups ul { margin: 5px 0 0; padding-inline-start: 18px; overflow-wrap: anywhere; }
+#quality-case-comparison-groups [data-state="new"] summary { color: #a6312e; }
+#quality-case-comparison-groups [data-state="recovered"] summary { color: #096147; }
 body.operator-active #route-review {
   max-width: min(32rem, calc(100vw - 28px)); background: #fff; color: var(--ink);
   border-color: var(--stroke); box-shadow: 0 24px 88px #101c4166;
