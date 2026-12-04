@@ -88,7 +88,7 @@ The gateway applies identity and admission controls before routing requests to t
 | NAWA application integration | In staging, match the application’s inference request ID and model revision to a completed gateway telemetry record. The local synthetic integration has its own [NAWA portfolio notes](https://github.com/shah-hussain-bangash/nawa-document-intelligence-portfolio#rtx-3080-evidence-rehearsal). |
 | Cost and sign-off | Compare private and managed serving over a matched workload and attributable billing window. Obtain application, platform and operations acceptance. |
 
-Use [Production readiness](docs/PRODUCTION-READINESS.md) to record deployment-specific evidence. See [PR #5](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/5) for the portfolio release review and [Releases](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/releases) for published tags.
+Use [Production readiness](docs/PRODUCTION-READINESS.md) to record deployment-specific evidence. Use the [NAWA acceptance checklist](docs/NAWA-PILOT-ACCEPTANCE.md) to capture staging results and workplace pilot measurements. See [PR #5](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/5) for the portfolio release review and [Releases](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/releases) for published tags.
 
 ## Technical documentation
 
