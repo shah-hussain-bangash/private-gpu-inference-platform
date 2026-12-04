@@ -120,10 +120,30 @@ class ProductionWorkflowTests(unittest.TestCase):
                              gpu_targets=path / "targets.json", namespace="staging", image="image",
                              origin="https://gateway.fixture", budget=None, billing_pvc=None,
                              evidence_deployment=None, audit_pvc=None, context="approved",
-                             expected_revision="a" * 40, apply=False)
+                             expected_revision="a" * 40, apply=False, offline_check=False)
             args.config.write_text(configuration().model_dump_json())
             args.signature.write_text("fixture")
             args.gpu_targets.write_text(json.dumps({"stable": {}}))
+            with patch("deploy.apply_enterprise.render", return_value="signed-manifest") as renderer, patch(
+                "deploy.apply_enterprise.subprocess.run"
+            ) as run:
+                args.context = None
+                args.offline_check = True
+                self.assertEqual(deploy(args), {
+                    "mode": "offline-check", "revision": "a" * 40, "namespace": "staging",
+                    "workers": ["stable"], "manifest_sha256": sha256(b"signed-manifest").hexdigest(),
+                })
+                renderer.assert_called_once()
+                args.expected_revision = "b" * 40
+                with self.assertRaisesRegex(ValueError, "approved Git revision"):
+                    deploy(args)
+                run.assert_not_called()
+                args.expected_revision = "a" * 40
+                args.offline_check = False
+                with self.assertRaisesRegex(ValueError, "Kubernetes context"):
+                    deploy(args)
+                run.assert_not_called()
+                args.context = "approved"
             with patch("deploy.apply_enterprise.render", return_value="signed-manifest"), patch(
                 "deploy.apply_enterprise.subprocess.run"
             ) as run, patch.dict("os.environ", {"PLATFORM_APPROVED_KUBE_CONTEXT": "different"}):
