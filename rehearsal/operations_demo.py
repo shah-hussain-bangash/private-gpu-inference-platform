@@ -49,6 +49,7 @@ def create_app():
         "code_revision": revision,
         "minimum_en": "1",
         "minimum_ar": "1",
+        "category_minima": {"citation": "1"},
         "enable_synthetic_benchmarks": True,
         "workloads": [
             {"name": "nawa-fixture", "subject": "cpu-fixture-inference", "max_inflight": 1,

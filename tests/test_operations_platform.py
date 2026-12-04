@@ -186,6 +186,13 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
         promoted = await self.release(client, "promote", "regressed", 1)
         self.assertEqual(promoted.status_code, 409)
         self.assertEqual((await client.get("/internal/releases", headers=OPS_HEADERS)).json()["active"], "stable")
+        self.assertEqual((await client.get("/internal/releases/quality", headers=APP_HEADERS)).status_code, 401)
+        await self.release(client, "validate", "candidate", 1)
+        await self.release(client, "promote", "candidate", 2)
+        decisions = (await client.get("/internal/releases/quality", headers=OPS_HEADERS)).raise_for_status().json()["events"]
+        self.assertEqual([(row["action"], row["revision"]) for row in decisions],
+                         [("validate", "candidate"), ("validate", "regressed")])
+        self.assertEqual(decisions[-1]["detail"]["scores_by_category"], validation["scores_by_category"])
 
     async def test_release_controls_and_persisted_benchmarks(self):
         client = await self.client(enable_synthetic_benchmarks=True)

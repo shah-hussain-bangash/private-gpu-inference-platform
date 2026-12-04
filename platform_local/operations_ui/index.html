@@ -25,7 +25,7 @@
     <section class="access-panel">
       <div class="access-card">
         <span id="access-mode" class="pill">Checking workspace</span>
-        <h1 id="access-title">Sign in</h1>
+        <h1 id="access-title">Sign in to GPU Operations</h1>
         <p id="access-description" class="muted">Checking the workspace access requirements.</p>
         <button id="organization-sign-in" class="primary access-primary" type="button" hidden>
           <span>Continue with organization sign-in</span><span aria-hidden="true">↗</span>
@@ -95,6 +95,7 @@
         <p class="nav-label">Deliver</p>
         <a href="#workloads"><i class="icon layers" aria-hidden="true"></i>Workloads</a>
         <a href="#catalog"><i class="icon layers" aria-hidden="true"></i>Release control</a>
+        <a href="#release-quality"><i class="icon check" aria-hidden="true"></i>Release quality</a>
         <a href="#benchmarks"><i class="icon bars" aria-hidden="true"></i>Benchmarks</a>
         <a href="#workstation-evidence"><i class="icon chip" aria-hidden="true"></i>GPU evidence</a>
         <p class="nav-label">Govern</p>
@@ -119,7 +120,7 @@
             <p>Track serving health, inference traffic and release decisions.</p>
             <div class="overview-quicklinks">
               <a class="overview-link primary" href="#catalog">Open release control</a>
-              <a class="overview-link" href="#workstation-evidence">See GPU results <span aria-hidden="true">↗</span></a>
+              <a class="overview-link" href="#release-quality">Review quality decisions <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </header>
@@ -479,7 +480,7 @@
             <h3 id="cap-evaluation">Bilingual quality gates</h3>
             <p>Apply independent Arabic and English exact-match thresholds.</p>
             <details><summary>Evidence and next step</summary><p>The synthetic holdout covers extraction, citation, and abstention. The console shows why the Arabic regression blocks a candidate. Repeat the gate with an approved real model.</p></details>
-            <a class="capability-link" href="#catalog">Open candidate validation <span aria-hidden="true">↗</span></a>
+            <a class="capability-link" href="#release-quality">Investigate quality decisions <span aria-hidden="true">↗</span></a>
           </article>
           <article class="capability-card" data-capability-status="staging" aria-labelledby="cap-governance">
             <div class="capability-top"><span class="icon-box violet" aria-hidden="true"><i class="icon ledger"></i></span><span class="capability-status staging">Staging validation pending</span></div>
@@ -657,7 +658,7 @@
             <h2>Ongoing bilingual model quality</h2>
             <p class="muted">Scheduled bilingual probes check each language and serving revision.</p>
             <p class="roadmap-next">Archive quality history and route failed checks to your approved paging system.</p>
-            <a class="capability-link" href="#catalog">Review release quality gates <span aria-hidden="true">↗</span></a>
+            <a class="capability-link" href="#release-quality">Review release quality gates <span aria-hidden="true">↗</span></a>
           </article>
           <article class="roadmap-card" data-roadmap-stage="validate">
             <div class="roadmap-card-top"><span class="icon-box cyan" aria-hidden="true"><i class="icon bars"></i></span><span class="roadmap-stage validate">External setup</span></div>
@@ -693,7 +694,7 @@
       <section id="catalog" data-workspace="catalog" class="panel" aria-labelledby="release-title">
         <div class="panel-top">
           <div class="section-heading"><span class="icon-box violet" aria-hidden="true"><i class="icon layers"></i></span><div><h2 id="release-title">Revision catalog</h2><p class="muted">Validate a candidate before promotion or roll back to the prior revision.</p></div></div>
-          <span id="generation" class="pill">Generation —</span>
+          <div class="toolbar"><span id="generation" class="pill">Generation —</span><a class="overview-link" href="#release-quality">Review quality evidence <span aria-hidden="true">↗</span></a></div>
         </div>
         <div class="table-wrap"><table><thead><tr><th>Revision</th><th>Readiness</th><th>Route</th><th>Actions</th></tr></thead><tbody id="revisions"></tbody></table></div>
         <section id="canary-control" class="notice" aria-labelledby="canary-title" hidden>
@@ -706,6 +707,39 @@
           </div>
         </section>
         <p id="release-result" class="feedback" aria-live="polite"></p>
+      </section>
+
+      <section id="release-quality" data-workspace="release-quality" class="quality-view" aria-labelledby="quality-title" hidden>
+        <header class="quality-hero">
+          <img src="./assets/accelerator-fins.webp" alt="" width="760" height="255" loading="lazy">
+          <div><h2 id="quality-title">Release quality</h2>
+          <p>Inspect English and Arabic scores, task thresholds, and failed cases for each recorded candidate decision.</p>
+          <a class="overview-link" href="#catalog">Open release controls <span aria-hidden="true">↗</span></a></div>
+        </header>
+        <div class="quality-grid">
+          <section class="panel quality-history" aria-labelledby="quality-history-title">
+            <div class="panel-top"><h3 id="quality-history-title">Validation history</h3><button id="refresh-quality" type="button" aria-label="Refresh validation history"><i class="icon refresh" aria-hidden="true"></i></button></div>
+            <p class="muted">Latest 30 recorded validations</p>
+            <label for="quality-filter">Decision</label>
+            <select id="quality-filter"><option value="all">All decisions</option><option value="approved">Approved</option><option value="blocked">Blocked</option></select>
+            <p id="quality-status" class="muted" role="status">Awaiting validation history.</p>
+            <ul id="quality-history" aria-label="Recorded validations"></ul>
+          </section>
+          <section class="panel quality-detail" aria-labelledby="quality-detail-title">
+            <div class="panel-top">
+              <div><h3 id="quality-detail-title">Decision evidence</h3><p id="quality-meta" class="muted">Select a validation from the history.</p></div>
+              <button id="export-quality" class="icon-button" type="button" disabled><i class="icon export" aria-hidden="true"></i>Export JSON</button>
+            </div>
+            <div id="quality-evidence" hidden>
+              <div class="table-wrap"><table class="quality-scores"><caption class="sr-only">English and Arabic scores by task</caption>
+                <thead><tr><th scope="col">Check</th><th scope="col">English</th><th scope="col">Arabic</th></tr></thead>
+                <tbody id="quality-scores"></tbody>
+              </table></div>
+              <div class="quality-case-block"><h4>Failed cases</h4><p id="quality-case-note" class="muted"></p><ul id="quality-cases"></ul></div>
+              <dl class="quality-source"><dt>Dataset checksum</dt><dd id="quality-checksum"></dd></dl>
+            </div>
+          </section>
+        </div>
       </section>
 
       <section id="benchmarks" data-workspace="benchmarks" class="panel" aria-labelledby="benchmarks-title">
@@ -768,6 +802,11 @@
     <input type="search" id="finder-query" placeholder="Search GPU fleet, canary, audit…" autofocus>
     <ul id="finder-results" aria-label="Matching views"></ul>
     <p id="finder-empty" class="muted" role="status" hidden>No matching views.</p>
+  </dialog>
+  <dialog id="route-review" aria-labelledby="route-review-title" aria-describedby="route-review-detail">
+    <div class="finder-heading"><h2 id="route-review-title">Review routing change</h2></div>
+    <p id="route-review-detail"></p>
+    <div class="toolbar"><button id="cancel-route" type="button" autofocus>Cancel</button><button id="confirm-route" class="primary" type="button">Apply routing change</button></div>
   </dialog>
 </body>
 </html>

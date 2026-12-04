@@ -122,10 +122,15 @@ class ReleaseStore:
             ).fetchall()
         return [{**dict(row), "detail": json.loads(row["detail"])} for row in rows]
 
-    def recent_history(self, limit: int) -> list[dict]:
+    def recent_history(self, limit: int, *, action: str | None = None) -> list[dict]:
+        query = "SELECT * FROM release_events"
+        parameters = (limit,)
+        if action is not None:
+            query += " WHERE action = ?"
+            parameters = (action, limit)
         with closing(self.connect()) as db:
             rows = db.execute(
-                "SELECT * FROM release_events ORDER BY generation DESC LIMIT ?", (limit,),
+                query + " ORDER BY generation DESC LIMIT ?", parameters,
             ).fetchall()
         return [{**dict(row), "detail": json.loads(row["detail"])} for row in rows]
 
