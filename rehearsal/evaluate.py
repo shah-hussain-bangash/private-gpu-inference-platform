@@ -19,9 +19,44 @@ from platform_local.vllm_backend import validated_origin
 
 
 DATASET = Path(__file__).resolve().parents[1] / "evaluation" / "bilingual-v1.json"
-DATASETS = {"bilingual-v1": DATASET, "bilingual-holdout-v1": DATASET.with_name("bilingual-holdout-v1.json")}
+DATASETS = {
+    "bilingual-v1": DATASET,
+    "bilingual-holdout-v1": DATASET.with_name("bilingual-holdout-v1.json"),
+    "bilingual-workstation-challenge-v1": DATASET.with_name("bilingual-workstation-challenge-v1.json"),
+}
 LANGUAGES = {"ar", "en"}
 CATEGORIES = {"extraction", "citation", "abstention"}
+PROMPT_V1 = (
+    "Return exactly one answer and then stop. "
+    "For a source citation, return only the source label, such as S9. "
+    "Do not return a quotation number, a value from the source, or brackets. "
+    "For extraction, return only the requested value or identifier. "
+    "Do not add units, currency, punctuation, or explanation. "
+    "If evidence is missing or conflicting, return exactly UNKNOWN.\n\n"
+)
+PROMPT_V2 = (
+    "Return exactly one answer. "
+    "First identify the requested field and the exact record it refers to. "
+    "For a citation, copy only a source label that appears in the evidence "
+    "and supports the requested fact. Omit brackets. "
+    "For a quantity, return only its ASCII digits. Do not copy a record ID. "
+    "For a requested identifier, copy only that identifier as written. "
+    "If matching evidence gives a value and no equally authoritative "
+    "matching evidence contradicts it, return the value. Agreement is confirmation. "
+    "Return UNKNOWN only when matching evidence is missing or unresolved. "
+    "Do not explain your answer.\n\n"
+)
+PROMPT_VARIANTS = {
+    "baseline": dict.fromkeys(CATEGORIES, ""),
+    "v1": dict.fromkeys(CATEGORIES, PROMPT_V1),
+    "v2": dict.fromkeys(CATEGORIES, PROMPT_V2),
+    "task-routed": {
+        "citation": PROMPT_V1,
+        "extraction": PROMPT_V2,
+        "abstention": PROMPT_V2,
+    },
+}
+
 ANSWER_LABEL = re.compile(r"^(?:answer|الإجابة|الإجابه|الجواب)\s*[:：]\s*", re.IGNORECASE)
 OUTER_QUOTES = (('"', '"'), ("'", "'"), ("`", "`"), ("“", "”"), ("«", "»"))
 
@@ -78,7 +113,7 @@ def classify_output(observed, expected):
 
 
 async def evaluate(client, *, label, revision, environment, threshold=None, capture_id=None,
-                   trace=False, max_output_tokens=16, dataset_path=DATASET):
+                   trace=False, max_output_tokens=16, dataset_path=DATASET, prompt_variant="baseline"):
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("Provide a full lowercase Git SHA.")
     if capture_id is not None and not re.fullmatch(r"[0-9a-f]{32}", capture_id):
@@ -88,12 +123,14 @@ async def evaluate(client, *, label, revision, environment, threshold=None, capt
     if not 1 <= max_output_tokens <= 128:
         raise ValueError("Output token budget must be between 1 and 128.")
     dataset, digest, cases = load_dataset(dataset_path)
+    prefixes = PROMPT_VARIANTS[prompt_variant]
     results = []
     groups = defaultdict(Counter)
     for case in cases:
         observed = []
+        prompt = prefixes[case["category"]] + case["prompt"]
         language, outcome, _, _, matched = await sample(
-            client, (case["language"], case["prompt"], case["expected"]),
+            client, (case["language"], prompt, case["expected"]),
             observe_output=observed.append if trace else None,
             max_tokens=max_output_tokens,
         )
@@ -134,6 +171,11 @@ async def evaluate(client, *, label, revision, environment, threshold=None, capt
         "min_exact_match_each_language": str(threshold) if threshold is not None else None,
         "status": status, "by_language": by_language, "by_category": by_category, "cases": results,
     }
+    if prompt_variant != "baseline":
+        report["prompt_variant"] = prompt_variant
+        report["prompt_rules_sha256"] = hashlib.sha256(
+            json.dumps(prefixes, sort_keys=True).encode("utf-8")
+        ).hexdigest()
     if trace:
         report["diagnostics_by_language"] = {
             language: dict(Counter(row["diagnostic"] for row in results if row["language"] == language))
@@ -154,7 +196,7 @@ async def run_cli(args):
             client, label=args.label, revision=args.revision, environment=args.environment,
             threshold=parse_threshold(args.min_exact_match), capture_id=args.capture_id,
             trace=args.trace_synthetic_output, max_output_tokens=args.max_output_tokens,
-            dataset_path=DATASETS[args.dataset],
+            dataset_path=DATASETS[args.dataset], prompt_variant=args.prompt_variant,
         )
 
 
@@ -169,6 +211,7 @@ def main():
     parser.add_argument("--trace-synthetic-output", action="store_true")
     parser.add_argument("--max-output-tokens", type=int, default=16)
     parser.add_argument("--dataset", choices=tuple(DATASETS), default="bilingual-v1")
+    parser.add_argument("--prompt-variant", choices=tuple(PROMPT_VARIANTS), default="baseline")
     try:
         report = asyncio.run(run_cli(parser.parse_args()))
     except (OSError, ValueError) as error:
