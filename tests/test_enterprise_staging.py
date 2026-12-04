@@ -30,7 +30,7 @@ class StagingTests(unittest.TestCase):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-        conf = configuration(workloads=POLICIES, metrics_reader_only=True)
+        conf = configuration(workloads=POLICIES, metrics_reader_only=True, category_minima={"citation": "0.90"})
         for revision in conf.revisions:
             revision.origin = f"https://model-{revision.name}.example"
             revision.upstream_token_env = "GPU_MODEL_TOKEN"
@@ -52,6 +52,10 @@ class StagingTests(unittest.TestCase):
             self.assertIn("PLATFORM_REQUIRE_SHARED_STATE", manifest)
             self.assertIn("topologySpreadConstraints", manifest)
             self.assertIn("inference-quality", manifest)
+            cron, = (json.loads(doc) for doc in manifest.split("\n---\n")
+                     if '"kind": "CronJob"' in doc and '"name": "inference-quality"' in doc)
+            args = cron["spec"]["jobTemplate"]["spec"]["template"]["spec"]["containers"][0]["args"]
+            self.assertEqual(args[args.index("--minimum-citation") + 1], "0.90")
             self.assertNotIn("managed-inference-state", manifest)
             with self.assertRaises(ValueError):
                 verify_catalog(raw + b" ", pub, signature)
@@ -99,6 +103,23 @@ class StagingTests(unittest.TestCase):
         ]}, {"en": 1.0, "ar": 1.0}, allow_mixed=True)
         self.assertTrue(mixed["passed"])
         self.assertEqual(mixed["by_revision"]["candidate"]["ar"]["matched"], 1)
+
+    def test_scheduled_quality_uses_task_floors_for_each_sampled_revision(self):
+        rows = [
+            {"http_status": 200, "request_id": "test", "serving_revision": revision,
+             "language": language, "category": category,
+             "exact_match": not (revision == "candidate" and language == "ar" and category == "citation")}
+            for revision in ("stable", "candidate")
+            for language in ("en", "ar")
+            for category in ("citation", "extraction")
+        ]
+        report = {"dataset_sha256": "test", "requests": rows}
+        overall = {"en": 1.0, "ar": 0.5}
+        self.assertTrue(score(report, overall, allow_mixed=True)["passed"])
+        decision = score(report, overall, allow_mixed=True, category_minima={"citation": Decimal("0.5")})
+        self.assertTrue(decision["by_category"]["citation"]["ar"]["passed"])
+        self.assertFalse(decision["categories_by_revision"]["candidate"]["citation"]["ar"]["passed"])
+        self.assertFalse(decision["passed"])
 
 
 class WorkflowTests(unittest.IsolatedAsyncioTestCase):

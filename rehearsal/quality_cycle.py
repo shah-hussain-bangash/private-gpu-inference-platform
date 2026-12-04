@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 from datetime import datetime, timezone
+from decimal import Decimal
 import json
 import os
 
@@ -11,14 +12,16 @@ from pydantic import TypeAdapter
 
 from platform_local.managed_gateway import Minimum, Name
 from platform_local.vllm_backend import validated_origin
+from rehearsal.evaluate import parse_threshold
+from rehearsal.release_gate import add_category_threshold_options, configured_category_minima
 from rehearsal.workload_smoke import run_workload
 
 
-def score(report, minima, expected_revision=None, *, allow_mixed=False):
+def score(report, minima, expected_revision=None, *, allow_mixed=False, category_minima=None):
     def grade(rows, minimum):
         matched = sum(row["exact_match"] for row in rows)
-        return {"matched": matched, "attempted": len(rows), "minimum": minimum,
-                "passed": bool(rows) and matched / len(rows) >= minimum and all(
+        return {"matched": matched, "attempted": len(rows), "minimum": float(minimum),
+                "passed": bool(rows) and matched >= Decimal(str(minimum)) * len(rows) and all(
                     row["http_status"] == 200 and row["request_id"] and row["serving_revision"]
                     and (expected_revision is None or row["serving_revision"] == expected_revision)
                     for row in rows
@@ -29,27 +32,48 @@ def score(report, minima, expected_revision=None, *, allow_mixed=False):
                    for lang, minimum in minima.items()}
     revisions = sorted({row["serving_revision"] for row in requests if row["serving_revision"]})
     by_revision = {}
+    category_minima = category_minima or {}
+
+    def grade_categories(rows, *, observed_only=False):
+        scores = {}
+        for category, minimum in category_minima.items():
+            task = {}
+            for lang in minima:
+                samples = [row for row in rows if row.get("category") == category and row["language"] == lang]
+                if samples or not observed_only:
+                    task[lang] = grade(samples, minimum)
+            scores[category] = task
+        return scores
+
+    by_category = grade_categories(requests)
+    categories_by_revision = {}
     if allow_mixed:
         for revision in revisions:
             samples = [row for row in requests if row["serving_revision"] == revision]
             by_revision[revision] = {lang: grade([row for row in samples if row["language"] == lang], minima[lang])
                                      for lang in sorted({row["language"] for row in samples})}
+            if category_minima:
+                categories_by_revision[revision] = grade_categories(samples, observed_only=True)
     passed = (
         bool(revisions) and (allow_mixed or len(revisions) == 1)
         and all(row["passed"] for row in by_language.values())
         and all(row["passed"] for languages in by_revision.values() for row in languages.values())
+        and all(row["passed"] for languages in by_category.values() for row in languages.values())
+        and all(row["passed"] for categories in categories_by_revision.values()
+                for languages in categories.values() for row in languages.values())
     )
     return {"dataset_sha256": report["dataset_sha256"], "by_language": by_language, "by_revision": by_revision,
+            "by_category": by_category, "categories_by_revision": categories_by_revision,
             "serving_revisions": revisions, "passed": passed}
 
 
-async def release(client, workload, candidate, minima):
+async def release(client, workload, candidate, minima, *, category_minima=None):
     current = (await client.get("/internal/releases")).raise_for_status().json()
     if current.get("canary_max_percent"):
         raise ValueError("Use the staged rollout controls when percentage routing is enabled.")
     if current["active"] == candidate:
         raise ValueError("Choose an inactive candidate.")
-    baseline = score(await run_workload(workload), minima, current["active"])
+    baseline = score(await run_workload(workload), minima, current["active"], category_minima=category_minima)
     if not baseline["passed"]:
         return {"passed": False, "phase": "baseline", "quality": baseline}
 
@@ -64,7 +88,7 @@ async def release(client, workload, candidate, minima):
     generation = validation.json()["state"]["generation"]
     promoted = (await action("promote", candidate, generation)).raise_for_status().json()
     try:
-        quality = score(await run_workload(workload), minima, candidate)
+        quality = score(await run_workload(workload), minima, candidate, category_minima=category_minima)
     except (httpx.HTTPError, ValueError, KeyError):
         quality = {"passed": False, "error": "post_promotion_probe_unavailable"}
     if quality["passed"]:
@@ -81,8 +105,9 @@ async def run(args):
         raise ValueError("Use an approved HTTPS gateway for staging.")
     minima = {lang: float(TypeAdapter(Minimum).validate_python(getattr(args, "minimum_" + lang)))
               for lang in ("en", "ar")}
+    category_minima = {category: parse_threshold(value) for category, value in configured_category_minima(args).items()}
     app_token = os.environ["LOCAL_GATEWAY_TOKEN"]
-    if not app_token or min(minima.values()) <= 0:
+    if not app_token or min(*minima.values(), *category_minima.values()) <= 0:
         raise ValueError("Supply an enrolled workload credential and positive bilingual thresholds.")
     async with httpx.AsyncClient(base_url=origin, trust_env=False, timeout=20,
                                  headers={"Authorization": "Bearer " + app_token}) as workload:
@@ -93,9 +118,9 @@ async def run(args):
                 raise ValueError("Supply an independent release-operator credential.")
             async with httpx.AsyncClient(base_url=origin, trust_env=False, timeout=20,
                                          headers={"Authorization": "Bearer " + operator}) as client:
-                result = await release(client, workload, candidate, minima)
+                result = await release(client, workload, candidate, minima, category_minima=category_minima)
         else:
-            result = score(await run_workload(workload), minima, allow_mixed=True)
+            result = score(await run_workload(workload), minima, allow_mixed=True, category_minima=category_minima)
     return {"recorded_at": datetime.now(timezone.utc).isoformat(), "synthetic": True, **result}
 
 
@@ -104,6 +129,7 @@ def main():
     parser.add_argument("--origin", required=True)
     parser.add_argument("--minimum-en", required=True)
     parser.add_argument("--minimum-ar", required=True)
+    add_category_threshold_options(parser)
     parser.add_argument("--candidate", help="Validate and promote this inactive candidate, with guarded rollback on probe failure.")
     parser.add_argument("--fixture", action="store_true")
     args = parser.parse_args()

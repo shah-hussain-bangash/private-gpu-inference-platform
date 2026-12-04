@@ -177,13 +177,16 @@ def render(raw, signature, public_key, *, namespace, image, targets, origin, bud
     yaml = yaml.replace("        - name: release-state\n          persistentVolumeClaim: {claimName: managed-inference-state}",
                         "        - name: trust\n          secret: {secretName: managed-inference-trust}", 1)
 
+    quality_args = ["rehearsal.quality_cycle", "--origin", origin, "--minimum-en", config.minimum_en,
+                    "--minimum-ar", config.minimum_ar]
+    for category, minimum in sorted(config.category_minima.items()):
+        quality_args.extend((f"--minimum-{category}", minimum))
+
     objects = [
         object_for("PodDisruptionBudget", "managed-inference", namespace, "policy/v1", spec={
             "minAvailable": 1, "selector": {"matchLabels": {"app": "managed-inference"}},
         }),
-        cron(namespace, "inference-quality", image,
-             ["rehearsal.quality_cycle", "--origin", origin, "--minimum-en", config.minimum_en,
-              "--minimum-ar", config.minimum_ar], "inference-quality-credentials", "*/30 * * * *"),
+        cron(namespace, "inference-quality", image, quality_args, "inference-quality-credentials", "*/30 * * * *"),
     ]
     revisions = {revision.name: revision for revision in config.revisions}
     if set(targets) - revisions.keys():

@@ -175,6 +175,18 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(data["telemetry"]["p95_first_delta_ms"])
         self.assertEqual(len(data["health"]), 3)
 
+    async def test_candidate_validation_blocks_an_isolated_citation_regression(self):
+        client = await self.client(minimum_ar="0.90", category_minima={"citation": "1"})
+        response = await self.release(client, "validate", "regressed", 0)
+        self.assertEqual(response.status_code, 422)
+        validation = response.json()["validation"]
+        self.assertEqual(validation["scores"]["ar"]["matched"], 11)
+        self.assertEqual(validation["scores_by_category"]["citation"]["ar"]["matched"], 3)
+        self.assertFalse(validation["scores_by_category"]["citation"]["ar"]["accuracy_threshold_met"])
+        promoted = await self.release(client, "promote", "regressed", 1)
+        self.assertEqual(promoted.status_code, 409)
+        self.assertEqual((await client.get("/internal/releases", headers=OPS_HEADERS)).json()["active"], "stable")
+
     async def test_release_controls_and_persisted_benchmarks(self):
         client = await self.client(enable_synthetic_benchmarks=True)
         rejected = await self.release(client, "validate", "regressed", 0)
