@@ -252,7 +252,7 @@
         </section>
 
         <section id="incidents" data-workspace="incidents" class="panel" aria-labelledby="incidents-title">
-          <div class="panel-top">
+          <div class="panel-top incident-header">
             <div class="section-heading"><span class="icon-box violet" aria-hidden="true"><i class="icon bell"></i></span><div><h2 id="incidents-title">Incident center</h2><p class="muted">Acknowledge alerts and review recovery.</p></div></div>
             <span id="incident-open-count" class="pill">Checking</span>
           </div>
@@ -265,9 +265,30 @@
             <p id="drill-status" class="muted" role="status"></p>
           </div>
           <p id="delivery-status" class="muted feedback">Checking external notification delivery.</p>
-          <ul id="incident-list" class="incident-list" aria-live="polite">
-            <li class="empty-text">Waiting for monitoring data.</li>
-          </ul>
+          <div class="incident-workspace">
+            <section class="incident-queue" aria-labelledby="incident-queue-title">
+              <h3 id="incident-queue-title">Incident queue</h3>
+              <div class="incident-filters">
+                <div><label for="incident-filter">Status</label>
+                  <select id="incident-filter"><option value="all">All incidents</option><option value="unacknowledged">Needs acknowledgement</option><option value="open">Open</option><option value="resolved">Resolved</option></select></div>
+                <div><label for="incident-search">Search incidents</label><input type="search" id="incident-search" placeholder="Search title or signal" autocomplete="off"></div>
+              </div>
+              <p id="incident-results" class="muted" role="status">Waiting for monitoring data.</p>
+              <ul id="incident-list" class="incident-list" aria-label="Recorded incidents"></ul>
+            </section>
+            <section class="incident-detail" aria-labelledby="incident-detail-title">
+              <div class="panel-top">
+                <h3 id="incident-detail-title" tabindex="-1">Incident details</h3>
+                <span id="incident-detail-state" class="incident-state" hidden></span>
+              </div>
+              <p id="incident-detail-copy" class="muted">Select an incident to inspect its recorded timeline.</p>
+              <div id="incident-detail-content" hidden>
+                <dl id="incident-detail-timeline"></dl>
+                <button id="acknowledge-incident" class="primary" type="button" hidden>Acknowledge incident</button>
+              </div>
+              <p id="incident-action-status" class="muted" role="status"></p>
+            </section>
+          </div>
         </section>
 
         <section id="diagnostics" data-workspace="diagnostics" class="panel" aria-labelledby="diagnostics-title">

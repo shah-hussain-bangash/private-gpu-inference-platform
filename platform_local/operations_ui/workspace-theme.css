@@ -328,26 +328,63 @@ body.operator-active #route-review {
 .overview-secondary .serving-table td { white-space: normal; overflow-wrap: anywhere; }
 .overview-secondary #serving-caption { margin-top: 3px; }
 
+/* Incident queue and operator detail */
+.incident-header {
+  padding: 16px; border-radius: 13px; color: #f1f6ff;
+  background: linear-gradient(110deg, #14264a, #0d172a);
+}
+.incident-header .muted { color: #c4d5ef; }
+.incident-workspace { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 14px; }
+.incident-queue, .incident-detail {
+  min-width: 0; align-self: start; border: 1px solid var(--stroke); border-radius: 13px; background: #f7f9fd;
+  padding: clamp(12px, 2vw, 18px);
+}
+.incident-workspace h3 { margin: 0; font-size: clamp(16px, 1.65vw, 22px); line-height: 1.2; overflow-wrap: anywhere; }
+.incident-detail .panel-top { flex-wrap: wrap; gap: 9px; align-items: baseline; }
+.incident-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin: 12px 0 6px; }
+.incident-filters label { display: block; margin-bottom: 3px; font-size: 0.82rem; }
+.incident-filters :is(select, input) { width: 100%; min-width: 0; }
+#incident-list { max-height: 27rem; overflow: auto; padding: 2px; scrollbar-width: thin; }
+#incident-list button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start;
+  gap: 4px 8px; width: 100%; text-align: start; padding: 9px; overflow-wrap: anywhere; }
+#operator-console #incident-list button[aria-pressed="true"] { background: #eaf0ff; border-color: #7990d8; }
+#incident-list small { color: var(--paper-muted); font-weight: 400; grid-column: 1 / -1; }
+.incident-state { display: inline-block; font-size: 0.74rem; font-weight: 650; border-radius: 6px; padding: 3px 6px; }
+.incident-state[data-state="resolved"] { color: #096147; background: #dff4e8; }
+.incident-state[data-state="acknowledged"] { color: #233f9a; background: #eaf0ff; }
+.incident-state[data-state="warning"] { color: #794509; background: #fff0d8; }
+.incident-state[data-state="critical"] { color: #942d29; background: #ffebe8; }
+#incident-detail-timeline { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  margin: 12px 0; font-size: 0.85rem; }
+#incident-detail-timeline :is(dt, dd) { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--stroke); overflow-wrap: anywhere; }
+#incident-detail-timeline dt { font-weight: 650; padding-inline-end: 10px; }
+#incident-action-status:empty { display: none; }
+@media (max-width: 760px) {
+  .incident-workspace { grid-template-columns: minmax(0, 1fr); }
+  #incident-list { max-height: 18rem; }
+  .incident-header { flex-wrap: wrap; gap: 10px; }
+}
+
 /* Shared views and dialog surfaces */
 #operator-console #workspace-main :is(.panel, .notice) { color: var(--ink); background: #fff; border-color: var(--stroke); }
 #operator-console #workspace-main :is(.staging-grid article, .readiness-tracks article, .staging-tools, .launch-gates li,
-  .launch-brief > div, .fleet-summary > div, .roadmap-card, .capability-card, .request-details, .incident-item, .roadmap-priority) {
+  .launch-brief > div, .fleet-summary > div, .roadmap-card, .capability-card, .request-details, .roadmap-priority) {
   background: #f5f7fb;
   border-color: var(--stroke);
 }
-#operator-console #workspace-main :is(.launch-priority, .incident-item.open) { background: #fff4e7; border-color: #e3c69e; }
+#operator-console #workspace-main .launch-priority { background: #fff4e7; border-color: #e3c69e; }
 #operator-console #workspace-main :is(.capability-card summary, .launch-brief strong, .roadmap-next, .roadmap-priority p, .sync-text, th) { color: #47546a; }
 #operator-console .capability-link, #operator-console #workspace-main .staging-check-edit { color: #2244bb; }
 #operator-console #workspace-main :is(.pill, .capability-status, .roadmap-stage, .icon-box) { color: #233f9a; background: #eaf0ff; border-color: #c6d2ef; }
 #operator-console #workspace-main :is(.readiness-nav, .readiness-nav button) { background: #f2f4f9; border-color: #d5deec; color: var(--ink); }
 #operator-console #workspace-main :is(.readiness-nav, .capability-filters) button[aria-pressed="true"] { background: #e7ecff; border-color: #a5b3e8; color: #233f9a; }
 #operator-console #workspace-main :is(.readiness-status.pending, .capability-status.staging, .roadmap-stage.validate) { color: #814509; background: #fff0d8; }
-#operator-console #workspace-main :is(.readiness-status.passed, .readiness-status.recorded, .capability-status.cpu, .revision-ready, .incident-state) {
+#operator-console #workspace-main :is(.readiness-status.passed, .readiness-status.recorded, .capability-status.cpu, .revision-ready) {
   color: #096147; background: #dff4e8;
 }
-#operator-console #workspace-main :is(.readiness-status.failed, .revision-unready, .detail-alert, .incident-item.open .incident-state) { color: #a6312e; background: #ffebe8; }
+#operator-console #workspace-main :is(.readiness-status.failed, .revision-unready, .detail-alert) { color: #a6312e; background: #ffebe8; }
 #operator-console #workspace-main .readiness-status.attested { color: #233f9a; background: #eaf0ff; }
-#operator-console #workspace-main :is(.readiness-status, .incident-state) { border-radius: 5px; padding: 2px 6px; }
+#operator-console #workspace-main .readiness-status { border-radius: 5px; padding: 2px 6px; }
 #operator-console #workspace-main #message.error { color: #a6312e; border-color: #e0aca4; background: #fff2ef; }
 #operator-console .hero { color: #fff; --muted: #d4e0f2; }
 #operator-console #workspace-main .hero .capability-link { color: #bad4ff; }

@@ -7,6 +7,8 @@ let flags = {};
 let overview;
 let overviewIncidents = null;
 let overviewOpenGates = null;
+let incidentSnapshot = null;
+let incidentSelection = null;
 let auditCursors = [0];
 let busy = false;
 let refreshing = false;
@@ -1029,44 +1031,111 @@ function showIncidents(data) {
   el("incident-open-count").textContent = status;
   overviewIncidents = count;
   renderOverviewFocus();
+  if (incidentSnapshot && JSON.stringify(incidentSnapshot.incidents) === JSON.stringify(data.incidents)) return;
+  incidentSnapshot = data;
+  renderIncidentQueue();
+}
+
+function incidentStatus(incident) {
+  return incident.resolved_at ? "Resolved" : incident.acknowledged_at ? "Acknowledged" : "Needs acknowledgement";
+}
+
+function incidentBadge(element, incident) {
+  element.dataset.state = incident.resolved_at ? "resolved" : incident.acknowledged_at ? "acknowledged" : incident.severity;
+  element.textContent = incidentStatus(incident);
+}
+
+function renderIncidentQueue() {
+  const incidents = incidentSnapshot?.incidents || [];
+  const filter = el("incident-filter").value;
+  const query = el("incident-search").value.trim().toLowerCase();
+  const visible = incidents.filter(incident => {
+    const matchesStatus = filter === "all" || (filter === "open" && !incident.resolved_at)
+      || (filter === "unacknowledged" && !incident.resolved_at && !incident.acknowledged_at)
+      || (filter === "resolved" && Boolean(incident.resolved_at));
+    return matchesStatus && (incident.summary + " " + incident.signal.replaceAll("_", " ")).toLowerCase().includes(query);
+  });
+  const selected = visible.find(incident => incident.id === incidentSelection) || visible[0];
+  incidentSelection = selected?.id ?? null;
+  const status = el("incident-results");
+  status.textContent = !incidentSnapshot ? "Incident history unavailable. Refresh the workspace to retry."
+    : !incidents.length ? "No incident history yet."
+    : !visible.length ? "No incidents match your filters."
+    : "Showing " + visible.length + " of " + incidents.length + " recent incidents.";
   const list = el("incident-list");
-  if (!data.incidents.length) {
-    const empty = document.createElement("li");
-    empty.className = "empty-text";
-    empty.textContent = "No incident history yet.";
-    list.replaceChildren(empty);
-    return;
-  }
-  list.replaceChildren(...data.incidents.map(incident => {
+  const focused = list.contains(document.activeElement) ? document.activeElement.dataset.incidentId : null;
+  list.replaceChildren(...visible.map(incident => {
     const item = document.createElement("li");
-    item.className = "incident-item" + (incident.resolved_at ? "" : " open");
-    const heading = document.createElement("div");
+    const button = action("", () => {
+      incidentSelection = incident.id;
+      el("incident-action-status").textContent = "";
+      for (const option of list.querySelectorAll("button")) {
+        option.setAttribute("aria-pressed", String(option === button));
+      }
+      renderIncidentDetail(incident);
+      if (window.matchMedia("(max-width: 760px)").matches) el("incident-detail-title").focus();
+    });
+    button.dataset.incidentId = incident.id;
+    button.setAttribute("aria-pressed", String(incident === selected));
     const title = document.createElement("strong");
     title.textContent = incident.summary;
     const state = document.createElement("span");
     state.className = "incident-state";
-    const severity = incident.severity === "critical" ? "Critical" : "Warning";
-    state.textContent = incident.resolved_at ? "Resolved" : severity + (incident.acknowledged_at ? " · Acknowledged" : " · Open");
-    heading.append(title, state);
-    const description = document.createElement("p");
-    description.className = "muted";
-    description.textContent = incident.detail;
-    const timeline = document.createElement("p");
-    timeline.className = "muted";
-    const entries = ["Opened " + dateText(incident.opened_at)];
-    if (incident.acknowledged_by) entries.push("Acknowledged by " + incident.acknowledged_by);
-    if (incident.resolved_at) entries.push("Resolved " + dateText(incident.resolved_at));
-    timeline.textContent = entries.join(" · ");
-    item.append(heading, description, timeline);
-    if (!incident.resolved_at && !incident.acknowledged_at) {
-      item.append(action("Acknowledge", () => busyAction(async () => {
-        await request("internal/operations/incidents/" + incident.id + "/acknowledge", {method:"POST"});
-        await loadIncidents();
-      })));
-    }
+    incidentBadge(state, incident);
+    const opened = document.createElement("small");
+    opened.textContent = dateText(incident.opened_at);
+    button.append(title, state, opened);
+    item.append(button);
     return item;
   }));
+  if (focused) {
+    ([...list.querySelectorAll("button")].find(button => button.dataset.incidentId === focused)
+      || list.querySelector("button") || el("incident-filter")).focus({preventScroll: true});
+  }
+  renderIncidentDetail(selected);
 }
+
+function renderIncidentDetail(incident) {
+  el("incident-detail-title").textContent = incident?.summary || "Incident details";
+  el("incident-detail-copy").textContent = incident?.detail || "Select an incident to inspect its recorded timeline.";
+  el("incident-detail-state").hidden = !incident;
+  el("incident-detail-content").hidden = !incident;
+  if (!incident) return;
+  incidentBadge(el("incident-detail-state"), incident);
+  const entries = [
+    ["Severity", incident.severity === "critical" ? "Critical" : "Warning"],
+    ["Signal", incident.signal.replaceAll("_", " ")],
+    ["Opened", dateText(incident.opened_at)],
+    ["Acknowledged", incident.acknowledged_at
+      ? dateText(incident.acknowledged_at) + (incident.acknowledged_by ? " · " + incident.acknowledged_by : "") : "—"],
+    ["Resolved", incident.resolved_at ? dateText(incident.resolved_at) : "—"],
+  ];
+  el("incident-detail-timeline").replaceChildren(...entries.flatMap(([label, value]) => {
+    const term = document.createElement("dt");
+    term.textContent = label;
+    const detail = document.createElement("dd");
+    detail.textContent = value;
+    return [term, detail];
+  }));
+  el("acknowledge-incident").hidden = Boolean(incident.resolved_at || incident.acknowledged_at);
+}
+
+for (const [id, eventName] of [["incident-filter", "change"], ["incident-search", "input"]]) {
+  el(id).addEventListener(eventName, () => {
+    el("incident-action-status").textContent = "";
+    renderIncidentQueue();
+  });
+}
+el("acknowledge-incident").addEventListener("click", () => {
+  const incident = incidentSnapshot?.incidents.find(item => item.id === incidentSelection);
+  if (!incident || incident.resolved_at || incident.acknowledged_at) return;
+  busyAction(async () => {
+    await request("internal/operations/incidents/" + incident.id + "/acknowledge", {method: "POST"});
+    await loadIncidents();
+    el("incident-action-status").textContent = "Acknowledged " + incident.summary + ".";
+    (el("incident-list").querySelector('[aria-pressed="true"]') || el("incident-filter")).focus();
+  });
+});
 
 async function loadIncidents() {
   try {
@@ -1075,6 +1144,8 @@ async function loadIncidents() {
     return data;
   } catch (error) {
     overviewIncidents = null;
+    incidentSnapshot = null;
+    renderIncidentQueue();
     renderOverviewFocus();
     throw error;
   }

@@ -31,6 +31,8 @@ Use **Export comparison JSON** to keep both revision and generation references, 
 
 ## Incident response and request diagnostics
 
+Use the **Incident queue** to filter recent incidents by status or search their title and signal. Select an incident to see its severity, acknowledgement, and resolution timeline. Acknowledging an incident removes it from **Needs acknowledgement** while keeping it in the **Open** queue until recovery is recorded.
+
 The monitor samples the active revision's actual readiness. It opens or resolves an incident after two consecutive observations agree. It also checks the five-minute success rate and successful gateway p95 against the configured targets once it has enough observations. A missing or incomplete sample does not resolve an existing SLO incident.
 
 In the CPU workspace, choose **Simulate outage**, wait for the readiness incident, then **Acknowledge** and **Restore service**. The drill only changes a deterministic fixture within the demo process. The managed gateway has no synthetic fault route. The incident record preserves the opening, first operator acknowledgement and recovery timestamps in SQLite. The monitor runs while the application is up. External paging and platform-outage monitoring require staging integration.
