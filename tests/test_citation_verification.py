@@ -1,6 +1,6 @@
 import unittest
 
-from platform_local.citation_verification import Fact, SourceFact, verify_citation
+from platform_local.citation_verification import Fact, SourceFact, resolve_citation, verify_citation
 
 
 class CitationVerificationTests(unittest.TestCase):
@@ -38,3 +38,27 @@ class CitationVerificationTests(unittest.TestCase):
         self.assertEqual(verify_citation("S12", claim, evidence), "verified")
         wrong_value = Fact("PK-804", "inspection_status", "ختم سليم")
         self.assertEqual(verify_citation("S12", wrong_value, evidence), "unsupported_citation")
+
+    def test_resolver_uses_only_the_matching_record_and_field(self):
+        claim = Fact("PK-804", "inspection_status", "ختم تالف")
+        evidence = [
+            SourceFact("S10", Fact("PK-408", "inspection_status", "ختم تالف")),
+            SourceFact("S11", Fact("PK-804", "packing_status", "ختم تالف")),
+            SourceFact("S12", claim),
+            SourceFact("S12", claim),
+        ]
+        self.assertEqual(resolve_citation(claim, iter(evidence)), "S12")
+
+    def test_resolver_abstains_when_the_support_is_missing_or_ambiguous(self):
+        claim = Fact("PK-804", "received_quantity", "42")
+        supported = SourceFact("S12", claim)
+        conflicting = SourceFact("S13", Fact("PK-804", "received_quantity", "43"))
+        for evidence in (
+            [],
+            [conflicting],
+            [supported, conflicting],
+            [supported, SourceFact("S14", claim)],
+            [SourceFact("S١٢", claim)],
+        ):
+            with self.subTest(evidence=evidence):
+                self.assertIsNone(resolve_citation(claim, evidence))

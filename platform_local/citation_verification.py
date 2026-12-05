@@ -31,6 +31,27 @@ CitationStatus = Literal[
 ]
 
 
+def _matching_facts(claim: Fact, evidence: Iterable[SourceFact]) -> list[SourceFact]:
+    return [
+        item for item in evidence
+        if (item.fact.record_id, item.fact.field) == (claim.record_id, claim.field)
+    ]
+
+
+def resolve_citation(claim: Fact, evidence: Iterable[SourceFact]) -> str | None:
+    """Resolve a claim only when one valid source label supports it without conflict."""
+    matching = _matching_facts(claim, evidence)
+    if {item.fact.value for item in matching} != {claim.value}:
+        return None
+
+    source_ids = {item.source_id for item in matching}
+    if len(source_ids) != 1:
+        return None
+
+    source_id, = source_ids
+    return source_id if SOURCE_LABEL.fullmatch(source_id) else None
+
+
 def verify_citation(
     proposed_source: str | None, claim: Fact, evidence: Iterable[SourceFact]
 ) -> CitationStatus:
@@ -38,10 +59,7 @@ def verify_citation(
     if proposed_source is None or SOURCE_LABEL.fullmatch(proposed_source) is None:
         return "invalid_citation"
 
-    matching = [
-        item for item in evidence
-        if (item.fact.record_id, item.fact.field) == (claim.record_id, claim.field)
-    ]
+    matching = _matching_facts(claim, evidence)
     values = {item.fact.value for item in matching}
     if not values:
         return "missing_evidence"

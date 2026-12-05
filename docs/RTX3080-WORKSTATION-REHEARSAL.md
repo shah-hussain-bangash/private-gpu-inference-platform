@@ -70,6 +70,16 @@ Run the replay with the token for your local gateway:
 python -m rehearsal.structured_citation_replay --origin http://127.0.0.1:8002
 ```
 
+### Resolve citations from reviewed structured facts
+
+Use the offline replay to exercise `resolve_citation` without starting a model:
+
+```bash
+python -m rehearsal.structured_citation_replay --structured-only
+```
+
+On the same ten fixtures, the resolver selected **6/6** uniquely supported sources and withheld **4/4** unresolved claims. A missing fact, contradictory values, or multiple supporting source IDs leaves the claim in review. The resolver depends on the application supplying canonical claims and authorized, independently reviewed facts. The replay does not measure extraction of facts from unstructured quotations.
+
 ## Reproduce
 
 Use the [GPU rehearsal guide](GPU-REHEARSAL.md) with the pinned workstation settings above. Start the gateway and supply its disposable application token through the environment. Run the same evaluator against `bilingual-v1`, `bilingual-holdout-v1`, or `bilingual-workstation-challenge-v1`. Supported prompt variants are `baseline`, `v1`, `v2`, and `task-routed`. The command below records the revision that performs the replay. The table above transcribes the operator's earlier results at the stated source revision. It is a summary of those runs.

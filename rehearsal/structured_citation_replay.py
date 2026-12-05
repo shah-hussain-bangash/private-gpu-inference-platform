@@ -9,7 +9,7 @@ from collections import Counter
 import httpx
 
 from platform_local.benchmark import sample
-from platform_local.citation_verification import Fact, SourceFact, verify_citation
+from platform_local.citation_verification import Fact, SourceFact, resolve_citation, verify_citation
 from platform_local.vllm_backend import validated_origin
 from rehearsal.evaluate import PROMPT_VARIANTS
 
@@ -58,6 +58,23 @@ CASES = (
 )
 
 
+def replay_structured():
+    cases = []
+    for scenario, claim, evidence, expected, english, arabic in CASES:
+        source = resolve_citation(claim, evidence)
+        for language in ("en", "ar"):
+            cases.append({
+                "id": f"{scenario}-{language}",
+                "language": language,
+                "source": source,
+                "disposition": "accept" if source is not None else "review",
+                "expected_disposition": "review" if expected == "UNKNOWN" else "accept",
+                "matched": (source or "UNKNOWN") == expected,
+            })
+    return {"schema_version": 1, "workload": "structured-citation-bilingual-v1",
+            "mode": "deterministic-reviewed-facts", "cases": cases}
+
+
 async def replay(client):
     results = []
     for scenario, claim, evidence, expected, english, arabic in CASES:
@@ -103,7 +120,13 @@ async def run(origin, token):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--origin", default="http://127.0.0.1:8000")
+    parser.add_argument("--structured-only", action="store_true",
+                        help="Resolve citations from the reviewed fixture facts without model calls.")
     args = parser.parse_args()
+    if args.structured_only:
+        report = replay_structured()
+        print(json.dumps(report, indent=2))
+        return int(not all(row["matched"] for row in report["cases"]))
     token = os.environ.get("LOCAL_GATEWAY_TOKEN")
     if not token:
         parser.error("Set LOCAL_GATEWAY_TOKEN for the approved loopback gateway.")
