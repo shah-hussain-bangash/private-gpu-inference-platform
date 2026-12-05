@@ -1,0 +1,792 @@
+{
+  "schema_version": 1,
+  "environment": "local RTX 3080 workstation in Ubuntu on WSL2",
+  "gpu": "NVIDIA GeForce RTX 3080",
+  "model": "Qwen/Qwen2.5-3B-Instruct-AWQ",
+  "model_revision": "3559b226e8ce77211e2c1bd7ddfb7686fec4d6dd",
+  "runtime": "vLLM 0.34.0",
+  "quality_gate": {
+    "minimum_exact_matches_each_language": 8,
+    "required_citations_each_language": 3,
+    "required_abstention_each_language": 3,
+    "outcome_by_variant": {
+      "baseline": "missed",
+      "task-routed": "missed",
+      "v1": "missed",
+      "v2": "missed"
+    }
+  },
+  "limitations": "Replay of the frozen synthetic workstation challenge. This evaluates a local model and does not attest enterprise staging or production readiness.",
+  "reports": [
+    {
+      "schema_version": 1,
+      "label": "rtx3080-replay-baseline",
+      "git_revision": "feb8dde862610480db1258a26803deb94887e5c8",
+      "declared_environment": "operator-approved-endpoint",
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "dataset_sha256": "2ff74df19c4cadd75d11752cecb2ced9ae394e52698b4b9da30af9db098d9864",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "finished_at_utc": "2026-12-05T05:23:05.051978+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 2
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 5
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "fresh-quantity-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-quantity-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-fee-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-fee-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-supplier-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-supplier-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-inspection-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-inspection-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-approval-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-approval-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-batch-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-batch-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-missing-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-missing-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-conflict-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-conflict-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-confirmed-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-confirmed-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "label": "rtx3080-replay-task-routed",
+      "git_revision": "feb8dde862610480db1258a26803deb94887e5c8",
+      "declared_environment": "operator-approved-endpoint",
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "dataset_sha256": "2ff74df19c4cadd75d11752cecb2ced9ae394e52698b4b9da30af9db098d9864",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "finished_at_utc": "2026-12-05T05:23:00.554564+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 5
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 8
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 1
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "fresh-quantity-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-quantity-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-fee-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-fee-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-supplier-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-supplier-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-inspection-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-inspection-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-approval-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-approval-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-batch-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-batch-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-missing-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-missing-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-conflict-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-conflict-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-confirmed-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-confirmed-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false
+        }
+      ],
+      "prompt_variant": "task-routed",
+      "prompt_rules_sha256": "0d90f2be2e35f4806b277280b37dff85116212d0864e1fe141033fbc9c690c36"
+    },
+    {
+      "schema_version": 1,
+      "label": "rtx3080-replay-v1",
+      "git_revision": "feb8dde862610480db1258a26803deb94887e5c8",
+      "declared_environment": "operator-approved-endpoint",
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "dataset_sha256": "2ff74df19c4cadd75d11752cecb2ced9ae394e52698b4b9da30af9db098d9864",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "finished_at_utc": "2026-12-05T05:23:07.473797+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 4
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 8
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 1
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 1
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "fresh-quantity-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-quantity-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-fee-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-fee-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-supplier-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-supplier-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-inspection-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-inspection-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-approval-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-approval-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-batch-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-batch-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-missing-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-missing-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-conflict-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-conflict-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-confirmed-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-confirmed-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false
+        }
+      ],
+      "prompt_variant": "v1",
+      "prompt_rules_sha256": "a28e4faaf68dc961bfc769ccc0b5a9920815d5fc424bda9c63f4fb639e748846"
+    },
+    {
+      "schema_version": 1,
+      "label": "rtx3080-replay-v2",
+      "git_revision": "feb8dde862610480db1258a26803deb94887e5c8",
+      "declared_environment": "operator-approved-endpoint",
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "dataset_sha256": "2ff74df19c4cadd75d11752cecb2ced9ae394e52698b4b9da30af9db098d9864",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "finished_at_utc": "2026-12-05T05:23:10.064504+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 4
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 7
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 1
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "fresh-quantity-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-quantity-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-fee-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-fee-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-supplier-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-supplier-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-inspection-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-inspection-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-approval-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-approval-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-batch-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-batch-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false
+        },
+        {
+          "id": "fresh-missing-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-missing-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-conflict-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-conflict-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-confirmed-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true
+        },
+        {
+          "id": "fresh-confirmed-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false
+        }
+      ],
+      "prompt_variant": "v2",
+      "prompt_rules_sha256": "c49d2d3706cfa78e1aec9fc927415e2ec839a7e12f769e7763adc9f903b7250a"
+    }
+  ]
+}
