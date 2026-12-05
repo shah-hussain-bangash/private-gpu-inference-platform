@@ -45,6 +45,19 @@ The fresh challenge used nine matched pairs introduced after freezing the task-r
 
 The English inspection response chose a source label that appeared in the input but lacked the requested evidence. The proposed procurement adapter check should require a complete identifier when requested and verify that cited evidence supports the exact record, field and value. Unresolved responses should go to human review. The [citation verifier](../platform_local/citation_verification.py) checks a proposed source label against a canonical record ID, field and value. The application must supply reviewed facts from the current request's authorized source set independently of the model response. The model supplies the proposed label. Route every result other than `verified` to human review, including unresolved conflicts between sources. The verifier operates on structured facts. NAWA integration, a fresh end-to-end bilingual evaluation, and staging acceptance are pending.
 
+## Paired replay on 5 December 2026
+
+The same frozen synthetic cases were replayed against Qwen2.5-3B-Instruct-AWQ on the RTX 3080, with a 16-token output budget. All 72 requests completed. The [machine-readable reports](../evidence/rtx3080-workstation-challenge-replay-2026-12-05.json) contain per-case outcomes, language and category totals, and the evaluated code revision.
+
+| Prompt variant | English exact matches | Arabic exact matches | Quality gate |
+| --- | ---: | ---: | --- |
+| baseline | 5/9 | 2/9 | Missed |
+| v1 | 8/9 | 4/9 | Missed |
+| v2 | 7/9 | 4/9 | Missed |
+| task-routed | 8/9 | 5/9 | Missed |
+
+The task-routed variant reproduced the previous result. It matched 2/3 English citations and 1/3 Arabic citations. The provisional gate requires at least 8/9 exact matches and all citation and abstention cases in each language. Keep model promotion blocked on this evidence. The newer `procurement-bilingual` variant in [draft PR #12](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/12) still needs a paired GPU run. Test promising changes on a new blinded set before drawing conclusions about generalization.
+
 ## Reproduce
 
 Use the [GPU rehearsal guide](GPU-REHEARSAL.md) with the pinned workstation settings above. Start the gateway and supply its disposable application token through the environment. Run the same evaluator against `bilingual-v1`, `bilingual-holdout-v1`, or `bilingual-workstation-challenge-v1`. Supported prompt variants are `baseline`, `v1`, `v2`, and `task-routed`. The command below records the revision that performs the replay. The table above transcribes the operator's earlier results at the stated source revision. It is a summary of those runs.
