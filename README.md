@@ -75,7 +75,7 @@ The gateway applies identity and admission controls before routing requests to t
 | Shared release state | [Enterprise staging CI](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47135650776) exercises the shared PostgreSQL gateway workflow. |
 | Real-model CPU baseline | A separate [bilingual CPU run](docs/BILINGUAL-EVALUATION.md#real-model-cpu-baseline) completed 18 requests. |
 | Real GPU workstation rehearsal | The [RTX 3080 results](docs/RTX3080-WORKSTATION-REHEARSAL.md) record 80/80 completed load-test requests and 40.949 seconds from an observed serving outage to successful inference in one restart drill. |
-| Bilingual quality | The fresh synthetic procurement challenge completed 18/18 requests and matched 13/18 exactly. Arabic matched 5/9 and English matched 8/9. The candidate missed the provisional workstation criteria. [Case outcomes and diagnostics](evidence/rtx3080-workstation-2026-12-04.json). |
+| Bilingual quality | The [RTX 3080 replay](docs/RTX3080-WORKSTATION-REHEARSAL.md#paired-replay-on-5-december-2026) completed 72/72 requests across four prompt variants. The best result was 8/9 English and 5/9 Arabic. All four variants missed the promotion gate. |
 
 ## Open work before production
 
