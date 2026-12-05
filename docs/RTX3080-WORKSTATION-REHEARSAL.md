@@ -58,3 +58,13 @@ python -m rehearsal.evaluate --origin http://127.0.0.1:8002 \
 ```
 
 The runner records exact matches by language and category and fingerprints the non-default prompt rules. Use the [session evidence guide](SESSION-EVIDENCE.md) and [recovery drill](RECOVERY-DRILL.md) for fresh performance measurements. [Production readiness](PRODUCTION-READINESS.md) tracks deployment acceptance separately.
+
+## Compare a candidate run
+
+Save the evaluator's JSON output to a local file such as `candidate.json`. Then run:
+
+```bash
+python -m rehearsal.compare_workstation_challenge candidate.json
+```
+
+Omitting the file prints the archived baseline with the candidate column marked pending. The comparator checks the candidate dataset hash and case inventory, then reports exact matches and the original quality criteria by language. It also lists cases that recovered or regressed. Match the hardware, serving settings and token budget when comparing model or prompt changes. The baseline is a transcript of the earlier workstation run. Its five known misses are useful regression targets, and a new blinded set is needed to measure generalization after tuning.
