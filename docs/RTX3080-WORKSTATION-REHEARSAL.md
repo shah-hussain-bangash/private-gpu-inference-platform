@@ -43,7 +43,7 @@ The fresh challenge used nine matched pairs introduced after freezing the task-r
 | `fresh-approval-ar` | `S64` | `F` |
 | `fresh-confirmed-ar` | `76` | `UNKNOWN` |
 
-The English inspection response chose a source label that appeared in the input but lacked the requested evidence. The proposed procurement adapter check should require a complete identifier when requested and verify that cited evidence supports the exact record, field and value. Unresolved responses should go to human review. That adapter check and enterprise staging acceptance are pending.
+The English inspection response chose a source label that appeared in the input but lacked the requested evidence. The proposed procurement adapter check should require a complete identifier when requested and verify that cited evidence supports the exact record, field and value. Unresolved responses should go to human review. The [citation verifier](../platform_local/citation_verification.py) checks a proposed source label against a canonical record ID, field and value. The application must supply reviewed facts from the current request's authorized source set independently of the model response. The model supplies the proposed label. Route every result other than `verified` to human review, including unresolved conflicts between sources. The verifier operates on structured facts. NAWA integration, a fresh end-to-end bilingual evaluation, and staging acceptance are pending.
 
 ## Reproduce
 
