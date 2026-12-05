@@ -47,7 +47,7 @@ The English inspection response chose a source label that appeared in the input 
 
 ## Reproduce
 
-Use the [GPU rehearsal guide](GPU-REHEARSAL.md) with the pinned workstation settings above. Start the gateway and supply its disposable application token through the environment. Run the same evaluator against `bilingual-v1`, `bilingual-holdout-v1`, or `bilingual-workstation-challenge-v1`. Supported prompt variants are `baseline`, `v1`, `v2`, and `task-routed`. The command below records the revision that performs the replay. The table above transcribes the operator's earlier results at the stated source revision. It is a summary of those runs.
+Use the [GPU rehearsal guide](GPU-REHEARSAL.md) with the pinned workstation settings above. Start the gateway and supply its disposable application token through the environment. Run the same evaluator against `bilingual-v1`, `bilingual-holdout-v1`, or `bilingual-workstation-challenge-v1`. The command below records the revision that performs the replay. The table above transcribes the operator's earlier results at the stated source revision.
 
 ```bash
 python -m rehearsal.evaluate --origin http://127.0.0.1:8002 \
@@ -58,6 +58,14 @@ python -m rehearsal.evaluate --origin http://127.0.0.1:8002 \
 ```
 
 The runner records exact matches by language and category and fingerprints the non-default prompt rules. Use the [session evidence guide](SESSION-EVIDENCE.md) and [recovery drill](RECOVERY-DRILL.md) for fresh performance measurements. [Production readiness](PRODUCTION-READINESS.md) tracks deployment acceptance separately.
+
+## Test the bilingual prompt candidate
+
+The `procurement-bilingual` variant gives English and Arabic instructions for each task. It asks for full identifiers, citations that explicitly support the requested fact and `UNKNOWN` only when the evidence is missing or the conflict remains unresolved. The evaluator selects the instructions from the task category. The frozen cases, expected values, strict scorer and default prompt stay the same. This variant changes the instructions sent to the model. Runtime source verification remains a separate implementation task.
+
+Capture both runs from the same checkout and GPU session. Keep the workstation settings and 16-token output budget fixed. Use the command above with `--prompt-variant task-routed` for the control and save its JSON to `control.json`. Repeat with `--prompt-variant procurement-bilingual` and save its JSON to `candidate.json`. Compare both with the archived baseline using the command below. Report any drift in the control and publish measured candidate counts, recoveries and regressions by language. Use unseen cases to measure generalisation because the archived misses guided these instructions.
+
+**Candidate GPU result** Pending.
 
 ## Compare a candidate run
 
