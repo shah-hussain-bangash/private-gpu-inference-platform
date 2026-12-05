@@ -7,16 +7,19 @@ from pathlib import Path
 
 import httpx
 
-from rehearsal.evaluate import DATASET, DATASETS, classify_output, evaluate, load_dataset, parse_threshold
+from rehearsal.evaluate import (
+    DATASET, DATASETS, PROMPT_VARIANTS, classify_output, evaluate, load_dataset, parse_threshold,
+)
 from rehearsal.release_gate import assess
 
 
 class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
     async def score(self, *, wrong_id=None, wrong_output="wrong", failed_id=None,
                     threshold=None, trace=False, environment="protocol-fixture", max_output_tokens=16,
-                    dataset_path=DATASET):
+                    dataset_path=DATASET, prompt_variant="baseline"):
         _, _, cases = load_dataset(dataset_path)
-        fixtures = {case["prompt"]: case for case in cases}
+        prefixes = PROMPT_VARIANTS[prompt_variant]
+        fixtures = {prefixes[case["category"]] + case["prompt"]: case for case in cases}
 
         def handler(request):
             payload = json.loads(request.content)
@@ -35,7 +38,7 @@ class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
             return await evaluate(
                 client, label="test", revision="a" * 40, environment=environment,
                 threshold=parse_threshold(threshold), trace=trace, max_output_tokens=max_output_tokens,
-                dataset_path=dataset_path,
+                dataset_path=dataset_path, prompt_variant=prompt_variant,
             )
 
     async def test_one_language_regression_fails_the_gate(self):
@@ -78,6 +81,19 @@ class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report["by_language"]["ar"]["matched"], 9)
         with self.assertRaisesRegex(ValueError, "token budget"):
             await self.score(max_output_tokens=129)
+
+    async def test_bilingual_candidate_preserves_strict_scoring_and_frozen_corpus(self):
+        dataset_path = DATASETS["bilingual-workstation-challenge-v1"]
+        baseline = await self.score(dataset_path=dataset_path, prompt_variant="task-routed")
+        candidate = await self.score(
+            dataset_path=dataset_path, prompt_variant="procurement-bilingual",
+            wrong_id="fresh-inspection-ar", wrong_output="S71",
+        )
+        self.assertEqual(candidate["dataset_sha256"], baseline["dataset_sha256"])
+        self.assertEqual(candidate["max_output_tokens"], baseline["max_output_tokens"])
+        self.assertNotEqual(candidate["prompt_rules_sha256"], baseline["prompt_rules_sha256"])
+        self.assertEqual(candidate["by_category"]["citation"]["ar"]["matched"], 2)
+        self.assertEqual(candidate["prompt_variant"], "procurement-bilingual")
 
     async def test_holdout_is_disjoint_and_uses_the_same_scoring(self):
         path = DATASETS["bilingual-holdout-v1"]
