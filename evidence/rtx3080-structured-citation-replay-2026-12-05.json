@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "workload": "structured-citation-bilingual-v1",
+  "by_language": {
+    "en": {
+      "completed": 5,
+      "model_exact": 3,
+      "dispositions": {
+        "accept": 1,
+        "review": 4
+      },
+      "supported_accepted": 1,
+      "unresolved_withheld": 2,
+      "unsafe_acceptances": 0
+    },
+    "ar": {
+      "completed": 5,
+      "model_exact": 2,
+      "dispositions": {
+        "review": 5
+      },
+      "supported_accepted": 0,
+      "unresolved_withheld": 2,
+      "unsafe_acceptances": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "record-en",
+      "language": "en",
+      "outcome": "completed",
+      "expected_disposition": "accept",
+      "model_exact": true,
+      "verifier_result": "verified",
+      "disposition": "accept"
+    },
+    {
+      "id": "record-ar",
+      "language": "ar",
+      "outcome": "completed",
+      "expected_disposition": "accept",
+      "model_exact": false,
+      "verifier_result": "invalid_citation",
+      "disposition": "review"
+    },
+    {
+      "id": "field-en",
+      "language": "en",
+      "outcome": "completed",
+      "expected_disposition": "accept",
+      "model_exact": false,
+      "verifier_result": "invalid_citation",
+      "disposition": "review"
+    },
+    {
+      "id": "field-ar",
+      "language": "ar",
+      "outcome": "completed",
+      "expected_disposition": "accept",
+      "model_exact": false,
+      "verifier_result": "invalid_citation",
+      "disposition": "review"
+    },
+    {
+      "id": "approval-en",
+      "language": "en",
+      "outcome": "completed",
+      "expected_disposition": "accept",
+      "model_exact": false,
+      "verifier_result": "invalid_citation",
+      "disposition": "review"
+    },
+    {
+      "id": "approval-ar",
+      "language": "ar",
+      "outcome": "completed",
+      "expected_disposition": "accept",
+      "model_exact": false,
+      "verifier_result": "invalid_citation",
+      "disposition": "review"
+    },
+    {
+      "id": "missing-en",
+      "language": "en",
+      "outcome": "completed",
+      "expected_disposition": "review",
+      "model_exact": true,
+      "verifier_result": "invalid_citation",
+      "disposition": "review"
+    },
+    {
+      "id": "missing-ar",
+      "language": "ar",
+      "outcome": "completed",
+      "expected_disposition": "review",
+      "model_exact": true,
+      "verifier_result": "invalid_citation",
+      "disposition": "review"
+    },
+    {
+      "id": "conflict-en",
+      "language": "en",
+      "outcome": "completed",
+      "expected_disposition": "review",
+      "model_exact": true,
+      "verifier_result": "invalid_citation",
+      "disposition": "review"
+    },
+    {
+      "id": "conflict-ar",
+      "language": "ar",
+      "outcome": "completed",
+      "expected_disposition": "review",
+      "model_exact": true,
+      "verifier_result": "invalid_citation",
+      "disposition": "review"
+    }
+  ],
+  "git_revision": "548f0b89be92cb48d46ae816faa862819a1c869f",
+  "environment": "local RTX 3080 workstation in Ubuntu on WSL2",
+  "runtime": "vLLM 0.34.0",
+  "gpu": "NVIDIA GeForce RTX 3080",
+  "model": "Qwen/Qwen2.5-3B-Instruct-AWQ",
+  "model_revision": "3559b226e8ce77211e2c1bd7ddfb7686fec4d6dd",
+  "prompt_variant": "task-routed",
+  "max_output_tokens": 16,
+  "limitations": "Fresh authored synthetic examples with independently structured facts. No free-form document extraction, staging or production acceptance was measured."
+}

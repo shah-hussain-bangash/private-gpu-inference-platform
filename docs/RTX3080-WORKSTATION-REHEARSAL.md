@@ -58,6 +58,18 @@ The same frozen synthetic cases were replayed against Qwen2.5-3B-Instruct-AWQ on
 
 The task-routed variant reproduced the previous result. It matched 2/3 English citations and 1/3 Arabic citations. The provisional gate requires at least 8/9 exact matches and all citation and abstention cases in each language. Keep model promotion blocked on this evidence. The newer `procurement-bilingual` variant in [draft PR #12](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/12) still needs a paired GPU run. Test promising changes on a new blinded set before drawing conclusions about generalization.
 
+## Structured citation verification replay
+
+The [replay module](../rehearsal/structured_citation_replay.py) sends ten fresh synthetic cases to the local gateway. It checks the model's proposed source against independently authored structured facts. Missing and conflicting claims stay in review, and unsupported or invalid citations also go to review.
+
+The RTX 3080 run accepted **1 of 3** supported English citations and **0 of 3** supported Arabic citations. It withheld all **4** missing or conflicting claims, with no unsafe acceptances in this sample. The raw model response exactly matched its expected answer on **3/5** English and **2/5** Arabic cases. This is a check of the review fallback on structured inputs. Five supported claims still required manual review. [Machine-readable replay results](../evidence/rtx3080-structured-citation-replay-2026-12-05.json).
+
+Run the replay with the token for your local gateway:
+
+```bash
+python -m rehearsal.structured_citation_replay --origin http://127.0.0.1:8002
+```
+
 ## Reproduce
 
 Use the [GPU rehearsal guide](GPU-REHEARSAL.md) with the pinned workstation settings above. Start the gateway and supply its disposable application token through the environment. Run the same evaluator against `bilingual-v1`, `bilingual-holdout-v1`, or `bilingual-workstation-challenge-v1`. Supported prompt variants are `baseline`, `v1`, `v2`, and `task-routed`. The command below records the revision that performs the replay. The table above transcribes the operator's earlier results at the stated source revision. It is a summary of those runs.
