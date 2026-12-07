@@ -1,0 +1,5 @@
+# Preserve exact bytes used by frozen artifact SHA-256 links.
+/evaluation/bilingual-heldout-v2.json -text
+/evaluation/candidate-freeze-v1.json -text
+/evaluation/workstation-quality-policy-v1.json -text
+/evaluation/heldout-review-v2.json -text

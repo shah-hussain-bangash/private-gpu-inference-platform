@@ -67,12 +67,13 @@ def compare_reports(baseline, candidate, *, dataset_path, criteria, revision, ba
         groups[language] = {}
         for category, (selected, required) in checks.items():
             complete = all(after[key]["outcome"] == "completed" for key in selected)
+            baseline_complete = all(before[key]["outcome"] == "completed" for key in selected)
             matched = sum(after[key]["exact_match"] for key in selected)
-            group_passed = bool(selected) and complete and matched >= required
+            group_passed = bool(selected) and complete and baseline_complete and matched >= required
             passed = passed and group_passed
             groups[language][category] = {"cases": len(selected), "baseline_matches": sum(before[key]["exact_match"] for key in selected),
                                          "candidate_matches": matched, "required_matches": required,
-                                         "all_completed": complete, "passed": group_passed}
+                                         "all_completed": complete, "baseline_all_completed": baseline_complete, "passed": group_passed}
     regressions = [key for key in before if before[key]["exact_match"] and not after[key]["exact_match"]]
     recoveries = [key for key in before if not before[key]["exact_match"] and after[key]["exact_match"]]
     if criteria.get("no_regressions_on_baseline_correct_cases") and regressions:

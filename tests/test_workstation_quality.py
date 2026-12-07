@@ -60,6 +60,7 @@ class QualityContractTests(unittest.IsolatedAsyncioTestCase):
             self.compare(baseline, corrupted)
         incomplete = await self.fixture('bilingual-fewshot-v1', failed=[candidate['cases'][0]['id']])
         self.assertFalse(self.compare(baseline, incomplete)['passed'])
+        self.assertFalse(self.compare(incomplete | {'prompt_variant': baseline['prompt_variant'], 'prompt_rules_sha256': baseline['prompt_rules_sha256']}, candidate)['passed'])
 
     async def test_pending_review_blocks_decision_and_all_inference(self):
         base, candidate = await self.fixture('task-routed'), await self.fixture('bilingual-fewshot-v1')
