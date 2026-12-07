@@ -37,5 +37,3 @@ The earlier approval remains available until a failed-validation write commits, 
 The final held-out review/inference remains pending. These software and protocol fixtures add no real-model quality, serving/recovery timing, private staging, cost or enterprise acceptance evidence. Original measurements, frozen policy, prompts, labels and review manifest remain unchanged.
 
 Local full-suite verification: 183 tests ran (182 passed, one isolated-PostgreSQL integration skipped), and lint passed. The Python 3.14 run emitted SQLite ResourceWarnings; no sustained resource-leak investigation is claimed by this change. CI results are recorded separately against the committed revision.
-
-

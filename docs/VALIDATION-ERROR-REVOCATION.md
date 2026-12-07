@@ -30,5 +30,3 @@ Revocation takes effect when the failed validation transaction commits. The earl
 Final held-out review/inference and private staging acceptance remain pending. This software fix adds no new GPU, serving latency, recovery timing, cost or production acceptance evidence.
 
 Local full-suite verification: 179 tests ran (178 passed, one isolated-PostgreSQL integration skipped); the existing lint gate passed. The separate CI integration supplies its own disposable PostgreSQL service. No live staging run was performed.
-
-
