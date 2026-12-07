@@ -126,6 +126,8 @@ def decision(suite, root=ROOT):
         result["gates"][name] = compare_reports(runs[key_base], runs[key_candidate], dataset_path=path,
             criteria=policy[name], revision=revision, baseline_variant=baseline, candidate_variant=candidate)
     result["gates"]["source_integrity"] = {"passed": suite.get("source_unchanged") is True}
+    from rehearsal.workstation_provenance import final_provenance_gates
+    result["gates"].update(final_provenance_gates(suite, policy, root))
     result["decision"] = "allow-local-quality" if all(item["passed"] for item in result["gates"].values()) else "block"
     result["production_acceptance"] = "not established"
     return result

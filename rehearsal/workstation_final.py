@@ -16,6 +16,7 @@ from rehearsal.evaluate import DATASETS, evaluate
 from rehearsal.local_acceptance import source_fingerprint
 from rehearsal.quality_decision import decision, load_contract, require_review
 from rehearsal.workstation_runner import OwnedVllm, TrackedBackend, artifact_manifest
+from rehearsal.workstation_provenance import require_baseline_artifacts, require_baseline_runtime, runtime_snapshot
 
 
 async def run(args):
@@ -28,10 +29,14 @@ async def run(args):
     report = {"schema_version": 1, "phase": "final-paired-quality", "git_revision": revision,
               "source_sha256": source_fingerprint(), "started_at": datetime.now(timezone.utc).isoformat(),
               "provenance": "real-local-GPU-synthetic-owner-reviewed-heldout-inputs", "label_review": review,
-              "settings": policy["settings"], "runs": []}
+              "settings": {**policy["settings"], "seed": 0, "generation_config": "vllm", "dtype": "float16"},
+              "runs": []}
     runtime = OwnedVllm(args.vllm_executable, args.model_dir, args.work_dir, policy["settings"])
     try:
-        report["model_files"] = await asyncio.to_thread(artifact_manifest, args.model_dir)
+        report["model_files"], report["baseline_artifact_reference"] = await asyncio.to_thread(
+            require_baseline_artifacts, args.model_dir)
+        report["runtime_before"] = await asyncio.to_thread(runtime_snapshot, args.vllm_executable)
+        require_baseline_runtime(report["runtime_before"], report["baseline_artifact_reference"])
         await runtime.start()
         backend = TrackedBackend(VllmBackend(runtime.origin, "private-rehearsal"))
         token = secrets.token_urlsafe(24)
@@ -60,6 +65,13 @@ async def run(args):
         raise
     finally:
         await runtime.stop()
+        # Keep incomplete provenance as an explicit failed gate while retaining the run.
+        try:
+            if "runtime_before" in report:
+                report["model_files_after"] = await asyncio.to_thread(artifact_manifest, args.model_dir)
+                report["runtime_after"] = await asyncio.to_thread(runtime_snapshot, args.vllm_executable)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            report["provenance_capture_failure"] = {"type": type(error).__name__}
         report["source_unchanged"] = report["source_sha256"] == source_fingerprint()
         report["finished_at"] = datetime.now(timezone.utc).isoformat()
         report["quality_decision"] = decision(report)

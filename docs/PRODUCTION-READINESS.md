@@ -108,3 +108,7 @@ Use the [content/sequence restore runbook](POSTGRES-RESTORE-REHEARSAL.md) for th
 ## Gateway process failure acceptance
 
 The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directed standby evidence with deterministic models and disposable state. It does not satisfy production ingress failover, database failover, GPU availability or full service recovery. Capture actual ingress health-check withdrawal, interrupted/non-retried requests, surviving routes and request/revision correlation in approved private staging separately. Held-out quality acceptance remains pending.
+
+## Final comparison provenance
+
+The [final quality provenance controls](FINAL-QUALITY-PROVENANCE.md) verify cached files against the archived baseline before startup, record runtime/GPU metadata, and require matching before/after artifacts, frozen settings and successful execution. Metadata alone cannot authenticate a model or establish hardware isolation. Historical reports retain their original missing observations; held-out review and inference remain pending.

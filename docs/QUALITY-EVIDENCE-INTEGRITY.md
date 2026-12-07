@@ -20,3 +20,7 @@ The second command replays an existing real-model artifact without inference. Ex
 No threshold, prompt, label, candidate freeze or review manifest changed. No fresh held-out inference, serving measurement or recovery drill was performed for this change. [PR #19](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19) records revision-specific CI. [Private staging prerequisites](PRODUCTION-READINESS.md#pending-private-staging-acceptance) remain open.
 
 Local verification for the consistency change: 173 tests ran in the existing WSL environment (172 passed, 1 skipped); the project lint gate passed. Archived GPU replay returned the expected block (exit 1). These are software/replay results, not new GPU measurements. GitHub CI checks the committed revision separately.
+
+## Final comparison provenance
+
+The [final quality provenance controls](FINAL-QUALITY-PROVENANCE.md) verify cached files against the archived baseline before startup, record runtime/GPU metadata, and require matching before/after artifacts, frozen settings and successful execution. Metadata alone cannot authenticate a model or establish hardware isolation. Historical reports retain their original missing observations; held-out review and inference remain pending.

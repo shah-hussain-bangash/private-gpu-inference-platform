@@ -1,2 +1,4 @@
 # Preserve exact dataset/policy bytes used by evidence SHA-256 links across platforms.
 /evaluation/*.json -text
+# Preserve the raw baseline evidence digest used by the final comparison.
+/evidence/quality-serving-recovery.json -text
