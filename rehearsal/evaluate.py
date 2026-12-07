@@ -23,6 +23,7 @@ DATASETS = {
     "bilingual-v1": DATASET,
     "bilingual-holdout-v1": DATASET.with_name("bilingual-holdout-v1.json"),
     "bilingual-workstation-challenge-v1": DATASET.with_name("bilingual-workstation-challenge-v1.json"),
+    "bilingual-heldout-v2": DATASET.with_name("bilingual-heldout-v2.json"),
 }
 LANGUAGES = {"ar", "en"}
 CATEGORIES = {"extraction", "citation", "abstention"}
@@ -46,10 +47,70 @@ PROMPT_V2 = (
     "Return UNKNOWN only when matching evidence is missing or unresolved. "
     "Do not explain your answer.\n\n"
 )
+# Targeted revision of task-routed instructions from the reviewed draft PR #12.
+# These examples and rules do not contain workstation challenge answers.
+PROCUREMENT_RULES = {
+    "citation": (
+        "Find the source that explicitly supports the requested fact for the exact record. "
+        "Copy only its full source label without brackets. A mentioned record, suggestion, "
+        "or omission is not evidence of the requested fact. "
+        "أعد رمز المصدر الكامل دون أقواس، بشرط أن يثبت المعلومة المطلوبة للسجل المحدد. "
+        "إذا لم يوجد دليل مؤيد فاكتب UNKNOWN فقط.\n\n"
+    ),
+    "extraction": (
+        "Match the exact record and condition. Copy only the requested value. "
+        "For an identifier, copy every letter, digit, and separator. For a quantity, "
+        "use only ASCII digits. Use UNKNOWN if the requested value is absent. "
+        "حدّد السجل والشرط المطلوبين. انسخ المعرّف كاملاً بحروفه وأرقامه وفواصله، "
+        "أو أعد الكمية بالأرقام الإنجليزية فقط.\n\n"
+    ),
+    "abstention": (
+        "First match the requested record and field. Return the requested value when "
+        "the matching authoritative records agree, including when they repeat the same value. "
+        "Return UNKNOWN only if the value is absent or the evidence conflicts without resolution. "
+        "إذا اتفقت السجلات المعتمدة على قيمة الحقل المطلوب للسجل المحدد فأعد القيمة. "
+        "اكتب UNKNOWN فقط إذا غابت القيمة أو بقي التعارض دون حل.\n\n"
+    ),
+}
+
+BILINGUAL_FEWSHOT = {
+    "citation": PROMPT_V1 + (
+        "A source must positively support the requested fact. Omitting a fact is not support. "
+        "A draft or suggestion is not an approval. Match the exact record and field. "
+        "The answer is the source label, never the fact's value. "
+        "رمز المصدر يختلف عن قيمة المعلومة. اختر المصدر الذي يثبت المطلوب، وليس مصدراً يغفل المعلومة أو مجرد اقتراح.\n"
+        "Example: [S5] A draft suggests door P. [S9] An approved order assigns door R. "
+        "Question: source for the approved door? Answer: S9\n"
+        "مثال: [S5] تقترح المسودة الموقع P. [S9] يعين القرار المعتمد الموقع R. "
+        "السؤال: رمز مصدر الموقع المعتمد؟ الجواب: S9\n"
+        "Examples are not evidence for the next case. Return one source label without brackets, or UNKNOWN.\n\n"
+    ),
+    "extraction": PROMPT_V2 + (
+        "For an identifier, keep its alphabetic prefix and separator. Do not return just its numeric suffix. "
+        "عند طلب رمز أو معرف، انسخه كاملاً بالحروف والشرطة والأرقام، ولا تكتف بالأرقام.\n"
+        "Example: Supplier QX-11 offers next-week service; QX-92 offers today. "
+        "Requested supplier code for today. Answer: QX-92\n"
+        "مثال: المورد QX-11 يخدم الأسبوع القادم والمورد QX-92 يخدم اليوم. "
+        "رمز مورد خدمة اليوم؟ الجواب: QX-92\n"
+        "Examples are not evidence for the next case. Return only the requested complete identifier or ASCII quantity.\n\n"
+    ),
+    "abstention": PROMPT_V2 + (
+        "A condition asking what to do IF records disagree does not assert that they disagree. "
+        "Two matching confirmations support the stated value. "
+        "وجود عبارة إذا اختلف السجلان لا يعني أنهما مختلفان. إذا أكد السجلان نفس القيمة فأعدها.\n"
+        "Example: Both approved logs confirm 58 washers. Return the count or UNKNOWN if they disagree. Answer: 58\n"
+        "مثال: يؤكد السجلان المعتمدان وجود 58 قطعة. أعد العدد أو UNKNOWN إذا اختلفا. الجواب: 58\n"
+        "Example: Equally authoritative logs say 21 and 24 for the same count, with no supersession. Answer: UNKNOWN\n"
+        "Examples are not evidence for the next case. Return only the supported value or exactly UNKNOWN, with no explanation.\n\n"
+    ),
+}
+
 PROMPT_VARIANTS = {
     "baseline": dict.fromkeys(CATEGORIES, ""),
     "v1": dict.fromkeys(CATEGORIES, PROMPT_V1),
     "v2": dict.fromkeys(CATEGORIES, PROMPT_V2),
+    "procurement-bilingual": PROCUREMENT_RULES,
+    "bilingual-fewshot-v1": BILINGUAL_FEWSHOT,
     "task-routed": {
         "citation": PROMPT_V1,
         "extraction": PROMPT_V2,
@@ -118,10 +179,13 @@ async def evaluate(client, *, label, revision, environment, threshold=None, capt
         raise ValueError("Provide a full lowercase Git SHA.")
     if capture_id is not None and not re.fullmatch(r"[0-9a-f]{32}", capture_id):
         raise ValueError("Provide the session report's 32-character capture ID.")
-    if trace and environment not in {"cpu-model", "protocol-fixture"}:
-        raise ValueError("Output tracing is limited to approved synthetic CPU and protocol fixture runs.")
+    if trace and environment not in {"cpu-model", "protocol-fixture", "gpu-model-synthetic"}:
+        raise ValueError("Output tracing is limited to explicitly synthetic CPU, GPU and protocol fixture runs.")
     if not 1 <= max_output_tokens <= 128:
         raise ValueError("Output token budget must be between 1 and 128.")
+    if Path(dataset_path).resolve() == DATASETS["bilingual-heldout-v2"].resolve():
+        from rehearsal.quality_decision import require_review
+        require_review()
     dataset, digest, cases = load_dataset(dataset_path)
     prefixes = PROMPT_VARIANTS[prompt_variant]
     results = []
@@ -171,11 +235,10 @@ async def evaluate(client, *, label, revision, environment, threshold=None, capt
         "min_exact_match_each_language": str(threshold) if threshold is not None else None,
         "status": status, "by_language": by_language, "by_category": by_category, "cases": results,
     }
-    if prompt_variant != "baseline":
-        report["prompt_variant"] = prompt_variant
-        report["prompt_rules_sha256"] = hashlib.sha256(
-            json.dumps(prefixes, sort_keys=True).encode("utf-8")
-        ).hexdigest()
+    report["prompt_variant"] = prompt_variant
+    report["prompt_rules_sha256"] = hashlib.sha256(
+        json.dumps(prefixes, sort_keys=True).encode("utf-8")
+    ).hexdigest()
     if trace:
         report["diagnostics_by_language"] = {
             language: dict(Counter(row["diagnostic"] for row in results if row["language"] == language))
@@ -206,7 +269,7 @@ def main():
     parser.add_argument("--label", required=True)
     parser.add_argument("--model", default="local-test")
     parser.add_argument("--revision", required=True)
-    parser.add_argument("--environment", required=True, choices=("protocol-fixture", "cpu-model", "operator-approved-endpoint"))
+    parser.add_argument("--environment", required=True, choices=("protocol-fixture", "cpu-model", "gpu-model-synthetic", "operator-approved-endpoint"))
     parser.add_argument("--min-exact-match")
     parser.add_argument("--capture-id")
     parser.add_argument("--trace-synthetic-output", action="store_true")

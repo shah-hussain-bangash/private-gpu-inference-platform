@@ -2,3 +2,9 @@
 __pycache__/
 .env
 .ops-demo.sqlite3*
+
+.coverage
+coverage.xml
+.mypy_cache/
+.ruff_cache/
+work/
