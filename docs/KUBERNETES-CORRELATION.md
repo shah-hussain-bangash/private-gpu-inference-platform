@@ -30,6 +30,16 @@ Cleanup retained 2,093 gateway and 496 upstream trace rows, with zero rejected r
 
 The exact sanitised [artifact ZIP](../evidence/kubernetes-correlation-47824258397.zip) and [provenance summary](../evidence/kubernetes-correlation-47824258397.provenance.json) are retained; its SHA-256 matched GitHub before extraction. The new evaluator IDs and incremental checkpoint address that gap without changing either timeout or any pass criterion.
 
+## Completed instrumented observation
+
+[Run 47827571178](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47827571178) passed at source `ff822b57669e21390dad7d82aa15a1228a45a39a`, tested merge `b5acfb16939d5c61a0b6a2e9fdb290c3e954f638`. Engineering quality and disposable PostgreSQL CI also passed for that source. The exact [artifact ZIP](../evidence/kubernetes-correlation-47827571178.zip) and [provenance](../evidence/kubernetes-correlation-47827571178.provenance.json) are retained; the downloaded ZIP matched GitHub SHA-256 `c83731fa9fb7d7ce4da617dfcd630a0538a3cb13ffe89b4119669f8ad55c11b4`.
+
+The isolated window completed 94/94 requests and 47/47 correct pairs, with no incomplete pairs. All 94 unique caller IDs matched exactly one gateway receipt and one upstream receipt; all gateway response IDs matched observations. The incremental checkpoint retained the same 94 completed requests, a normal finished marker and zero write errors. Export rejected zero rows. These are repeated probes of two known fixture cases, not 47 independent bilingual quality samples.
+
+Caller completion latency was p50 37.2 ms, p95 105.4 ms and maximum 156.5 ms, using nearest-rank percentiles of completed-minus-start times. These single-host CPU fixture observations are separate from real-model GPU measurements. Each completed terminal SSE close recorded `GeneratorExit` during transport cleanup; this is not an extra failed request. Post-isolation stable evaluation matched 12/12 English and 12/12 Arabic cases and allowed; the deliberately failing candidate remained blocked.
+
+The successful run verifies correlation and checkpoint capture on a normal path. The earlier English/Arabic caller timeouts and untraced Arabic evaluator timeout remain unexplained. No timeout/retry/quality threshold was relaxed. Instrumentation changes timing, so this observation does not prove a repair or production availability. The independently reviewed final held-out run remains pending.
+
 ## Interpret the evidence
 
 Join `diagnostic.probe_id` in `isolated-stable-observations.json` to trace rows under `isolated-correlation/`. Use `pods.tsv` and the existing route snapshots to identify the stable Pod and containers. The caller's gateway response ID can also join the gateway observation. Inspect connection/header/body events, ASGI receipt/handoff and upstream observations rather than inferring the cause from HTTP status alone.
