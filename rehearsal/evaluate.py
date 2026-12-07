@@ -105,12 +105,27 @@ BILINGUAL_FEWSHOT = {
     ),
 }
 
+# Development-only successor: frozen v1 is untouched and remains the release-policy candidate.
+# v1 had an Arabic agreement example but no Arabic unresolved-conflict example.
+BILINGUAL_CONFLICT_V2 = {
+    **BILINGUAL_FEWSHOT,
+    "abstention": BILINGUAL_FEWSHOT["abstention"].replace(
+        "Examples are not evidence for the next case.",
+        "مثال: يحدد سجلان نهائيان متساويا الحجية رسم الفحص بـ31 و46 دون أن يلغي أحدهما الآخر. الجواب: UNKNOWN\n"
+        "Agreement requires the actual values for the same record and field to be identical. "
+        "Different unresolved values are a conflict; do not choose the first value. "
+        "لا تفترض الاتفاق: قارن القيمتين، وعند اختلافهما دون حسم اكتب UNKNOWN.\n"
+        "Examples are not evidence for the next case.",
+    ),
+}
+
 PROMPT_VARIANTS = {
     "baseline": dict.fromkeys(CATEGORIES, ""),
     "v1": dict.fromkeys(CATEGORIES, PROMPT_V1),
     "v2": dict.fromkeys(CATEGORIES, PROMPT_V2),
     "procurement-bilingual": PROCUREMENT_RULES,
     "bilingual-fewshot-v1": BILINGUAL_FEWSHOT,
+    "bilingual-conflict-v2-dev": BILINGUAL_CONFLICT_V2,
     "task-routed": {
         "citation": PROMPT_V1,
         "extraction": PROMPT_V2,

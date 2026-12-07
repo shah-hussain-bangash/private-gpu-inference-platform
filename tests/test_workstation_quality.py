@@ -134,6 +134,19 @@ class QualityContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([x async for x in backend(request)],['answer'])
         self.assertEqual(backend.observations[0]['finish_reason'],'stop')
 
+    def test_development_successor_keeps_frozen_candidate_and_other_tasks_unchanged(self):
+        policy, freeze = load_contract()
+        self.assertEqual(freeze['candidate'], 'bilingual-fewshot-v1')
+        before = PROMPT_VARIANTS[freeze['candidate']]
+        after = PROMPT_VARIANTS['bilingual-conflict-v2-dev']
+        self.assertEqual(before['citation'], after['citation'])
+        self.assertEqual(before['extraction'], after['extraction'])
+        self.assertNotEqual(before['abstention'], after['abstention'])
+        self.assertIn('UNKNOWN', after['abstention'])
+        self.assertTrue(policy['heldout']['independent_label_review_required'])
+        with self.assertRaisesRegex(ValueError, 'review'):
+            require_review()
+
     def test_model_manifest_requires_weights_and_hashes_files(self):
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaises(ValueError): artifact_manifest(folder)
