@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "provenance": "disposable-CI-PostgreSQL-synthetic-fixtures-no-GPU",
+  "git_revision": "164977a2789f04dc0243d9570bd117f179e5b302",
+  "revision_source": "clean-checkout",
+  "code_source_sha256": "8c731fc6d9a9241909dd4f07f7eb429053b38655823c6de7c33b423927a8d2e1",
+  "code_source_unchanged": true,
+  "restore": {
+    "schema_version": 2,
+    "status": "verified",
+    "started_at_utc": "2026-12-07T09:11:24.308414+00:00",
+    "scope": "bounded public-table content and sequence-state restore; quiescent source required",
+    "max_rows_per_table": 1000,
+    "max_relations": 64,
+    "source_change_detection": "before/after content checkpoints; transient intervening writes are not ruled out",
+    "checks": {
+      "separate_target": true,
+      "target_initially_empty": true,
+      "restore_completed": true,
+      "source_checkpoints_match": true,
+      "content_verified": true,
+      "archive_link_created": true,
+      "archive_published": true
+    },
+    "not_demonstrated": [
+      "gateway failover",
+      "inference recovery",
+      "full service recovery",
+      "point-in-time recovery",
+      "roles/grants and complete DDL equivalence",
+      "off-host retention or encryption"
+    ],
+    "source_manifest_sha256": "bd5ce8a2a66ae6953653ded0244be7553a095f8c119132f71356f227acae0915",
+    "snapshot_seconds": 0.1612,
+    "restore_seconds": 0.1387,
+    "restored_manifest_sha256": "bd5ce8a2a66ae6953653ded0244be7553a095f8c119132f71356f227acae0915",
+    "verification_seconds": 0.2559,
+    "table_manifests": {
+      "benchmark_reports": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "document_review_queue": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "inference_observations": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "operation_incidents": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "operations_schema_migrations": {
+        "rows": 4,
+        "sha256": "30b29194ac47859a2211d5e5ab569a8f5c441a6606a6b4ba18e7f8b01dffb606"
+      },
+      "production_reviews": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "release_canary": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "release_events": {
+        "rows": 2,
+        "sha256": "5e43d8456a2ccea0851e8cb6273bae8eccc9758acac91f870fe4631021572578"
+      },
+      "release_state": {
+        "rows": 1,
+        "sha256": "456c917937cd97351c3517f787461e8f792e2e11b75352356f9c583120a3af1c"
+      },
+      "restore_probe": {
+        "rows": 2,
+        "sha256": "99478613db5ab9ee5878351e1eeac1502d8a6839ad9a656e89e59592ddd3b6cc"
+      },
+      "revisions": {
+        "rows": 2,
+        "sha256": "0996c2be96137bccbae43bfa8147f81cb49e408f932366c60a53f99e334c4beb"
+      },
+      "service_metric_totals": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "sequence_manifests": {
+      "benchmark_reports_seq_seq": {
+        "sha256": "5271e664002aeaa07dfabe9799ff9c64d5c00d98f55ccb0e874d525dac45250a"
+      },
+      "inference_observations_seq_seq": {
+        "sha256": "5271e664002aeaa07dfabe9799ff9c64d5c00d98f55ccb0e874d525dac45250a"
+      },
+      "production_reviews_sequence_seq": {
+        "sha256": "5271e664002aeaa07dfabe9799ff9c64d5c00d98f55ccb0e874d525dac45250a"
+      },
+      "restore_probe_id_seq": {
+        "sha256": "eedea570651acc1481467c37a511b0c87407376f422b1d322bfe91734bdfd99c"
+      }
+    },
+    "release_state": {
+      "generation": 2,
+      "active": "candidate",
+      "previous": "stable"
+    },
+    "restored": {
+      "generation": 2,
+      "revisions": 2,
+      "release_state": 1,
+      "release_events": 2,
+      "inference_observations": 0,
+      "benchmark_reports": 0,
+      "operation_incidents": 0
+    },
+    "archive_sha256": "068a8fe554d414076b5b12120222631ec069afdf21e1afeb8b8fff5953ae6f6c",
+    "archive_bytes": 19670,
+    "elapsed_seconds": 1.0528
+  },
+  "refusal_controls": {
+    "same_database": {
+      "refused": true,
+      "restore_started": false
+    },
+    "target_not_empty": {
+      "refused": true,
+      "restore_started": false
+    }
+  },
+  "post_restore_gateway": {
+    "active": "candidate",
+    "previous": "stable",
+    "generation": 2,
+    "inference": [
+      {
+        "language": "en",
+        "completed": true,
+        "exact": true,
+        "revision": "candidate"
+      },
+      {
+        "language": "ar",
+        "completed": true,
+        "exact": true,
+        "revision": "candidate"
+      }
+    ]
+  },
+  "bilingual_probe_rows_preserved": 2,
+  "corruption_controls": {
+    "changed_value_same_row_counts_detected": true,
+    "changed_sequence_same_table_rows_detected": true
+  },
+  "final_target_state": "deliberately altered after verified restore and smoke checks; disposable negative control",
+  "not_demonstrated": [
+    "gateway failover",
+    "inference recovery",
+    "full service recovery",
+    "point-in-time recovery",
+    "roles/grants and complete DDL equivalence",
+    "off-host retention or encryption"
+  ],
+  "live_staging_acceptance": "pending"
+}

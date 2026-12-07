@@ -46,3 +46,24 @@ python -m rehearsal.shared_recovery \
 ```
 
 Exit 0 means the declared content checks and archive publication completed. Exit 2 means failure/refusal; inspect its structured phase report. Do not repoint this command at a shared live target. Checkpoints and safety guards do not replace authorization or independent acceptance.
+
+
+## Recorded CI result — 7 December 2026
+
+The [disposable PostgreSQL run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47787329784) passed at pushed source `b839203f70c387485354d750ab0a2c5e23049f7e`. GitHub checked out PR merge revision `164977a2789f04dc0243d9570bd117f179e5b302`; the report confirms unchanged source during execution. The downloaded aggregate ZIP matched GitHub's SHA-256 before extraction. The raw [aggregate report](../evidence/postgres-restore-ci-2026-12-07.json) and [provenance/checksums](../evidence/postgres-restore-ci-2026-12-07.provenance.json) are retained in the repository so the evidence survives temporary Actions artifact retention.
+
+| Observation | Result |
+| --- | --- |
+| Restored public tables / sequences | 12 / 4 |
+| Stored rows across table manifests | 11 |
+| Dump / client-confirmed restore duration | 0.1612 s / 0.1387 s |
+| Content verification / total verifier duration | 0.2559 s / 1.0528 s |
+| Local dump size | 19,670 bytes; raw dump not uploaded |
+| Source/restored content-manifest digests | Equal |
+| Retained release state | candidate active, stable previous, generation 2 |
+| Post-restore synthetic inference | Exact English and Arabic requests on candidate |
+| Stored bilingual probe | Two rows preserved |
+| Same-database and nonempty-target guards | Refused before restore; target content unchanged |
+| Same-count value corruption / sequence-only corruption | Both detected |
+
+These durations include local client/container overhead and are not a service RTO or approved SLO. This is a tiny 11-row fixture, with several operations tables empty; representative cardinality, populated workload budgets/telemetry, concurrent writes, off-host retrieval and actual application recovery need separate acceptance. The target was deliberately corrupted only after its verified restore and smoke checks. Real-model GPU evidence remains separate; no new held-out evaluation was run. Private staging and enterprise acceptance remain pending.

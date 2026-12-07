@@ -91,4 +91,4 @@ Fresh independent evaluation and private staging remain pending; overall release
 
 ## Isolated database restore verification
 
-The [restore integrity runbook](docs/POSTGRES-RESTORE-REHEARSAL.md) adds content and sequence checks, unsafe-target refusal and a disposable PostgreSQL CI fixture. This covers a separate database-recovery boundary; it does not close held-out quality, private staging, off-host retention, gateway failover or full service recovery gates. See PR #19 for the exact tested revision and current fixture results.
+The [restore integrity runbook](docs/POSTGRES-RESTORE-REHEARSAL.md) adds content and sequence checks, unsafe-target refusal and a disposable PostgreSQL CI fixture. This covers a separate database-recovery boundary; it does not close held-out quality, private staging, off-host retention, gateway failover or full service recovery gates. The first disposable CI restore passed on 12 tables and four sequences, with post-restore synthetic requests and corruption controls. This was a tiny same-host fixture; see the runbook and PR #19 for measured timing, tested revisions and remaining acceptance limits.
