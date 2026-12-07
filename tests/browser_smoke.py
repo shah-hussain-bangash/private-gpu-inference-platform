@@ -198,6 +198,40 @@ def exercise_mobile_quality(page, origin: str) -> None:
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+def exercise_dashboard_controls(page, origin: str) -> None:
+    page.goto(origin + "/ops/operations/#model-controls")
+    page.get_by_role("button", name="Use demo credentials").click()
+    page.get_by_role("button", name="Sign in", exact=True).click()
+    expect(page.get_by_role("heading", name="Models & token budgets")).to_be_visible()
+    page.get_by_label("Tokens per minute", exact=True).fill("3000")
+    page.get_by_label("Tokens per 24 hours", exact=True).fill("20000")
+    page.get_by_label("Reason for change").fill("Synthetic dashboard verification")
+    page.get_by_role("button", name="Save budget", exact=True).click()
+    expect(page.locator("#budget-feedback")).to_contain_text("Budget saved")
+    expect(page.locator("#budget-history")).to_contain_text("Synthetic dashboard verification")
+    page.get_by_role("link", name="Document review", exact=True).click()
+    page.get_by_role("button", name="LM-47 · EN · pending", exact=True).click()
+    page.get_by_label("Supporting source").select_option("S14")
+    page.get_by_label("Review note", exact=True).fill("Checked the record and source facts")
+    page.get_by_role("button", name="Record decision", exact=True).click()
+    expect(page.locator("#message")).to_contain_text("does not verify")
+    page.get_by_label("Supporting source").select_option("S28")
+    page.get_by_role("button", name="Record decision", exact=True).click()
+    expect(page.locator("#document-review-feedback")).to_contain_text("decision recorded")
+    page.get_by_label("Review status", exact=True).select_option("all")
+    page.get_by_role("button", name="LM-47 · EN · accepted", exact=True).click()
+    expect(page.locator("#document-review-note")).to_be_disabled()
+    page.get_by_role("link", name="GPU evidence", exact=True).click()
+    expect(page.get_by_role("heading", name="Latest local validation")).to_be_visible()
+    expect(page.locator("#current-evidence-cards")).to_contain_text("5 / 9")
+    expect(page.locator("#current-evidence-cards")).to_contain_text("Blocked by quality")
+    expect(page.locator("#current-evidence-revision")).to_contain_text("Staging: pending")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.locator("#mobile-nav-toggle").click()
+    page.locator("#operations-navigation").get_by_role("link", name="Models & budgets", exact=True).click()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def main() -> None:
     with TemporaryDirectory() as directory, socket.create_server(("127.0.0.1", 0)) as listener:
         fd = listener.fileno()
@@ -216,6 +250,7 @@ def main() -> None:
                         exercise_rehearsal(browser.new_page(), origin)
                         exercise_release_quality(browser.new_page(), origin)
                         exercise_mobile_quality(browser.new_page(viewport={"width": 390, "height": 844}), origin)
+                        exercise_dashboard_controls(browser.new_page(), origin)
                     finally:
                         browser.close()
             finally:

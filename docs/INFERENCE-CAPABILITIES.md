@@ -94,7 +94,7 @@ Start on loopback with:
 python -m uvicorn platform_local.multi_model:create_multimodel_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Root `/v1/chat/completions` dispatches by model without buffering the generated stream. Root `/v1/models` aggregates only authorized catalogs. Per-model management APIs and metrics are under `/models/{alias}/internal/…`. Use these prefixed APIs for management; the browser console's absolute paths and organization callback are designed for a single-model origin. Root readiness requires every configured model deployment to be ready. The dispatcher limits request size and body-read time before handing off to the authenticated child gateway.
+Root `/v1/chat/completions` dispatches by model without buffering the generated stream. Root `/v1/models` aggregates only authorized catalogs. Per-model management APIs and metrics are under `/models/{alias}/internal/…`. Use these prefixed APIs or each model's bearer-authenticated console at `/models/{alias}/operations/` for management. Its header selector switches authorized model workspaces. Organization sign-in callbacks still require a single-model origin. Root readiness requires every configured model deployment to be ready. The dispatcher limits request size and body-read time before handing off to the authenticated child gateway.
 
 ## Cumulative monitoring
 

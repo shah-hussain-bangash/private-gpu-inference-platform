@@ -123,7 +123,8 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await client.get(path, headers=APP_HEADERS)).status_code, 401)
         self.assertEqual((await client.get(path, headers={"Authorization": "Bearer invalid"})).status_code, 401)
         session = (await client.get(path, headers=OPS_HEADERS)).raise_for_status()
-        self.assertEqual(session.json(), {"authenticated": True})
+        self.assertTrue(session.json()["authenticated"])
+        self.assertEqual(session.json()["permissions"], {"read": True, "operate": True, "validate": True, "promote": True})
         self.assertEqual(session.headers["cache-control"], "no-store")
 
     async def test_demo_sign_in_uses_fixture_credentials(self):

@@ -50,6 +50,7 @@ def mount_operations(
     workloads: WorkloadLimiter | None, alerts: AlertOutbox | None,
     require_metrics: Callable[[Request], Awaitable[str]], canary_limits: CanaryPolicy, browser_sso: bool = False,
     require_reader: Callable[[Request], Awaitable[str]] | None = None,
+    permission_resolver=None,
 ):
     require_reader = require_reader or require_operator
     reviews = ReviewStore(storage.store)
@@ -78,6 +79,8 @@ def mount_operations(
     async def operator_session(request: Request):
         await require_reader(request)
         session = {"authenticated": True}
+        if permission_resolver:
+            session["permissions"] = await permission_resolver(request)
         if browser_sso and getattr(request.state, "browser_operator_token", None):
             session["browser_session"] = True
         return JSONResponse(session, headers={"Cache-Control": "no-store"})

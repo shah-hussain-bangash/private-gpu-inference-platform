@@ -22,6 +22,7 @@ from platform_local.alert_delivery import AlertOutbox
 from platform_local.browser_sso import BrowserSSO, BrowserSSOSettings
 from platform_local.canary import CanaryPolicy, canary_bucket
 from platform_local.catalog_signature import verify_catalog
+from platform_local.dashboard_controls import mount_dashboard_controls
 from platform_local.gateway import Revision, create_app
 from platform_local.incidents import IncidentStore, OperationsMonitor
 from platform_local.operations_api import mount_operations
@@ -166,6 +167,7 @@ def build_managed_gateway(
     demo_workspace: bool = False,
     shared_dsn: str | None = None,
     browser_sso: BrowserSSOSettings | None = None,
+    document_review_cases: list[dict] | None = None,
 ):
     if config.separate_operator_roles:
         if isinstance(identity, LocalIdentity):
@@ -205,6 +207,7 @@ def build_managed_gateway(
     if config.workloads:
         workloads = (SharedWorkloadLimiter(config.workloads, store, config.request_timeout_seconds) if shared_dsn
                      else WorkloadLimiter(config.workloads))
+        workloads.attach_store(store)
 
     async def actor(request: Request, role: str) -> str | None:
         try:
@@ -246,6 +249,15 @@ def build_managed_gateway(
         if subject is None:
             raise HTTPException(401, "metrics_reader_required")
         return subject
+
+    async def permissions(request: Request) -> dict:
+        if not config.separate_operator_roles:
+            operator_access = await actor(request, "release") is not None
+            return {"read": operator_access, "operate": operator_access,
+                    "validate": operator_access, "promote": operator_access}
+        roles = ("operations", "release", "validate", "promote")
+        subjects = await asyncio.gather(*(actor(request, role) for role in roles))
+        return dict(zip(("read", "operate", "validate", "promote"), (subject is not None for subject in subjects)))
 
     async def route_request(request_id: str) -> tuple[Revision, int | None]:
         state = await asyncio.to_thread(store.status)
@@ -333,8 +345,12 @@ def build_managed_gateway(
         target_success=config.slo_success_percent, target_p95_ms=config.slo_p95_ms, demo=demo_workspace,
         code_revision=config.code_revision, workloads=workloads, alerts=alerts, require_metrics=metrics_reader,
         canary_limits=config.canary, browser_sso=browser_identity is not None, require_reader=reader,
+        permission_resolver=permissions,
     )
 
+    mount_dashboard_controls(app, store=store, config=config, workloads=workloads, require_reader=reader,
+                             require_operator=operator, permissions=permissions, demo=demo_workspace,
+                             review_cases=document_review_cases)
     if browser_identity:
         browser_identity.mount(app)
 

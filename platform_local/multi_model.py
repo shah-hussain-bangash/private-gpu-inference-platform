@@ -10,7 +10,7 @@ from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 
 import httpx
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -37,6 +37,19 @@ class MultiModelGateway:
         if not deployments:
             raise ValueError("At least one managed deployment is required.")
         self.deployments = deployments
+        for current, child in deployments.items():
+            async def catalog(request, current=current):
+                result = []
+                for alias, deployment in deployments.items():
+                    try:
+                        await deployment.state.dashboard_reader(request)
+                    except HTTPException as error:
+                        if error.status_code in (401, 403):
+                            continue
+                        raise
+                    result.append({"id": alias, "console_path": f"/models/{alias}/operations/", "current": alias == current})
+                return result
+            child.state.dashboard_model_catalog = catalog
 
         @asynccontextmanager
         async def lifespan(_app):

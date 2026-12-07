@@ -276,6 +276,8 @@ def create_app(
     async def models(request: Request):
         if not await is_application(request):
             return error(uuid4().hex, 401, "unauthorized")
+        if workloads:
+            await workloads.refresh()
         workload = workloads.get(getattr(request.state, "workload_subject", None)) if workloads else None
         if workloads and workload is None:
             return error(uuid4().hex, 403, "workload_not_enrolled")
@@ -313,6 +315,8 @@ def create_app(
         except TimeoutError:
             return error(request_id, 408, "body_timeout")
 
+        if workloads:
+            await workloads.refresh()
         legacy_requested = generation.model == "local-test"
         if legacy_requested:
             generation.model = public_model
