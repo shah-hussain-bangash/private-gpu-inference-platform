@@ -76,3 +76,7 @@ Real-model evidence used cached AWQ 3B weights on an RTX 3080 with 10 GiB VRAM, 
 - Matched attributable private-versus-managed costs. No cost advantage is claimed.
 
 [Security](SECURITY.md) · [Operations](docs/OPERATIONS.md) · [Inference capabilities](docs/INFERENCE-CAPABILITIES.md) · [Enterprise staging](docs/ENTERPRISE-STAGING.md) · [Historical GPU rehearsal](docs/RTX3080-WORKSTATION-REHEARSAL.md) · [Kubernetes fixture evidence](docs/KUBERNETES-REHEARSAL.md)
+
+## Separate development follow-up
+
+An abstention-only successor recovered the known unsafe Arabic conflict case: exposed old-holdout Arabic improved from 10/12 to 11/12, with challenge 9/9 each language and no lost previously correct cases. One Arabic extraction miss remains. This successor is development-only; the frozen v1 release candidate, pending review and blocked release decision remain unchanged. [Follow-up evidence](docs/ARABIC-ABSTENTION-DEVELOPMENT-2026-12-07.md).

@@ -35,3 +35,7 @@ Initial serving attempts stopped before model startup because Windows and WSL di
 At inspection, GitHub main **a6f175441ddb88dfa6e347464268d6a886499188** had successful [Engineering quality](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47758136247), [CPU rehearsal](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47758136199) and [Enterprise staging rehearsal](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47758136197) runs. They do not validate the new unpushed local branch or a private GPU deployment. No external CI was triggered for this work.
 
 Original five-test and historical 32-test records describe earlier revisions. CPU/Kubernetes fixtures, CPU models, GPU workstation and fresh held-out results remain separate evidence classes.
+
+## Abstention successor follow-up
+
+The separate development variant and frozen-policy isolation checks are documented in [Arabic abstention development](ARABIC-ABSTENTION-DEVELOPMENT-2026-12-07.md). Its new software results are recorded in [follow-up verification](../evidence/quality-conflict-v2-verification.json); previous counts above remain tied to their original revision.

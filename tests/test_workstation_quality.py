@@ -68,6 +68,10 @@ class QualityContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result['decision'], 'block')
         self.assertTrue(result['gates']['challenge']['passed'])
         self.assertEqual(result['gates']['heldout']['status'], 'pending-independent-review')
+        development_only = await self.fixture('bilingual-conflict-v2-dev')
+        rejected = decision({'git_revision':'a'*40, 'source_unchanged':True, 'runs':[base,development_only]})
+        self.assertEqual(rejected['decision'], 'block')
+        self.assertEqual(rejected['gates']['challenge']['status'], 'pending-measurement')
         with patch('rehearsal.workstation_final.OwnedVllm') as runtime:
             with self.assertRaisesRegex(ValueError, 'review'):
                 await final_run(None)
