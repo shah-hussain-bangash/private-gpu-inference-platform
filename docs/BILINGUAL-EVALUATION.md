@@ -2,6 +2,34 @@
 
 The [frozen synthetic procurement corpus](../evaluation/bilingual-v1.json) contains **18 cases**, with nine matched English–Arabic pairs. The three categories test extracting a specific field, identifying the source that supports a claim, and returning `UNKNOWN` for missing or conflicting evidence. These are small, auditable scenarios. The sample does not establish performance on scanned documents, open-ended answers or a production workload.
 
+## Score reviewed quotation citations offline
+
+Keep the approved, de-identified manifest in the document owner's workspace. Each case contains a canonical claim, the structured facts produced from its authorized evidence, and an independently reviewed expected source ID. Assign the expected source before running the resolver. Use `null` when the case should go to human review. Label English, Arabic and mixed-language cases as `en`, `ar` and `mixed`.
+
+This example is synthetic.
+
+```json
+{
+  "schema_version": 1,
+  "cases": [{
+    "language": "ar",
+    "claim": {"record_id": "R-10", "field": "received_quantity", "value": "36"},
+    "evidence": [{
+      "source_id": "S12",
+      "fact": {"record_id": "R-10", "field": "received_quantity", "value": "36"}
+    }],
+    "expected_source": "S12"
+  }]
+}
+```
+
+```bash
+python -m rehearsal.reviewed_citation_evaluation /approved/citation-manifest.json \
+  > /approved/citation-aggregate.json
+```
+
+The scorer makes no network calls. It emits aggregate counts overall and by language for correct citations, wrong citations, supported claims withheld, and unresolved claims sent to review or accepted. Exit status 1 flags a wrong citation or an unresolved claim that was accepted. Exit status 2 indicates an invalid manifest. A successful run can still withhold supported claims. Record extraction quality separately, since this scorer operates on structured facts.
+
 ## Run against an approved gateway
 
 Start the gateway as described in the [GPU rehearsal](GPU-REHEARSAL.md). Set the usual application token. Supply the tested Git revision and document the serving image, model and runtime with the benchmark evidence. The environment label is an operator declaration.
