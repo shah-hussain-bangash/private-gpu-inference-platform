@@ -2,3 +2,5 @@
 /evaluation/*.json -text
 # Preserve the raw baseline evidence digest used by the final comparison.
 /evidence/quality-serving-recovery.json -text
+# Preserve the verified failed CI caller trace bytes.
+/evidence/kubernetes-caller-timeout-47818759130.json -text

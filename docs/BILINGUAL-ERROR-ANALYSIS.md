@@ -52,3 +52,7 @@ The diagnostic exits 0 when valid evidence is analysed, **even when regressions 
 Diagnostic output omits prompts and raw model text but contains case IDs and declared provenance. Use the publishable synthetic archives; this is not an anonymizer or evidence authentication tool. No network/model call occurs. Frozen thresholds, prompts, datasets, review status and serving behavior are unchanged. [Original experiment](QUALITY-EXPERIMENT-2026-12-07.md) and [private staging prerequisites](PRODUCTION-READINESS.md#pending-private-staging-acceptance) retain the open acceptance gates.
 
 Local verification: 193 tests ran (192 passed, one isolated-PostgreSQL integration skipped). Five diagnostic tests and the existing lint gate passed. Separate archived quality replay still reports challenge passed and overall block with independent review pending. CI results are tied to the committed revision in PR #19.
+
+## Retained CI continuity failure
+
+The [Kubernetes caller timeout report](CI-CONTINUITY-FAILURE-2026-12-07.md) retains the failed CPU run after the offline error-analysis change: 81/82 requests completed and 40/41 pairs were correct, with one English client timeout and unchanged stable route/Pod. Root cause remains unresolved. A repeat retains the original timeout and continuity assertion; a green result cannot erase this observed failure.
