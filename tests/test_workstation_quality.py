@@ -68,7 +68,7 @@ class QualityContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result['decision'], 'block')
         self.assertTrue(result['gates']['challenge']['passed'])
         self.assertEqual(result['gates']['heldout']['status'], 'pending-independent-review')
-        for variant in ('bilingual-conflict-v2-dev', 'bilingual-fields-v3-dev'):
+        for variant in ('bilingual-conflict-v2-dev', 'bilingual-fields-v3-dev', 'bilingual-fields-v4-dev'):
             development_only = await self.fixture(variant)
             rejected = decision({'git_revision':'a'*40, 'source_unchanged':True, 'runs':[base,development_only]})
             self.assertEqual(rejected['decision'], 'block')
@@ -156,10 +156,11 @@ class QualityContractTests(unittest.IsolatedAsyncioTestCase):
         _, freeze = load_contract()
         self.assertEqual(freeze['candidate'], 'bilingual-fewshot-v1')
         before = PROMPT_VARIANTS['bilingual-conflict-v2-dev']
-        after = PROMPT_VARIANTS['bilingual-fields-v3-dev']
-        self.assertEqual(before['citation'], after['citation'])
-        self.assertEqual(before['abstention'], after['abstention'])
-        self.assertNotEqual(before['extraction'], after['extraction'])
+        for variant in ('bilingual-fields-v3-dev', 'bilingual-fields-v4-dev'):
+            after = PROMPT_VARIANTS[variant]
+            self.assertEqual(before['citation'], after['citation'])
+            self.assertEqual(before['abstention'], after['abstention'])
+            self.assertNotEqual(before['extraction'], after['extraction'])
         with self.assertRaisesRegex(ValueError, 'review'):
             require_review()
 

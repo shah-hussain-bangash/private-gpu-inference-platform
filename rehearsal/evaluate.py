@@ -135,6 +135,19 @@ BILINGUAL_FIELDS_V3 = {
     ),
 }
 
+# v3 recovered confirmation but confused accepted with quarantined; retain it as a failed experiment.
+BILINGUAL_FIELDS_V4 = {
+    **BILINGUAL_FIELDS_V3,
+    "extraction": BILINGUAL_FIELDS_V3["extraction"].replace(
+        "Examples are not evidence for the next case.",
+        "Accepted and quarantined quantities are separate fields. Return the quantity explicitly accepted when asked for accepted. "
+        "لا تخلط الكمية المقبولة بالكمية المحجورة أو المرفوضة. أعد العدد الذي قبله تقرير الاستلام عند طلب الكمية المقبولة.\n"
+        "Example: A receiving report accepts 42 items and quarantines 17. Accepted quantity? Answer: 42\n"
+        "مثال: قبل تقرير الاستلام 42 قطعة ووضع 17 قطعة في الحجر. الكمية المقبولة؟ الجواب: 42\n"
+        "Examples are not evidence for the next case.",
+    ),
+}
+
 PROMPT_VARIANTS = {
     "baseline": dict.fromkeys(CATEGORIES, ""),
     "v1": dict.fromkeys(CATEGORIES, PROMPT_V1),
@@ -143,6 +156,7 @@ PROMPT_VARIANTS = {
     "bilingual-fewshot-v1": BILINGUAL_FEWSHOT,
     "bilingual-conflict-v2-dev": BILINGUAL_CONFLICT_V2,
     "bilingual-fields-v3-dev": BILINGUAL_FIELDS_V3,
+    "bilingual-fields-v4-dev": BILINGUAL_FIELDS_V4,
     "task-routed": {
         "citation": PROMPT_V1,
         "extraction": PROMPT_V2,
