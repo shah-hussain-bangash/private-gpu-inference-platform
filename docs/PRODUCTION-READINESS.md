@@ -100,3 +100,7 @@ Before a later staging run, provide approved existing configuration/access:
 | Costs/acceptance | Approved matched managed comparator, same settings/load window, attributable receipts/currency/scope; application/platform/operations reviewers |
 
 After final local quality passes, integrate the frozen count policy into release enforcement. Demonstrate a real failing candidate blocked, eligible promotion only after all required gates pass, persistence through gateway replacement and rollback to the approved model/artifact revision. Separately time inference restart, gateway failover, isolated database restore and full service recovery. Keep CPU/Kubernetes fixtures labelled as rehearsals and archive failures/pending gates. No private cost advantage is established.
+
+## PostgreSQL restore verifier
+
+Use the [content/sequence restore runbook](POSTGRES-RESTORE-REHEARSAL.md) for the new bounded verifier and its disposable CI scope. Source/target quiescence, separate empty target, matching clients and authorized private service-file delivery remain prerequisites. CI fixture results cannot satisfy private staging, off-host retention or full service recovery acceptance.

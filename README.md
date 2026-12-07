@@ -88,3 +88,7 @@ These variants use exposed data and do not replace the frozen v1 release candida
 | bilingual-fields-v4-dev | 12/12 / 12/12 | 9/9 / 9/9 | Recovered remaining exposed miss without regressions |
 
 Fresh independent evaluation and private staging remain pending; overall release remains blocked. Read the [abstention experiment](docs/ARABIC-ABSTENTION-DEVELOPMENT-2026-12-07.md) and [quantity experiments, including the failed attempt](docs/ARABIC-QUANTITY-DEVELOPMENT-2026-12-07.md). No serving-performance claim is added for these successors.
+
+## Isolated database restore verification
+
+The [restore integrity runbook](docs/POSTGRES-RESTORE-REHEARSAL.md) adds content and sequence checks, unsafe-target refusal and a disposable PostgreSQL CI fixture. This covers a separate database-recovery boundary; it does not close held-out quality, private staging, off-host retention, gateway failover or full service recovery gates. See PR #19 for the exact tested revision and current fixture results.

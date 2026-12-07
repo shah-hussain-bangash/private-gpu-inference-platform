@@ -13,3 +13,7 @@ Raw output tracing is opt-in and limited to explicitly declared synthetic protoc
 Frozen hashes detect artifact mismatch; the local independent-review JSON is not a signed attestation or authorization boundary. A reviewer must assess every pair before its status changes. Final inference refuses pending review before model startup. It does not grant production release permission. Keep independent review records in the approved evidence system.
 
 Owned runners bind to loopback, use temporary tokens, disable downloads/usage reporting, cache outside source and terminate only their own process groups. They are development tools, not production supervisors. Check published artifacts for credentials/private details. [Experiment scope](docs/QUALITY-EXPERIMENT-2026-12-07.md).
+
+## Restore evidence handling
+
+[Restore verification](docs/POSTGRES-RESTORE-REHEARSAL.md) keeps row hashes internal and emits aggregate hashes/counts and revision metadata. Hashes and table names are not anonymization; treat real deployment evidence as private. Never publish private dumps or libpq service files. The disposable CI job uploads only synthetic aggregate JSON, keeps its test dump/configuration ephemeral, and never changes existing private credentials. General restore commands require existing authorized named services and an empty separate target; refusal guards are not an authorization mechanism.

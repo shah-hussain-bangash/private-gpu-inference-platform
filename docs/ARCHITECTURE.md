@@ -50,3 +50,7 @@ References · [vLLM serving](https://docs.vllm.ai/en/latest/serving/online_servi
 The [workstation policy](../evaluation/workstation-quality-policy-v1.json) adds count-based language floors, complete citation/abstention checks and baseline-correct challenge regression checks. Candidate freeze precedes the fresh corpus; exact-dataset independent review is required before final inference. Old holdout/challenge are exposed regression sets. Prompt selection receives category metadata from the evaluator; production task classification is not validated.
 
 The serving runner uses a disposable HTTP gateway and cached vLLM process. Process restarts are separate from CPU release persistence and historical Kubernetes failure rehearsals. The offline decision never changes live state. Enforcing the approved policy and demonstrating real-model canary/rollback remain deployment requirements. File hashes and a passing local decision are not independent production acceptance.
+
+## Isolated restore boundary
+
+The [PostgreSQL verifier](POSTGRES-RESTORE-REHEARSAL.md) separates a dump/restore target from the source and validates public application row/sequence contents before archive publication. Before/after source manifests require a quiescent operator window and are not exported-snapshot/PITR evidence. The CI fixture uses the real schema with deterministic inference backends; post-restore gateway requests prove only local fixture state usability. Gateway failover, off-host retention and complete service recovery are separate designs and acceptance gates.

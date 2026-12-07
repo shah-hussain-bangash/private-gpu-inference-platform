@@ -49,3 +49,7 @@ Follow [the measured runbook](QUALITY-EXPERIMENT-2026-12-07.md#reproduce) in a c
 Observed 25.6624/26.1293-second windows measure first model-unready to completed exact English inference with gateway alive. They exclude gateway failover, database restore, node/zone loss and full service recovery. Polling is 0.5 s and the 60 s target is a local engineering objective. Both restarts logged a semaphore cleanup warning at exit; investigate sustained runtime cleanup before acceptance.
 
 Retain failed prompts and the old Arabic abstention regression. Keep independent label review/final evaluation pending until actually reviewed. Any tuning after final responses needs a new untouched evaluation cycle. [Staging dependencies](PRODUCTION-READINESS.md#pending-private-staging-acceptance).
+
+## PostgreSQL restore evidence
+
+The [bounded restore integrity rehearsal](POSTGRES-RESTORE-REHEARSAL.md) compares public-table contents and sequence state, refuses unsafe targets and reports failure phases. It requires a quiescent source and an empty isolated target. Matching source checkpoints do not prove no intervening writes. Database restoration, gateway failover and full service recovery remain separate acceptance checks; aggregate CI evidence is a synthetic rehearsal, not private staging acceptance.
