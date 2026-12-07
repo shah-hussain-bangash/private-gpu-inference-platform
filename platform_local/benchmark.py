@@ -19,7 +19,8 @@ FIXTURES = (
 )
 
 
-async def sample(client, fixture, *, observe_output=None, observe_event=None, max_tokens=16, model="local-test"):
+async def sample(client, fixture, *, observe_output=None, observe_event=None, observe_response=None,
+                 max_tokens=16, model="local-test"):
     language, prompt, expected = fixture
     started = perf_counter()
     first = None
@@ -31,6 +32,8 @@ async def sample(client, fixture, *, observe_output=None, observe_event=None, ma
     }
     try:
         async with client.stream("POST", "/v1/chat/completions", json=payload) as response:
+            if observe_response is not None:
+                observe_response(response.status_code, response.headers)
             if not response.is_success:
                 return language, f"http_{response.status_code}", None, None, False
             async for data in event_data(response):
