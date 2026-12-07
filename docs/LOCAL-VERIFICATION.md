@@ -1,11 +1,37 @@
-# Local gateway verification
+# Local verification — 7 December 2026
 
-Five automated tests passed using Python 3.12 and the pinned dependencies. A separate loopback HTTP smoke test started Uvicorn and verified health and an authenticated request containing synthetic Arabic text.
+The isolated branch starts from local `36d60dd4358ba3f33793c38be28e61fa6c262a49`. GPU/CPU acceptance tested **8355e6889fd921fc8b55f594fbed9f34e282b1b4**, unchanged during both runs. Follow-up `7202884` preserves exact frozen bytes across checkouts and requires baseline requests to complete. Candidate/policy/corpus bytes remain unchanged. [Machine verification record](../evidence/quality-verification.json).
 
-| Design check | Local evidence | Remaining validation |
-| --- | --- | --- |
-| A1 | Valid bearer token accepted. Invalid identity and invalid request bounds are rejected before dispatch. | Verify organization-issued short-lived identities and upstream call counts at the target ingress. |
-| A2 | Overload returns 429 with Retry-After. Timeout has a distinct JSON or stream terminal outcome. Cancelling an in-process streaming request closes the backend iterator and returns active capacity to zero. | Verify disconnect behavior at the hosted proxy and real GPU backend. Measure concurrency, timeout and backpressure at intended load. |
-| A3 | Request marker did not appear in captured gateway logs or metrics. The deterministic local backend has no outbound dependency. | Verify egress and identity isolation in hosted staging, and test a separately configured synthetic-only comparison runner. |
+| Check | Result and scope |
+| --- | --- |
+| Automated suite | 153 tests run, 152 passed, 1 skipped: isolated PostgreSQL DSN absent |
+| Branch coverage | 64%, existing fail-under=64 passed; no threshold change |
+| Lint | Existing fatal-error selection passed |
+| Types | Existing scoped check passed for operations_migrations.py and operations_store.py; not whole-project typing |
+| JavaScript syntax | ops.js and portfolio.js passed |
+| Dependency consistency | No broken requirements; existing bootstrap pip used because reused environment has no installed pip module |
+| CPU acceptance | Disposable fixture block, promotion, stale-generation rejection, persistence and rollback passed |
+| Real GPU | Separate synthetic quality/load/restart evidence; fresh held-out inference not run |
+| Browser | No UI source changed in this quality task; previous dashboard browser evidence remains historical |
+| Images, Kubernetes, shared PostgreSQL | Not rerun locally; Docker access/private staging unavailable |
 
-The local gateway uses a development-only shared token and per-process capacity counters. Readiness identifies the deterministic test backend. The output cap in the rehearsal counts backend chunks. The [local release rehearsal](LOCAL-RELEASE.md) adds separate operator authorization and tested promotion and rollback. Production identity, release durability, Kubernetes readiness, GPU metrics, cost measurements and workload acceptance remain pending.
+```bash
+ruff check --target-version py311 --select E9,F63,F7,F82 platform_local rehearsal deploy tests
+mypy --follow-imports=silent --check-untyped-defs platform_local/operations_migrations.py platform_local/operations_store.py
+node --check platform_local/operations_ui/ops.js
+node --check rehearsal/dashboard/portfolio.js
+coverage run --branch --source=platform_local,rehearsal -m unittest discover -s tests -v
+coverage report --fail-under=64
+python -m pip check
+python -m rehearsal.local_acceptance > ../release-fixtures.json
+```
+
+New tests cover exact review identity, frozen hash tampering, category floors, challenge regressions, incomplete baseline/candidate requests, zero held-out inference while pending, context reservation, manifest hashing and latency summaries. Protocol tests declaring a synthetic GPU report validate its format; they do not supply GPU evidence.
+
+Initial serving attempts stopped before model startup because Windows and WSL disagreed about line endings. Only the isolated checkout's Git setting was aligned; attributes now preserve frozen bytes. Initial pip check could not import pip; existing bootstrap pip completed without package changes. A mock stream lacked its SSE header; the fixture was corrected before tests passed. Failed experimental prompt results are retained.
+
+## Remote CI is separate
+
+At inspection, GitHub main **a6f175441ddb88dfa6e347464268d6a886499188** had successful [Engineering quality](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47758136247), [CPU rehearsal](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47758136199) and [Enterprise staging rehearsal](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47758136197) runs. They do not validate the new unpushed local branch or a private GPU deployment. No external CI was triggered for this work.
+
+Original five-test and historical 32-test records describe earlier revisions. CPU/Kubernetes fixtures, CPU models, GPU workstation and fresh held-out results remain separate evidence classes.

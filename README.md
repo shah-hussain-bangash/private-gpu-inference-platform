@@ -1,108 +1,78 @@
 # Private GPU Inference & Reliability Platform
 
-![GPU Operations sign-in with a GPU image on the left and the credential form on the right](docs/images/gpu-operations-sign-in.jpg)
+Private document inference needs an answer-quality gate as well as a healthy endpoint. This project provides an authenticated inference gateway, English–Arabic evaluation, bounded serving measurements, durable release controls and an operator console.
 
-**Sign-in.** Open the CPU demo with the sample credentials.
+**Status: local portfolio demonstration; overall quality release blocked.** The frozen candidate passes the exposed workstation challenge. Independent label review and the fresh held-out run remain pending at the owner's request. Private staging and enterprise acceptance have not been demonstrated.
 
-![GPU Operations dashboard showing Operator attention, bilingual demo traffic, and production readiness](docs/images/gpu-operations-overview.jpg)
+[Experiment and reproduction](docs/QUALITY-EXPERIMENT-2026-12-07.md) · [Release decision](evidence/quality-release-decision.json) · [Verification](docs/LOCAL-VERIFICATION.md) · [Staging prerequisites](docs/PRODUCTION-READINESS.md#pending-private-staging-acceptance)
 
-**Operations portal.** Prioritize operator actions, inspect inference traffic, and review production readiness. The screen shows two synthetic demo probes.
+## My contribution
 
-![Production Readiness showing the staging evidence checklist and release gates](docs/images/gpu-operations-production-readiness.jpg)
+I built the gateway and operations workflows, investigated Arabic citation and abstention failures, froze a candidate and quality policy, and collected reproducible workstation measurements. I retained failed experiments and an unsafe Arabic regression in the evidence. This demonstrates engineering decisions and their limits; it does not claim an accepted production deployment.
 
-**Production readiness.** Track GPU measurements, failover, security, cost, and sign-off.
+## Architecture
 
-![Production capabilities catalog showing verified CPU workflows and checks that need staging evidence](docs/images/gpu-operations-capabilities.jpg)
+```mermaid
+flowchart LR
+  App[Document application] --> Gateway[Authenticated gateway and admission limits]
+  Console[Operations console] --> Gateway
+  Gateway --> Model[Versioned vLLM worker]
+  Model --> GPU[Private GPU]
+  Gateway --> State[Release state and audit]
+  Eval[Frozen bilingual evaluator] --> Gateway
+  Eval --> Decision[Quality evidence and block decision]
+```
 
-**Capabilities.** Search all 17 entries and open the corresponding control or staging check.
+The local demo uses synthetic CPU fixtures and SQLite. The enterprise design uses restricted identities, signed catalogs, private workers and shared PostgreSQL. The offline workstation decision is a separate evidence tool; its policy still needs integration and acceptance in the intended deployment. [Architecture](docs/ARCHITECTURE.md).
 
-GPU Operations is a portfolio project for private language model serving and release reliability. The CPU demo uses synthetic English and Arabic document tasks.
+## Quality results
 
-[Run the demo](#run-the-cpu-demo) · [See the RTX 3080 results](docs/RTX3080-WORKSTATION-REHEARSAL.md) · [Check open work](#open-work-before-production) · [Releases](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/releases)
+Same cached Qwen2.5-3B-Instruct-AWQ weights, RTX 3080 10 GiB, vLLM 0.34.0, temperature 0, top-p 1, 16 output tokens and 1,024-token context. The candidate changes prompt rules only.
 
-## What to try
+| Dataset | Baseline EN | Candidate EN | Baseline AR | Candidate AR |
+| --- | --- | --- | --- | --- |
+| Development | 9/9 | 9/9 | 9/9 | 9/9 |
+| Old holdout, now exposed regression data | 11/12 | 12/12 | 10/12 | 10/12 |
+| Exposed workstation challenge | 8/9 | 9/9 | 5/9 | 9/9 |
+| Fresh held-out v2 | Pending | Pending | Pending | Pending |
 
-1. Run English and Arabic probes and inspect their outcomes.
-2. Validate the regressed candidate. Its Arabic citation regression blocks promotion.
-3. Promote a passing candidate, verify persistence after a gateway restart, and roll back to the stable revision.
-4. Open the audit history or export the rehearsal evidence to see the sequence and the Git revision tested.
+All 120 paired quality requests completed. Candidate challenge citations and abstentions each scored 3/3 in each language, with no challenge regressions. The old Arabic holdout retains an extraction error and has a **new unsafe abstention regression**; unchanged aggregate accuracy hides that regression. These small synthetic sets use task categories supplied by the evaluator and do not establish real document quality.
 
-The guided walkthrough runs this sequence in an isolated rehearsal. The Operations Console also exposes individual release actions, request diagnostics, an incident drill, synthetic benchmarks, GPU fleet status, and evidence intake. Open **GPU evidence** to compare the recorded workstation load profiles and bilingual prompt runs, and download the archive.
+The agreed final gate requires at least 8/9 per language on the challenge, every challenge citation and abstention correct, no challenge regressions, and at least 27/30 per language plus all 10 citations and 10 abstentions per language on the fresh set. Every request must complete. Thresholds were not lowered.
 
-## Run the CPU demo
+## Serving and recovery
 
-Use Python 3.11 or newer. On Windows with WSL, run these commands in the **Ubuntu terminal** in VS Code.
+Four load profiles completed **120/120** requests using repeated exposed questions. Candidate completion p95 was **276.600 ms** at concurrency 1 and **481.136 ms** at concurrency 2, versus baseline **208.261 ms** and **317.680 ms**. Candidate throughput was **5.478** and **7.189 requests/s**. Longer prompts incurred a latency and throughput cost.
+
+Two owned vLLM restarts recovered successful inference after **25.6624 s** and **26.1293 s** from observed unready; the temporary gateway remained live. Peak sampled device memory was **8,227 MiB**, including other applications. These brief workstation observations do not establish a production SLO or isolated model allocation. [Full measurements](evidence/quality-serving-recovery.json).
+
+## Run the local CPU demonstration
+
+Use Python 3.11+ on Linux or WSL. No GPU is required for the fixture demo.
 
 ```bash
-git clone https://github.com/shah-hussain-bangash/private-gpu-inference-platform.git
-cd private-gpu-inference-platform
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --require-hashes -r requirements.lock.txt
 python -m uvicorn rehearsal.operations_demo:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-| View | Open after starting the server |
-| --- | --- |
-| Guided portfolio walkthrough | [127.0.0.1:8000/portfolio/](http://127.0.0.1:8000/portfolio/) |
-| Full Operations Console | [127.0.0.1:8000/ops/operations/](http://127.0.0.1:8000/ops/operations/#sign-in) |
-| Inference playground | [127.0.0.1:8000/](http://127.0.0.1:8000/) |
+Open [Operations Console](http://127.0.0.1:8000/ops/operations/), select **Use demo credentials**, then **Sign in**. The [guided walkthrough](http://127.0.0.1:8000/portfolio/) demonstrates blocked validation, gated promotion, persistence and rollback with disposable fixtures. If port 8000 is occupied, choose an unused port and preserve the existing service. Local addresses work on the machine running the server.
 
-For the console, select **Use demo credentials**, then **Sign in**. In your own GitHub Codespace, open the forwarded port **8000** and keep the port private. The CPU demo uses deterministic fixtures and synthetic inputs.
+![Existing synthetic operations console; historical screenshot](docs/images/gpu-operations-overview.jpg)
 
-### Troubleshooting
+This sanitised screenshot is from the existing synthetic console. The new experiment is linked as file evidence; dashboard historical GPU cards still describe their original run.
 
-| Symptom | What to check |
-| --- | --- |
-| The page only shows `{"status":"alive"}` | You opened the health endpoint. Open `/ops/operations/#sign-in` for the console or `/portfolio/` for the walkthrough. |
-| Connection refused or port already in use | Check the Uvicorn terminal for startup errors. Leave it running. If port 8000 is in use, start the demo on an available port and use that same port in the URL. |
-| The local link works on one computer only | `127.0.0.1` opens the service on the computer running it. For Codespaces, use the private forwarded URL from **Ports**. |
-| A Codespaces URL returns 502 | Confirm the Codespace and Uvicorn are running and the forwarded port matches the one Uvicorn is listening on. |
-| The sign-in form requests an operator token | You opened a managed gateway. Use its organization sign-in or an issued operator token. For sample credentials, start the CPU demo with the factory above. |
-| An imported readiness report is rejected | Check that the report’s full Git revision matches the deployed gateway revision. Follow the [report format and archive steps](docs/PRODUCTION-READINESS.md#compile-and-archive). |
+## Hardware and reproduction
 
-## Architecture at a glance
+Real-model evidence used cached AWQ 3B weights on an RTX 3080 with 10 GiB VRAM, driver 610.88 and WSL/Linux. GPU memory fraction was 0.55, eager mode and one active sequence. This configuration is evidence for this short workload only. CPU or Kubernetes fixtures cannot substitute for GPU results. Follow the [exact commands](docs/QUALITY-EXPERIMENT-2026-12-07.md#reproduce) using separately owned processes.
 
-![The document application and operations console connect to the private inference gateway, which routes to model revisions and reads and writes release state and audit records.](docs/images/gpu-operations-architecture.png)
+## Open acceptance gates
 
-The gateway applies identity and admission controls before routing requests to the active revision. Release decisions and audit events persist in shared PostgreSQL in the enterprise staging configuration.
+- Independent review of the exact 30-pair labels and final paired evaluation; the owner kept this run pending.
+- Representative English/Arabic documents, OCR/layout, retrieval and independent labels; task routing without oracle metadata.
+- Private staging identity, isolation, real-model canary/rollback, gateway failover, isolated PostgreSQL restore and audit retention.
+- Application, platform and operations acceptance, intended-load SLOs and support ownership.
+- Matched attributable private-versus-managed costs. No cost advantage is claimed.
 
-## Evidence and deployment status
-
-| Area | What is available |
-| --- | --- |
-| Bilingual serving and release controls | [CPU and Kubernetes CI](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47135650754) verifies the fixture workflow, including blocked releases and rollback. |
-| Shared release state | [Enterprise staging CI](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47135650776) exercises the shared PostgreSQL gateway workflow. |
-| Real-model CPU baseline | A separate [bilingual CPU run](docs/BILINGUAL-EVALUATION.md#real-model-cpu-baseline) completed 18 requests. |
-| Real GPU workstation rehearsal | The [RTX 3080 results](docs/RTX3080-WORKSTATION-REHEARSAL.md) record 80/80 completed load-test requests and 40.949 seconds from an observed serving outage to successful inference in one restart drill. |
-| Bilingual quality | The [RTX 3080 replay](docs/RTX3080-WORKSTATION-REHEARSAL.md#paired-replay-on-5-december-2026) completed 72/72 requests across four prompt variants. The best result was 8/9 English and 5/9 Arabic. All four variants missed the promotion gate. |
-
-## Open work before production
-
-| Gap | What closes it |
-| --- | --- |
-| Bilingual model quality | Agree English and Arabic thresholds, including citation and abstention checks. Evaluate the selected model on a fresh set with representative document layouts. |
-| Private staging and real-model release | Run the approved Kubernetes deployment with stable and candidate serving workers. Record a small canary, promotion or block decision, and rollback evidence for the deployed revision. |
-| Identity, isolation and alerting | Verify organization sign-in, separate operator, workload and metrics permissions, private network paths, and alert delivery to the designated on-call team. |
-| Recovery and retention | Exercise gateway failover, restore shared PostgreSQL into an isolated target, and verify access to the independent audit archive. Record recovery time and request outcomes. |
-| NAWA application integration | In staging, match the application’s inference request ID and model revision to a completed gateway telemetry record. The local synthetic integration has its own [NAWA portfolio notes](https://github.com/shah-hussain-bangash/nawa-document-intelligence-portfolio#rtx-3080-evidence-rehearsal). |
-| Cost and sign-off | Compare private and managed serving over a matched workload and attributable billing window. Obtain application, platform and operations acceptance. |
-
-Use [Production readiness](docs/PRODUCTION-READINESS.md) to record deployment-specific evidence. Use the [NAWA acceptance checklist](docs/NAWA-PILOT-ACCEPTANCE.md) to capture staging results and workplace pilot measurements. See [PR #5](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/5) for the portfolio release review and [Releases](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/releases) for published tags.
-
-## Local inference improvements
-
-The gateway includes a standard text-chat response mode and model discovery, optional tokenizer-based context checks and token budgets, separate reader/validator/promoter permissions, independent model deployments, and durable cumulative metrics. Configuration and compatibility limits are in [Inference capabilities](docs/INFERENCE-CAPABILITIES.md).
-
-Run `python -m rehearsal.local_acceptance` on Linux/WSL for a disposable bilingual fixture, release and process-recovery report. These are synthetic protocol checks. Fresh real-model quality and live staging acceptance remain separate, pending evidence.
-
-## Technical documentation
-
-| Guide | What it covers |
-| --- | --- |
-| [System architecture](docs/ARCHITECTURE.md) | Request paths, trust boundaries, and model release design |
-| [Architecture decisions](docs/ARCHITECTURE-DECISIONS.md) | Hosting options, data placement, recovery objectives, and accountable owners |
-| [Durable releases](docs/MANAGED-RELEASES.md) | Candidate validation, route changes, rollback, and audit |
-| [Operations console](docs/OPERATIONS-CONSOLE.md) | Workloads, telemetry, incident response, benchmarks, and shift handover |
-| [Enterprise staging runbook](docs/ENTERPRISE-STAGING.md) | Signed deployment, private GPU infrastructure, identity, monitoring, and shared state |
-| [Hosting comparison](docs/HOSTING-COMPARISON.md) | Reproducible private-versus-managed inference comparison |
+[Security](SECURITY.md) · [Operations](docs/OPERATIONS.md) · [Inference capabilities](docs/INFERENCE-CAPABILITIES.md) · [Enterprise staging](docs/ENTERPRISE-STAGING.md) · [Historical GPU rehearsal](docs/RTX3080-WORKSTATION-REHEARSAL.md) · [Kubernetes fixture evidence](docs/KUBERNETES-REHEARSAL.md)

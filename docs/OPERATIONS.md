@@ -41,3 +41,11 @@ Develop locally first. Budget one short GPU rehearsal and prepare images, fixtur
 Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual-machines/states-billing)
 
 For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).
+
+## Bounded local workstation run
+
+Follow [the measured runbook](QUALITY-EXPERIMENT-2026-12-07.md#reproduce) in a committed isolated checkout. Confirm free GPU memory without stopping other applications. Use cached approved weights, separate temporary loopback processes/tokens and output/cache outside source. WSL Unix IPC paths must be short: sockets use `/tmp`; long workspace paths exceeded the limit during development. Never restart an existing gateway/model using these commands.
+
+Observed 25.6624/26.1293-second windows measure first model-unready to completed exact English inference with gateway alive. They exclude gateway failover, database restore, node/zone loss and full service recovery. Polling is 0.5 s and the 60 s target is a local engineering objective. Both restarts logged a semaphore cleanup warning at exit; investigate sustained runtime cleanup before acceptance.
+
+Retain failed prompts and the old Arabic abstention regression. Keep independent label review/final evaluation pending until actually reviewed. Any tuning after final responses needs a new untouched evaluation cycle. [Staging dependencies](PRODUCTION-READINESS.md#pending-private-staging-acceptance).

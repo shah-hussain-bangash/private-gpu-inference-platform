@@ -5,3 +5,11 @@ Use **Security → Report a vulnerability** for private GitHub reporting if the 
 Include the affected commit, gateway or console component, expected and observed behavior, impact, and minimal reproduction steps using synthetic values. Omit credentials, inference prompts, customer records and private deployment details.
 
 Use a checkout or environment you control for reproduction. The CPU operations demo uses synthetic fixtures, and the [operations guide](docs/OPERATIONS.md) describes deployment isolation, credential roles and data handling.
+
+## Workstation evaluation evidence
+
+Raw output tracing is opt-in and limited to explicitly declared synthetic protocol, CPU or GPU runs. Operator-approved endpoint tracing remains rejected. This declaration does not inspect or de-identify input: use publishable synthetic cases only. Default gateway telemetry still omits prompt/completion payloads.
+
+Frozen hashes detect artifact mismatch; the local independent-review JSON is not a signed attestation or authorization boundary. A reviewer must assess every pair before its status changes. Final inference refuses pending review before model startup. It does not grant production release permission. Keep independent review records in the approved evidence system.
+
+Owned runners bind to loopback, use temporary tokens, disable downloads/usage reporting, cache outside source and terminate only their own process groups. They are development tools, not production supervisors. Check published artifacts for credentials/private details. [Experiment scope](docs/QUALITY-EXPERIMENT-2026-12-07.md).

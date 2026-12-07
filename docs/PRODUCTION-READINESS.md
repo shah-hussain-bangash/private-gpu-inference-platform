@@ -80,3 +80,23 @@ python -m rehearsal.production_review --revision "$GIT_REVISION" --deployment "$
 ```
 
 Open **Operations Console → Production readiness → Reports and history → Import report**, and select `production-review.json`. In a managed workspace, authenticate as a release operator first. The console requires the evidence revision to match its deployed commit. Failed checks are retained. If a check fails its target, the compiler still emits the report and returns exit status 1. An invalid or mismatched input returns status 2. Benchmark and staging fixture reports cannot pass real GPU or staging checks.
+
+## Pending private staging acceptance
+
+No private staging environment is available. Local work does not authorize resources, deployment, credential changes, shared-state migration or merging. Fresh held-out inference is explicitly pending. The historical `bilingual-holdout-v1` example above is exposed regression data, not final acceptance.
+
+Before a later staging run, provide approved existing configuration/access:
+
+| Prerequisite | Required information and access |
+| --- | --- |
+| Independent labels | Review all 30 pairs; record corrections/approval against exact v2 hash, reviewer, reference and time; commit approved manifest and keep candidate frozen |
+| Gateway | Private HTTPS origin, deployment ID, exact Git SHA/image digest, trusted CA and allowed source network/VPN |
+| Cluster and identities | Existing kubeconfig/context/namespace; bounded inspection/restart rights for specified rehearsal workers; separate workload, reader, validator, promoter and metrics identities through existing secret delivery |
+| Model workers | Signed catalog/independent verification key, pinned model/tokenizer/runtime manifests, TLS/upstream secrets and approved cache/PVC paths; capacity for stable+candidate or explicitly accepted sequential outage |
+| Shared state | Restricted PostgreSQL DSN with verify-full TLS, current schema, backup access, isolated restore target; never restore over live state |
+| Observability | GPU/request/session metrics, request/model-revision correlation, independent audit archive, retention, approved alert destination and on-call acknowledgement |
+| Failure plan | Agreed load, SLOs, RTO/RPO, exact gateway/worker targets, abort criteria, retained rollback revision and named operator |
+| Application/data | Approved synthetic/de-identified documents, independent bilingual labels, real application telemetry correlation, processing boundary and retention review |
+| Costs/acceptance | Approved matched managed comparator, same settings/load window, attributable receipts/currency/scope; application/platform/operations reviewers |
+
+After final local quality passes, integrate the frozen count policy into release enforcement. Demonstrate a real failing candidate blocked, eligible promotion only after all required gates pass, persistence through gateway replacement and rollback to the approved model/artifact revision. Separately time inference restart, gateway failover, isolated database restore and full service recovery. Keep CPU/Kubernetes fixtures labelled as rehearsals and archive failures/pending gates. No private cost advantage is established.

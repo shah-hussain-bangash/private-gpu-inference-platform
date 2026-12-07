@@ -1,5 +1,7 @@
 # RTX 3080 workstation rehearsal
 
+Current local update: [7 December quality, release and recovery evidence](QUALITY-EXPERIMENT-2026-12-07.md). Fresh held-out review/run and private staging remain pending. Historical results below retain their original revisions and scope.
+
 On 4 December 2026, an operator ran the inference gateway against a real NVIDIA GeForce RTX 3080 (10 GiB dedicated VRAM) in Ubuntu on WSL2. The source revision under test was `2560abebc7cceb3bc26657175e7206b4f2f2d07c`. vLLM 0.34.0 served Qwen2.5-3B-Instruct-AWQ at model and tokenizer revision `3559b226e8ce77211e2c1bd7ddfb7686fec4d6dd`, using a 1,024-token context, one active sequence, eager execution and a 0.55 GPU memory budget. The NVIDIA driver reported version 610.88. Both services bound to loopback. A direct chat completion returned HTTP 200 and the expected value.
 
 The [machine-readable evidence archive](../evidence/rtx3080-workstation-2026-12-04.json) transcribes the session metrics, recovery checkpoints, all 222 evaluated case outcomes across 11 runs, and the model responses from the three diagnostic replays. Its provenance identifies it as a transcript-derived archive.

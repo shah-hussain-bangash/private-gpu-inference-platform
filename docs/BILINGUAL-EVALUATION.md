@@ -1,5 +1,7 @@
 # Bilingual model evaluation
 
+Current local update: [7 December quality, release and recovery evidence](QUALITY-EXPERIMENT-2026-12-07.md). Fresh held-out review/run and private staging remain pending. Historical results below retain their original revisions and scope.
+
 The [frozen synthetic procurement corpus](../evaluation/bilingual-v1.json) contains **18 cases**, with nine matched English–Arabic pairs. The three categories test extracting a specific field, identifying the source that supports a claim, and returning `UNKNOWN` for missing or conflicting evidence. These are small, auditable scenarios. The sample does not establish performance on scanned documents, open-ended answers or a production workload.
 
 ## Score reviewed quotation citations offline

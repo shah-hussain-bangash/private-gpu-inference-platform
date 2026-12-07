@@ -1,5 +1,7 @@
 # Private inference platform · Architecture case study
 
+Current local update: [7 December quality, release and recovery evidence](QUALITY-EXPERIMENT-2026-12-07.md). Fresh held-out review/run and private staging remain pending. Historical results below retain their original revisions and scope.
+
 ## The decision
 
 A team serving Arabic and English workloads needs to decide when to operate a private model and when to use a managed endpoint. This project stages the private option behind a gateway and defines the evidence needed to make the hosting decision. The first test workload uses synthetic inputs. The decision remains open until the team measures real model quality, latency, capacity and cost under comparable conditions.
