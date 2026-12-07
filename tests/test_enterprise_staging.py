@@ -234,3 +234,19 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             events = (await peer.get("/internal/releases/history", headers=ops)).raise_for_status().json()["events"]
             self.assertEqual([item["action"] for item in events], ["validate", "canary_set", "promote"])
             self.assertEqual(events[-1]["detail"]["canary_evidence"]["samples"], 5)
+            # An unsuccessful revalidation must revoke approval across replicas.
+            approved = await client.post("/internal/releases/validate", json={"revision": "stable"},
+                                         headers={**ops, "X-Release-Generation": "3"})
+            approved.raise_for_status()
+            with patch("platform_local.managed_gateway.evaluate", side_effect=RuntimeError("synthetic private detail")):
+                failed = await peer.post("/internal/releases/validate", json={"revision": "stable"},
+                                         headers={**ops, "X-Release-Generation": "4"})
+            self.assertEqual(failed.status_code, 422)
+            self.assertNotIn("private detail", failed.text)
+            observed = first.state.release_store.status()
+            self.assertEqual(observed["generation"], 5)
+            self.assertEqual(observed["active"], "candidate")
+            self.assertIsNone(observed["approval"])
+            blocked = await client.post("/internal/releases/promote", json={"revision": "stable"},
+                                        headers={**ops, "X-Release-Generation": "5"})
+            self.assertEqual(blocked.status_code, 409)

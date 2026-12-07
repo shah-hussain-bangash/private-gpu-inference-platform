@@ -481,6 +481,11 @@ def build_managed_gateway(
                     result = await validate(name)
                 except TimeoutError:
                     result = {"passed": False, "reason": "validation_timeout"}
+                except Exception as error:
+                    # A failed revalidation must replace any earlier approval.
+                    # Preserve the audit category without exposing input/endpoint details.
+                    LOG.warning("Release validation failed: %s", type(error).__name__)
+                    result = {"passed": False, "reason": "validation_error", "error_type": type(error).__name__}
                 detail = {
                     **result, "validated_by": subject, "revision": name, "policy": policy, "fingerprint": fingerprints[name],
                     "checked_at": int(time()), "dataset": dataset, "dataset_sha256": dataset_digest,

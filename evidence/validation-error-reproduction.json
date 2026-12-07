@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "source_revision": "6b2a6e80f0685f4b2acf627e1364f5fc47785260",
+  "provenance": "synthetic protocol/temporary SQLite regression against tracked source; new test harness uncommitted",
+  "command": "python -m unittest discover -s tests -p test_validation_failure.py -v",
+  "exit_code": 1,
+  "test_methods": 1,
+  "failed_subtests": 4,
+  "injected_exception_classes": ["ValueError", "RuntimeError", "ProtocolError", "TypeError"],
+  "expected_http_status": 422,
+  "observed_http_status_each_subtest": 500,
+  "failure": "AssertionError: 500 != 422",
+  "scope": "Revalidation error was not recorded. The regression stops at HTTP status assertion; post-fix revocation/promotion assertions are verified separately. No real model, held-out run, private database or running service was used."
+}
