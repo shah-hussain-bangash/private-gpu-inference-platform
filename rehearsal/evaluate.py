@@ -113,7 +113,7 @@ def classify_output(observed, expected):
 
 
 async def evaluate(client, *, label, revision, environment, threshold=None, capture_id=None,
-                   trace=False, max_output_tokens=16, dataset_path=DATASET, prompt_variant="baseline"):
+                   trace=False, max_output_tokens=16, dataset_path=DATASET, prompt_variant="baseline", model="local-test"):
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("Provide a full lowercase Git SHA.")
     if capture_id is not None and not re.fullmatch(r"[0-9a-f]{32}", capture_id):
@@ -132,7 +132,7 @@ async def evaluate(client, *, label, revision, environment, threshold=None, capt
         language, outcome, _, _, matched = await sample(
             client, (case["language"], prompt, case["expected"]),
             observe_output=observed.append if trace else None,
-            max_tokens=max_output_tokens,
+            max_tokens=max_output_tokens, model=model,
         )
         for key in ((language,), (language, case["category"])):
             groups[key].update({
@@ -166,7 +166,7 @@ async def evaluate(client, *, label, revision, environment, threshold=None, capt
         "schema_version": 1, "label": label, "git_revision": revision,
         "declared_environment": environment, "dataset": dataset, "dataset_sha256": digest,
         "declared_capture_id": capture_id,
-        "max_output_tokens": max_output_tokens,
+        "max_output_tokens": max_output_tokens, "model": model,
         "finished_at_utc": datetime.now(timezone.utc).isoformat(),
         "min_exact_match_each_language": str(threshold) if threshold is not None else None,
         "status": status, "by_language": by_language, "by_category": by_category, "cases": results,
@@ -196,7 +196,7 @@ async def run_cli(args):
             client, label=args.label, revision=args.revision, environment=args.environment,
             threshold=parse_threshold(args.min_exact_match), capture_id=args.capture_id,
             trace=args.trace_synthetic_output, max_output_tokens=args.max_output_tokens,
-            dataset_path=DATASETS[args.dataset], prompt_variant=args.prompt_variant,
+            dataset_path=DATASETS[args.dataset], prompt_variant=args.prompt_variant, model=getattr(args, "model", "local-test"),
         )
 
 
@@ -204,6 +204,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--origin", default="http://127.0.0.1:8000")
     parser.add_argument("--label", required=True)
+    parser.add_argument("--model", default="local-test")
     parser.add_argument("--revision", required=True)
     parser.add_argument("--environment", required=True, choices=("protocol-fixture", "cpu-model", "operator-approved-endpoint"))
     parser.add_argument("--min-exact-match")

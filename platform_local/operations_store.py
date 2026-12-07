@@ -12,6 +12,7 @@ from typing import Literal, TypedDict
 from platform_local.gateway import Observation
 from platform_local.operations_migrations import migrate_operations
 from platform_local.release_store import ReleaseStore
+from platform_local.service_metrics import encode, increments
 
 
 MAX_OBSERVATIONS = 50_000
@@ -51,8 +52,21 @@ class OperationsStore:
                  int(observation.streaming), observation.duration_ms, observation.first_delta_ms, observation.workload,
                  observation.canary_generation),
             ).fetchone()
+            if saved:
+                for (metric, label), value in increments(
+                    observation.outcome, observation.duration_ms, observation.first_delta_ms, observation.usage,
+                ).items():
+                    db.execute("""INSERT INTO service_metric_totals VALUES (?, ?, ?)
+                        ON CONFLICT(metric, label) DO UPDATE SET value = service_metric_totals.value + excluded.value""",
+                        (metric, label, value))
             if saved and saved["seq"] > MAX_OBSERVATIONS:
                 db.execute("DELETE FROM inference_observations WHERE seq <= ?", (saved["seq"] - MAX_OBSERVATIONS,))
+
+    def cumulative_metrics(self) -> str:
+        with closing(self.store.connect()) as db:
+            values = {(row["metric"], row["label"]): row["value"]
+                      for row in db.execute("SELECT * FROM service_metric_totals")}
+        return encode(values)
 
     def telemetry(self, minutes: int, *, now: float | None = None) -> dict:
         end = time() if now is None else now

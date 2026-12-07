@@ -90,6 +90,12 @@ The gateway applies identity and admission controls before routing requests to t
 
 Use [Production readiness](docs/PRODUCTION-READINESS.md) to record deployment-specific evidence. Use the [NAWA acceptance checklist](docs/NAWA-PILOT-ACCEPTANCE.md) to capture staging results and workplace pilot measurements. See [PR #5](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/5) for the portfolio release review and [Releases](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/releases) for published tags.
 
+## Local inference improvements
+
+The gateway includes a standard text-chat response mode and model discovery, optional tokenizer-based context checks and token budgets, separate reader/validator/promoter permissions, independent model deployments, and durable cumulative metrics. Configuration and compatibility limits are in [Inference capabilities](docs/INFERENCE-CAPABILITIES.md).
+
+Run `python -m rehearsal.local_acceptance` on Linux/WSL for a disposable bilingual fixture, release and process-recovery report. These are synthetic protocol checks. Fresh real-model quality and live staging acceptance remain separate, pending evidence.
+
 ## Technical documentation
 
 | Guide | What it covers |

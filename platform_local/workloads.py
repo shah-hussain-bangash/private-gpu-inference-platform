@@ -19,6 +19,9 @@ class WorkloadPolicy(BaseModel):
     max_inflight: int = Field(ge=1, le=64)
     requests_per_minute: int = Field(ge=1, le=12000)
     max_output_tokens: int = Field(ge=1, le=128)
+    allowed_models: list[Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]{0,62}$")]] | None = None
+    tokens_per_minute: int | None = Field(default=None, ge=1)
+    tokens_per_day: int | None = Field(default=None, ge=1)
 
     @field_validator("subject")
     @classmethod
@@ -33,6 +36,7 @@ class ActiveWorkload:
     policy: WorkloadPolicy
     admissions: deque[float] = field(default_factory=deque)
     inflight: int = 0
+    tokens: dict[str, tuple[float, int]] = field(default_factory=dict)
 
     def prune(self, now: float) -> None:
         while self.admissions and self.admissions[0] <= now - 60:
@@ -71,11 +75,23 @@ class WorkloadLimiter:
             result.append({**policy, "inflight": active.inflight, "admitted_last_minute": len(active.admissions)})
         return result
 
-    async def admit(self, workload: ActiveWorkload, request_id: str) -> tuple[str | None, int]:
-        return workload.acquire()
+    async def admit(self, workload: ActiveWorkload, request_id: str, *, reserved_tokens=0) -> tuple[str | None, int]:
+        now = monotonic()
+        window = 86400 if workload.policy.tokens_per_day is not None else 60
+        workload.tokens = {key: row for key, row in workload.tokens.items() if row[0] > now - window}
+        for seconds, budget in ((60, workload.policy.tokens_per_minute), (86400, workload.policy.tokens_per_day)):
+            if budget is not None and sum(row[1] for row in workload.tokens.values() if row[0] > now - seconds) + reserved_tokens > budget:
+                return "workload_token_budget_exceeded", 1 if seconds == 60 else 60
+        result = workload.acquire(now=now)
+        if result[0] is None and reserved_tokens:
+            workload.tokens[request_id] = (now, reserved_tokens)
+        return result
 
-    async def complete(self, workload: ActiveWorkload, request_id: str) -> None:
+    async def complete(self, workload: ActiveWorkload, request_id: str, *, actual_tokens=None) -> None:
         workload.release()
+        if actual_tokens is not None and request_id in workload.tokens:
+            captured, reserved = workload.tokens[request_id]
+            workload.tokens[request_id] = (captured, actual_tokens)
 
 
 class SharedWorkloadLimiter(WorkloadLimiter):
@@ -93,9 +109,15 @@ class SharedWorkloadLimiter(WorkloadLimiter):
                 );
                 CREATE INDEX IF NOT EXISTS workload_admissions_window
                     ON workload_admissions(workload, admitted_at);
+                CREATE TABLE IF NOT EXISTS workload_token_reservations (
+                    request_id TEXT PRIMARY KEY, workload TEXT NOT NULL,
+                    admitted_at DOUBLE PRECISION NOT NULL, tokens BIGINT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS workload_tokens_window
+                    ON workload_token_reservations(workload, admitted_at);
             """)
 
-    def acquire_shared(self, policy: WorkloadPolicy, request_id: str):
+    def acquire_shared(self, policy: WorkloadPolicy, request_id: str, reserved_tokens=0):
         with self.store.write() as db:
             now = self.store.clock(db)
             db.execute("DELETE FROM workload_admissions WHERE admitted_at <= ? AND expires_at <= ?", (now - 60, now))
@@ -109,16 +131,29 @@ class SharedWorkloadLimiter(WorkloadLimiter):
                 return "workload_concurrency_exceeded", 1
             if row["recent"] >= policy.requests_per_minute:
                 return "workload_rate_exceeded", max(1, ceil(row["oldest"] + 60 - now))
+            db.execute("DELETE FROM workload_token_reservations WHERE admitted_at <= ?", (now - 86400,))
+            for seconds, budget in ((60, policy.tokens_per_minute), (86400, policy.tokens_per_day)):
+                if budget is not None:
+                    used = db.execute("SELECT COALESCE(SUM(tokens), 0) AS used FROM workload_token_reservations "
+                                      "WHERE workload = ? AND admitted_at > ?", (policy.name, now - seconds)).fetchone()["used"]
+                    if used + reserved_tokens > budget:
+                        return "workload_token_budget_exceeded", 1 if seconds == 60 else 60
+            if reserved_tokens:
+                db.execute("INSERT INTO workload_token_reservations VALUES (?, ?, ?, ?)",
+                           (request_id, policy.name, now, reserved_tokens))
             db.execute("INSERT INTO workload_admissions VALUES (?, ?, ?, ?)",
                        (request_id, policy.name, now, now + self.timeout_seconds + 15))
             return None, 0
 
-    def finish_shared(self, request_id: str):
+    def finish_shared(self, request_id: str, actual_tokens=None):
         with self.store.write() as db:
             db.execute("UPDATE workload_admissions SET expires_at = 0 WHERE request_id = ?", (request_id,))
+            if actual_tokens is not None:
+                db.execute("UPDATE workload_token_reservations SET tokens = ? WHERE request_id = ?",
+                           (actual_tokens, request_id))
 
-    async def admit(self, workload: ActiveWorkload, request_id: str) -> tuple[str | None, int]:
-        pending = asyncio.create_task(asyncio.to_thread(self.acquire_shared, workload.policy, request_id))
+    async def admit(self, workload: ActiveWorkload, request_id: str, *, reserved_tokens=0) -> tuple[str | None, int]:
+        pending = asyncio.create_task(asyncio.to_thread(self.acquire_shared, workload.policy, request_id, reserved_tokens))
         try:
             return await asyncio.shield(pending)
         except asyncio.CancelledError:
@@ -134,8 +169,8 @@ class SharedWorkloadLimiter(WorkloadLimiter):
         if not task.cancelled():
             task.exception()
 
-    async def complete(self, workload: ActiveWorkload, request_id: str) -> None:
-        await asyncio.to_thread(self.finish_shared, request_id)
+    async def complete(self, workload: ActiveWorkload, request_id: str, *, actual_tokens=None) -> None:
+        await asyncio.to_thread(self.finish_shared, request_id, actual_tokens)
 
     def summary(self) -> list[dict]:
         with closing(self.store.connect()) as db:

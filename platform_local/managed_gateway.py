@@ -68,6 +68,10 @@ class ServingRevision(BaseModel):
 class PlatformConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    public_model: Name = "local-test"
+    context_window_tokens: int | None = Field(default=None, ge=1, le=1048576)
+    separate_operator_roles: bool = False
+    independent_promotion: bool = False
     initial_revision: Name
     revisions: list[ServingRevision] = Field(min_length=2, max_length=16)
     code_revision: Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")]
@@ -125,6 +129,10 @@ def identity_from_env() -> RoleChecker:
     if url.scheme != "https" or not url.hostname or url.username or url.password or url.query or url.fragment:
         raise ValueError("Use a trusted HTTPS introspection endpoint without credentials, query or fragment.")
     scopes = {"inference": os.environ["PLATFORM_APP_SCOPE"], "release": os.environ["PLATFORM_RELEASE_SCOPE"]}
+    for role, variable in (("operations", "PLATFORM_OPERATIONS_SCOPE"),
+                           ("validate", "PLATFORM_VALIDATE_SCOPE"), ("promote", "PLATFORM_PROMOTE_SCOPE")):
+        if value := os.environ.get(variable):
+            scopes[role] = value
     if metrics_scope := os.environ.get("PLATFORM_METRICS_SCOPE"):
         scopes["metrics"] = metrics_scope
     if len(set(scopes.values())) != len(scopes) or any(not scope or len(scope.split()) != 1 or scope != scope.strip()
@@ -159,6 +167,11 @@ def build_managed_gateway(
     shared_dsn: str | None = None,
     browser_sso: BrowserSSOSettings | None = None,
 ):
+    if config.separate_operator_roles:
+        if isinstance(identity, LocalIdentity):
+            raise ValueError("Separate operator roles require organization-issued scoped identities.")
+        if isinstance(identity, IntrospectionIdentity) and not {"operations", "validate", "promote"} <= identity.scopes.keys():
+            raise ValueError("Configure operations, validation and promotion scopes before enabling separate roles.")
     dataset_path = DATASETS[config.dataset]
     dataset, dataset_digest, _ = load_dataset(dataset_path)
     minima = {"en": parse_threshold(config.minimum_en), "ar": parse_threshold(config.minimum_ar)}
@@ -166,6 +179,8 @@ def build_managed_gateway(
         "code": config.code_revision, "dataset": dataset_digest,
         "minimum_en": config.minimum_en, "minimum_ar": config.minimum_ar,
         "max_output_tokens": config.max_output_tokens, "request_timeout": config.request_timeout_seconds,
+        "public_model": config.public_model, "context_window_tokens": config.context_window_tokens,
+        "independent_promotion": config.independent_promotion,
     }
     if config.canary.max_percent:
         policy_inputs["canary"] = config.canary.model_dump()
@@ -206,6 +221,22 @@ def build_managed_gateway(
         subject = await actor(request, "release")
         if subject is None:
             raise HTTPException(401, "operator_required")
+        return subject
+
+    async def reader(request: Request) -> str:
+        if not config.separate_operator_roles:
+            return await operator(request)
+        subject = await actor(request, "operations")
+        if subject is None:
+            raise HTTPException(403, "operations_reader_required")
+        return subject
+
+    async def release_actor(request: Request, action: str) -> str:
+        if not config.separate_operator_roles:
+            return await operator(request)
+        subject = await actor(request, "validate" if action == "validate" else "promote")
+        if subject is None:
+            raise HTTPException(403, "release_permission_required")
         return subject
 
     async def metrics_reader(request: Request) -> str:
@@ -266,6 +297,9 @@ def build_managed_gateway(
         token="", release_token="", readiness_check=ready, authenticate=authenticate,
         route_request=route_request, max_concurrent=config.max_concurrent,
         timeout_seconds=config.request_timeout_seconds, observe=record_observation, workloads=workloads,
+        public_model=config.public_model,
+        context_limits={config.public_model: config.context_window_tokens} if config.context_window_tokens else {},
+        output_limits={config.public_model: config.max_output_tokens},
     )
     monitor = OperationsMonitor(
         operations, incidents, lambda revision: revisions[revision].backend.ready(),
@@ -298,7 +332,7 @@ def build_managed_gateway(
         max_concurrent=config.max_concurrent, request_timeout=config.request_timeout_seconds,
         target_success=config.slo_success_percent, target_p95_ms=config.slo_p95_ms, demo=demo_workspace,
         code_revision=config.code_revision, workloads=workloads, alerts=alerts, require_metrics=metrics_reader,
-        canary_limits=config.canary, browser_sso=browser_identity is not None,
+        canary_limits=config.canary, browser_sso=browser_identity is not None, require_reader=reader,
     )
 
     if browser_identity:
@@ -317,7 +351,7 @@ def build_managed_gateway(
 
     @app.get("/internal/releases")
     async def status(request: Request):
-        await operator(request)
+        await reader(request)
         return {
             **await asyncio.to_thread(store.status),
             "configured_revisions": sorted(revisions),
@@ -330,12 +364,12 @@ def build_managed_gateway(
         request: Request, after: Annotated[int, Query(ge=0, lt=2**63)] = 0,
         limit: Annotated[int, Query(ge=1, le=200)] = 50,
     ):
-        await operator(request)
+        await reader(request)
         return {"events": await asyncio.to_thread(store.history, after, limit)}
 
     @app.get("/internal/releases/quality")
     async def release_quality(request: Request):
-        await operator(request)
+        await reader(request)
         events = await asyncio.to_thread(store.recent_history, 30, action="validate")
         return {"events": events}
 
@@ -384,12 +418,17 @@ def build_managed_gateway(
 
     @app.post("/internal/releases/canary")
     async def set_canary(request: Request, generation: Annotated[int, Header(alias="X-Release-Generation", ge=0, lt=2**63)]):
-        subject = await operator(request)
+        subject = await release_actor(request, "promote")
         selection = await release_body(request, CanarySelection)
         if not config.canary.max_percent:
             raise HTTPException(409, "canary_disabled")
         if selection.revision not in revisions:
             raise HTTPException(404, "unknown_revision")
+        if config.independent_promotion:
+            state = await asyncio.to_thread(store.status)
+            approval = state.get("approval") or {}
+            if not approval.get("validated_by") or approval["validated_by"] == subject:
+                raise HTTPException(403, "independent_promoter_required")
         if not await healthy(selection.revision):
             raise HTTPException(503, "target_unready")
         return await asyncio.to_thread(
@@ -399,7 +438,7 @@ def build_managed_gateway(
 
     @app.delete("/internal/releases/canary")
     async def stop_canary(request: Request, generation: Annotated[int, Header(alias="X-Release-Generation", ge=0, lt=2**63)]):
-        subject = await operator(request)
+        subject = await release_actor(request, "promote")
         return await asyncio.to_thread(store.stop_canary, generation, actor=subject,
                                        reason="operator_stopped", limits=config.canary)
 
@@ -408,7 +447,7 @@ def build_managed_gateway(
         action: Literal["validate", "promote", "rollback"], request: Request,
         generation: Annotated[int, Header(alias="X-Release-Generation", ge=0, lt=2**63)],
     ):
-        subject = await operator(request)
+        subject = await release_actor(request, action)
         name = (await release_body(request, CandidateSelection)).revision
         if name not in revisions:
             raise HTTPException(404, "unknown_revision")
@@ -427,12 +466,16 @@ def build_managed_gateway(
                 except TimeoutError:
                     result = {"passed": False, "reason": "validation_timeout"}
                 detail = {
-                    **result, "revision": name, "policy": policy, "fingerprint": fingerprints[name],
+                    **result, "validated_by": subject, "revision": name, "policy": policy, "fingerprint": fingerprints[name],
                     "checked_at": int(time()), "dataset": dataset, "dataset_sha256": dataset_digest,
                     "minimum_by_language": {lang: str(minimum) for lang, minimum in minima.items()},
                 }
                 current = await asyncio.to_thread(store.record_validation, generation, actor=subject, detail=detail)
                 return JSONResponse({"state": current, "validation": detail}, status_code=200 if detail["passed"] else 422)
+            if action == "promote" and config.independent_promotion:
+                approval = state.get("approval") or {}
+                if not approval.get("validated_by") or approval["validated_by"] == subject:
+                    raise HTTPException(403, "independent_promoter_required")
             if not await healthy(name):
                 raise HTTPException(503, "target_unready")
             return await asyncio.to_thread(

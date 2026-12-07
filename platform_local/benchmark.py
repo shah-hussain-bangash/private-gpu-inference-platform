@@ -19,13 +19,14 @@ FIXTURES = (
 )
 
 
-async def sample(client, fixture, *, observe_output=None, observe_event=None, max_tokens=16):
+async def sample(client, fixture, *, observe_output=None, observe_event=None, max_tokens=16, model="local-test"):
     language, prompt, expected = fixture
     started = perf_counter()
     first = None
     text = []
+    standard_finished = False
     payload = {
-        "model": "local-test", "stream": True, "max_tokens": max_tokens,
+        "model": model, "stream": True, "max_tokens": max_tokens,
         "messages": [{"role": "user", "content": prompt}],
     }
     try:
@@ -33,7 +34,25 @@ async def sample(client, fixture, *, observe_output=None, observe_event=None, ma
             if not response.is_success:
                 return language, f"http_{response.status_code}", None, None, False
             async for data in event_data(response):
-                event = json.loads(data)
+                if data == "[DONE]":
+                    if not standard_finished:
+                        return language, "incomplete_stream", None, None, False
+                    event = {"type": "completed"}
+                else:
+                    event = json.loads(data)
+                    if event.get("object") == "chat.completion.chunk":
+                        choices = event["choices"]
+                        if not choices:
+                            continue
+                        choice = choices[0]
+                        if choice.get("finish_reason") in {"stop", "length"}:
+                            standard_finished = True
+                        delta = choice["delta"].get("content")
+                        if not delta:
+                            continue
+                        event = {"type": "delta", "delta": delta}
+                    elif "error" in event:
+                        event = {"type": "backend_failure"}
                 kind = event["type"]
                 if kind == "delta":
                     if first is None:

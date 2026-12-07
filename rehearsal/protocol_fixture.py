@@ -29,6 +29,14 @@ async def health():
     return {"status": "fixture-ready"}
 
 
+@app.get("/v1/models")
+async def models():
+    # These aliases identify deterministic test services, never a real loaded model.
+    aliases = os.environ.get("FIXTURE_MODELS", "fixture,synthetic-fixture,private-rehearsal").split(",")
+    return {"object": "list", "data": [{"id": alias, "object": "model", "owned_by": "synthetic-fixture"}
+                                       for alias in aliases]}
+
+
 def frame(delta, reason=None):
     event = {"choices": [{"index": 0, "delta": delta, "finish_reason": reason}]}
     return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
