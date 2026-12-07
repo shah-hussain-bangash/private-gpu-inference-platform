@@ -33,7 +33,7 @@ The trace records phase, gateway alias, language, request ID, actual/expected re
 | Completed normal-probe latency | p50 20.102 ms; p95 57.121 ms |
 | Standby/replacement before rollback | candidate active, stable previous, generation 2 |
 | Replacement after rollback | stable active, previous null, generation 3 |
-| Surviving gateway/model processes | Alive until owned cleanup |
+| Process checkpoints | Standby/model fixtures alive after fault; replacement/standby alive before cleanup |
 
 The [initial failed run](../evidence/gateway-fault-local-initial-failed-2026-12-07.json) is retained. It reached standby/replacement but failed because the rehearsal incorrectly expected previous=candidate after rollback. The existing release store correctly clears that field; the assertion was corrected without changing application behavior or the three-second objective. No failed run was relabelled as a success.
 
@@ -51,3 +51,22 @@ Four focused unit tests check response revision/request-ID capture, no replay of
 The CPU workflow runs the same SQLite rehearsal. The enterprise workflow additionally creates its own empty gpuops_gateway_failover database in the existing disposable PostgreSQL container, then invokes `python -m rehearsal.gateway_failover --postgres-fixture`. Its guarded DSN uses verified TLS; it never points at an existing private/shared database. PostgreSQL and CI timings are separate evidence from the workstation SQLite run. Real PostgreSQL results are pending execution at the implementation commit; [PR #19](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19) tracks current checks.
 
 Private ingress identity, health-controller configuration, multi-host shared-state availability, real-model requests, sustained traffic, connection draining/retry semantics and operator acceptance remain staging dependencies. The frozen bilingual candidate, review manifest and held-out run remain unchanged and pending.
+
+
+## Recorded PostgreSQL CI result — 7 December 2026
+
+[The dedicated CI run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47801158723) passed for pushed code `b266fb15e955a47e5b8d493eb1378bdd5dbd3948` and GitHub merge checkout `527acc17613e223586c072095fd014825ceda69b`. Source remained unchanged during the run. The downloaded ZIP matched GitHub's reported SHA-256; [raw aggregate evidence](../evidence/gateway-fault-postgres-ci-2026-12-07.json) and [provenance](../evidence/gateway-fault-postgres-ci-2026-12-07.provenance.json) are retained beyond artifact expiration.
+
+| Observation | PostgreSQL CI result |
+| --- | --- |
+| First failed primary probe after kill | 0.0079 s |
+| First exact known-standby response after kill | 0.0634 s |
+| Three-second engineering objective | Pass |
+| All requests including warmups and interrupted stream | 26/28 complete, two observed fault losses |
+| Completed-only probe latency | p50 54.39 ms; p95 60.677 ms |
+| Interrupted stream | Transport interruption; no completion or replay |
+| Replacement release state before rollback | candidate / stable / generation 2 |
+| Replacement release state after rollback | stable / null / generation 3 |
+| Audit | validate, promote, rollback |
+
+This uses a fresh database in the existing disposable CI PostgreSQL container, not the restore-test source/target databases or a private deployment. After the fault, the standby and both model fixture processes were observed alive. The replacement and standby were alive before owned cleanup; only the injected primary was intentionally killed. SQLite workstation and PostgreSQL CI timings are separate observations on different hardware/configurations, not a matched performance comparison or production failover SLO. Full-service and ingress acceptance remain pending.

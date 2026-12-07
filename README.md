@@ -96,3 +96,5 @@ The [restore integrity runbook](docs/POSTGRES-RESTORE-REHEARSAL.md) adds content
 ## Gateway process fault evidence
 
 The [gateway crash runbook](docs/GATEWAY-CRASH-REHEARSAL.md) now records the interrupted stream, intentional failed probe, caller-directed standby, replacement state and rollback. The local SQLite fixture completed 26/28 application attempts, including two observed fault losses; it is not a zero-downtime or production ingress claim. Real-model quality and private staging acceptance remain pending.
+
+The same controlled gateway crash also passed with a dedicated PostgreSQL CI database: 26/28 application attempts completed, including the two recorded fault losses; first exact caller-selected standby response was 0.0634 seconds. This is a separate same-host fixture observation, not a matched timing comparison with the local SQLite run. The runbook retains its aggregate report and checksum provenance.
