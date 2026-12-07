@@ -53,3 +53,7 @@ Retain failed prompts and the old Arabic abstention regression. Keep independent
 ## PostgreSQL restore evidence
 
 The [bounded restore integrity rehearsal](POSTGRES-RESTORE-REHEARSAL.md) compares public-table contents and sequence state, refuses unsafe targets and reports failure phases. It requires a quiescent source and an empty isolated target. Matching source checkpoints do not prove no intervening writes. Database restoration, gateway failover and full service recovery remain separate acceptance checks; aggregate CI evidence is a synthetic rehearsal, not private staging acceptance.
+
+## Gateway crash evidence
+
+The [gateway crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) measures a killed owned process, an interrupted stream and explicit caller selection of a known warm peer. It preserves all failed attempts, never replays the stream, and checks shared release state, replacement startup and rollback. This is distinct from inference restart, database restore, production ingress failover and full service recovery. The fixture must never inherit or operate an existing deployment configuration.

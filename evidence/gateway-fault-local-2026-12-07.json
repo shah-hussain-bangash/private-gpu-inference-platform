@@ -1,0 +1,568 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "git_revision": "7d76b79aa39fa200d98ede5035736406e37c4b40",
+  "revision_source": "clean-checkout",
+  "code_source_sha256": "b900995bba73ef74b05a5a0f66cf0c0a9917353b5f3669c0776676ed1e282d14",
+  "started_at_utc": "2026-12-07T10:28:14.223565+00:00",
+  "provenance": "owned-loopback-gateway-processes-and-deterministic-CPU-model-fixtures",
+  "state_backend": "temporary-same-host-SQLite-WAL",
+  "routing_scope": "Caller selects the known standby for subsequent new requests after observing one failed probe.",
+  "automatic_request_retries": 0,
+  "declared_local_fault_to_standby_objective_seconds": 3,
+  "objective_scope": "Local engineering check, not a production SLO or zero-interruption claim.",
+  "probe_trace": [
+    {
+      "phase": "standby_warmup",
+      "gateway": "standby",
+      "language": "en",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "e357357a20804f9480892fef21dd5155",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 19.938,
+      "completion_ms": 21.271,
+      "observed_duration_ms": 21.502,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "standby_warmup",
+      "gateway": "standby",
+      "language": "ar",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "b2c61f3e6a55496394d7c125ea6d33cc",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 17.617,
+      "completion_ms": 18.711,
+      "observed_duration_ms": 18.92,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "primary_baseline",
+      "gateway": "primary",
+      "language": "en",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "7c83d59555d744a7ac0cef8a9e8585fc",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 19.648,
+      "completion_ms": 20.908,
+      "observed_duration_ms": 21.098,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "primary_baseline",
+      "gateway": "primary",
+      "language": "ar",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "1993e6d512254c8b80610da9f99b7306",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 19.272,
+      "completion_ms": 20.445,
+      "observed_duration_ms": 20.642,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "primary_baseline",
+      "gateway": "primary",
+      "language": "en",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "fb6ec7136724499eb7b0cca802548f15",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 19.795,
+      "completion_ms": 20.829,
+      "observed_duration_ms": 21.025,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "primary_baseline",
+      "gateway": "primary",
+      "language": "ar",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "66cfaf873b8d4eb0bd00b1118c7b42ae",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 19.094,
+      "completion_ms": 20.422,
+      "observed_duration_ms": 20.622,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "primary_baseline",
+      "gateway": "primary",
+      "language": "en",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "be5c8e61ed4649309ec57e6ed6e920c8",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 18.666,
+      "completion_ms": 20.003,
+      "observed_duration_ms": 20.222,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "primary_baseline",
+      "gateway": "primary",
+      "language": "ar",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "b10d2f18e3b64185a9e041544f3e6d34",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 18.29,
+      "completion_ms": 20.037,
+      "observed_duration_ms": 20.24,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "caller_failure_detection",
+      "gateway": "primary",
+      "language": "en",
+      "outcome": "transport_or_protocol_error",
+      "exact": false,
+      "revision_correct": false,
+      "first_delta_ms": null,
+      "completion_ms": null,
+      "observed_duration_ms": 0.545,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "standby_after_fault",
+      "gateway": "standby",
+      "language": "en",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "26c9430c6c3e4a25be39c4bac32ff938",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 18.138,
+      "completion_ms": 19.587,
+      "observed_duration_ms": 19.799,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "standby_after_fault",
+      "gateway": "standby",
+      "language": "ar",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "ba77293420e3450fadfaeb7cb5742e43",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 19.65,
+      "completion_ms": 20.702,
+      "observed_duration_ms": 20.891,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "standby_after_fault",
+      "gateway": "standby",
+      "language": "en",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "55276199229b4bdda5ef6b32cc9f2d48",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 18.986,
+      "completion_ms": 20.489,
+      "observed_duration_ms": 20.694,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "standby_after_fault",
+      "gateway": "standby",
+      "language": "ar",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "9b687d3a895f4b9f9f38fb96d8fe1910",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 16.421,
+      "completion_ms": 17.453,
+      "observed_duration_ms": 17.635,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "standby_after_fault",
+      "gateway": "standby",
+      "language": "en",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "e69e9dbbff254aa38c44fd321a63f970",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 15.593,
+      "completion_ms": 16.723,
+      "observed_duration_ms": 16.921,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "standby_after_fault",
+      "gateway": "standby",
+      "language": "ar",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "db697c45bd6b4296b106ca358b0c1525",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 17.898,
+      "completion_ms": 18.903,
+      "observed_duration_ms": 19.086,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "standby_after_fault",
+      "gateway": "standby",
+      "language": "en",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "be9104e7145b4c13b181a3f77b9cc868",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 18.122,
+      "completion_ms": 19.013,
+      "observed_duration_ms": 19.171,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "standby_after_fault",
+      "gateway": "standby",
+      "language": "ar",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "2ca3f72698bb493691337bd57be1fdaa",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 55.7,
+      "completion_ms": 57.121,
+      "observed_duration_ms": 57.34,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "standby_after_fault",
+      "gateway": "standby",
+      "language": "en",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "864ad01a47d242789d8d5ff5b0e380d9",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 19.92,
+      "completion_ms": 21.379,
+      "observed_duration_ms": 21.691,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "standby_after_fault",
+      "gateway": "standby",
+      "language": "ar",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "20fddfc97e2c45b0ae5c3a046c28453e",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 20.731,
+      "completion_ms": 21.864,
+      "observed_duration_ms": 22.052,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "standby_after_fault",
+      "gateway": "standby",
+      "language": "en",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "4f64d1f9ff4b45eab9e5a5d160306a15",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 19.325,
+      "completion_ms": 20.926,
+      "observed_duration_ms": 21.179,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "standby_after_fault",
+      "gateway": "standby",
+      "language": "ar",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "c9f904d441494124860ab1b5a737d1c2",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 18.521,
+      "completion_ms": 19.477,
+      "observed_duration_ms": 19.663,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "replacement_gateway",
+      "gateway": "replacement",
+      "language": "en",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "25ba8c7e23a94b229ed7f4470f3d0c89",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 46.058,
+      "completion_ms": 46.08,
+      "observed_duration_ms": 46.432,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "replacement_gateway",
+      "gateway": "replacement",
+      "language": "ar",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "4d2dabff6e9a4309812aa11948364190",
+      "observed_revision": "candidate",
+      "revision_correct": true,
+      "first_delta_ms": 17.058,
+      "completion_ms": 18.305,
+      "observed_duration_ms": 18.521,
+      "expected_revision": "candidate"
+    },
+    {
+      "phase": "rollback_verification",
+      "gateway": "standby",
+      "language": "en",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "bcdf19c463764ad5bc96685866908033",
+      "observed_revision": "stable",
+      "revision_correct": true,
+      "first_delta_ms": 123.426,
+      "completion_ms": 124.681,
+      "observed_duration_ms": 124.9,
+      "expected_revision": "stable"
+    },
+    {
+      "phase": "rollback_verification",
+      "gateway": "standby",
+      "language": "ar",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "57e849a877274bb188804fc3bbb5c9dd",
+      "observed_revision": "stable",
+      "revision_correct": true,
+      "first_delta_ms": 16.15,
+      "completion_ms": 17.243,
+      "observed_duration_ms": 17.422,
+      "expected_revision": "stable"
+    },
+    {
+      "phase": "rollback_verification",
+      "gateway": "replacement",
+      "language": "en",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "4b2bb57d1a3b493a8877a22426783d67",
+      "observed_revision": "stable",
+      "revision_correct": true,
+      "first_delta_ms": 17.378,
+      "completion_ms": 18.699,
+      "observed_duration_ms": 18.896,
+      "expected_revision": "stable"
+    },
+    {
+      "phase": "rollback_verification",
+      "gateway": "replacement",
+      "language": "ar",
+      "outcome": "completed",
+      "exact": true,
+      "http_status": 200,
+      "request_id": "d60810e2c08f49d88b66405c60a504b4",
+      "observed_revision": "stable",
+      "revision_correct": true,
+      "first_delta_ms": 18.945,
+      "completion_ms": 20.102,
+      "observed_duration_ms": 20.352,
+      "expected_revision": "stable"
+    }
+  ],
+  "not_demonstrated": [
+    "ingress/load-balancer failover",
+    "host/node/zone loss",
+    "database failover",
+    "GPU model recovery",
+    "full service recovery",
+    "production zero downtime"
+  ],
+  "heldout_status": "pending independent review; not queried",
+  "state_trace": [
+    {
+      "phase": "prepare_shared_release",
+      "observed": {
+        "active": "candidate",
+        "previous": "stable",
+        "generation": 2
+      },
+      "expected": {
+        "active": "candidate",
+        "previous": "stable",
+        "generation": 2
+      }
+    },
+    {
+      "phase": "caller_directed_standby",
+      "observed": {
+        "active": "candidate",
+        "previous": "stable",
+        "generation": 2
+      },
+      "expected": {
+        "active": "candidate",
+        "previous": "stable",
+        "generation": 2
+      }
+    },
+    {
+      "phase": "replacement_gateway",
+      "observed": {
+        "active": "candidate",
+        "previous": "stable",
+        "generation": 2
+      },
+      "expected": {
+        "active": "candidate",
+        "previous": "stable",
+        "generation": 2
+      }
+    },
+    {
+      "phase": "rollback_via_survivor",
+      "observed": {
+        "active": "stable",
+        "previous": null,
+        "generation": 3
+      },
+      "expected": {
+        "active": "stable",
+        "previous": null,
+        "generation": 3
+      }
+    }
+  ],
+  "standby_state_before_fault": {
+    "active": "candidate",
+    "previous": "stable",
+    "generation": 2
+  },
+  "partial_stream": {
+    "attempted": true,
+    "first_delta_observed": true,
+    "completion_observed": false,
+    "replayed": false,
+    "request_id_present": true,
+    "outcome": "transport_interruption"
+  },
+  "fault": {
+    "kind": "SIGKILL of owned primary gateway only",
+    "primary_return_code": -9,
+    "first_failed_probe_seconds": 0.0035,
+    "first_exact_standby_seconds": 0.0233,
+    "local_objective_met": true
+  },
+  "surviving_gateway_and_model_fixtures_remained_alive": true,
+  "standby_state_after_fault": {
+    "active": "candidate",
+    "previous": "stable",
+    "generation": 2
+  },
+  "replacement_state": {
+    "active": "candidate",
+    "previous": "stable",
+    "generation": 2
+  },
+  "replacement_state_after_rollback": {
+    "active": "stable",
+    "previous": null,
+    "generation": 3
+  },
+  "release_audit": [
+    {
+      "generation": 1,
+      "action": "validate"
+    },
+    {
+      "generation": 2,
+      "action": "promote"
+    },
+    {
+      "generation": 3,
+      "action": "rollback"
+    }
+  ],
+  "replacement_and_standby_alive_before_cleanup": true,
+  "code_source_unchanged": true,
+  "finished_at_utc": "2026-12-07T10:28:24.751107+00:00",
+  "probe_summary_including_warmup": {
+    "attempted": 27,
+    "completed": 26,
+    "exact": 26,
+    "outcomes": {
+      "completed": 26,
+      "transport_or_protocol_error": 1
+    },
+    "completion_ms": {
+      "p50": 20.102,
+      "p95": 57.121
+    },
+    "latency_scope": "Completed synthetic probes only; includes client/network overhead; not a capacity benchmark."
+  },
+  "application_request_accounting": {
+    "attempted_including_warmup_and_held_stream": 28,
+    "completed": 26,
+    "not_completed": 2,
+    "scope": "Forced dead-primary probe and interrupted held stream are counted as losses, never replayed."
+  },
+  "probe_summary_excluding_warmup": {
+    "attempted": 25,
+    "completed": 24,
+    "exact": 24,
+    "outcomes": {
+      "completed": 24,
+      "transport_or_protocol_error": 1
+    },
+    "completion_ms": {
+      "p50": 20.102,
+      "p95": 57.121
+    },
+    "latency_scope": "Completed synthetic probes only; includes client/network overhead; not a capacity benchmark."
+  }
+}

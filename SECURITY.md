@@ -17,3 +17,7 @@ Owned runners bind to loopback, use temporary tokens, disable downloads/usage re
 ## Restore evidence handling
 
 [Restore verification](docs/POSTGRES-RESTORE-REHEARSAL.md) keeps row hashes internal and emits aggregate hashes/counts and revision metadata. Hashes and table names are not anonymization; treat real deployment evidence as private. Never publish private dumps or libpq service files. The disposable CI job uploads only synthetic aggregate JSON, keeps its test dump/configuration ephemeral, and never changes existing private credentials. General restore commands require existing authorized named services and an empty separate target; refusal guards are not an authorization mechanism.
+
+## Gateway fault fixture isolation
+
+The crash rehearsal uses only newly owned POSIX processes, ephemeral loopback listeners and fixture credentials. It filters existing deployment/catalog/libpq/telemetry configuration out of child environments. PostgreSQL mode requires the explicit disposable-fixture flag, a verified-TLS loopback DSN with the dedicated database name and initially empty state. These checks reduce accidental misuse; they do not authorize access to a private deployment or replace approved fault-injection scope.

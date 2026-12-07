@@ -92,3 +92,7 @@ Fresh independent evaluation and private staging remain pending; overall release
 ## Isolated database restore verification
 
 The [restore integrity runbook](docs/POSTGRES-RESTORE-REHEARSAL.md) adds content and sequence checks, unsafe-target refusal and a disposable PostgreSQL CI fixture. This covers a separate database-recovery boundary; it does not close held-out quality, private staging, off-host retention, gateway failover or full service recovery gates. The first disposable CI restore passed on 12 tables and four sequences, with post-restore synthetic requests and corruption controls. This was a tiny same-host fixture; see the runbook and PR #19 for measured timing, tested revisions and remaining acceptance limits.
+
+## Gateway process fault evidence
+
+The [gateway crash runbook](docs/GATEWAY-CRASH-REHEARSAL.md) now records the interrupted stream, intentional failed probe, caller-directed standby, replacement state and rollback. The local SQLite fixture completed 26/28 application attempts, including two observed fault losses; it is not a zero-downtime or production ingress claim. Real-model quality and private staging acceptance remain pending.

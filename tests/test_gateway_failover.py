@@ -54,6 +54,11 @@ class GatewayFaultTests(unittest.IsolatedAsyncioTestCase):
         async def empty():
             if False:yield ''
         self.assertEqual((await interrupted_tail(empty()))['outcome'],'incomplete_stream')
+        async def timed_out():
+            yield json.dumps({'type':'generation_timeout'})
+        timeout=await interrupted_tail(timed_out())
+        self.assertEqual(timeout['outcome'],'gateway_terminal_failure')
+        self.assertEqual(timeout['observed_event_types'],['generation_timeout'])
 
     def test_owned_fixture_configuration_does_not_inherit_private_settings(self):
         with patch.dict('os.environ',{'PATH':'fixture','PLATFORM_POSTGRES_DSN':'private',

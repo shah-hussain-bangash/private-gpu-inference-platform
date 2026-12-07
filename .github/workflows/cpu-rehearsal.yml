@@ -99,6 +99,17 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Rehearse owned gateway crash with temporary SQLite state
+        run: python -m rehearsal.gateway_failover > "$RUNNER_TEMP/gateway-crash-sqlite-fixture.json"
+
+      - name: Retain aggregate SQLite gateway crash evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: gateway-crash-sqlite-fixture-evidence
+          path: ${{ runner.temp }}/gateway-crash-sqlite-fixture.json
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Verify burst admission and stream recovery
         run: python -m rehearsal.burst_admission > "$RUNNER_TEMP/burst-admission.json"
 

@@ -104,3 +104,7 @@ After final local quality passes, integrate the frozen count policy into release
 ## PostgreSQL restore verifier
 
 Use the [content/sequence restore runbook](POSTGRES-RESTORE-REHEARSAL.md) for the new bounded verifier and its disposable CI scope. Source/target quiescence, separate empty target, matching clients and authorized private service-file delivery remain prerequisites. CI fixture results cannot satisfy private staging, off-host retention or full service recovery acceptance.
+
+## Gateway process failure acceptance
+
+The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directed standby evidence with deterministic models and disposable state. It does not satisfy production ingress failover, database failover, GPU availability or full service recovery. Capture actual ingress health-check withdrawal, interrupted/non-retried requests, surviving routes and request/revision correlation in approved private staging separately. Held-out quality acceptance remains pending.

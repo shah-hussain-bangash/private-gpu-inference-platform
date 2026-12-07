@@ -108,3 +108,21 @@ jobs:
           path: ${{ runner.temp }}/postgres-restore-fixture.json
           if-no-files-found: warn
           retention-days: 7
+
+      - name: Prepare dedicated gateway crash fixture state
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker exec -u postgres inference-postgres createdb gpuops_gateway_failover
+          printf 'GPUOPS_GATEWAY_FAILOVER_DSN=%s\n' \
+            "postgresql://postgres:fixture-only@localhost:55432/gpuops_gateway_failover?sslmode=verify-full&sslrootcert=$GPUOPS_RESTORE_FIXTURE_DIR/server.crt" >> "$GITHUB_ENV"
+      - name: Rehearse owned gateway crash and caller-directed standby
+        run: python -m rehearsal.gateway_failover --postgres-fixture > "$RUNNER_TEMP/gateway-crash-postgres-fixture.json"
+      - name: Retain aggregate gateway crash evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: gateway-crash-postgres-fixture-evidence
+          path: ${{ runner.temp }}/gateway-crash-postgres-fixture.json
+          if-no-files-found: warn
+          retention-days: 7

@@ -57,3 +57,7 @@ The historical CPU-model replay uses `bilingual-holdout-cpu-replay-v1.json`, an 
 ## Restore verification tests
 
 The [restore integrity follow-up](POSTGRES-RESTORE-REHEARSAL.md) adds local unit checks for same-database/nonempty-target refusal, same-count content corruption, sequence changes, source checkpoint drift, archive publication, bounded manifests, sanitised failures and isolated credential configuration. Real PostgreSQL execution is a separately labelled disposable enterprise-CI fixture. It does not run a held-out model evaluation or modify the frozen quality policy.
+
+## Gateway fault follow-up
+
+[Local gateway crash evidence](GATEWAY-CRASH-REHEARSAL.md) now separates lost streams, failed fresh requests, caller-directed standby, replacement state and rollback. Focused protocol/isolation tests passed before the local process run. Both its initial assertion failure and corrected run are retained with exact source revisions. Current CI is tracked in PR #19; prior suite counts remain tied to their original revisions.

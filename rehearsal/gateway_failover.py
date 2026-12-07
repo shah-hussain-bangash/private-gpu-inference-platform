@@ -81,11 +81,13 @@ async def interrupted_tail(events):
                 event=json.loads(item)
                 observed.append(event.get('type'))
     except httpx.HTTPError:
-        return {'outcome':'transport_interruption','completion_observed':'completed' in observed,'replayed':False}
+        return {'outcome':'transport_interruption','completion_observed':'completed' in observed,'replayed':False,'observed_event_types':observed}
     except TimeoutError:
-        return {'outcome':'observer_timeout','completion_observed':'completed' in observed,'replayed':False}
-    return {'outcome':'completed' if 'completed' in observed else 'incomplete_stream',
-            'completion_observed':'completed' in observed,'replayed':False}
+        return {'outcome':'observer_timeout','completion_observed':'completed' in observed,'replayed':False,'observed_event_types':observed}
+    outcome = ('completed' if 'completed' in observed else 'gateway_terminal_failure'
+               if any(kind in ('generation_timeout','backend_failure') for kind in observed) else 'incomplete_stream')
+    return {'outcome':outcome,'completion_observed':'completed' in observed,'replayed':False,
+            'observed_event_types':observed}
 
 
 def summarize(probes):
