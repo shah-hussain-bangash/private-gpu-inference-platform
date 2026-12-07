@@ -43,3 +43,9 @@ The separate development variant and frozen-policy isolation checks are document
 ## Quantity-field follow-up
 
 Separate extraction experiments and software verification are in [Arabic quantity development](ARABIC-QUANTITY-DEVELOPMENT-2026-12-07.md) and [its machine verification](../evidence/quality-fields-development-verification.json). The failed v3 attempt remains retained. Prior counts and performance results above keep their original revisions and scope.
+
+## GitHub publication and additive error metadata
+
+The accumulated local work is published for review in [draft PR #19](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19). Main remains unchanged; merging and deployment are separate actions. Use the PR's checks for current remote results; earlier local and CI evidence keeps its recorded revision.
+
+The first PR CPU run passed automated tests and release/recovery fixtures but failed the burst-admission rehearsal because it compared the entire error object to a minimal legacy shape. The new chat-client compatibility metadata adds message/code/type fields while preserving category, request ID and Retry-After. The rehearsal now allows additive fields and still strictly requires HTTP 429, Retry-After 1, a nonempty header request ID, the matching body request ID and capacity_exceeded category. Regression tests reject missing or wrong required fields. No runtime error response or quality threshold is changed by this fix. [Original failed run](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47782284309).
