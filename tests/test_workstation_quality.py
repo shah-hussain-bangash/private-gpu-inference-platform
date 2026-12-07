@@ -164,6 +164,17 @@ class QualityContractTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, 'review'):
             require_review()
 
+    def test_archived_gpu_evidence_replays_with_checked_in_dataset_bytes(self):
+        suite = json.loads((ROOT/'evidence/quality-serving-recovery.json').read_bytes())
+        digests = {load_dataset(DATASETS[key])[0]: load_dataset(DATASETS[key])[1]
+                   for key in ('bilingual-v1', 'bilingual-holdout-v1', 'bilingual-workstation-challenge-v1')}
+        for report in suite['runs']:
+            self.assertEqual(report['dataset_sha256'], digests[report['dataset']])
+        result = decision(suite)
+        self.assertTrue(result['gates']['challenge']['passed'])
+        self.assertEqual(result['decision'], 'block')
+        self.assertEqual(result['gates']['heldout']['status'], 'pending-independent-review')
+
     def test_model_manifest_requires_weights_and_hashes_files(self):
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaises(ValueError): artifact_manifest(folder)
