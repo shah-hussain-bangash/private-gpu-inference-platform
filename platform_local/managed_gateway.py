@@ -418,6 +418,13 @@ def build_managed_gateway(
             row["id"] for row in report["cases"] if not row["exact_match"]
         ]}
 
+    def validation_detail(name, subject, result):
+        return {
+            **result, "validated_by": subject, "revision": name, "policy": policy, "fingerprint": fingerprints[name],
+            "checked_at": int(time()), "dataset": dataset, "dataset_sha256": dataset_digest,
+            "minimum_by_language": {lang: str(minimum) for lang, minimum in minima.items()},
+        }
+
     async def release_body(request: Request, model: type[CandidateSelection]) -> CandidateSelection:
         raw = bytearray()
         try:
@@ -479,6 +486,22 @@ def build_managed_gateway(
                     raise ReleaseConflict("stop_canary_before_validation")
                 try:
                     result = await validate(name)
+                except asyncio.CancelledError:
+                    detail = validation_detail(name, subject, {"passed": False, "reason": "validation_cancelled"})
+                    # Retain/await the write even if cancellation is requested again.
+                    # The existing store timeouts bound ordinary lock/connect waits.
+                    write = asyncio.create_task(asyncio.to_thread(
+                        store.record_validation, generation, actor=subject, detail=detail))
+                    try:
+                        while not write.done():
+                            with suppress(asyncio.CancelledError):
+                                await asyncio.shield(write)
+                        write.result()
+                    except ReleaseConflict:
+                        LOG.info("Cancelled validation superseded by a newer release generation")
+                    except Exception as error:
+                        LOG.warning("Cancelled validation could not be recorded: %s", type(error).__name__)
+                    raise
                 except TimeoutError:
                     result = {"passed": False, "reason": "validation_timeout"}
                 except Exception as error:
@@ -486,11 +509,7 @@ def build_managed_gateway(
                     # Preserve the audit category without exposing input/endpoint details.
                     LOG.warning("Release validation failed: %s", type(error).__name__)
                     result = {"passed": False, "reason": "validation_error", "error_type": type(error).__name__}
-                detail = {
-                    **result, "validated_by": subject, "revision": name, "policy": policy, "fingerprint": fingerprints[name],
-                    "checked_at": int(time()), "dataset": dataset, "dataset_sha256": dataset_digest,
-                    "minimum_by_language": {lang: str(minimum) for lang, minimum in minima.items()},
-                }
+                detail = validation_detail(name, subject, result)
                 current = await asyncio.to_thread(store.record_validation, generation, actor=subject, detail=detail)
                 return JSONResponse({"state": current, "validation": detail}, status_code=200 if detail["passed"] else 422)
             if action == "promote" and config.independent_promotion:

@@ -23,7 +23,7 @@ The existing enterprise CI PostgreSQL test additionally injects a revalidation f
 
 ## Scope
 
-Revocation takes effect when the failed validation transaction commits. The earlier approval remains valid while a revalidation is in progress, subject to existing generation, policy, expiry and canary checks. This change does not reserve the candidate across replicas during evaluation or revoke on process kill/task cancellation. A storage failure cannot guarantee a durable revocation; database access controls, availability and retained audit evidence remain operational dependencies. Existing generation fencing prevents a stale attempt from overwriting a newer state change.
+Revocation takes effect when the failed validation transaction commits. The earlier approval remains valid while a revalidation is in progress, subject to existing generation, policy, expiry and canary checks. This change does not reserve the candidate across replicas during evaluation or revoke on process kill. The [cancellation follow-up](VALIDATION-CANCELLATION.md) handles cancellation observed during evaluation. A storage failure cannot guarantee a durable revocation; database access controls, availability and retained audit evidence remain operational dependencies. Existing generation fencing prevents a stale attempt from overwriting a newer state change.
 
 Final held-out review/inference and private staging acceptance remain pending. This software fix adds no new GPU, serving latency, recovery timing, cost or production acceptance evidence.
 
