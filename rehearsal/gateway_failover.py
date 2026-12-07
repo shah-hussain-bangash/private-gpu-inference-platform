@@ -154,9 +154,12 @@ async def rehearse(*, postgres=False):
             await release(ops_a,'promote','candidate',1)
             async def state(operator,active,previous,generation):
                 value=(await operator.get('/internal/releases')).raise_for_status().json()
+                observed={key:value[key] for key in ('active','previous','generation')}
+                report.setdefault('state_trace',[]).append({'phase':phase,'observed':observed,
+                    'expected':{'active':active,'previous':previous,'generation':generation}})
                 require((value['active'],value['previous'],value['generation'])==(active,previous,generation),
                         'shared_release_state_mismatch')
-                return {key:value[key] for key in ('active','previous','generation')}
+                return observed
             report['standby_state_before_fault']=await state(ops_b,'candidate','stable',2)
             async def probe(client,fixture,phase,gateway_name,expected='candidate'):
                 row=await observe_probe(client,fixture,phase=phase,gateway=gateway_name,expected_revision=expected)
@@ -213,7 +216,7 @@ async def rehearse(*, postgres=False):
                 require(row['outcome']=='completed' and row['exact'] and row['revision_correct'],'replacement_probe_failed')
             phase='rollback_via_survivor'
             await release(ops_b,'rollback','stable',2)
-            report['replacement_state_after_rollback']=await state(ops_c,'stable','candidate',3)
+            report['replacement_state_after_rollback']=await state(ops_c,'stable',None,3)
             for label,client in [('standby',b),('replacement',c)]:
                 for fixture in FIXTURES:
                     row=await probe(client,fixture,'rollback_verification',label,'stable')
