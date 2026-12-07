@@ -43,3 +43,7 @@ Synthetic templates, small samples and evaluator-provided task categories remain
 - [Development objective](../evidence/quality-conflict-v2-plan.json)
 - [Software verification](../evidence/quality-conflict-v2-verification.json)
 - [Original release decision](../evidence/quality-release-decision.json)
+
+## Local software checks
+
+Tested source `07d85e5fb0aca15f0855ed6ac4a286adc08a97dc`: 154 tests run, 153 passed and one PostgreSQL integration test skipped because an isolated DSN is absent. Existing branch-coverage gate passed at 64%; lint, scoped type checks and dependency consistency passed. No coverage or quality threshold was changed. Final subsequent edits add documentation and verification evidence only. The original dashboard health check remained HTTP 200.
