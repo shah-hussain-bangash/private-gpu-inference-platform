@@ -77,6 +77,14 @@ Real-model evidence used cached AWQ 3B weights on an RTX 3080 with 10 GiB VRAM, 
 
 [Security](SECURITY.md) · [Operations](docs/OPERATIONS.md) · [Inference capabilities](docs/INFERENCE-CAPABILITIES.md) · [Enterprise staging](docs/ENTERPRISE-STAGING.md) · [Historical GPU rehearsal](docs/RTX3080-WORKSTATION-REHEARSAL.md) · [Kubernetes fixture evidence](docs/KUBERNETES-REHEARSAL.md)
 
-## Separate development follow-up
+## Separate development follow-ups
 
-An abstention-only successor recovered the known unsafe Arabic conflict case: exposed old-holdout Arabic improved from 10/12 to 11/12, with challenge 9/9 each language and no lost previously correct cases. One Arabic extraction miss remains. This successor is development-only; the frozen v1 release candidate, pending review and blocked release decision remain unchanged. [Follow-up evidence](docs/ARABIC-ABSTENTION-DEVELOPMENT-2026-12-07.md).
+These variants use exposed data and do not replace the frozen v1 release candidate.
+
+| Development variant | Old holdout EN / AR | Challenge EN / AR | Finding |
+| --- | --- | --- | --- |
+| bilingual-conflict-v2-dev | 12/12 / 11/12 | 9/9 / 9/9 | Recovered unsafe Arabic abstention |
+| bilingual-fields-v3-dev | 12/12 / 12/12 | 9/9 / 8/9 | Failed: traded one extraction miss for another |
+| bilingual-fields-v4-dev | 12/12 / 12/12 | 9/9 / 9/9 | Recovered remaining exposed miss without regressions |
+
+Fresh independent evaluation and private staging remain pending; overall release remains blocked. Read the [abstention experiment](docs/ARABIC-ABSTENTION-DEVELOPMENT-2026-12-07.md) and [quantity experiments, including the failed attempt](docs/ARABIC-QUANTITY-DEVELOPMENT-2026-12-07.md). No serving-performance claim is added for these successors.

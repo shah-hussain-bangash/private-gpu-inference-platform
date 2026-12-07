@@ -39,3 +39,7 @@ Original five-test and historical 32-test records describe earlier revisions. CP
 ## Abstention successor follow-up
 
 The separate development variant and frozen-policy isolation checks are documented in [Arabic abstention development](ARABIC-ABSTENTION-DEVELOPMENT-2026-12-07.md). Its new software results are recorded in [follow-up verification](../evidence/quality-conflict-v2-verification.json); previous counts above remain tied to their original revision.
+
+## Quantity-field follow-up
+
+Separate extraction experiments and software verification are in [Arabic quantity development](ARABIC-QUANTITY-DEVELOPMENT-2026-12-07.md) and [its machine verification](../evidence/quality-fields-development-verification.json). The failed v3 attempt remains retained. Prior counts and performance results above keep their original revisions and scope.
