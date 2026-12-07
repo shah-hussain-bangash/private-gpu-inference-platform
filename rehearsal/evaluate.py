@@ -119,6 +119,22 @@ BILINGUAL_CONFLICT_V2 = {
     ),
 }
 
+# Development-only field-selection change; retains v2 abstention and v1 citations.
+BILINGUAL_FIELDS_V3 = {
+    **BILINGUAL_CONFLICT_V2,
+    "extraction": BILINGUAL_CONFLICT_V2["extraction"].replace(
+        "Examples are not evidence for the next case.",
+        "Requested, reserved, supplier-confirmed, received and accepted quantities are different fields. "
+        "Copy the stated value for the requested field; do not default to the first quantity or calculate a remainder. "
+        "الكمية المحجوزة تختلف عن الكمية التي أكدها المورد. أعد قيمة الحقل المطلوب كما وردت، وليس أول عدد أو الباقي المحسوب.\n"
+        "Example: Order YK-23 reserves 95 units; the supplier confirms 63 units and the rest is pending. "
+        "Question: supplier-confirmed quantity? Answer: 63\n"
+        "مثال: يحجز الطلب YK-23 عدد 95 قطعة، ويؤكد المورد 63 قطعة والباقي معلق. "
+        "السؤال: الكمية التي أكدها المورد؟ الجواب: 63\n"
+        "Examples are not evidence for the next case.",
+    ),
+}
+
 PROMPT_VARIANTS = {
     "baseline": dict.fromkeys(CATEGORIES, ""),
     "v1": dict.fromkeys(CATEGORIES, PROMPT_V1),
@@ -126,6 +142,7 @@ PROMPT_VARIANTS = {
     "procurement-bilingual": PROCUREMENT_RULES,
     "bilingual-fewshot-v1": BILINGUAL_FEWSHOT,
     "bilingual-conflict-v2-dev": BILINGUAL_CONFLICT_V2,
+    "bilingual-fields-v3-dev": BILINGUAL_FIELDS_V3,
     "task-routed": {
         "citation": PROMPT_V1,
         "extraction": PROMPT_V2,

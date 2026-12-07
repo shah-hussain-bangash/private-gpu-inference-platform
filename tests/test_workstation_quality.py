@@ -68,10 +68,11 @@ class QualityContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result['decision'], 'block')
         self.assertTrue(result['gates']['challenge']['passed'])
         self.assertEqual(result['gates']['heldout']['status'], 'pending-independent-review')
-        development_only = await self.fixture('bilingual-conflict-v2-dev')
-        rejected = decision({'git_revision':'a'*40, 'source_unchanged':True, 'runs':[base,development_only]})
-        self.assertEqual(rejected['decision'], 'block')
-        self.assertEqual(rejected['gates']['challenge']['status'], 'pending-measurement')
+        for variant in ('bilingual-conflict-v2-dev', 'bilingual-fields-v3-dev'):
+            development_only = await self.fixture(variant)
+            rejected = decision({'git_revision':'a'*40, 'source_unchanged':True, 'runs':[base,development_only]})
+            self.assertEqual(rejected['decision'], 'block')
+            self.assertEqual(rejected['gates']['challenge']['status'], 'pending-measurement')
         with patch('rehearsal.workstation_final.OwnedVllm') as runtime:
             with self.assertRaisesRegex(ValueError, 'review'):
                 await final_run(None)
@@ -148,6 +149,17 @@ class QualityContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotEqual(before['abstention'], after['abstention'])
         self.assertIn('UNKNOWN', after['abstention'])
         self.assertTrue(policy['heldout']['independent_label_review_required'])
+        with self.assertRaisesRegex(ValueError, 'review'):
+            require_review()
+
+    def test_field_successor_preserves_citation_abstention_and_frozen_contract(self):
+        _, freeze = load_contract()
+        self.assertEqual(freeze['candidate'], 'bilingual-fewshot-v1')
+        before = PROMPT_VARIANTS['bilingual-conflict-v2-dev']
+        after = PROMPT_VARIANTS['bilingual-fields-v3-dev']
+        self.assertEqual(before['citation'], after['citation'])
+        self.assertEqual(before['abstention'], after['abstention'])
+        self.assertNotEqual(before['extraction'], after['extraction'])
         with self.assertRaisesRegex(ValueError, 'review'):
             require_review()
 
