@@ -4,6 +4,8 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import AsyncMock, patch
@@ -82,6 +84,43 @@ class QualityContractTests(unittest.IsolatedAsyncioTestCase):
             await evaluate(client, label='blocked', revision='a'*40, environment='gpu-model-synthetic',
                 dataset_path=DATASETS['bilingual-heldout-v2'])
         client.stream.assert_not_called()
+
+    async def test_retained_outputs_are_rescored_without_relaxing_exact_match(self):
+        base, candidate = await self.fixture('task-routed'), await self.fixture('bilingual-fewshot-v1')
+        # Counts and booleans still claim a perfect result after this corruption.
+        for output in ('unsupported answer', '', 42, None):
+            corrupted = deepcopy(candidate)
+            corrupted['cases'][0]['synthetic_observed_output'] = output
+            with self.assertRaises(ValueError):
+                self.compare(base, corrupted)
+        missing = deepcopy(candidate)
+        del missing['cases'][0]['synthetic_observed_output']
+        with self.assertRaisesRegex(ValueError, 'retained synthetic output'):
+            self.compare(base, missing)
+        padded = deepcopy(candidate)
+        padded['cases'][0]['synthetic_observed_output'] = ' \n' + padded['cases'][0]['synthetic_observed_output'] + '\n '
+        self.assertTrue(self.compare(base, padded)['passed'])
+        # An accurately recorded wrong answer remains a quality failure, not invalid evidence.
+        wrong = await self.fixture('bilingual-fewshot-v1', wrong=[candidate['cases'][0]['id']])
+        self.assertFalse(self.compare(base, wrong)['passed'])
+
+    async def test_duplicate_runs_are_rejected_in_either_order(self):
+        base, candidate = await self.fixture('task-routed'), await self.fixture('bilingual-fewshot-v1')
+        failed = await self.fixture('bilingual-fewshot-v1', wrong=[candidate['cases'][0]['id']])
+        for duplicates in ([failed, candidate], [candidate, failed], [candidate, candidate]):
+            with self.assertRaisesRegex(ValueError, 'Duplicate'):
+                decision({'git_revision':'a'*40, 'source_unchanged':True, 'runs':[base, *duplicates]})
+
+    def test_invalid_decision_cli_reports_error_without_traceback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'invalid.json'
+            path.write_text('{')
+            process = subprocess.run([sys.executable, '-m', 'rehearsal.quality_decision', str(path)],
+                                     capture_output=True, text=True, cwd=ROOT)
+        self.assertEqual(process.returncode, 2)
+        self.assertIn('Invalid workstation evidence', process.stderr)
+        self.assertNotIn('Traceback', process.stderr)
+        self.assertEqual(process.stdout, '')
 
     def test_exact_review_identity_and_freeze_integrity(self):
         with tempfile.TemporaryDirectory() as directory:

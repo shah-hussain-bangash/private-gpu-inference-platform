@@ -61,3 +61,7 @@ The [restore integrity follow-up](POSTGRES-RESTORE-REHEARSAL.md) adds local unit
 ## Gateway fault follow-up
 
 [Local gateway crash evidence](GATEWAY-CRASH-REHEARSAL.md) now separates lost streams, failed fresh requests, caller-directed standby, replacement state and rollback. Focused protocol/isolation tests passed before the local process run. Both its initial assertion failure and corrected run are retained with exact source revisions. Current CI is tracked in PR #19; prior suite counts remain tied to their original revisions.
+
+## Workstation evidence consistency
+
+The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retained synthetic answers and reject duplicate dataset/prompt runs. This prevents contradictory flags or silently overwritten failures from becoming local quality evidence. Original measurements and frozen review/policy remain unchanged. This does not authenticate reports or integrate the workstation policy into deployment enforcement.

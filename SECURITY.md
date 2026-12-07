@@ -21,3 +21,7 @@ Owned runners bind to loopback, use temporary tokens, disable downloads/usage re
 ## Gateway fault fixture isolation
 
 The crash rehearsal uses only newly owned POSIX processes, ephemeral loopback listeners and fixture credentials. It filters existing deployment/catalog/libpq/telemetry configuration out of child environments. PostgreSQL mode requires the explicit disposable-fixture flag, a verified-TLS loopback DSN with the dedicated database name and initially empty state. These checks reduce accidental misuse; they do not authorize access to a private deployment or replace approved fault-injection scope.
+
+## Workstation evidence consistency
+
+The [offline consistency checks](docs/QUALITY-EVIDENCE-INTEGRITY.md) re-score retained synthetic answers and reject duplicate dataset/prompt runs. This prevents contradictory flags or silently overwritten failures from becoming local quality evidence. Original measurements and frozen review/policy remain unchanged. This does not authenticate reports or integrate the workstation policy into deployment enforcement.

@@ -58,3 +58,7 @@ The [PostgreSQL verifier](POSTGRES-RESTORE-REHEARSAL.md) separates a dump/restor
 ## Caller-directed standby boundary
 
 The [owned gateway fault check](GATEWAY-CRASH-REHEARSAL.md) uses separate gateway processes over temporary SQLite or a dedicated CI PostgreSQL fixture. A caller explicitly switches origins after one failed probe; it does not provide a production load balancer. Interrupted streams are not replayed. Shared release state and generation fencing remain the routing authority for surviving/replacement gateways; host, ingress and database availability need independent staging validation.
+
+## Workstation evidence consistency
+
+The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retained synthetic answers and reject duplicate dataset/prompt runs. This prevents contradictory flags or silently overwritten failures from becoming local quality evidence. Original measurements and frozen review/policy remain unchanged. This does not authenticate reports or integrate the workstation policy into deployment enforcement.

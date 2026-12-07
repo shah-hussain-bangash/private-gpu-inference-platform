@@ -134,3 +134,7 @@ The hosted CPU rehearsal replays the recorded 1.5B constrained result with an il
 Use `--minimum-extraction`, `--minimum-citation`, or `--minimum-abstention` to require a task-specific exact-match rate in each language. The gate calculates task totals from the frozen case outcomes. If a report includes task summaries, they must agree with those totals. The decision shows task results for both languages and uses a null threshold for any task without a configured minimum.
 
 The current CPU rehearsal uses an illustrative 55% overall minimum and a 60% extraction minimum. The retained 1.5B run clears the overall minimum in both languages, but Arabic extraction scores 2/4, so the task gate blocks it. Agree the task minimums with the application owner before evaluating a staging candidate.
+
+## Workstation evidence consistency
+
+The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retained synthetic answers and reject duplicate dataset/prompt runs. This prevents contradictory flags or silently overwritten failures from becoming local quality evidence. Original measurements and frozen review/policy remain unchanged. This does not authenticate reports or integrate the workstation policy into deployment enforcement.

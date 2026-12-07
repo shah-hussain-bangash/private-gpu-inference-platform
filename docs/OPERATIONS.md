@@ -57,3 +57,7 @@ The [bounded restore integrity rehearsal](POSTGRES-RESTORE-REHEARSAL.md) compare
 ## Gateway crash evidence
 
 The [gateway crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) measures a killed owned process, an interrupted stream and explicit caller selection of a known warm peer. It preserves all failed attempts, never replays the stream, and checks shared release state, replacement startup and rollback. This is distinct from inference restart, database restore, production ingress failover and full service recovery. The fixture must never inherit or operate an existing deployment configuration.
+
+## Workstation evidence consistency
+
+The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retained synthetic answers and reject duplicate dataset/prompt runs. This prevents contradictory flags or silently overwritten failures from becoming local quality evidence. Original measurements and frozen review/policy remain unchanged. This does not authenticate reports or integrate the workstation policy into deployment enforcement.

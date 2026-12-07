@@ -52,6 +52,21 @@ def compare_reports(baseline, candidate, *, dataset_path, criteria, revision, ba
                max_output_tokens=16, minima={"en": "1", "ar": "1"})
         if report.get("prompt_variant") != variant or report.get("prompt_rules_sha256") != prompt_digest(variant):
             raise ValueError("The report prompt policy does not match its declared variant.")
+        # Workstation runs retain synthetic outputs. Re-score these rather than
+        # accepting mutually consistent but incorrect flags and summary counts.
+        expected = {case["id"]: case["expected"] for case in cases}
+        for row in report["cases"]:
+            if "synthetic_observed_output" not in row:
+                raise ValueError("Workstation decisions require a retained synthetic output for every case.")
+            output = row["synthetic_observed_output"]
+            if output is not None and not isinstance(output, str):
+                raise ValueError("Synthetic output must be text or null for an incomplete request.")
+            completed = row["outcome"] == "completed"
+            if completed and output is None:
+                raise ValueError("A completed request must retain its synthetic output.")
+            matched = completed and output.strip() == expected[row["id"]]
+            if row["exact_match"] != matched:
+                raise ValueError("Exact-match flag disagrees with the retained synthetic output.")
     before = {row["id"]: row for row in baseline["cases"]}
     after = {row["id"]: row for row in candidate["cases"]}
     groups = {}
@@ -85,7 +100,12 @@ def compare_reports(baseline, candidate, *, dataset_path, criteria, revision, ba
 def decision(suite, root=ROOT):
     policy, freeze = load_contract(root)
     revision = suite["git_revision"]
-    runs = {(item["dataset"], item["prompt_variant"]): item for item in suite["runs"]}
+    runs = {}
+    for item in suite["runs"]:
+        key = (item["dataset"], item["prompt_variant"])
+        if key in runs:
+            raise ValueError("Duplicate dataset/prompt runs are ambiguous; provide one complete comparison.")
+        runs[key] = item
     candidate = freeze["candidate"]
     baseline = policy["comparison_baseline"]
     result = {"policy": policy["policy"], "policy_sha256": freeze["policy_sha256"],
@@ -116,7 +136,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suite", type=Path)
     args = parser.parse_args()
-    result = decision(json.loads(args.suite.read_bytes()))
+    try:
+        result = decision(json.loads(args.suite.read_bytes()))
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
+        parser.exit(2, f"Invalid workstation evidence: {error}\n")
     print(json.dumps(result, indent=2))
     return int(result["decision"] != "allow-local-quality")
 
