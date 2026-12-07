@@ -71,3 +71,7 @@ Small synthetic samples, repeated templates, exposed prompt tuning and evaluator
 - [V3 objective](../evidence/quality-fields-v3-plan.json) / [V4 objective](../evidence/quality-fields-v4-plan.json)
 - [Software verification](../evidence/quality-fields-development-verification.json)
 - [Original blocked release decision](../evidence/quality-release-decision.json)
+
+## Local software verification
+
+Source `05e341d764568c6fdaa12b281008bf32e68131bf`: 155 tests run, 154 passed, one isolated PostgreSQL integration test skipped. Branch coverage was 65%, passing the unchanged 64% minimum. Lint, scoped typing and dependency checks passed. No quality or coverage threshold changed. Subsequent final edits add documentation and verification evidence only.
