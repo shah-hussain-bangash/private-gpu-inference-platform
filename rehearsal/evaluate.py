@@ -46,6 +46,29 @@ PROMPT_V2 = (
     "Return UNKNOWN only when matching evidence is missing or unresolved. "
     "Do not explain your answer.\n\n"
 )
+PROCUREMENT_RULES = {
+    "citation": (
+        "Find the source that explicitly supports the requested fact for the exact record. "
+        "Copy only its full source label without brackets. A mentioned record, suggestion, "
+        "or omission is not evidence of the requested fact. "
+        "أعد رمز المصدر الكامل دون أقواس، بشرط أن يثبت المعلومة المطلوبة للسجل المحدد. "
+        "إذا لم يوجد دليل مؤيد فاكتب UNKNOWN فقط.\n\n"
+    ),
+    "extraction": (
+        "Match the exact record and condition. Copy only the requested value. "
+        "For an identifier, copy every letter, digit, and separator. For a quantity, "
+        "use only ASCII digits. Use UNKNOWN if the requested value is absent. "
+        "حدّد السجل والشرط المطلوبين. انسخ المعرّف كاملاً بحروفه وأرقامه وفواصله، "
+        "أو أعد الكمية بالأرقام الإنجليزية فقط.\n\n"
+    ),
+    "abstention": (
+        "First match the requested record and field. Return the requested value when "
+        "the matching authoritative records agree, including when they repeat the same value. "
+        "Return UNKNOWN only if the value is absent or the evidence conflicts without resolution. "
+        "إذا اتفقت السجلات المعتمدة على قيمة الحقل المطلوب للسجل المحدد فأعد القيمة. "
+        "اكتب UNKNOWN فقط إذا غابت القيمة أو بقي التعارض دون حل.\n\n"
+    ),
+}
 PROMPT_VARIANTS = {
     "baseline": dict.fromkeys(CATEGORIES, ""),
     "v1": dict.fromkeys(CATEGORIES, PROMPT_V1),
@@ -55,6 +78,7 @@ PROMPT_VARIANTS = {
         "extraction": PROMPT_V2,
         "abstention": PROMPT_V2,
     },
+    "procurement-bilingual": PROCUREMENT_RULES,
 }
 
 ANSWER_LABEL = re.compile(r"^(?:answer|الإجابة|الإجابه|الجواب)\s*[:：]\s*", re.IGNORECASE)
