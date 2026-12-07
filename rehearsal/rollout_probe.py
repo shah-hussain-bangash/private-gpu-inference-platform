@@ -109,7 +109,7 @@ def summarize(phases, samples):
     }
 
 
-async def capture(client, *, phase_file, ready_file, scenario="replacement", workers=1):
+async def capture(client, *, phase_file, ready_file, scenario="replacement", workers=1, checkpoint_file=None):
     if workers not in (1, 2) or (workers == 2 and scenario != "promotion"):
         raise ValueError("The promotion probe supports one or two concurrent caller loops.")
     dataset, digest, cases = load_dataset(DATASETS["bilingual-holdout-v1"])
@@ -121,6 +121,27 @@ async def capture(client, *, phase_file, ready_file, scenario="replacement", wor
     samples = []
     ready_workers = set()
     origin = json.loads(phase_file.read_text())["stable"]
+    checkpoint_count = 0
+    checkpoint_errors = 0
+    def checkpoint(row):
+        nonlocal checkpoint_count, checkpoint_errors
+        if checkpoint_file is None or checkpoint_errors or checkpoint_count >= 2002:
+            return
+        if checkpoint_count == 2001:
+            row = {'type':'limit_reached','record_limit':2001}
+        try:
+            with checkpoint_file.open('a', encoding='utf-8') as stream:
+                stream.write(json.dumps(row, separators=(',',':'))+'\n')
+            checkpoint_count += 1
+        except OSError:
+            checkpoint_errors += 1
+    if checkpoint_file is not None:
+        try:
+            checkpoint_file.write_text('', encoding='utf-8')
+        except OSError:
+            checkpoint_errors += 1
+        checkpoint({'type':'start','schema_version':1,'scenario':scenario,'origin_monotonic_seconds':origin,
+                    'dataset':dataset,'dataset_sha256':digest,'request_timeout_seconds':REQUEST_TIMEOUT})
 
     async def observe(worker):
         while True:
@@ -147,6 +168,7 @@ async def capture(client, *, phase_file, ready_file, scenario="replacement", wor
                     **({"attempts": attempts} if attempts is not None else {}),
                     **({'diagnostic': diagnostic} if diagnostic is not None else {}),
                 })
+                checkpoint({'type':'request','worker':worker, **requests[-1]})
             samples.append({"worker": worker, "started": started, "completed": time.monotonic(),
                             "requests": requests})
             if all(request["exact_match"] for request in requests):
@@ -170,6 +192,8 @@ async def capture(client, *, phase_file, ready_file, scenario="replacement", wor
     if tuple(phases) != PHASES[scenario] or list(phases.values()) != sorted(phases.values()):
         raise ValueError("The rehearsal did not record the expected phases in order.")
     summary = summarize(phases, samples)
+    checkpoint({'type':'finished','summary':summary,
+                'phase_elapsed_seconds':{key:round(value-origin,4) for key,value in phases.items()}})
     if scenario == "replacement" and summary["rollback_marker_to_correct_pair_seconds"] is None:
         raise ValueError("No correct bilingual sample followed the rollback marker.")
     return {
@@ -181,6 +205,7 @@ async def capture(client, *, phase_file, ready_file, scenario="replacement", wor
         "probed_case_ids": sorted(ids),
         "pause_between_pairs_seconds": pause,
         "request_timeout_seconds": REQUEST_TIMEOUT,
+        **({'checkpoint_write_errors':checkpoint_errors} if checkpoint_file is not None else {}),
         **({"retry_delay_seconds": RETRY_DELAY_SECONDS, "max_probe_attempts": 2} if scenario == "worker_loss" else {}),
         "phase_elapsed_seconds": {name: round(value - origin, 4) for name, value in phases.items()},
         "summary": summary,
@@ -200,7 +225,9 @@ async def run(host, phase_file, ready_file, scenario, workers):
         base_url=f"http://{host}:8000", headers={"Authorization": f"Bearer {token}"},
         timeout=REQUEST_TIMEOUT, trust_env=False, follow_redirects=False, limits=limits,
     ) as client:
-        return await capture(client, phase_file=phase_file, ready_file=ready_file, scenario=scenario, workers=workers)
+        checkpoint = phase_file.with_suffix('.progress.jsonl') if scenario == 'isolated' else None
+        return await capture(client, phase_file=phase_file, ready_file=ready_file, scenario=scenario,
+                             workers=workers, checkpoint_file=checkpoint)
 
 
 def main():

@@ -3,6 +3,9 @@
 import asyncio
 import json
 import os
+from pathlib import Path
+import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -10,9 +13,12 @@ import httpx
 
 from platform_local.gateway import create_app as gateway
 from platform_local.vllm_backend import VllmBackend
-from rehearsal.rollout_probe import sample_correlated_probe
+from rehearsal.rollout_probe import capture, sample_correlated_probe
+from rehearsal.evaluate import DATASETS, evaluate, load_dataset
+from rehearsal.release_gate import assess
 from rehearsal.trace_gateway import (
     CURRENT, HEADER, PREFIX, CorrelationMiddleware, Trace, create_app, filter_records, instrument_upstream,
+    instrument_probe_requests,
 )
 
 
@@ -30,6 +36,60 @@ class PartialStream(httpx.AsyncByteStream):
 
 
 class ProbeCorrelationTests(unittest.IsolatedAsyncioTestCase):
+    async def test_evaluator_hooks_keep_case_inventory_and_gate_decisions(self):
+        path = DATASETS['bilingual-v1']
+        cases = {row['prompt']:row for row in load_dataset(path)[2]}
+        for failed in (False,True):
+            diagnostics = []
+            def handler(request):
+                if 'authorization' not in request.headers:
+                    return httpx.Response(401)
+                case = cases[json.loads(request.content)['messages'][0]['content']]
+                if failed and case['id'] == next(iter(cases.values()))['id']:
+                    raise httpx.ReadTimeout('PRIVATE-EXCEPTION')
+                self.assertEqual(request.headers[HEADER], diagnostics[-1]['probe_id'])
+                body = 'data: '+json.dumps({'type':'delta','delta':case['expected']})+'\n\n'
+                body += 'data: {"type":"completed"}\n\n'
+                return httpx.Response(200, headers=HEADERS, text=body)
+            async with httpx.AsyncClient(base_url='http://fixture', transport=httpx.MockTransport(handler)) as client:
+                self.assertEqual((await client.post('/v1/chat/completions', json={})).status_code, 401)
+                client.headers['authorization'] = 'Bearer fixture'
+                instrument_probe_requests(client, diagnostics)
+                report = await evaluate(client,label='fixture',revision='a'*40,environment='protocol-fixture',dataset_path=path)
+            self.assertEqual(len(diagnostics),len(report['cases']))
+            for case, diagnostic in zip(report['cases'],diagnostics):
+                case['diagnostic'] = diagnostic
+            gate = assess(report,dataset_path=path,revision='a'*40,environment='protocol-fixture',max_output_tokens=16,
+                          minima={'en':'1','ar':'1'})
+            self.assertEqual(gate['decision'], 'block' if failed else 'allow')
+            self.assertNotIn('PRIVATE-',json.dumps(diagnostics))
+
+    async def test_checkpoint_retains_completed_request_if_capture_is_cancelled(self):
+        with tempfile.TemporaryDirectory() as folder:
+            phase, ready, progress = (Path(folder)/name for name in ('phase.json','ready','progress.jsonl'))
+            phase.write_text(json.dumps({'stable':time.monotonic()}))
+            waiting = asyncio.Event()
+            calls = 0
+            async def sampled(client, probe):
+                nonlocal calls
+                calls += 1
+                if calls > 1:
+                    waiting.set()
+                    await asyncio.Event().wait()
+                return (probe[0],'completed',.01,.02,True), {'probe_id':'a'*32,'events':[]}
+            with patch('rehearsal.rollout_probe.sample_correlated_probe',side_effect=sampled):
+                task = asyncio.create_task(capture(None,phase_file=phase,ready_file=ready,scenario='isolated',checkpoint_file=progress))
+                try:
+                    await asyncio.wait_for(waiting.wait(),3)
+                finally:
+                    task.cancel()
+                    with self.assertRaises(asyncio.CancelledError):
+                        await task
+            rows = [json.loads(line) for line in progress.read_text().splitlines()]
+            self.assertEqual([row['type'] for row in rows],['start','request'])
+            self.assertEqual(rows[-1]['outcome'],'completed')
+            self.assertNotIn('summary',rows[-1])
+
     async def test_success_retains_ids_and_timing_without_payloads(self):
         seen = []
         def handler(request):

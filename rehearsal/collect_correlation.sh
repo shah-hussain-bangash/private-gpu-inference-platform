@@ -8,6 +8,12 @@ if [[ "$(kubectl config current-context)" != kind-inference-cpu-admission ]] ||
   exit 2
 fi
 mkdir -p "$destination"
+# These are generated synthetic phase/probe records, never credentials or payloads.
+for file in kind-isolated-phases.json kind-isolated-phases.progress.jsonl; do
+  kubectl -n approved-client exec allowed -- cat "/tmp/$file" 2>/dev/null \
+    | python -c 'import sys; sys.stdout.buffer.write(sys.stdin.buffer.read(8388608))' \
+      > "$destination/$file" || true
+done
 kubectl -n gpu-rehearsal get pods -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.metadata.uid}{"\t"}{.spec.nodeName}{"\n"}{end}' \
   > "$destination/pods.tsv" 2>/dev/null || true
 while read -r pod; do

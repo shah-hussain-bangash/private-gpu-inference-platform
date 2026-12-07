@@ -152,7 +152,7 @@ deployment=deployment/private-inference
 
 observe_release() {
   local stage=$1 host=${2:-$service_ip} caller=${3:-allowed}
-  kubectl -n approved-client exec -i "$caller" -- python - "$host" "$stage" "$GITHUB_SHA" <<'PY' > "$release_dir/release-$stage.json"
+  kubectl -n approved-client exec -i "$caller" -- python - "$host" "$stage" "$GITHUB_SHA" "$scenario" <<'PY' > "$release_dir/release-$stage.json"
 import asyncio
 import json
 import os
@@ -163,8 +163,9 @@ import httpx
 sys.path.insert(0, "/app/kind-data")
 from rehearsal.evaluate import DATASETS, evaluate
 from rehearsal.release_gate import assess
+from rehearsal.trace_gateway import instrument_probe_requests
 
-host, stage, revision = sys.argv[1:]
+host, stage, revision, scenario = sys.argv[1:]
 dataset = DATASETS["bilingual-holdout-v1"]
 environment = "protocol-fixture"
 budget = 16
@@ -177,10 +178,17 @@ async def observe():
         denied = await client.post(endpoint, json=payload)
         assert denied.status_code == 401, denied.status_code
         client.headers["Authorization"] = "Bearer " + os.environ["LOCAL_GATEWAY_TOKEN"]
+        diagnostics = [] if scenario == "pod-loss" else None
+        if diagnostics is not None:
+            instrument_probe_requests(client, diagnostics)
         report = await evaluate(
             client, label=stage, revision=revision, environment=environment,
             dataset_path=dataset, max_output_tokens=budget,
         )
+        if diagnostics is not None:
+            assert len(diagnostics) == len(report["cases"])
+            for case, diagnostic in zip(report["cases"], diagnostics):
+                case["diagnostic"] = diagnostic
     gate = assess(
         report, dataset_path=dataset, revision=revision, environment=environment,
         max_output_tokens=budget, minima={"en": "1", "ar": "1"},

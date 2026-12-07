@@ -6,7 +6,9 @@ The repeat is now permanently retained as [raw caller trace](../evidence/kuberne
 
 ## Instrumented fixture
 
-Only the isolated-candidate caller adds a generated `X-Rehearsal-Probe-ID` to each synthetic request. It retains allowlisted HTTP transport events, response status, gateway-generated `X-Request-ID`, known fixture revision, first content delta and exception class where observed. A timeout before headers has no invented gateway ID. The probe still uses the original client timeout and one attempt. Other scenarios retain their existing behavior, including the separately declared worker-loss retry policy.
+The isolated-candidate caller adds a generated `X-Rehearsal-Probe-ID` to each synthetic request. It retains allowlisted HTTP transport events, response status, gateway-generated `X-Request-ID`, known fixture revision, first content delta and exception class where observed. A timeout before headers has no invented gateway ID. The probe still uses the original client timeout and one attempt. Other scenarios retain their existing behavior, including the separately declared worker-loss retry policy.
+
+The follow-up also instruments authenticated fixture evaluations throughout the pod-loss drill after each anonymous-auth check. Each fixed case receives its own probe ID and transport/response metadata. The original five-second evaluator setting, case inventory and scoring are unchanged. Worker-loss evaluator behavior remains unchanged.
 
 The disposable pod-loss manifest uses an opt-in gateway factory that refuses configurations without `REHEARSAL_CORRELATION=1` and the known loopback fixture origin. Production image entry points and real model workers are unchanged. Pure ASGI middleware records request receipt and response handoff; a context-local span forwards the probe ID to the loopback upstream and captures HTTP transport stages. The synthetic upstream fixture optionally records receipt and handoff under the same ID. Gateway observations include the gateway's own request ID, outcome and measured duration.
 
@@ -18,11 +20,21 @@ The shared sampler accepts optional request-header/transport/error callbacks. De
 
 An isolated checkpoint snapshot is taken after the caller stops and before its assertion/later Pod-loss phases. Workflow cleanup also collects surviving pod traces before deleting the owned cluster, on success or failure. Capture errors remain diagnostic gaps; they do not change the original job result or turn a failed continuity assertion into a pass. Missing records cannot establish that a request was never received.
 
+Completed sampler requests are additionally appended to a synthetic JSONL checkpoint next to the phase file. An early exit can retain these records even when the final stdout report is empty. A start record identifies the window; a finished record appears only when capture completes normally. The checkpoint caps its records with a limit marker; collection caps the file at 8 MiB. Partial/truncated records cannot supply a complete denominator or stand in for a passing final summary. Write failures are counted in a completed report and do not change request outcomes.
+
+## First instrumented observation and capture gap
+
+[Run 47824258397](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47824258397) tested source `1b5888cc890b0bc27b4f5ed0424637a4902545f0`. It failed **before** the final continuity assertion: post-isolation stable evaluation completed 23/24 requests, with `holdout-supplier-02-ar` returning `client_timeout` under the existing five-second evaluator configuration. The sampler's stdout file was zero bytes because the job exited before stopping it; no final pair count can be inferred.
+
+Cleanup retained 2,093 gateway and 496 upstream trace rows, with zero rejected rows. The 123 traced gateway observations had a maximum reported duration of 104.1449 ms. These were sampler observations; the actual failed evaluation request had no probe ID in that revision. They cannot establish its cause or prove client delivery. This exposed a capture gap, rather than demonstrating a timeout repair.
+
+The exact sanitised [artifact ZIP](../evidence/kubernetes-correlation-47824258397.zip) and [provenance summary](../evidence/kubernetes-correlation-47824258397.provenance.json) are retained; its SHA-256 matched GitHub before extraction. The new evaluator IDs and incremental checkpoint address that gap without changing either timeout or any pass criterion.
+
 ## Interpret the evidence
 
 Join `diagnostic.probe_id` in `isolated-stable-observations.json` to trace rows under `isolated-correlation/`. Use `pods.tsv` and the existing route snapshots to identify the stable Pod and containers. The caller's gateway response ID can also join the gateway observation. Inspect connection/header/body events, ASGI receipt/handoff and upstream observations rather than inferring the cause from HTTP status alone.
 
-`response.first_body` and `response.finished` record ASGI application handoff, not confirmed socket delivery. `caller.first_delta` records observed content. Per-span elapsed times are meaningful within that process; monotonic timestamps are diagnostic hints in this single-host kind drill and are not evidence of synchronized clocks across production hosts. Collection and logging can perturb timing. A passing instrumented run does not retroactively repair the two original failures or establish production availability.
+`response.first_body` and `response.finished` record ASGI application handoff, not confirmed socket delivery. A transport `*.failed` marker alone is not a failed inference: deliberate close after terminal SSE may raise `GeneratorExit`, which is now retained as a known exception class. Original filtered records cannot recover a class that was omitted. Container snapshots are sequential and may cover different instants; unmatched rows do not establish loss. `caller.first_delta` records observed content. Per-span elapsed times are meaningful within that process; monotonic timestamps are diagnostic hints in this single-host kind drill and are not evidence of synchronized clocks across production hosts. Collection and logging can perturb timing. A passing instrumented run does not retroactively repair the two original failures or establish production availability.
 
 ## Reproduce verification
 
@@ -34,8 +46,8 @@ bash -n rehearsal/kind_network.sh
 bash -n rehearsal/collect_correlation.sh
 ```
 
-Eight focused tests cover success, pre-header timeout, partial-stream timeout without retry, context isolation, upstream header propagation, a real owned ephemeral HTTP transport, bounded redacted export and refusal of unflagged/external factory configuration. The full local suite and GitHub checks are recorded separately in [PR #19](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19). LF attributes protect the two edited scripts for direct WSL execution; this does not explain the earlier Linux CI timeouts.
+Ten focused tests cover success, pre-header timeout, partial-stream timeout without retry, context isolation, upstream header propagation, a real owned ephemeral HTTP transport, bounded redacted export and refusal of unflagged/external factory configuration. The full local suite and GitHub checks are recorded separately in [PR #19](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19). LF attributes protect the two edited scripts for direct WSL execution; this does not explain the earlier Linux CI timeouts.
 
 The original one-second caller setting, complete-pair continuity assertion, model-quality thresholds, routing and retries are not relaxed. Both original failures remain recorded. Final held-out review/inference, private staging and enterprise acceptance remain pending. These are deterministic CPU protocol fixtures; no new GPU quality, performance, cost or full-service-recovery evidence is implied.
 
-Local verification: 201 tests ran (200 passed, one isolated-PostgreSQL integration skipped), eight correlation tests passed, and lint plus workflow YAML/shell syntax checks passed. These include a real owned ephemeral HTTP transport with synthetic responses. Instrumented Kubernetes evidence and exact CI revisions are tracked in PR #19; no timeout repair is claimed before that observation.
+Local follow-up verification: 203 tests ran (202 passed, one isolated-PostgreSQL integration skipped), ten correlation tests passed, and lint plus workflow YAML/shell syntax checks passed. Additional tests verify evaluator inventory/gate decisions and retained partial progress after cancellation. These include a real owned ephemeral HTTP transport with synthetic responses. Instrumented Kubernetes evidence and exact CI revisions are tracked in PR #19; no timeout repair is claimed before that observation.

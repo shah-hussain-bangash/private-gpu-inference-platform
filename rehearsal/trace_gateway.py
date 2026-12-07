@@ -7,6 +7,7 @@ import os
 import re
 import sys
 import time
+from uuid import uuid4
 
 
 PREFIX = 'REHEARSAL_TRACE '
@@ -21,7 +22,7 @@ HTTP_EVENTS = {f'{stage}.{suffix}' for stage in (
 EVENTS = HTTP_EVENTS | {'request.received','response.headers','response.first_body','response.finished','trace.limit_reached',
     'request.cancelled','request.failed','gateway.observation','caller.first_delta','caller.network_error','caller.failure'}
 COMPONENTS = {'caller','gateway','upstream','gateway_httpx'}
-ERROR_TYPES = {'CancelledError','ExceptionGroup','ValueError','KeyError','TypeError','RuntimeError','TimeoutError',
+ERROR_TYPES = {'CancelledError','GeneratorExit','StopAsyncIteration','ExceptionGroup','ValueError','KeyError','TypeError','RuntimeError','TimeoutError',
     'AssertionError','HTTPException','ClientDisconnect','ReadTimeout','WriteTimeout','ConnectTimeout','PoolTimeout',
     'ReadError','WriteError','ConnectError','CloseError','RemoteProtocolError','LocalProtocolError','ProtocolError',
     'NetworkError','DecodingError','UnsupportedProtocol','ProxyError','HTTPStatusError','OSError'}
@@ -135,6 +136,26 @@ def instrument_upstream(client):
         request.headers[HEADER] = trace.probe_id
         request.extensions['trace'] = upstream.http_event
     client.event_hooks['request'].append(request_hook)
+
+
+def instrument_probe_requests(client, records):
+    """Attach bounded diagnostics to owned evaluator calls, after its auth check."""
+    async def request_hook(request):
+        events = []
+        trace = Trace(uuid4().hex, 'caller', sink=events.append)
+        row = {'probe_id':trace.probe_id, 'events':events}
+        records.append(row)
+        request.headers[HEADER] = trace.probe_id
+        request.extensions['trace'] = trace.http_event
+        request.extensions['_rehearsal_probe'] = (trace,row)
+    async def response_hook(response):
+        trace, row = response.request.extensions['_rehearsal_probe']
+        observed = safe_fields({'status':response.status_code, 'request_id':response.headers.get('x-request-id'),
+                               'model_revision':response.headers.get('x-model-revision')})
+        row.update(observed)
+        trace.emit('response.headers', **observed)
+    client.event_hooks['request'].append(request_hook)
+    client.event_hooks['response'].append(response_hook)
 
 
 def create_app():
