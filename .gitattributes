@@ -4,3 +4,7 @@
 /evidence/quality-serving-recovery.json -text
 # Preserve the verified failed CI caller trace bytes.
 /evidence/kubernetes-caller-timeout-47818759130.json -text
+/evidence/kubernetes-caller-timeout-47819984989.json -text
+# Edited rehearsal scripts execute directly under Linux/WSL.
+/rehearsal/kind_network.sh text eol=lf
+/rehearsal/collect_correlation.sh text eol=lf

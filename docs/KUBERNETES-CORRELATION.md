@@ -1,0 +1,41 @@
+# Correlating the disposable Kubernetes timeout
+
+The [retained first failure](CI-CONTINUITY-FAILURE-2026-12-07.md) and [unchanged-code repeat](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47819984989) each completed 81/82 requests and 40/41 bilingual pairs. The first timeout was English; the repeat was Arabic. The existing trace had no request IDs or transport stages sufficient to locate the delay. This follow-up adds diagnostic evidence, not a timeout fix or a lower acceptance threshold.
+
+The repeat is now permanently retained as [raw caller trace](../evidence/kubernetes-caller-timeout-47819984989.json) and [verified provenance](../evidence/kubernetes-caller-timeout-47819984989.provenance.json), alongside the first failure. Both originally downloaded ZIP digests were checked before extraction.
+
+## Instrumented fixture
+
+Only the isolated-candidate caller adds a generated `X-Rehearsal-Probe-ID` to each synthetic request. It retains allowlisted HTTP transport events, response status, gateway-generated `X-Request-ID`, known fixture revision, first content delta and exception class where observed. A timeout before headers has no invented gateway ID. The probe still uses the original client timeout and one attempt. Other scenarios retain their existing behavior, including the separately declared worker-loss retry policy.
+
+The disposable pod-loss manifest uses an opt-in gateway factory that refuses configurations without `REHEARSAL_CORRELATION=1` and the known loopback fixture origin. Production image entry points and real model workers are unchanged. Pure ASGI middleware records request receipt and response handoff; a context-local span forwards the probe ID to the loopback upstream and captures HTTP transport stages. The synthetic upstream fixture optionally records receipt and handoff under the same ID. Gateway observations include the gateway's own request ID, outcome and measured duration.
+
+The shared sampler accepts optional request-header/transport/error callbacks. Default callers send the same requests as before. No prompt, output, token, raw header, URL, environment value or raw exception message is intentionally emitted. IDs are correlation metadata, not authorization credentials. Only fixed event/component/category names, bounded IDs and finite numeric measurements survive the export filter.
+
+## Bounded capture before cleanup
+
+`collect_correlation.sh` accepts only the named disposable CPU admission kind context with a loopback API server. It performs read-only log capture in `gpu-rehearsal`. Only filtered trace rows and a Pod-name/UID/node map are saved; raw pod logs are piped through the filter without being archived. The script reads at most 8 MiB / 20,000 log lines per container, the export retains at most 10,000 rows, and each individual span emits at most 64 events. A per-process output cap emits a limit marker. Rejected/overflow counts must be reviewed before concluding a trace is complete.
+
+An isolated checkpoint snapshot is taken after the caller stops and before its assertion/later Pod-loss phases. Workflow cleanup also collects surviving pod traces before deleting the owned cluster, on success or failure. Capture errors remain diagnostic gaps; they do not change the original job result or turn a failed continuity assertion into a pass. Missing records cannot establish that a request was never received.
+
+## Interpret the evidence
+
+Join `diagnostic.probe_id` in `isolated-stable-observations.json` to trace rows under `isolated-correlation/`. Use `pods.tsv` and the existing route snapshots to identify the stable Pod and containers. The caller's gateway response ID can also join the gateway observation. Inspect connection/header/body events, ASGI receipt/handoff and upstream observations rather than inferring the cause from HTTP status alone.
+
+`response.first_body` and `response.finished` record ASGI application handoff, not confirmed socket delivery. `caller.first_delta` records observed content. Per-span elapsed times are meaningful within that process; monotonic timestamps are diagnostic hints in this single-host kind drill and are not evidence of synchronized clocks across production hosts. Collection and logging can perturb timing. A passing instrumented run does not retroactively repair the two original failures or establish production availability.
+
+## Reproduce verification
+
+```bash
+python -m unittest discover -s tests -p test_rehearsal_correlation.py -v
+python -m unittest discover -s tests -p test_rollout_probe.py -v
+ruff check --target-version py311 --select E9,F63,F7,F82 platform_local rehearsal deploy tests
+bash -n rehearsal/kind_network.sh
+bash -n rehearsal/collect_correlation.sh
+```
+
+Eight focused tests cover success, pre-header timeout, partial-stream timeout without retry, context isolation, upstream header propagation, a real owned ephemeral HTTP transport, bounded redacted export and refusal of unflagged/external factory configuration. The full local suite and GitHub checks are recorded separately in [PR #19](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19). LF attributes protect the two edited scripts for direct WSL execution; this does not explain the earlier Linux CI timeouts.
+
+The original one-second caller setting, complete-pair continuity assertion, model-quality thresholds, routing and retries are not relaxed. Both original failures remain recorded. Final held-out review/inference, private staging and enterprise acceptance remain pending. These are deterministic CPU protocol fixtures; no new GPU quality, performance, cost or full-service-recovery evidence is implied.
+
+Local verification: 201 tests ran (200 passed, one isolated-PostgreSQL integration skipped), eight correlation tests passed, and lint plus workflow YAML/shell syntax checks passed. These include a real owned ephemeral HTTP transport with synthetic responses. Instrumented Kubernetes evidence and exact CI revisions are tracked in PR #19; no timeout repair is claimed before that observation.

@@ -1,0 +1,78 @@
+{
+  "source_revision": "7c0f7b796ead95637de667e6c5065cf4ff49df8f",
+  "run_id": 47819984989,
+  "job_id": 146631704294,
+  "conclusion": "failure",
+  "artifact_id": 16060276695,
+  "artifact_zip_sha256": "f553f18d7567b7c8771ad51ee82e3a9361d2a7558b928e0c5527a026caa48468",
+  "downloaded_archive_digest_verified": true,
+  "caller_trace_sha256": "cdcf0faafc1ea6ae1e0d57418d2ba762e6ffb49fad1c7bbfb46ae0b471a8f67e",
+  "request_timeout_seconds": 1.0,
+  "summary": {
+    "sample_pairs": 41,
+    "incomplete_pairs": 1,
+    "incorrect_pairs": 0,
+    "correct_pairs": 40,
+    "request_outcomes": {
+      "completed": 81,
+      "client_timeout": 1
+    },
+    "rollback_marker_to_correct_pair_seconds": null
+  },
+  "phase_elapsed_seconds": {
+    "stable": 0.0,
+    "candidate_requested": 1.1828,
+    "candidate_rejected": 11.4903,
+    "finished": 13.7097
+  },
+  "failed_pairs": [
+    {
+      "worker": 1,
+      "started_seconds": 11.4345,
+      "completed_seconds": 12.4584,
+      "requests": [
+        {
+          "language": "en",
+          "outcome": "completed",
+          "exact_match": true,
+          "started_seconds": 11.4345,
+          "completed_seconds": 11.4562
+        },
+        {
+          "language": "ar",
+          "outcome": "client_timeout",
+          "exact_match": false,
+          "started_seconds": 11.4562,
+          "completed_seconds": 12.4584
+        }
+      ]
+    }
+  ],
+  "route_snapshots": {
+    "before": {
+      "service_uid": "a176b118-ddad-4a9e-a67c-f72288527561",
+      "selector": {
+        "app": "private-inference"
+      },
+      "deployment_revision": "3",
+      "ready_pod_uid": "2f14e5cd-ec19-45d3-b0fa-67629ea0fce1"
+    },
+    "during": {
+      "service_uid": "a176b118-ddad-4a9e-a67c-f72288527561",
+      "selector": {
+        "app": "private-inference"
+      },
+      "deployment_revision": "3",
+      "ready_pod_uid": "2f14e5cd-ec19-45d3-b0fa-67629ea0fce1"
+    },
+    "after": {
+      "service_uid": "a176b118-ddad-4a9e-a67c-f72288527561",
+      "selector": {
+        "app": "private-inference"
+      },
+      "deployment_revision": "3",
+      "ready_pod_uid": "2f14e5cd-ec19-45d3-b0fa-67629ea0fce1"
+    }
+  },
+  "scope": "Second disposable Kubernetes continuity failure. One Arabic client timeout; cause unresolved. Same serving/rehearsal code and criteria as the initial failure; no third unchanged repeat requested."
+}

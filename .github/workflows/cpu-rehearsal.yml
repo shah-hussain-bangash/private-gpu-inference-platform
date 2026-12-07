@@ -189,6 +189,10 @@ jobs:
           export KUBECONFIG="$RUNNER_TEMP/inference-kind.kubeconfig"
           cluster=inference-cpu-admission
           cleanup() {
+            # Collect only allowlisted diagnostic fields before removing the owned cluster.
+            if [[ -n "${evidence:-}" && -d "$evidence" ]]; then
+              bash rehearsal/collect_correlation.sh "$evidence/correlation-final" || true
+            fi
             kind delete cluster --name "$cluster" || true
           }
           trap cleanup EXIT

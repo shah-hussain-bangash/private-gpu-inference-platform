@@ -8,11 +8,13 @@ import time
 from collections import Counter
 from ipaddress import IPv4Address
 from pathlib import Path
+from uuid import uuid4
 
 import httpx
 
 from platform_local.benchmark import sample
 from rehearsal.evaluate import DATASETS, load_dataset
+from rehearsal.trace_gateway import HEADER, Trace, safe_fields
 
 
 PHASES = {
@@ -32,6 +34,23 @@ OBSERVATION_TIMEOUT = 210
 
 RETRY_DELAY_SECONDS = 0.10
 RETRYABLE_OUTCOMES = {"client_timeout", "http_502", "http_503", "http_504"}
+
+
+async def sample_correlated_probe(client, fixture):
+    records = []
+    trace = Trace(uuid4().hex, 'caller', sink=records.append)
+    response = {}
+    def observed_response(status, headers):
+        response.update(safe_fields({'status':status, 'request_id':headers.get('x-request-id'),
+                                     'model_revision':headers.get('x-model-revision')}))
+        trace.emit('response.headers', **response)
+    def observed_event(event):
+        if event in ('first_delta','network_error'):
+            trace.emit('caller.'+event)
+    result = await sample(client, fixture, observe_response=observed_response, observe_event=observed_event,
+        observe_failure=lambda kind: trace.emit('caller.failure', exception_type=kind),
+        request_headers={HEADER:trace.probe_id}, request_trace=trace.http_event)
+    return result, {'probe_id':trace.probe_id, **response, 'events':records, 'events_dropped':trace.dropped}
 
 
 async def sample_worker_probe(client, fixture):
@@ -110,10 +129,14 @@ async def capture(client, *, phase_file, ready_file, scenario="replacement", wor
             requests = []
             for probe in probes:
                 request_started = time.monotonic()
+                diagnostic = None
                 if scenario == "worker_loss":
                     attempts = await sample_worker_probe(client, probe)
                     language = probe[0]
                     outcome, matched = attempts[-1]["outcome"], attempts[-1]["exact_match"]
+                elif scenario == 'isolated':
+                    (language, outcome, _, _, matched), diagnostic = await sample_correlated_probe(client, probe)
+                    attempts = None
                 else:
                     language, outcome, _, _, matched = await sample(client, probe)
                     attempts = None
@@ -122,6 +145,7 @@ async def capture(client, *, phase_file, ready_file, scenario="replacement", wor
                     "started_seconds": round(request_started - origin, 4),
                     "completed_seconds": round(time.monotonic() - origin, 4),
                     **({"attempts": attempts} if attempts is not None else {}),
+                    **({'diagnostic': diagnostic} if diagnostic is not None else {}),
                 })
             samples.append({"worker": worker, "started": started, "completed": time.monotonic(),
                             "requests": requests})

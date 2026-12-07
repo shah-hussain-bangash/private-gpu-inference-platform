@@ -12,6 +12,9 @@ from platform_local.benchmark import FIXTURES
 
 
 app = FastAPI()
+if os.environ.get('REHEARSAL_CORRELATION') == '1':
+    from rehearsal.trace_gateway import CorrelationMiddleware
+    app.add_middleware(CorrelationMiddleware, component='upstream')
 HOLD_PROMPT = "Fixture: hold stream until release"
 HOLD_MARKER = Path(os.environ.get("FIXTURE_HOLD_MARKER", "/tmp/kind-resume-stream"))
 HOLD_ORIGIN = os.environ.get("FIXTURE_HOLD_ORIGIN")

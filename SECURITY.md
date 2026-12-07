@@ -45,3 +45,7 @@ The [cross-replica startup fix](docs/REVALIDATION-START.md) clears any earlier a
 ## Paired bilingual error diagnostic
 
 The [offline exposed-error analysis](docs/BILINGUAL-ERROR-ANALYSIS.md) separates required abstentions from answerable controls and records per-language recoveries/regressions. It reproduces the old Arabic 10/12 total hiding a citation recovery and a required-abstention regression. Strict trace validation is shared with the existing quality comparison; no thresholds or release authorization change. Fresh held-out analysis is unsupported.
+
+## Correlated Kubernetes fixture diagnostics
+
+The [instrumented timeout investigation](docs/KUBERNETES-CORRELATION.md) adds caller IDs, gateway/upstream timing events and filtered capture before owned cluster cleanup. It preserves timeout, retry and continuity criteria and records transport gaps without treating missing evidence as non-receipt. This fixture-only opt-in is separate from production tracing and does not establish that the two earlier timeouts are fixed.

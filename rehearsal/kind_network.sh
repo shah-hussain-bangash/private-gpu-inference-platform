@@ -47,6 +47,10 @@ if scenario == "worker-loss":
     placement = {"labelSelector": deployment["spec"]["selector"], "topologyKey": "kubernetes.io/hostname"}
     pod["affinity"] = {"podAntiAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": [placement]}}
 gateway.update(image=image, imagePullPolicy="Never")
+if scenario == "pod-loss":
+    gateway.update(command=["python", "-m", "uvicorn", "rehearsal.trace_gateway:create_app", "--factory",
+                            "--host", "0.0.0.0", "--port", "8000"], args=[])
+    gateway.setdefault("env", []).append({"name":"REHEARSAL_CORRELATION", "value":"1"})
 serving.update(
     image=image, imagePullPolicy="Never",
     command=["python", "-m", "uvicorn", "protocol_fixture:app", "--host", "127.0.0.1", "--port", "8001"],
@@ -58,6 +62,8 @@ serving.update(
                   {"name": "fixture", "mountPath": "/app/bilingual-holdout-v1.json",
                    "subPath": "bilingual-holdout-v1.json", "readOnly": True}],
 )
+if scenario == "pod-loss":
+    serving["env"].append({"name":"REHEARSAL_CORRELATION", "value":"1"})
 pod["volumes"] = [{"name": "fixture", "configMap": {"name": "protocol-fixture"}}]
 Path(workload_path).write_text(json.dumps({"apiVersion": "v1", "kind": "List", "items": [deployment, service]}))
 Path(policy_path).write_text(json.dumps(policy))
@@ -368,6 +374,8 @@ snapshot_route private-inference stable-after
 observe_release isolated-stable
 test "$(read_decision isolated-stable)" = allow
 stop_sampler
+
+bash rehearsal/collect_correlation.sh "$release_dir/isolated-correlation" || echo "Correlation capture incomplete" >&2
 
 python3 - "$release_dir" <<'PY' | tee "$release_dir/isolated-release-summary.json"
 import json

@@ -19,3 +19,7 @@ The cause of the timeout is **unresolved**. This sampler has no request ID/upstr
 A repeat uses the same serving/rehearsal code, one-second budget and complete-pair assertion. Only documentation and retained evidence are added after the failed source revision. A later green run is a separate observation; it does not erase this failure or demonstrate a root-cause fix. [PR #19](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19) retains the failed and subsequent run links.
 
 The [offline bilingual error analysis](BILINGUAL-ERROR-ANALYSIS.md) is separate from this serving-fixture observation. Its software and PostgreSQL checks passed on the failed-run source. Final held-out inference and private staging acceptance remain pending. No threshold, timeout, retry policy, credential or running workstation service is changed to obtain a passing check.
+
+## Correlated Kubernetes fixture diagnostics
+
+The [instrumented timeout investigation](KUBERNETES-CORRELATION.md) adds caller IDs, gateway/upstream timing events and filtered capture before owned cluster cleanup. It preserves timeout, retry and continuity criteria and records transport gaps without treating missing evidence as non-receipt. This fixture-only opt-in is separate from production tracing and does not establish that the two earlier timeouts are fixed.
