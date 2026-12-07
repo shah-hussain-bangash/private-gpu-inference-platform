@@ -484,6 +484,8 @@ def build_managed_gateway(
             if action == "validate":
                 if state["canary"]:
                     raise ReleaseConflict("stop_canary_before_validation")
+                prepared = await asyncio.to_thread(store.begin_validation, generation, actor=subject, revision=name)
+                generation = prepared["generation"]
                 try:
                     result = await validate(name)
                 except asyncio.CancelledError:

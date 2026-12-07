@@ -1,5 +1,7 @@
 # Failed revalidation and prior approvals
 
+Current behavior update: [startup revocation](REVALIDATION-START.md) supersedes the earlier in-flight approval/storage-failure limits below. Once its start transaction commits, the earlier approval is already cleared, even if the completion/cancellation write later fails. Historical results below retain their original revision and counts.
+
 A previously approved candidate could retain its approval when a later evaluator call raised an unexpected exception. The HTTP request returned 500 without recording a failed validation. An operator could still use that older unexpired approval at the unchanged generation. Existing quality failures and validation timeouts already recorded failure; unexpected evaluator errors now follow that same durable path.
 
 ## Behavior
@@ -28,3 +30,5 @@ Revocation takes effect when the failed validation transaction commits. The earl
 Final held-out review/inference and private staging acceptance remain pending. This software fix adds no new GPU, serving latency, recovery timing, cost or production acceptance evidence.
 
 Local full-suite verification: 179 tests ran (178 passed, one isolated-PostgreSQL integration skipped); the existing lint gate passed. The separate CI integration supplies its own disposable PostgreSQL service. No live staging run was performed.
+
+

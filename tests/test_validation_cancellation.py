@@ -61,18 +61,18 @@ class ValidationCancellationTests(unittest.IsolatedAsyncioTestCase):
                 await task
         reopened = self.gateway().state.release_store
         state = reopened.status()
-        self.assertEqual(state['generation'], 2)
+        self.assertEqual(state['generation'], 3)
         self.assertEqual(state['active'], 'stable')
         self.assertIsNone(state['approval'])
         events = reopened.history(0, 10)
-        self.assertEqual([event['action'] for event in events], ['validate','validate'])
+        self.assertEqual([event['action'] for event in events], ['validate','validate_start','validate'])
         self.assertEqual(events[-1]['detail']['reason'], 'validation_cancelled')
         self.assertFalse(events[-1]['detail']['passed'])
         self.assertNotIn('private cancellation detail', json.dumps(events))
-        for generation in (1, 2):
+        for generation in (1, 3):
             self.assertEqual((await self.release('promote', generation)).status_code, 409)
-        (await self.release('validate', 2)).raise_for_status()
-        (await self.release('promote', 3)).raise_for_status()
+        (await self.release('validate', 3)).raise_for_status()
+        (await self.release('promote', 4)).raise_for_status()
 
     async def test_second_cancellation_waits_for_the_same_single_write(self):
         entered, proceed = threading.Event(), threading.Event()
@@ -96,22 +96,23 @@ class ValidationCancellationTests(unittest.IsolatedAsyncioTestCase):
                     await task
             self.assertEqual(record.call_count, 1)
         self.assertIsNone(self.store.status()['approval'])
-        self.assertEqual(len(self.store.history(0, 10)), 2)
+        self.assertEqual(len(self.store.history(0, 10)), 3)
 
     async def test_cancelled_stale_attempt_cannot_overwrite_peer_approval(self):
         async with self.evaluating() as task:
             peer = self.gateway().state.release_store
-            approval = peer.status()['approval'] | {'validated_by':'new-peer-validator'}
-            peer.record_validation(1, actor='new-peer-validator', detail=approval)
+            original = peer.history(0, 10)[0]['detail']
+            approval = original | {'validated_by':'new-peer-validator'}
+            peer.record_validation(2, actor='new-peer-validator', detail=approval)
             task.cancel()
             with self.assertRaises(asyncio.CancelledError):
                 await task
         state = self.store.status()
-        self.assertEqual(state['generation'], 2)
+        self.assertEqual(state['generation'], 3)
         self.assertEqual(state['approval']['validated_by'], 'new-peer-validator')
-        self.assertEqual(len(self.store.history(0, 10)), 2)
+        self.assertEqual(len(self.store.history(0, 10)), 3)
 
-    async def test_storage_failure_is_sanitised_and_does_not_claim_revocation(self):
+    async def test_failed_cancellation_record_preserves_start_revocation(self):
         async with self.evaluating() as task:
             with patch.object(self.store, 'record_validation', side_effect=sqlite3.OperationalError('private database detail')), \
                  self.assertLogs('platform_local.managed_gateway', level='WARNING') as logs:
@@ -120,6 +121,8 @@ class ValidationCancellationTests(unittest.IsolatedAsyncioTestCase):
                     await task
         self.assertIn('OperationalError', '\n'.join(logs.output))
         self.assertNotIn('private database detail', '\n'.join(logs.output))
-        self.assertEqual(self.store.status()['generation'], 1)
-        self.assertIsNotNone(self.store.status()['approval'])
-        self.assertEqual(len(self.store.history(0, 10)), 1)
+        self.assertEqual(self.store.status()['generation'], 2)
+        self.assertIsNone(self.store.status()['approval'])
+        events = self.store.history(0, 10)
+        self.assertEqual(len(events), 2)
+        self.assertEqual(events[-1]['action'], 'validate_start')

@@ -633,6 +633,7 @@ async function loadReleaseActivity(generation) {
     const validation = rejected ? [blockedLabel, "bell", "pending"] : ["Candidate validated", "check", "passed"];
     const [title, icon, state] = ({
       validate: validation,
+      validate_start: ["Prior approval cleared", "refresh", "pending"],
       promote: ["Candidate promoted", "layers", "passed"],
       rollback: ["Revision restored", "refresh", "passed"],
       canary_set: ["Canary traffic updated", "pulse", "attested"],

@@ -244,14 +244,14 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(failed.status_code, 422)
             self.assertNotIn("private detail", failed.text)
             observed = first.state.release_store.status()
-            self.assertEqual(observed["generation"], 5)
+            self.assertEqual(observed["generation"], 6)
             self.assertEqual(observed["active"], "candidate")
             self.assertIsNone(observed["approval"])
             blocked = await client.post("/internal/releases/promote", json={"revision": "stable"},
-                                        headers={**ops, "X-Release-Generation": "5"})
+                                        headers={**ops, "X-Release-Generation": "6"})
             self.assertEqual(blocked.status_code, 409)
             approved = await client.post("/internal/releases/validate", json={"revision": "stable"},
-                                         headers={**ops, "X-Release-Generation": "5"})
+                                         headers={**ops, "X-Release-Generation": "6"})
             approved.raise_for_status()
             entered = asyncio.Event()
             async def waiting_evaluator(*args, **kwargs):
@@ -260,9 +260,15 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             with patch("platform_local.managed_gateway.evaluate", side_effect=waiting_evaluator):
                 pending = asyncio.create_task(peer.post(
                     "/internal/releases/validate", json={"revision": "stable"},
-                    headers={**ops, "X-Release-Generation": "6"}))
+                    headers={**ops, "X-Release-Generation": "7"}))
                 try:
                     await asyncio.wait_for(entered.wait(), 3)
+                    in_progress = first.state.release_store.status()
+                    self.assertEqual(in_progress["generation"], 8)
+                    self.assertIsNone(in_progress["approval"])
+                    refused = await client.post("/internal/releases/promote", json={"revision": "stable"},
+                                                headers={**ops, "X-Release-Generation": "8"})
+                    self.assertEqual(refused.status_code, 409)
                     pending.cancel()
                     with self.assertRaises(asyncio.CancelledError):
                         await pending
@@ -270,7 +276,7 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
                     pending.cancel()
                     await asyncio.gather(pending, return_exceptions=True)
             observed = first.state.release_store.status()
-            self.assertEqual(observed["generation"], 7)
+            self.assertEqual(observed["generation"], 9)
             self.assertIsNone(observed["approval"])
             self.assertEqual(observed["active"], "candidate")
             last = first.state.release_store.recent_history(1)[0]

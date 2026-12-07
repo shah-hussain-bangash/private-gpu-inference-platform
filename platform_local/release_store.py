@@ -153,6 +153,21 @@ class ReleaseStore:
         )
         return state
 
+    def begin_validation(self, expected: int, *, actor: str, revision: str) -> dict:
+        with self.write() as db:
+            state = self.read(db)
+            self.expect_generation(state, expected)
+            if state["canary"]:
+                raise ReleaseConflict("stop_canary_before_validation")
+            if revision not in self.revisions or revision == state["active"]:
+                raise ReleaseConflict("validation_target_unavailable")
+            if not state["approval"]:
+                return state
+            previous = state["approval"]["revision"]
+            state["approval"] = None
+            return self.save(db, state, action="validate_start", actor=actor, revision=revision,
+                             detail={"reason": "prior_approval_invalidated", "prior_revision": previous})
+
     def record_validation(self, expected: int, *, actor: str, detail: dict) -> dict:
         with self.write() as db:
             state = self.read(db)

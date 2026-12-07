@@ -1,5 +1,7 @@
 # Cancellation during evaluation
 
+Current behavior update: [startup revocation](REVALIDATION-START.md) supersedes the earlier in-flight approval/storage-failure limits below. Once its start transaction commits, the earlier approval is already cleared, even if the completion/cancellation write later fails. Historical results below retain their original revision and counts.
+
 The [previous error fix](VALIDATION-ERROR-REVOCATION.md) records ordinary evaluator exceptions as failed validation. An `asyncio.CancelledError` bypasses that handler. This follow-up covers task cancellation observed while awaiting evaluation, without converting cancellation into a successful HTTP response or a passing validation.
 
 ## Durable cleanup and generation fencing
@@ -35,3 +37,5 @@ The earlier approval remains available until a failed-validation write commits, 
 The final held-out review/inference remains pending. These software and protocol fixtures add no real-model quality, serving/recovery timing, private staging, cost or enterprise acceptance evidence. Original measurements, frozen policy, prompts, labels and review manifest remain unchanged.
 
 Local full-suite verification: 183 tests ran (182 passed, one isolated-PostgreSQL integration skipped), and lint passed. The Python 3.14 run emitted SQLite ResourceWarnings; no sustained resource-leak investigation is claimed by this change. CI results are recorded separately against the committed revision.
+
+
