@@ -175,6 +175,19 @@ class QualityContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result['decision'], 'block')
         self.assertEqual(result['gates']['heldout']['status'], 'pending-independent-review')
 
+    def test_historical_cpu_replay_preserves_original_dataset_bytes_and_block(self):
+        from rehearsal.release_gate import assess
+        reports = json.loads((ROOT/'evidence/cpu-model-size-46929358288.json').read_bytes())['reports']
+        report, = [item for item in reports if item['output_constraint']['mode'] == 'grammar']
+        path = DATASETS['bilingual-holdout-cpu-replay-v1']
+        self.assertEqual(load_dataset(path)[1], report['dataset_sha256'])
+        self.assertEqual(load_dataset(path)[2], load_dataset(DATASETS['bilingual-holdout-v1'])[2])
+        result = assess(report, dataset_path=path, revision=report['git_revision'], environment='cpu-model',
+                        max_output_tokens=64, minima={'en':'0.55','ar':'0.55'}, category_minima={'extraction':'0.60'})
+        self.assertEqual(result['decision'], 'block')
+        self.assertTrue(result['by_category']['extraction']['en']['accuracy_threshold_met'])
+        self.assertFalse(result['by_category']['extraction']['ar']['accuracy_threshold_met'])
+
     def test_model_manifest_requires_weights_and_hashes_files(self):
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaises(ValueError): artifact_manifest(folder)

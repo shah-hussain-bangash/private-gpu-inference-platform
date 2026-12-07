@@ -22,6 +22,7 @@ DATASET = Path(__file__).resolve().parents[1] / "evaluation" / "bilingual-v1.jso
 DATASETS = {
     "bilingual-v1": DATASET,
     "bilingual-holdout-v1": DATASET.with_name("bilingual-holdout-v1.json"),
+    "bilingual-holdout-cpu-replay-v1": DATASET.with_name("bilingual-holdout-cpu-replay-v1.json"),
     "bilingual-workstation-challenge-v1": DATASET.with_name("bilingual-workstation-challenge-v1.json"),
     "bilingual-heldout-v2": DATASET.with_name("bilingual-heldout-v2.json"),
 }

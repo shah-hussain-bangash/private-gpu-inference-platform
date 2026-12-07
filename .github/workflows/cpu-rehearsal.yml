@@ -49,7 +49,7 @@ jobs:
           revision=bd60ec7d66cc725d4de6a451beba0b87f40d3eea
           outcome=0
           python -m rehearsal.release_gate "$RUNNER_TEMP/model-quality.json" \
-            --dataset bilingual-holdout-v1 --revision "$revision" --environment cpu-model \
+            --dataset bilingual-holdout-cpu-replay-v1 --revision "$revision" --environment cpu-model \
             --max-output-tokens 64 --minimum-english 0.55 --minimum-arabic 0.55 \
             --minimum-extraction 0.60 \
             > "$RUNNER_TEMP/bilingual-release-decision.json" || outcome=$?
