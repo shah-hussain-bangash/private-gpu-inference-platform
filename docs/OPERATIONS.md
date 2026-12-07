@@ -77,3 +77,7 @@ The [evaluation cancellation follow-up](VALIDATION-CANCELLATION.md) attempts one
 ## Approval invalidation before revalidation
 
 The [cross-replica startup fix](REVALIDATION-START.md) clears any earlier approval in the durable store before calling the evaluator, with a `validate_start` event and generation advance. This supersedes earlier notes that the prior approval remains available throughout evaluation. Clients must read actual generations; initial validation is unchanged. This is not an exclusive evaluation lease and does not change the frozen quality criteria.
+
+## Paired bilingual error diagnostic
+
+The [offline exposed-error analysis](BILINGUAL-ERROR-ANALYSIS.md) separates required abstentions from answerable controls and records per-language recoveries/regressions. It reproduces the old Arabic 10/12 total hiding a citation recovery and a required-abstention regression. Strict trace validation is shared with the existing quality comparison; no thresholds or release authorization change. Fresh held-out analysis is unsupported.

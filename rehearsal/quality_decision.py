@@ -44,29 +44,32 @@ def require_review(root=ROOT):
     return review
 
 
+def validate_traced_report(report, *, dataset_path, revision, variant):
+    _, _, cases = load_dataset(dataset_path)
+    # Reconstruct tallies and validate provenance; a returned block is not invalid evidence.
+    assess(report, dataset_path=dataset_path, revision=revision, environment="gpu-model-synthetic",
+           max_output_tokens=16, minima={"en": "1", "ar": "1"})
+    if report.get("prompt_variant") != variant or report.get("prompt_rules_sha256") != prompt_digest(variant):
+        raise ValueError("The report prompt policy does not match its declared variant.")
+    expected = {case["id"]: case["expected"] for case in cases}
+    for row in report["cases"]:
+        if "synthetic_observed_output" not in row:
+            raise ValueError("Workstation decisions require a retained synthetic output for every case.")
+        output = row["synthetic_observed_output"]
+        if output is not None and not isinstance(output, str):
+            raise ValueError("Synthetic output must be text or null for an incomplete request.")
+        completed = row["outcome"] == "completed"
+        if completed and output is None:
+            raise ValueError("A completed request must retain its synthetic output.")
+        matched = completed and output.strip() == expected[row["id"]]
+        if row["exact_match"] != matched:
+            raise ValueError("Exact-match flag disagrees with the retained synthetic output.")
+
+
 def compare_reports(baseline, candidate, *, dataset_path, criteria, revision, baseline_variant, candidate_variant):
     _, digest, cases = load_dataset(dataset_path)
     for report, variant in ((baseline, baseline_variant), (candidate, candidate_variant)):
-        # Existing strict validator reconstructs all tallies and validates every frozen case.
-        assess(report, dataset_path=dataset_path, revision=revision, environment="gpu-model-synthetic",
-               max_output_tokens=16, minima={"en": "1", "ar": "1"})
-        if report.get("prompt_variant") != variant or report.get("prompt_rules_sha256") != prompt_digest(variant):
-            raise ValueError("The report prompt policy does not match its declared variant.")
-        # Workstation runs retain synthetic outputs. Re-score these rather than
-        # accepting mutually consistent but incorrect flags and summary counts.
-        expected = {case["id"]: case["expected"] for case in cases}
-        for row in report["cases"]:
-            if "synthetic_observed_output" not in row:
-                raise ValueError("Workstation decisions require a retained synthetic output for every case.")
-            output = row["synthetic_observed_output"]
-            if output is not None and not isinstance(output, str):
-                raise ValueError("Synthetic output must be text or null for an incomplete request.")
-            completed = row["outcome"] == "completed"
-            if completed and output is None:
-                raise ValueError("A completed request must retain its synthetic output.")
-            matched = completed and output.strip() == expected[row["id"]]
-            if row["exact_match"] != matched:
-                raise ValueError("Exact-match flag disagrees with the retained synthetic output.")
+        validate_traced_report(report, dataset_path=dataset_path, revision=revision, variant=variant)
     before = {row["id"]: row for row in baseline["cases"]}
     after = {row["id"]: row for row in candidate["cases"]}
     groups = {}
