@@ -71,6 +71,8 @@ All three workstation runners now use explicit checkout roots for Git/source att
 
 Development, final and serving runners share guarded `OwnedVllm` lifecycle transitions. A shielded creation task survives caller cancellation; cleanup adopts its eventual process handle before signalling. Start/stop overlap is refused, retained tasks/handles/logs require cleanup and log creation is exclusive. [State boundary, outcome capture and factory limits](OWNED-RUNTIME-LIFECYCLE.md).
 
+For an adopted child, the existing 30-second TERM wait now escalates to a bounded 10-second post-KILL confirmation wait. Timeout retains state and propagates failure instead of claiming cleanup; a missing process group still requires handle confirmation. [Escalation scope](OWNED-RUNTIME-LIFECYCLE.md#confirming-exit-after-escalation).
+
 Development and final reports share finite atomic persistence in `rehearsal.report_store`. Development now separates evaluation/execution/finalization status and retains primary versus cleanup failures. [Failure flow and limits](DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts).
 
 Development policy bytes, Git revision and before/after source fingerprints use the runner checkout, matching the evaluator's dataset location rather than the launch directory. [Attribution boundary](DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution).

@@ -24,6 +24,8 @@ from rehearsal.report_store import checked_output, write_report
 
 
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
+OWNED_TERM_WAIT_SECONDS = 30
+OWNED_KILL_WAIT_SECONDS = 10
 
 
 class TrackedBackend:
@@ -155,10 +157,13 @@ class OwnedVllm:
                 pass
             if self.process.returncode is None:
                 try:
-                    await asyncio.wait_for(self.process.wait(), 30)
+                    await asyncio.wait_for(self.process.wait(), OWNED_TERM_WAIT_SECONDS)
                 except TimeoutError:
-                    os.killpg(self.process.pid, signal.SIGKILL)
-                    await self.process.wait()
+                    try:
+                        os.killpg(self.process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass  # Group disappearance is not proof the child has been reaped.
+                    await asyncio.wait_for(self.process.wait(), OWNED_KILL_WAIT_SECONDS)
             self.process = None
         if self.log:
             self.log.close()

@@ -16,6 +16,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## Release decision and open gates
 
+The [post-kill confirmation checks](OWNED-RUNTIME-LIFECYCLE.md#confirming-exit-after-escalation) add three mock cases for 30/10-second await bounds, unconfirmed-exit retention and group-disappearance races, plus a second real disposable CPU child that ignores TERM and exits by KILL. Fixture-only short waits exercise escalation; they are not inference-recovery timing or production RTO evidence.
+
 The [cancelled-creation adoption check](OWNED-RUNTIME-LIFECYCLE.md#cancellation-before-handle-delivery) adds four mock cases and one separate real disposable CPU-child cleanup fixture to the earlier lifecycle tests. It verifies adoption when a handle eventually returns; it adds no GPU/inference-recovery result and does not close failed/non-returning factory or enterprise acceptance dependencies.
 
 The [serving failure-retention tests](SERVING-SOURCE-PREFLIGHT.md#retaining-serving-failures-and-partial-results) first reproduced masked startup errors, then verify atomic progress and primary/nested cleanup failure records. Pipeline metrics/timings are fabricated fixtures, not new serving/recovery evidence. Original scores and releases remain unchanged.

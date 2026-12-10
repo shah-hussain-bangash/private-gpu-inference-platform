@@ -3,6 +3,7 @@
 import asyncio
 from contextlib import ExitStack, redirect_stdout
 import io
+import signal
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -254,3 +255,60 @@ class OwnedRuntimeTests(unittest.IsolatedAsyncioTestCase):
         await self.runtime.stop()
         self.signals.assert_called_once()
         self.assertIsNone(self.runtime._spawn_task)
+
+    async def test_unconfirmed_exit_after_forced_kill_retains_handle_for_retry(self):
+        await self.start()
+        log = self.runtime.log
+        deadlines = []
+        async def timed_out(awaitable,timeout):
+            deadlines.append(timeout)
+            awaitable.close()
+            raise TimeoutError('fixture unconfirmed exit')
+        try:
+            with patch('rehearsal.workstation_runner.asyncio.wait_for',side_effect=timed_out):
+                with self.assertRaises(TimeoutError):
+                    await self.runtime.stop()
+            self.assertEqual(deadlines,[30,10])
+            self.assertIs(self.runtime.process,self.process)
+            self.assertIs(self.runtime.log,log)
+            self.assertFalse(log.closed)
+            self.assertEqual([call.args[1] for call in self.signals.call_args_list],
+                [signal.SIGTERM,signal.SIGKILL])
+            with self.assertRaises(RuntimeError):
+                await self.runtime.start()
+        finally:
+            await self.runtime.stop()
+
+    async def test_forced_kill_waits_for_confirmed_exit_with_separate_deadline(self):
+        await self.start()
+        log = self.runtime.log
+        deadlines = []
+        async def wait(awaitable,timeout):
+            deadlines.append(timeout)
+            awaitable.close()
+            if len(deadlines) == 1:
+                raise TimeoutError('fixture term wait')
+            return 0
+        with patch('rehearsal.workstation_runner.asyncio.wait_for',side_effect=wait):
+            await self.runtime.stop()
+        self.assertEqual(deadlines,[30,10])
+        self.assertEqual([call.args[1] for call in self.signals.call_args_list],
+            [signal.SIGTERM,signal.SIGKILL])
+        self.assertIsNone(self.runtime.process)
+        self.assertTrue(log.closed)
+
+    async def test_group_disappearance_during_escalation_still_requires_wait(self):
+        await self.start()
+        deadlines = []
+        async def wait(awaitable,timeout):
+            deadlines.append(timeout)
+            awaitable.close()
+            if len(deadlines) == 1:
+                raise TimeoutError('fixture term wait')
+            return 0
+        self.signals.side_effect = [None,ProcessLookupError('fixture group disappeared')]
+        with patch('rehearsal.workstation_runner.asyncio.wait_for',side_effect=wait):
+            await self.runtime.stop()
+        self.assertEqual(deadlines,[30,10])
+        self.assertIsNone(self.runtime.process)
+        self.assertIsNone(self.runtime.log)
