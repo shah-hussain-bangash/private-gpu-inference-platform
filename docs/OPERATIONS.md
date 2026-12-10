@@ -64,6 +64,8 @@ The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retaine
 
 ## Final comparison provenance
 
+Development comparisons validate and snapshot the entire exposed-data plan before input reads, hardware queries or runtime work. Empty/unknown/repeated selections and any fresh corpus are rejected, including direct calls. [Preflight and reproduction](DEVELOPMENT-PLAN-PREFLIGHT.md). This does not authorize the pending final run.
+
 Final source status, revision and fingerprints use the runner's checkout even when launched elsewhere. Use absolute model/work/output paths because those relative paths still use the launch directory. See [source binding and checks](FINAL-QUALITY-PROVENANCE.md#source-checkout-binding). This does not authorize the pending final run.
 
 The [final quality provenance controls](FINAL-QUALITY-PROVENANCE.md) verify cached files against the archived baseline before startup, record runtime/GPU metadata, and require matching before/after artifacts, frozen settings and successful execution. Metadata alone cannot authenticate a model or establish hardware isolation. Historical reports retain their original missing observations; held-out review and inference remain pending.

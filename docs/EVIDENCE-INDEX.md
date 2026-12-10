@@ -16,6 +16,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## Release decision and open gates
 
+The [development plan preflight](DEVELOPMENT-PLAN-PREFLIGHT.md) rejects invalid/repeated or fresh-corpus selections before metadata or model startup, using mocked checks only. It adds no quality measurement or final-run approval.
+
 The [source checkout binding](FINAL-QUALITY-PROVENANCE.md#source-checkout-binding) uses disposable Git and mocked-runner checks, not fresh model measurements. Existing historical replay snapshots are unchanged.
 
 The current offline compiler replay of the original workstation suite returns exit **1 / block**. The [baseline-prompt replay](../evidence/quality-baseline-prompt-replay.json) and [checksums](../evidence/quality-baseline-prompt-replay.provenance.json) show current baseline agreement but missing explicit startup-reference capture. The [generation replay](../evidence/quality-generation-replay.json), [review-binding replay](../evidence/quality-review-binding-replay.json) and [original decision](../evidence/quality-release-decision.json) remain historical snapshots of their compilers. None is a fresh held-out run.

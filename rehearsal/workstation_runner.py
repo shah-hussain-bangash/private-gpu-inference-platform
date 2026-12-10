@@ -127,7 +127,24 @@ def artifact_manifest(model):
     return files
 
 
+DEVELOPMENT_DATASETS = ('bilingual-v1', 'bilingual-holdout-v1', 'bilingual-workstation-challenge-v1')
+
+
+def development_plan(args):
+    """Validate the complete exposed-data plan before metadata or runtime work."""
+    plan = []
+    for name, allowed in (('variants', PROMPT_VARIANTS), ('datasets', DEVELOPMENT_DATASETS)):
+        values = getattr(args, name, None)
+        if (not isinstance(values, (list, tuple)) or not values
+            or any(not isinstance(value, str) or value not in allowed for value in values)
+            or len(set(values)) != len(values)):
+            raise ValueError('Development plan requires unique known variants and exposed datasets.')
+        plan.append(tuple(values))
+    return tuple(plan)
+
+
 async def development(args):
+    variants, datasets = development_plan(args)
     policy_path = Path("evaluation/workstation-quality-policy-v1.json")
     policy_bytes = policy_path.read_bytes()
     policy = json.loads(policy_bytes)
@@ -148,10 +165,8 @@ async def development(args):
         app = create_app(token, backend, release_token="", timeout_seconds=30, readiness_check=backend.ready)
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://local-gateway",
                                      headers={"Authorization": "Bearer " + token}, timeout=40) as client:
-            for variant in args.variants:
-                for dataset in args.datasets:
-                    if dataset not in {"bilingual-v1", "bilingual-holdout-v1", "bilingual-workstation-challenge-v1"}:
-                        raise ValueError("Development mode cannot access a held-out corpus.")
+            for variant in variants:
+                for dataset in datasets:
                     backend.observations.clear()
                     result = await evaluate(client, label=f"development-{variant}-{dataset}", revision=revision,
                         environment="gpu-model-synthetic", trace=True, max_output_tokens=policy["settings"]["max_output_tokens"],
@@ -182,7 +197,7 @@ def main():
     parser.add_argument("--work-dir", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--variants", nargs="+", choices=tuple(PROMPT_VARIANTS), default=["task-routed", "procurement-bilingual"])
-    parser.add_argument("--datasets", nargs="+", choices=("bilingual-v1", "bilingual-holdout-v1", "bilingual-workstation-challenge-v1"),
+    parser.add_argument("--datasets", nargs="+", choices=DEVELOPMENT_DATASETS,
                         default=["bilingual-v1", "bilingual-workstation-challenge-v1"])
     report = asyncio.run(development(parser.parse_args()))
     return int(not report["source_unchanged"])

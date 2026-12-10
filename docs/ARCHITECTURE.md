@@ -65,6 +65,8 @@ The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retaine
 
 ## Final comparison provenance
 
+The development runner snapshots a validated tuple plan before metadata/runtime construction; CLI and direct entry points share the same exposed-dataset/unique-selection policy. [Plan boundary and limits](DEVELOPMENT-PLAN-PREFLIGHT.md).
+
 The final runner binds Git status/revision and source inventory/file reads to its own checkout. The shared fingerprint helper accepts an explicit root while preserving existing callers' default. See [source binding](FINAL-QUALITY-PROVENANCE.md#source-checkout-binding).
 
 The [final quality provenance controls](FINAL-QUALITY-PROVENANCE.md) verify cached files against the archived baseline before startup, record runtime/GPU metadata, and require matching before/after artifacts, frozen settings and successful execution. Metadata alone cannot authenticate a model or establish hardware isolation. Historical reports retain their original missing observations; held-out review and inference remain pending.

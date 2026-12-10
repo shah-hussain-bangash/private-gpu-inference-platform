@@ -127,7 +127,7 @@ python -m rehearsal.quality_decision ../serving-recovery.json > ../quality-decis
 # Exit 1 expected while held-out review/run remains pending.
 ```
 
-Development mode accepts only exposed corpora. Final mode requires independent approval of the exact 30-pair corpus and a clean checkout BEFORE starting a model. Keep it unexecuted while review is pending. After actual review, record reviewer/reference/time/count in `evaluation/heldout-review-v2.json`, retain the exact dataset hash and commit. Corrections require a versioned, re-reviewed corpus. Prompt tuning after held-out responses requires a new untouched set and evaluation cycle.
+Development mode accepts only exposed corpora. Its [complete-plan preflight](DEVELOPMENT-PLAN-PREFLIGHT.md) rejects fresh/unknown datasets, unknown variants, empty plans and repeated selections before metadata/runtime work, including direct callers. Valid requested order is preserved. Final mode requires independent approval of the exact 30-pair corpus and a clean checkout BEFORE starting a model. Keep it unexecuted while review is pending. After actual review, record reviewer/reference/time/count in `evaluation/heldout-review-v2.json`, retain the exact dataset hash and commit. Corrections require a versioned, re-reviewed corpus. Prompt tuning after held-out responses requires a new untouched set and evaluation cycle.
 
 ```bash
 # FUTURE ONLY, after independent review and return to the pending run:

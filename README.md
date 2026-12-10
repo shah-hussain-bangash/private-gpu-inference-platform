@@ -83,6 +83,8 @@ Real-model evidence used cached AWQ 3B weights on an RTX 3080 with 10 GiB VRAM, 
 
 These variants use exposed data and do not replace the frozen v1 release candidate.
 
+The [development plan preflight](docs/DEVELOPMENT-PLAN-PREFLIGHT.md) rejects invalid, repeated or fresh-corpus selections before model startup; it adds no held-out acceptance.
+
 | Development variant | Old holdout EN / AR | Challenge EN / AR | Finding |
 | --- | --- | --- | --- |
 | bilingual-conflict-v2-dev | 12/12 / 11/12 | 9/9 / 9/9 | Recovered unsafe Arabic abstention |
