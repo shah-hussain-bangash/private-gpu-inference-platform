@@ -20,6 +20,7 @@ from platform_local.gateway import create_app
 from platform_local.vllm_backend import VllmBackend
 from rehearsal.evaluate import DATASETS, PROMPT_VARIANTS, evaluate
 from rehearsal.local_acceptance import source_fingerprint
+from rehearsal.report_store import checked_output, write_report
 
 
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
@@ -148,6 +149,7 @@ def development_plan(args):
 
 async def development(args):
     variants, datasets = development_plan(args)
+    output = checked_output(args.output, SOURCE_ROOT)
     policy_path = SOURCE_ROOT / "evaluation/workstation-quality-policy-v1.json"
     policy_bytes = policy_path.read_bytes()
     policy = json.loads(policy_bytes)
@@ -156,13 +158,26 @@ async def development(args):
               "started_at": datetime.now(timezone.utc).isoformat(), "git_revision": revision,
               "source_sha256": source_fingerprint(SOURCE_ROOT), "policy_sha256": sha256(policy_bytes).hexdigest(),
               "settings": {**policy["settings"], "seed": 0, "generation_config": "vllm", "dtype": "float16"},
-              "hardware": subprocess.check_output([shutil.which("nvidia-smi") or "/usr/lib/wsl/lib/nvidia-smi",
-                "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader,nounits"], text=True).strip(),
-              "runs": [], "heldout_status": "not accessed; independent label review required"}
-    runtime = OwnedVllm(args.vllm_executable, args.model_dir, args.work_dir, policy["settings"])
+              "runs": [], "heldout_status": "not accessed; independent label review required",
+              "execution_status":"running", "evaluation_status":"not-started", "report_stage":"pre-start"}
+    runtime, pending_error = None, None
+    step = 'report-preflight'
     try:
+        write_report(output,report)
+        step = 'source-recheck'
+        if report['source_sha256'] != source_fingerprint(SOURCE_ROOT):
+            raise ValueError('Source changed during report preflight; runtime startup blocked.')
+        step = 'hardware-capture'
+        report['hardware'] = subprocess.check_output([shutil.which("nvidia-smi") or "/usr/lib/wsl/lib/nvidia-smi",
+            "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader,nounits"], text=True).strip()
+        step = 'runtime-construction'
+        runtime = OwnedVllm(args.vllm_executable, args.model_dir, args.work_dir, policy["settings"])
+        step = 'artifact-preflight'
         report["model_files"] = await asyncio.to_thread(artifact_manifest, args.model_dir)
+        step = 'model-startup'
         await runtime.start()
+        step = 'evaluation'
+        report['evaluation_status'] = 'running'
         backend = TrackedBackend(VllmBackend(runtime.origin, "private-rehearsal"))
         token = secrets.token_urlsafe(24)
         app = create_app(token, backend, release_token="", timeout_seconds=30, readiness_check=backend.ready)
@@ -170,6 +185,8 @@ async def development(args):
                                      headers={"Authorization": "Bearer " + token}, timeout=40) as client:
             for variant in variants:
                 for dataset in datasets:
+                    report['active_evaluation'] = {'dataset':dataset,'prompt_variant':variant}
+                    step = 'evaluation'
                     backend.observations.clear()
                     result = await evaluate(client, label=f"development-{variant}-{dataset}", revision=revision,
                         environment="gpu-model-synthetic", trace=True, max_output_tokens=policy["settings"]["max_output_tokens"],
@@ -179,17 +196,50 @@ async def development(args):
                     for case, observation in zip(result["cases"], backend.observations):
                         case["generation"] = observation
                     report["runs"].append(result)
-                    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+                    report.pop('active_evaluation',None)
+                    step = 'report-checkpoint'
+                    write_report(output,report)
                     print(variant, dataset, result["by_language"], flush=True)
         report["execution_status"] = "completed"
-    except Exception as error:
-        report["execution_status"] = "failed"
-        report["failure"] = {"type": type(error).__name__, "message": str(error)}
-        raise
+        report['evaluation_status'] = 'completed'
+    except (Exception,asyncio.CancelledError) as error:
+        pending_error = error
+        report['execution_status'] = 'cancelled' if isinstance(error,asyncio.CancelledError) else 'failed'
+        if report['evaluation_status'] == 'running':
+            report['evaluation_status'] = report['execution_status']
+        report['failure'] = {'type':type(error).__name__,'step':step}
     finally:
-        await runtime.stop()
-        report["source_unchanged"] = report["source_sha256"] == source_fingerprint(SOURCE_ROOT)
-        Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        failures = {}
+        def failed(phase,error):
+            nonlocal pending_error
+            failures[phase] = {'type':type(error).__name__}
+            if pending_error is None or isinstance(error,asyncio.CancelledError):
+                pending_error = error
+            report['execution_status'] = 'cancelled' if isinstance(pending_error,asyncio.CancelledError) else 'failed'
+        if runtime is not None:
+            try:
+                await runtime.stop()
+            except (Exception,asyncio.CancelledError) as error:
+                failed('runtime_stop',error)
+        try:
+            report['source_unchanged'] = report['source_sha256'] == source_fingerprint(SOURCE_ROOT)
+        except Exception as error:
+            report['source_unchanged'] = False
+            failed('source_fingerprint',error)
+        report['finalization_failures'] = failures
+        report['finalization_status'] = 'failed' if failures else 'completed'
+        report['report_stage'] = 'final-attempt'
+        report['finished_at'] = datetime.now(timezone.utc).isoformat()
+        try:
+            write_report(output,report)
+        except Exception as error:
+            if isinstance(pending_error,asyncio.CancelledError):
+                raise pending_error from error
+            if pending_error is not None and pending_error is not error:
+                raise error from pending_error
+            raise
+    if pending_error is not None:
+        raise pending_error
     return report
 
 
@@ -202,7 +252,13 @@ def main():
     parser.add_argument("--variants", nargs="+", choices=tuple(PROMPT_VARIANTS), default=["task-routed", "procurement-bilingual"])
     parser.add_argument("--datasets", nargs="+", choices=DEVELOPMENT_DATASETS,
                         default=["bilingual-v1", "bilingual-workstation-challenge-v1"])
-    report = asyncio.run(development(parser.parse_args()))
+    args = parser.parse_args()
+    try:
+        report = asyncio.run(development(args))
+    except (KeyboardInterrupt,asyncio.CancelledError):
+        parser.exit(130, 'Development run cancelled; inspect any retained report and its revision/time.\n')
+    except Exception as error:
+        parser.exit(2, f'Development run blocked or failed ({type(error).__name__}); inspect preflight and any retained report.\n')
     return int(not report["source_unchanged"])
 
 

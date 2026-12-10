@@ -3,12 +3,9 @@
 import argparse
 import asyncio
 from datetime import datetime, timezone
-import json
-import os
 from pathlib import Path
 import secrets
 import subprocess
-import tempfile
 
 import httpx
 
@@ -17,6 +14,7 @@ from platform_local.vllm_backend import VllmBackend
 from rehearsal.evaluate import DATASETS, evaluate
 from rehearsal.local_acceptance import source_fingerprint
 from rehearsal.quality_decision import decision, load_contract, require_baseline_prompt, require_review
+from rehearsal.report_store import write_report
 from rehearsal.workstation_runner import OwnedVllm, TrackedBackend, artifact_manifest
 from rehearsal.workstation_provenance import require_baseline_artifacts, require_baseline_runtime, runtime_snapshot
 
@@ -29,27 +27,6 @@ def checked_output(output):
     if path.resolve().is_relative_to(SOURCE_ROOT.resolve()):
         raise ValueError('Keep final reports outside the source checkout to preserve pinned inputs.')
     return path
-
-
-def write_report(output, report):
-    """Replace only a complete flushed report; failed writes preserve the old file."""
-    output = Path(output)
-    payload = json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)
-    temporary = None
-    try:
-        with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=output.parent,
-                prefix=f'.{output.name}.',suffix='.tmp',delete=False) as stream:
-            temporary = Path(stream.name)
-            stream.write(payload)
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temporary,output)
-    finally:
-        if temporary is not None:
-            try:
-                temporary.unlink(missing_ok=True)
-            except OSError:
-                pass  # Best effort; never hide the persistence failure.
 
 
 async def run(args):

@@ -76,6 +76,8 @@ The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retaine
 
 ## Final comparison provenance
 
+Development failure retention has 14 temporary-file/mocked tests; the masking reproduction failed before the fix. Run `python -W error::RuntimeWarning -m unittest discover -s tests -p test_development_retention.py -v` plus the existing 18 final-report tests for the shared writer. [Results scope and persistence limits](DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts); no model or actual approval is involved.
+
 Two disposable-Git [development source-attribution tests](DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution) first failed on a decoy policy and now pass with mocked runtime/hardware/evaluation. They verify retained revision/policy/fingerprint and actual source-drift detection; no quality sample or GPU measurement is added. Run `python -W error::RuntimeWarning -m unittest discover -s tests -p test_development_source.py -v`.
 
 Two [development preflight tests](DEVELOPMENT-PLAN-PREFLIGHT.md) check plan order/copying and side-effect-free refusal of 14 invalid plans. Run `python -W error::RuntimeWarning -m unittest discover -s tests -p test_development_plan.py -v`. No model or real label approval is involved.

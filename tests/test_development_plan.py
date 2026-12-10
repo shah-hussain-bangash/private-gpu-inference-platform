@@ -31,7 +31,7 @@ class DevelopmentPlanTests(unittest.IsolatedAsyncioTestCase):
             ('datasets',[None,[], 'bilingual-v1', ['PRIVATE-unknown'],[{}],
                 ['bilingual-v1']*2,['bilingual-v1','bilingual-heldout-v2']])) for value in values]
         invalid.append(SimpleNamespace())
-        targets = ('Path.read_bytes','Path.write_text','subprocess.check_output','source_fingerprint',
+        targets = ('Path.read_bytes','Path.write_text','write_report','subprocess.check_output','source_fingerprint',
             'OwnedVllm','artifact_manifest','evaluate','create_app')
         for args in invalid:
             with ExitStack() as stack:

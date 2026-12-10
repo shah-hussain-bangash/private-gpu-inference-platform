@@ -85,6 +85,8 @@ These variants use exposed data and do not replace the frozen v1 release candida
 
 The [development plan preflight](docs/DEVELOPMENT-PLAN-PREFLIGHT.md) rejects invalid, repeated or fresh-corpus selections before model startup. [Development source attribution](docs/DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution) binds policy, revision and fingerprints to the runner checkout; neither control adds held-out acceptance.
 
+[Failed development attempts](docs/DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts) retain primary/cleanup failures and completed cohorts with atomic checkpoints; software fault tests add no new quality or GPU measurement.
+
 | Development variant | Old holdout EN / AR | Challenge EN / AR | Finding |
 | --- | --- | --- | --- |
 | bilingual-conflict-v2-dev | 12/12 / 11/12 | 9/9 / 9/9 | Recovered unsafe Arabic abstention |

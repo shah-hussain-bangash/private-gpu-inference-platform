@@ -79,7 +79,7 @@ class FinalRetentionTests(unittest.IsolatedAsyncioTestCase):
         self.args.output.write_bytes(b'previous verified report')
         def full_disk(_):
             raise OSError('PRIVATE disk full')
-        with patch('rehearsal.workstation_final.os.fsync',side_effect=full_disk):
+        with patch('rehearsal.report_store.os.fsync',side_effect=full_disk):
             with self.assertRaises(OSError):
                 await self.execute()
         self.mock['OwnedVllm'].assert_not_called()
@@ -249,7 +249,7 @@ class AtomicReportTests(unittest.TestCase):
                         report['invalid'] = float('nan')
                     else:
                         function = 'os.fsync' if failure == 'flush' else 'os.replace'
-                        stack.enter_context(patch('rehearsal.workstation_final.'+function,side_effect=OSError('PRIVATE failure')))
+                        stack.enter_context(patch('rehearsal.report_store.'+function,side_effect=OSError('PRIVATE failure')))
                     with self.assertRaises((OSError,ValueError)):
                         write_report(target,report)
                 self.assertEqual(target.read_bytes(),b'old verified report')

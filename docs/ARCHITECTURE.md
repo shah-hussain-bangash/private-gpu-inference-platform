@@ -65,6 +65,8 @@ The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retaine
 
 ## Final comparison provenance
 
+Development and final reports share finite atomic persistence in `rehearsal.report_store`. Development now separates evaluation/execution/finalization status and retains primary versus cleanup failures. [Failure flow and limits](DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts).
+
 Development policy bytes, Git revision and before/after source fingerprints use the runner checkout, matching the evaluator's dataset location rather than the launch directory. [Attribution boundary](DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution).
 
 The development runner snapshots a validated tuple plan before metadata/runtime construction; CLI and direct entry points share the same exposed-dataset/unique-selection policy. [Plan boundary and limits](DEVELOPMENT-PLAN-PREFLIGHT.md).

@@ -28,6 +28,8 @@ The [offline consistency checks](docs/QUALITY-EVIDENCE-INTEGRITY.md) re-score re
 
 ## Final comparison provenance
 
+Development report/CLI failures now retain type and known phase without raw exception messages. Output inside the source checkout is refused. Shared atomic persistence preserves an existing destination on failed saves, but is not a filesystem-race or power-loss boundary. [Retention and limits](docs/DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts).
+
 Development policy/revision/fingerprint reads also bind to the runner checkout, preventing accidental use of a launch-directory policy. Git environment overrides and malicious source remain outside this consistency check. [Disposable reproduction and limits](docs/DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution).
 
 Development plan validation now runs before metadata/runtime work for direct and CLI callers. Fresh/unknown datasets, unknown variants, malformed/empty lists and duplicates fail without echoing supplied values. The copied plan prevents later caller-list mutation from changing selection; it does not lock files or authenticate data. [Scope and checks](docs/DEVELOPMENT-PLAN-PREFLIGHT.md).

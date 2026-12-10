@@ -111,6 +111,8 @@ The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directe
 
 ## Final comparison provenance
 
+Development failure-retention checks preserve diagnostic evidence and completed cohorts; they are [mocked software checks](DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts), not GPU restart/full-service recovery or fresh quality acceptance. Held-out review/final inference and staging remain pending.
+
 Development source binding is covered by [disposable checkout tests](DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution). It prevents accidental launch-path attribution errors; it does not establish source authenticity, independent labels, fresh quality or staging acceptance.
 
 The [exposed-data development preflight](DEVELOPMENT-PLAN-PREFLIGHT.md) prevents invalid/repeated/fresh-corpus plans from starting runtime work. Mocked software checks add no independent labels, final inference or staging acceptance.
