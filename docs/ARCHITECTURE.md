@@ -65,6 +65,8 @@ The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retaine
 
 ## Final comparison provenance
 
+Development policy bytes, Git revision and before/after source fingerprints use the runner checkout, matching the evaluator's dataset location rather than the launch directory. [Attribution boundary](DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution).
+
 The development runner snapshots a validated tuple plan before metadata/runtime construction; CLI and direct entry points share the same exposed-dataset/unique-selection policy. [Plan boundary and limits](DEVELOPMENT-PLAN-PREFLIGHT.md).
 
 The final runner binds Git status/revision and source inventory/file reads to its own checkout. The shared fingerprint helper accepts an explicit root while preserving existing callers' default. See [source binding](FINAL-QUALITY-PROVENANCE.md#source-checkout-binding).

@@ -16,6 +16,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## Release decision and open gates
 
+The [development attribution reproduction](DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution) demonstrates a launch-directory defect with disposable Git repositories and mocked inference, then verifies the fix. No archived GPU report is rewritten or claimed to have exhibited that defect.
+
 The [development plan preflight](DEVELOPMENT-PLAN-PREFLIGHT.md) rejects invalid/repeated or fresh-corpus selections before metadata or model startup, using mocked checks only. It adds no quality measurement or final-run approval.
 
 The [source checkout binding](FINAL-QUALITY-PROVENANCE.md#source-checkout-binding) uses disposable Git and mocked-runner checks, not fresh model measurements. Existing historical replay snapshots are unchanged.

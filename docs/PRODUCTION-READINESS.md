@@ -111,6 +111,8 @@ The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directe
 
 ## Final comparison provenance
 
+Development source binding is covered by [disposable checkout tests](DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution). It prevents accidental launch-path attribution errors; it does not establish source authenticity, independent labels, fresh quality or staging acceptance.
+
 The [exposed-data development preflight](DEVELOPMENT-PLAN-PREFLIGHT.md) prevents invalid/repeated/fresh-corpus plans from starting runtime work. Mocked software checks add no independent labels, final inference or staging acceptance.
 
 Final source identity now binds to the runner's checkout, avoiding accidental attribution to a different launch directory. [Disposable Git/software checks](FINAL-QUALITY-PROVENANCE.md#source-checkout-binding) validate this behavior; they do not close held-out or staging acceptance.

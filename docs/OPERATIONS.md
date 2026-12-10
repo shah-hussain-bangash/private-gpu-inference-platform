@@ -64,6 +64,8 @@ The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retaine
 
 ## Final comparison provenance
 
+Development can launch outside the checkout without importing that directory's policy or source identity. Relative model/work/output arguments still use the launch directory; use absolute paths. A dirty development checkout remains permitted and fingerprinted. [Reproduction and limits](DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution).
+
 Development comparisons validate and snapshot the entire exposed-data plan before input reads, hardware queries or runtime work. Empty/unknown/repeated selections and any fresh corpus are rejected, including direct calls. [Preflight and reproduction](DEVELOPMENT-PLAN-PREFLIGHT.md). This does not authorize the pending final run.
 
 Final source status, revision and fingerprints use the runner's checkout even when launched elsewhere. Use absolute model/work/output paths because those relative paths still use the launch directory. See [source binding and checks](FINAL-QUALITY-PROVENANCE.md#source-checkout-binding). This does not authorize the pending final run.

@@ -83,7 +83,7 @@ Real-model evidence used cached AWQ 3B weights on an RTX 3080 with 10 GiB VRAM, 
 
 These variants use exposed data and do not replace the frozen v1 release candidate.
 
-The [development plan preflight](docs/DEVELOPMENT-PLAN-PREFLIGHT.md) rejects invalid, repeated or fresh-corpus selections before model startup; it adds no held-out acceptance.
+The [development plan preflight](docs/DEVELOPMENT-PLAN-PREFLIGHT.md) rejects invalid, repeated or fresh-corpus selections before model startup. [Development source attribution](docs/DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution) binds policy, revision and fingerprints to the runner checkout; neither control adds held-out acceptance.
 
 | Development variant | Old holdout EN / AR | Challenge EN / AR | Finding |
 | --- | --- | --- | --- |

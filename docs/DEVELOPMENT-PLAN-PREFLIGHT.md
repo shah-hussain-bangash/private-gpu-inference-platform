@@ -6,10 +6,19 @@ The runner now validates the complete plan before reading policy/source metadata
 
 The accepted plan is copied to tuples, preserving requested order. Later mutation of the caller's lists cannot change which datasets or variants the evaluation loop selects. This is a plan snapshot, not an exclusive lock on mutable files or the prompt registry. Existing inference settings, quality thresholds, iteration order for valid inputs and final-review requirements are unchanged. No new evaluation, independent review or staging acceptance is established.
 
+## Development source attribution
+
+Development policy reads, Git revision and both source fingerprints now explicitly use the checkout containing the runner, consistent with the final runner. Previously they inherited the launch directory while datasets were loaded from the evaluator checkout. A launch directory containing an `evaluation/workstation-quality-policy-v1.json` could therefore supply unrelated policy bytes and source attribution. The complete-plan guard still runs first.
+
+Two additional tests use real disposable Git inventories and commits, a separate launch directory with an invalid decoy policy, and mocked runtime/evaluation/hardware responses. Both failed before the fix by reading that decoy. Afterward the retained report matches the intended policy hash, source revision and byte fingerprint. A changed source file during mocked evaluation sets `source_unchanged=false` even though the launch directory is unchanged. Runtime start/stop here are mocks, not serving/recovery evidence; the empty mocked case lists do not represent quality samples.
+
+Relative model/work/output paths still resolve from the launch directory; use absolute paths for repeatable invocation. Development permits an uncommitted checkout and fingerprints its bytes, unlike the final runner's clean-checkout requirement. This change does not authenticate Git/source origin, neutralize Git environment overrides, lock files or detect transient changes that revert between snapshots. It does not repair cleanup or report-persistence failures. Original measured reports are not rewritten or declared incorrectly attributed; this demonstrates a launch-path defect using fixtures, not an observed error in the archived GPU run.
+
 ## Reproduce without a model
 
 ```bash
 python -W error::RuntimeWarning -m unittest discover -s tests -p test_development_plan.py -v
+python -W error::RuntimeWarning -m unittest discover -s tests -p test_development_source.py -v
 python -m rehearsal.quality_decision evidence/quality-serving-recovery.json
 # Expected exit 1 / block for archived replay; held-out review remains pending.
 ```

@@ -22,6 +22,9 @@ from rehearsal.evaluate import DATASETS, PROMPT_VARIANTS, evaluate
 from rehearsal.local_acceptance import source_fingerprint
 
 
+SOURCE_ROOT = Path(__file__).resolve().parents[1]
+
+
 class TrackedBackend:
     def __init__(self, backend, context_tokens=1024):
         self.backend = backend
@@ -145,13 +148,13 @@ def development_plan(args):
 
 async def development(args):
     variants, datasets = development_plan(args)
-    policy_path = Path("evaluation/workstation-quality-policy-v1.json")
+    policy_path = SOURCE_ROOT / "evaluation/workstation-quality-policy-v1.json"
     policy_bytes = policy_path.read_bytes()
     policy = json.loads(policy_bytes)
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, cwd=SOURCE_ROOT).strip()
     report = {"schema_version": 1, "phase": "development", "provenance": "real-gpu-model-synthetic-development-and-regression-inputs",
               "started_at": datetime.now(timezone.utc).isoformat(), "git_revision": revision,
-              "source_sha256": source_fingerprint(), "policy_sha256": sha256(policy_bytes).hexdigest(),
+              "source_sha256": source_fingerprint(SOURCE_ROOT), "policy_sha256": sha256(policy_bytes).hexdigest(),
               "settings": {**policy["settings"], "seed": 0, "generation_config": "vllm", "dtype": "float16"},
               "hardware": subprocess.check_output([shutil.which("nvidia-smi") or "/usr/lib/wsl/lib/nvidia-smi",
                 "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader,nounits"], text=True).strip(),
@@ -185,7 +188,7 @@ async def development(args):
         raise
     finally:
         await runtime.stop()
-        report["source_unchanged"] = report["source_sha256"] == source_fingerprint()
+        report["source_unchanged"] = report["source_sha256"] == source_fingerprint(SOURCE_ROOT)
         Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report
 
