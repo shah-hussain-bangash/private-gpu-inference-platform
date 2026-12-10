@@ -20,6 +20,7 @@ Files are hashed again and runtime/hardware metadata is captured again. The deci
 | `runtime_hardware_stability` | Nonempty Python/package/GPU metadata unchanged across the run |
 | `execution_completed` | The full runner completed successfully |
 | `label_review_capture` | Captured review matches the current validated approved manifest, and its review timestamp precedes or equals run start |
+| `baseline_prompt_identity` | Current baseline prompt matches the single archived baseline digest and the run captures that exact archive reference |
 | `generation_observations` | Complete required case inventory with consistent measured usage, frozen per-request settings, reserved/observed context bounds and supported finish reasons |
 
 Missing or failed evidence blocks local quality acceptance. Failed startup is retained with no measured runs. Existing per-language quality, citation, abstention, completion, regression, prompt/dataset/revision, source-integrity and independent-review checks remain required. Post-run metadata-capture failures are retained by error type and leave gates failed. Metadata commands have 15-second timeouts. No raw environment variables, paths to credentials or device UUIDs are published.
@@ -72,12 +73,25 @@ The historical GPU suite has no generation rows. Its [new replay](../evidence/qu
 
 This checks consistency with recorded observations, not authenticity, tokenizer correctness, semantic quality, physical hardware identity or a worker's actual compliance with its declarations. Model/artifact/runtime/source/review checks remain independently required, and the frozen quality criteria and real pending review are unchanged.
 
+## Comparison baseline prompt identity
+
+The frozen candidate guard already checks its prompt digest. The final runner now also requires the comparison baseline's current prompt to match the original workstation archive before Git/fingerprint queries, checkpoint writing or runtime construction, after the independent-review guard. All three original `task-routed` reports agree on SHA-256 `0d90f2be2e35f4806b277280b37dff85116212d0864e1fe141033fbc9c690c36`; the current baseline matches it. No prompt text or frozen file is changed.
+
+Missing, malformed or disagreeing archived baseline digests fail closed. The run captures the archive path/raw SHA-256, original measured Git revision, variant, digest and report count. Offline `baseline_prompt_identity` requires current prompt agreement plus a semantically identical captured reference, including field types. A changed archive invalidates an old capture even if the prompt digest is still equal. Phase labels cannot omit this gate.
+
+The original suite contains the prompt digest but predates this explicit startup-reference capture. The [new replay](../evidence/quality-baseline-prompt-replay.json) therefore reports current prompt agreement but missing capture and remains blocked; the [provenance](../evidence/quality-baseline-prompt-replay.provenance.json) keeps the input/report/source hashes. This does not claim an observed baseline drift, invalidate the exposed scores or invent a capture for an older run. Earlier replays remain untouched.
+
+A different baseline needs a separately versioned comparison cycle with matched evidence, rather than edits to old archive metadata to force a pass. Hashes and metadata agreement cannot authenticate the original measurement or stop a malicious author from fabricating consistent input. This guard prevents silent baseline drift within the declared workflow; all model, generation, source, review and semantic-quality gates remain independently required. The real review and final inference stay pending.
+
+Six temporary/in-memory tests check current agreement, changed-baseline refusal before any runtime/output/source query, malformed/conflicting references, capture field types, archive-byte drift and historical replay behavior. They do not change repository prompts, approve real labels or call models.
+
 ## Reproduce software checks
 
 ```bash
 python -m unittest discover -s tests -p 'test_workstation*.py' -v
 python -m unittest discover -s tests -p test_label_review_contract.py -v
 python -W error::RuntimeWarning -m unittest discover -s tests -p test_generation_provenance.py -v
+python -W error::RuntimeWarning -m unittest discover -s tests -p test_baseline_prompt_identity.py -v
 python -W error::RuntimeWarning -m unittest discover -s tests -p test_final_report_retention.py -v
 python -m rehearsal.quality_decision evidence/quality-serving-recovery.json
 # Expected exit 1: archived replay is blocked; no model inference occurs.

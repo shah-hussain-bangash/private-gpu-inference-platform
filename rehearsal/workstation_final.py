@@ -16,7 +16,7 @@ from platform_local.gateway import create_app
 from platform_local.vllm_backend import VllmBackend
 from rehearsal.evaluate import DATASETS, evaluate
 from rehearsal.local_acceptance import source_fingerprint
-from rehearsal.quality_decision import decision, load_contract, require_review
+from rehearsal.quality_decision import decision, load_contract, require_baseline_prompt, require_review
 from rehearsal.workstation_runner import OwnedVllm, TrackedBackend, artifact_manifest
 from rehearsal.workstation_provenance import require_baseline_artifacts, require_baseline_runtime, runtime_snapshot
 
@@ -56,6 +56,7 @@ async def run(args):
     # Authorization for the exact reviewed dataset is required BEFORE starting any owned runtime.
     policy, freeze = load_contract()
     review = require_review()
+    baseline_prompt = require_baseline_prompt(policy)
     output = checked_output(args.output)
     if subprocess.check_output(["git", "status", "--porcelain"], text=True).strip():
         raise ValueError("Commit the frozen source and reviewed dataset before the final run.")
@@ -63,6 +64,7 @@ async def run(args):
     report = {"schema_version": 1, "phase": "final-paired-quality", "git_revision": revision,
               "source_sha256": source_fingerprint(), "started_at": datetime.now(timezone.utc).isoformat(),
               "provenance": "real-local-GPU-synthetic-owner-reviewed-heldout-inputs", "label_review": review,
+              "baseline_prompt_reference":baseline_prompt,
               "settings": {**policy["settings"], "seed": 0, "generation_config": "vllm", "dtype": "float16"},
               "runs": [], "execution_status":"running", "evaluation_status":"not-started",
               "report_stage":"pre-start", "quality_decision":{"decision":"block",

@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 
 from rehearsal.evaluate import PROMPT_VARIANTS, load_dataset
 from rehearsal.release_gate import assess
@@ -14,6 +15,46 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def prompt_digest(variant):
     return sha256(json.dumps(PROMPT_VARIANTS[variant], sort_keys=True).encode()).hexdigest()
+
+
+def baseline_prompt_reference(policy, root=ROOT):
+    reference = 'evidence/quality-serving-recovery.json'
+    try:
+        raw = (root/reference).read_bytes()
+        suite = json.loads(raw)
+        if not isinstance(suite,dict) or not isinstance(suite.get('runs'),list):
+            raise ValueError('Invalid archived baseline.')
+        runs = [row for row in suite['runs'] if isinstance(row,dict)
+                and row.get('prompt_variant') == policy['comparison_baseline']]
+        digests = [row.get('prompt_rules_sha256') for row in runs]
+        revision = suite.get('git_revision')
+        if (not digests or any(not isinstance(value,str) or not re.fullmatch(r'[a-f0-9]{64}',value) for value in digests)
+            or len(set(digests)) != 1 or not isinstance(revision,str) or not re.fullmatch(r'[a-f0-9]{40}',revision)):
+            raise ValueError('Invalid archived baseline.')
+        return {'reference':reference,'reference_sha256':sha256(raw).hexdigest(),
+                'measurement_git_revision':revision,'prompt_variant':policy['comparison_baseline'],
+                'prompt_rules_sha256':digests[0],'archived_runs':len(runs)}
+    except (OSError,ValueError,TypeError,KeyError,AttributeError):
+        raise ValueError('Archived baseline prompt evidence is missing or inconsistent.') from None
+
+
+def require_baseline_prompt(policy, root=ROOT):
+    reference = baseline_prompt_reference(policy,root)
+    if prompt_digest(policy['comparison_baseline']) != reference['prompt_rules_sha256']:
+        raise ValueError('Baseline prompt differs from the archived comparison; record a new comparison cycle.')
+    return reference
+
+
+def baseline_prompt_gate(suite, policy, root=ROOT):
+    try:
+        reference = baseline_prompt_reference(policy,root)
+        matches = prompt_digest(policy['comparison_baseline']) == reference['prompt_rules_sha256']
+        canonical = lambda value: json.dumps(value,sort_keys=True,separators=(',', ':'),allow_nan=False)
+        captured = canonical(suite.get('baseline_prompt_reference')) == canonical(reference)
+        return {'passed':matches and captured,'current_prompt_matches_archive':matches,
+                'captured_reference_matches':captured,**reference}
+    except (ValueError,TypeError,KeyError):
+        return {'passed':False,'status':'missing-or-inconsistent-baseline-prompt-evidence'}
 
 
 def load_contract(root=ROOT):
@@ -169,6 +210,7 @@ def decision(suite, root=ROOT):
             criteria=policy[name], revision=revision, baseline_variant=baseline, candidate_variant=candidate)
     result["gates"]["source_integrity"] = {"passed": suite.get("source_unchanged") is True}
     result["gates"]["label_review_capture"] = review_capture_gate(suite, root)
+    result['gates']['baseline_prompt_identity'] = baseline_prompt_gate(suite,policy,root)
     from rehearsal.generation_provenance import generation_gate
     result['gates']['generation_observations'] = generation_gate(suite,policy,freeze,root)
     from rehearsal.workstation_provenance import final_provenance_gates

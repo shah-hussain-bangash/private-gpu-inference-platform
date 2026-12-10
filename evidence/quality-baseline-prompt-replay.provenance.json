@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "input": "evidence/quality-serving-recovery.json",
+  "input_sha256": "59f32a67aa64514fd5056af583512832f2cb96a81ca296e091dd1d69451fcd09",
+  "report_sha256": "b2e54e5951730cb49f47605d70321e47dcb00aa89b351d72bbee6e3d85d0adf8",
+  "review_manifest_sha256": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8",
+  "replay_exit_code": 1,
+  "scope": "Offline replay of retained exposed GPU synthetic outputs. Current baseline prompt agrees; older startup-reference capture is not backfilled. No model or held-out run.",
+  "source_hash_scope": "LF-normalized bytes",
+  "source_lf_sha256": {
+    "rehearsal/quality_decision.py": "577d4d1f1aad6a13f227cd26a8e5f1cac134a1be5400e8af80aff89f40ddd7a5",
+    "rehearsal/workstation_final.py": "60a0dc35fe7451a379e6ca32123cf2bf43445c464f30ec94313f6217086132e8"
+  }
+}

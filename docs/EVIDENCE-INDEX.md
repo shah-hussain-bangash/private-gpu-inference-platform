@@ -16,13 +16,14 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## Release decision and open gates
 
-The current offline compiler replay of the original workstation suite returns exit **1 / block**. The [generation-provenance replay](../evidence/quality-generation-replay.json) and [checksums](../evidence/quality-generation-replay.provenance.json) show missing request-level observations; the [earlier review-binding replay](../evidence/quality-review-binding-replay.json) and [original decision](../evidence/quality-release-decision.json) remain historical snapshots of their compilers. None is a fresh held-out run.
+The current offline compiler replay of the original workstation suite returns exit **1 / block**. The [baseline-prompt replay](../evidence/quality-baseline-prompt-replay.json) and [checksums](../evidence/quality-baseline-prompt-replay.provenance.json) show current baseline agreement but missing explicit startup-reference capture. The [generation replay](../evidence/quality-generation-replay.json), [review-binding replay](../evidence/quality-review-binding-replay.json) and [original decision](../evidence/quality-release-decision.json) remain historical snapshots of their compilers. None is a fresh held-out run.
 
 | Gate or acceptance boundary | Finding |
 | --- | --- |
 | Exposed challenge, frozen candidate | Pass: 9/9 each language, required citations/abstentions correct, no challenge regressions. Exposed regression evidence only. |
 | Fresh held-out v2 | Pending independent review and final inference; never substitute exposed development successors. Exact corpus SHA-256 `e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa`. |
 | Captured approved review | Pending/failed in archived replay: actual checked-in review remains pending; no historic approval is invented. |
+| Comparison baseline prompt identity | Current `task-routed` digest matches all three original reports. Archived replay lacks the new explicit startup-reference capture, so this gate fails without inventing a past capture. No prompt drift is observed. |
 | Baseline artifact and runtime before/after provenance | Failed on archived replay because required observations were not recorded. This is missing evidence, not a newly observed weight or hardware mismatch. |
 | Per-request generation observations | Failed on archived replay: 36 required challenge rows have no captured settings/usage/finish metadata and two required held-out runs are missing. Unobserved telemetry is not an observed token-budget violation; no old data is backfilled. |
 | Inference settings / original source-integrity assertion / original execution completion | Pass in archived replay. These describe that original exposed-data run, not completion of the final held-out comparison. |
