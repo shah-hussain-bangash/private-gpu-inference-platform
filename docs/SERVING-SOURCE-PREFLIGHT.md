@@ -1,4 +1,4 @@
-# Serving evidence source attribution
+# Serving source and failure evidence
 
 The workstation serving/load/restart runner now binds Git clean status, revision and both source fingerprints to the checkout containing its code. Previously those commands inherited the launch directory, while the frozen contract and datasets came from the runner checkout. A clean unrelated directory could hide modified serving source, and an unrelated dirty directory could refuse an otherwise clean run or supply the wrong identity.
 
@@ -8,6 +8,8 @@ The dirty-source check also precedes runtime construction, hardware/version quer
 
 ```bash
 python -W error::RuntimeWarning -m unittest discover -s tests -p test_serving_source.py -v
+python -W error::RuntimeWarning -m unittest discover -s tests -p test_serving_retention.py -v
+python -W error::RuntimeWarning -m unittest discover -s tests -p test_final_report_retention.py -v
 python -m rehearsal.quality_decision evidence/quality-serving-recovery.json
 # Expected exit 1 / block; no held-out model inference occurs.
 ```
@@ -18,8 +20,24 @@ Hardware/version responses, model hashing and runtime startup/cleanup are mocked
 
 ## Limits and operator use
 
-Use absolute model/work/output paths and a fresh owned-runtime work directory. Relative arguments still resolve from the launch directory. The clean-source/fingerprint check does not authenticate Git origin, neutralize Git environment overrides, lock the checkout or detect changes that revert between snapshots. Output/cache paths must still be kept outside source by the operator for this runner; it does not yet enforce the development/final output-path guard.
+Use absolute model/work/output paths and a fresh owned-runtime work directory. Relative arguments still resolve from the launch directory. The clean-source/fingerprint check does not authenticate Git origin, neutralize Git environment overrides, lock the checkout or detect changes that revert between snapshots. Output must now be outside source, as described below; keep runtime/cache outside source as well.
 
-This change does not extend development/final atomic checkpoints or failure-retention semantics to serving. Initial metadata/constructor failures can precede a report; cleanup or fingerprint errors can still prevent its final save, and serving still records raw failure messages. Review/sanitise those reports before sharing. These limitations remain open rather than being hidden by the source fix. A dirty-source refusal is not a quality failure or a measured service outage.
+The original source-only change left atomic retention and raw failure messages open. The subsequent failure-retention change below addresses caught failures and source-tree output; early preflight failures and persistence/host-loss limitations remain. A dirty-source refusal is not a quality failure or a measured service outage.
+
+## Retaining serving failures and partial results
+
+Previously a cleanup error could replace the original startup/evaluation failure and prevent all final evidence from being saved. A mocked startup-plus-cleanup test first reproduced the masking. The runner now retains the primary type/known step as `failure`, records secondary failures by phase in `finalization_failures`, and propagates observed cancellation. Error messages/tracebacks are excluded from reports and CLI failure summaries. This does not redact ordinary synthetic model outputs or arbitrary metadata; it is not a general anonymizer.
+
+After output validation, the frozen contract and initial clean-source/revision/fingerprint checks, a finite atomic `pre-start` checkpoint is saved before hardware/version queries, runtime construction or model hashing. A source recheck must pass before that work. Checkpoints after each completed exposed-quality cohort, load profile and recovery trial have `report_stage=in-progress`. Interrupted work is identified by `active_measurement`; no partial request counts or recovery duration are invented. Captured GPU samples are summarized during finalization if monitoring began; a hard kill can lose samples still held in memory.
+
+`measurement_status` describes the quality/load/restart sequence, while `execution_status` includes cleanup and `finalization_status` describes evidence/cleanup errors. A gateway-cleanup failure after all measurements leaves measurements completed and execution failed. `final-attempt` means the attempt ended, not that quality passed or the service recovered. GPU-monitor, recovery-observer, gateway, runtime and fingerprint failures are retained separately where observed. Completed or failed observers are consumed during cleanup so an observer error cannot replace an earlier baseline timeout; deliberate cancellation of an unfinished owned observer remains expected cleanup. A propagated body error is not counted again as a fabricated gateway-cleanup failure.
+
+The runner uses the shared `rehearsal.report_store` finite JSON, same-directory temporary write, flush/file-sync and atomic replace. Use a unique output name in an existing directory outside source. Source-tree output is rejected before contract/Git queries. Missing parents are not created. A successful initial save replaces any old report with a non-acceptance checkpoint; a later failed save preserves the destination present at that moment. It may be a running checkpoint/latest completed cohort, and if every save fails it may be an older attempt. Check revision, timestamps, stage and command exit status. Save errors retain primary exception causes where possible, with cancellation preserved. CLI failure/cancellation exits are 2/130; a completed attempt with source drift retains exit 1.
+
+Eighteen temporary-file/mocked-pipeline tests cover startup-plus-cleanup masking, metadata/constructor failures, pre-start writability/source checks, refused source output, partial quality/load results, monitoring/observer/gateway cleanup, restart cancellation, separate measurement/execution states, fingerprint failure, incremental/final-save preservation, error precedence and CLI redaction. A final case distinguishes expected observer cancellation from a new cancellation of the caller during cleanup, retaining the original timeout while propagating cancellation. All child processes, GPU readings, model calls, load results and recovery times are mocked or explicitly fabricated. Empty quality case lists and fabricated timings are not real quality/serving/recovery samples. The existing 18 final-report tests exercise the unchanged shared writer. No real model or existing service is touched.
+
+Existing workload counts/order, sampling interval, model settings, restart deadlines/objective and frozen quality thresholds remain unchanged. Added synchronous checkpoint I/O occurs between measurements and can affect scheduling, sampling cadence or thermal/resource state; future comparisons should use the same runner revision and matched settings. Existing per-profile/recovery timers do not include the subsequent checkpoint writes. No new matched performance comparison is claimed, and original GPU evidence is not rewritten.
+
+Early output/contract/Git/fingerprint failures can still precede any report. Atomic replacement is not disk reservation, a power-loss/hard-kill or filesystem-race guarantee; directory metadata is not explicitly synced. Repeated hard interruption and failures/hangs inside cleanup may prevent complete evidence. Failed cleanup is not proof a process/worker stopped. The [spawn-before-handle ownership window](OWNED-RUNTIME-LIFECYCLE.md#limits-and-acceptance) remains unresolved. These software checks do not close independent held-out, private staging or enterprise acceptance gates.
 
 Independent held-out review/final inference and private staging remain pending. [Original serving/restart scope](QUALITY-EXPERIMENT-2026-12-07.md#serving-and-recovery) · [Evidence index](EVIDENCE-INDEX.md) · [Owned-runtime lifecycle limits](OWNED-RUNTIME-LIFECYCLE.md) · [Staging prerequisites](PRODUCTION-READINESS.md#pending-private-staging-acceptance).

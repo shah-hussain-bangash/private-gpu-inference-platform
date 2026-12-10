@@ -111,7 +111,7 @@ The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directe
 
 ## Final comparison provenance
 
-[Serving source attribution](SERVING-SOURCE-PREFLIGHT.md) is covered by disposable-Git/mocked-startup tests only. It adds no latency, throughput, GPU-memory or recovery measurement and closes no held-out/staging acceptance gate. Existing report-retention/path/sanitisation limitations remain documented.
+[Serving source attribution and failure retention](SERVING-SOURCE-PREFLIGHT.md) are covered by disposable-Git/mocked-pipeline tests only. Source-tree output, caught-error redaction and atomic progress retention are verified within that software scope; hard kill, persistence/cleanup hangs and the spawn-before-handle window remain open. No latency, throughput, GPU-memory or recovery measurement is added, and held-out/staging acceptance remains pending.
 
 [Owned-runtime lifecycle guards](OWNED-RUNTIME-LIFECYCLE.md) are tested with mocked process handles/signals only. They preserve sequential ownership/logs but do not establish real-model recovery, OS identity, descendant cleanup or staging acceptance. The spawn-before-handle cancellation window remains open.
 

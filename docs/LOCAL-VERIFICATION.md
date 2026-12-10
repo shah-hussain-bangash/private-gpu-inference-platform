@@ -76,6 +76,8 @@ The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retaine
 
 ## Final comparison provenance
 
+Eighteen [serving-retention/CLI tests](SERVING-SOURCE-PREFLIGHT.md#retaining-serving-failures-and-partial-results) inject failures with mocked subprocess/GPU/load/recovery operations, including caller cancellation during observer cleanup. Run `python -W error::RuntimeWarning -m unittest discover -s tests -p test_serving_retention.py -v` and the existing 18 shared-writer/final-report tests. The startup masking case failed before the fix; fabricated pipeline values are not measured quality or recovery evidence.
+
 Three [serving source-attribution tests](SERVING-SOURCE-PREFLIGHT.md) use disposable Git and controlled mocked startup failures. Run `python -W error::RuntimeWarning -m unittest discover -s tests -p test_serving_source.py -v`. They verify intended-source cleanliness, revision/fingerprint and drift detection; no load/restart or real-model quality samples are produced.
 
 Seven [owned-runtime lifecycle tests](OWNED-RUNTIME-LIFECYCLE.md) mock all subprocess creation, readiness and signals. Run `python -W error::RuntimeWarning -m unittest discover -s tests -p test_owned_vllm.py -v`. The duplicate-start case first failed before the fix; passing tests are software evidence, not GPU restart timing or proof of all-worker cleanup.

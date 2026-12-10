@@ -3,9 +3,8 @@
 import argparse
 import asyncio
 from collections import Counter
-from contextlib import AsyncExitStack
+from contextlib import AsyncExitStack, asynccontextmanager
 from datetime import datetime, timezone
-import json
 import math
 from pathlib import Path
 import secrets
@@ -23,6 +22,7 @@ from rehearsal.evaluate import DATASETS, PROMPT_VARIANTS, evaluate, load_dataset
 from rehearsal.local_acceptance import source_fingerprint
 from rehearsal.loopback import start_server
 from rehearsal.quality_decision import load_contract
+from rehearsal.report_store import checked_output, write_report
 from rehearsal.workstation_runner import OwnedVllm, artifact_manifest
 
 
@@ -63,6 +63,7 @@ async def profile(client, cases, variant, concurrency, requests=30, warmup=3):
 
 
 async def run(args):
+    destination = checked_output(args.output, SOURCE_ROOT)
     policy, freeze = load_contract()
     settings = policy["settings"]
     if subprocess.check_output(["git", "status", "--porcelain"], text=True, cwd=SOURCE_ROOT).strip():
@@ -71,21 +72,60 @@ async def run(args):
     report = {"schema_version": 1, "git_revision": revision, "source_sha256": source_fingerprint(SOURCE_ROOT),
         "started_at": datetime.now(timezone.utc).isoformat(), "provenance": "real-local-GPU-synthetic-documents",
         "settings": {**settings, "seed": 0, "generation_config": "vllm", "dtype": "float16"},
-        "hardware": subprocess.check_output([shutil.which("nvidia-smi") or "/usr/lib/wsl/lib/nvidia-smi",
-            "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader,nounits"], text=True).strip(),
-        "vllm_version": subprocess.check_output([str(Path(args.vllm_executable).with_name("python")), "-c",
-            "from importlib.metadata import version; print(version('vllm'))"], text=True).strip(),
         "gateway_transport": "separate owned Uvicorn gateway over loopback HTTP",
         "profiles": [], "runs": [], "recovery_trials": [], "declared_local_restart_objective_seconds": 60,
         "phase": "serving-and-exposed-regression", "heldout_status": "pending owner review; not queried",
         "objective_scope": "Engineering rehearsal objective; not an approved production SLO.",
         "not_exercised": ["gateway failover", "database restoration", "GPU node loss", "zone loss", "full service recovery"],
-        "cost_comparison": "not performed; no matched attributable managed-endpoint charges available"}
-    runtime = OwnedVllm(args.vllm_executable, args.model_dir, args.work_dir, settings)
+        "cost_comparison": "not performed; no matched attributable managed-endpoint charges available",
+        "execution_status":"running", "measurement_status":"not-started", "report_stage":"pre-start"}
+    runtime, pending_error = None, None
+    failures = {}
+    recorded_errors = []
+    step = 'report-preflight'
+    def remember(phase,error, *, finalization=False):
+        nonlocal pending_error
+        if any(error is recorded for recorded in recorded_errors):
+            return
+        recorded_errors.append(error)
+        if finalization or (pending_error is not None and error is not pending_error):
+            failures[phase] = {'type':type(error).__name__}
+        if pending_error is None:
+            report['failure'] = {'type':type(error).__name__,'step':phase}
+            pending_error = error
+        elif isinstance(error,asyncio.CancelledError):
+            pending_error = error
+        report['execution_status'] = 'cancelled' if isinstance(pending_error,asyncio.CancelledError) else 'failed'
+    @asynccontextmanager
+    async def retain_body_failure():
+        nonlocal step
+        try:
+            yield
+        except (Exception,asyncio.CancelledError) as error:
+            remember(step,error)
+            raise
+        finally:
+            step = 'gateway-cleanup'
     samples = []; sample_errors = 0; stop_samples = asyncio.Event()
+    monitor_started = False
     try:
+        write_report(destination,report)
+        step = 'source-recheck'
+        if report['source_sha256'] != source_fingerprint(SOURCE_ROOT):
+            raise ValueError('Source changed during report preflight; runtime startup blocked.')
+        step = 'hardware-capture'
+        report['hardware'] = subprocess.check_output([shutil.which("nvidia-smi") or "/usr/lib/wsl/lib/nvidia-smi",
+            "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader,nounits"], text=True).strip()
+        step = 'runtime-version'
+        report['vllm_version'] = subprocess.check_output([str(Path(args.vllm_executable).with_name("python")), "-c",
+            "from importlib.metadata import version; print(version('vllm'))"], text=True).strip()
+        step = 'runtime-construction'
+        runtime = OwnedVllm(args.vllm_executable, args.model_dir, args.work_dir, settings)
+        step = 'artifact-preflight'
         report["model_files"] = await asyncio.to_thread(artifact_manifest, args.model_dir)
+        step = 'model-startup'
         await runtime.start()
+        step = 'gpu-inventory'
         executable = shutil.which("nvidia-smi") or "/usr/lib/wsl/lib/nvidia-smi"
         proc = await asyncio.create_subprocess_exec(executable, "--query-gpu=uuid", "--format=csv,noheader", stdout=asyncio.subprocess.PIPE)
         output, _ = await proc.communicate()
@@ -103,7 +143,8 @@ async def run(args):
                 except TimeoutError:
                     pass
         token = secrets.token_urlsafe(24)
-        async with AsyncExitStack() as stack:
+        step = 'gateway-startup'
+        async with AsyncExitStack() as stack, retain_body_failure():
             env = {**__import__("os").environ, "VLLM_ORIGIN": runtime.origin, "VLLM_MODEL": "private-rehearsal",
                    "VLLM_UPSTREAM_TOKEN": "", "LOCAL_GATEWAY_TOKEN": token, "LOCAL_RELEASE_TOKEN": "",
                    "GATEWAY_MAX_CONCURRENT": "2", "GATEWAY_TIMEOUT_SECONDS": "30"}
@@ -120,59 +161,131 @@ async def run(args):
                     await asyncio.sleep(.1)
             for variant in (policy["comparison_baseline"], freeze["candidate"]):
                 for dataset_key in ("bilingual-v1", "bilingual-holdout-v1", "bilingual-workstation-challenge-v1"):
+                    step = 'quality-evaluation'
+                    report['measurement_status'] = 'running'
+                    report['report_stage'] = 'in-progress'
+                    report['active_measurement'] = {'stage':'quality','variant':variant,'dataset':dataset_key}
                     measured_quality = await evaluate(client, label=f"paired-{variant}-{dataset_key}", revision=revision,
                         environment="gpu-model-synthetic", trace=True, max_output_tokens=16,
                         dataset_path=DATASETS[dataset_key], prompt_variant=variant)
                     report["runs"].append(measured_quality)
+                    report.pop('active_measurement',None)
+                    step = 'quality-checkpoint'
+                    write_report(destination,report)
                     print("quality", variant, dataset_key, measured_quality["by_language"], flush=True)
+            step = 'load-dataset'
             _, digest, cases = load_dataset(DATASETS["bilingual-workstation-challenge-v1"])
             report["load_dataset_sha256"] = digest
             task = asyncio.create_task(monitor())
+            monitor_started = True
             try:
                 for variant in (policy["comparison_baseline"], freeze["candidate"]):
                     for concurrency in (1, 2):
+                        step = 'load-profile'
+                        report['active_measurement'] = {'stage':'load','variant':variant,'concurrency':concurrency}
                         measured = await profile(client, cases, variant, concurrency)
                         report["profiles"].append(measured)
+                        report.pop('active_measurement',None)
+                        step = 'load-checkpoint'
+                        write_report(destination,report)
                         print(variant, concurrency, measured["outcomes"], measured["completion_ms"], flush=True)
+            except (Exception,asyncio.CancelledError) as error:
+                remember(step,error)
+                raise
             finally:
-                stop_samples.set(); await task
-            report["gpu_profile_samples"] = {"sample_count": len(samples), "sample_errors": sample_errors,
-                "peak_device_memory_mib": max((row["memory_used_mib"] for row in samples), default=None),
-                "peak_device_utilization_percent": max((row["utilization_pct"] for row in samples), default=None),
-                "scope": "Device-wide samples, including other applications; not isolated model allocation."}
+                stop_samples.set()
+                try:
+                    await task
+                except (Exception,asyncio.CancelledError) as error:
+                    remember('gpu_monitor_cleanup',error,finalization=True)
+                    raise
             for trial in (1, 2):
+                report['active_measurement'] = {'stage':'inference-restart','trial':trial}
                 baseline, unready = asyncio.Event(), asyncio.Event()
                 def checkpoint(name):
                     if name == "baseline_inference_completed": baseline.set()
                     elif name == "upstream_unready": unready.set()
                 observer = asyncio.create_task(observe_recovery(client, label=f"owned-vllm-restart-{trial}", timeout=180,
                     interval=.5, on_checkpoint=checkpoint, announce=lambda message: print(message, flush=True)))
+                observer_waited = False
                 try:
+                    step = 'recovery-baseline'
                     await asyncio.wait_for(baseline.wait(), 45)
+                    step = 'recovery-stop'
                     await runtime.stop()
+                    step = 'recovery-unready'
                     await asyncio.wait_for(unready.wait(), 30)
+                    step = 'recovery-restart'
                     await runtime.start()
+                    step = 'recovery-observer'
+                    observer_waited = True
                     recovery = await observer
                     recovery["gateway_process_remained_alive"] = gateway.returncode is None
                     recovery["local_objective_met"] = (recovery["status"] == "recovered" and recovery["recovery_probe_exact_match"] is True
                         and recovery["observed_unready_to_success_seconds"] <= 60 and gateway.returncode is None)
                     report["recovery_trials"].append(recovery)
+                    report.pop('active_measurement',None)
+                    step = 'recovery-checkpoint'
+                    write_report(destination,report)
                     print("recovery", trial, recovery["observed_unready_to_success_seconds"], flush=True)
+                except (Exception,asyncio.CancelledError) as error:
+                    remember(step,error)
+                    raise
                 finally:
-                    if not observer.done():
-                        observer.cancel()
-                        try: await observer
-                        except asyncio.CancelledError: pass
+                    if not observer_waited:
+                        caller = asyncio.current_task()
+                        cancellations = caller.cancelling()
+                        if not observer.done():
+                            observer.cancel()
+                        try:
+                            await observer
+                        except asyncio.CancelledError as error:
+                            if caller.cancelling() > cancellations:
+                                remember('recovery_observer_cleanup',error,finalization=True)
+                                raise
+                            # Expected cancellation of our unfinished observer, not of this caller.
+                        except Exception as error:
+                            remember('recovery_observer_cleanup',error,finalization=True)
+                            raise
+            report['measurement_status'] = 'completed'
         report["execution_status"] = "completed"
-    except Exception as error:
-        report["execution_status"] = "failed"
-        report["failure"] = {"type": type(error).__name__, "message": str(error)}
-        raise
+    except (Exception,asyncio.CancelledError) as error:
+        remember(step,error,finalization=step == 'gateway-cleanup')
+        if report['measurement_status'] == 'running':
+            report['measurement_status'] = report['execution_status']
     finally:
-        await runtime.stop()
-        report["source_unchanged"] = report["source_sha256"] == source_fingerprint(SOURCE_ROOT)
+        if runtime is not None:
+            try:
+                await runtime.stop()
+            except (Exception,asyncio.CancelledError) as error:
+                remember('runtime_stop',error,finalization=True)
+        try:
+            report['source_unchanged'] = report['source_sha256'] == source_fingerprint(SOURCE_ROOT)
+        except Exception as error:
+            report['source_unchanged'] = False
+            remember('source_fingerprint',error,finalization=True)
+        if monitor_started:
+            try:
+                report['gpu_profile_samples'] = {'sample_count':len(samples),'sample_errors':sample_errors,
+                    'peak_device_memory_mib':max((row['memory_used_mib'] for row in samples),default=None),
+                    'peak_device_utilization_percent':max((row['utilization_pct'] for row in samples),default=None),
+                    'scope':'Device-wide samples, including other applications; not isolated model allocation.'}
+            except Exception as error:
+                remember('gpu_summary',error,finalization=True)
+        report['finalization_failures'] = failures
+        report['finalization_status'] = 'failed' if failures else 'completed'
+        report['report_stage'] = 'final-attempt'
         report["finished_at"] = datetime.now(timezone.utc).isoformat()
-        args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        try:
+            write_report(destination,report)
+        except Exception as error:
+            if isinstance(pending_error,asyncio.CancelledError):
+                raise pending_error from error
+            if pending_error is not None and pending_error is not error:
+                raise error from pending_error
+            raise
+    if pending_error is not None:
+        raise pending_error
     return report
 
 
@@ -182,7 +295,13 @@ def main():
     parser.add_argument("--model-dir", required=True)
     parser.add_argument("--work-dir", required=True)
     parser.add_argument("--output", required=True, type=Path)
-    result = asyncio.run(run(parser.parse_args()))
+    args = parser.parse_args()
+    try:
+        result = asyncio.run(run(args))
+    except (KeyboardInterrupt,asyncio.CancelledError):
+        parser.exit(130, 'Serving run cancelled; inspect any retained report and its revision/time.\n')
+    except Exception as error:
+        parser.exit(2, f'Serving run blocked or failed ({type(error).__name__}); inspect preflight and any retained report.\n')
     return int(not result["source_unchanged"])
 
 

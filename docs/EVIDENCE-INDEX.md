@@ -16,6 +16,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## Release decision and open gates
 
+The [serving failure-retention tests](SERVING-SOURCE-PREFLIGHT.md#retaining-serving-failures-and-partial-results) first reproduced masked startup errors, then verify atomic progress and primary/nested cleanup failure records. Pipeline metrics/timings are fabricated fixtures, not new serving/recovery evidence. Original scores and releases remain unchanged.
+
 The [serving source-preflight reproduction](SERVING-SOURCE-PREFLIGHT.md) demonstrates wrong-launch-directory attribution using disposable Git and mocked startup. It adds no fresh serving/recovery evidence or claim of error in original GPU reports.
 
 The [owned-runtime lifecycle reproduction](OWNED-RUNTIME-LIFECYCLE.md) demonstrates duplicate-start handle replacement with mocks and verifies refusal/log preservation afterward. No real process leak is claimed in archived GPU runs, and no new recovery timing is added.

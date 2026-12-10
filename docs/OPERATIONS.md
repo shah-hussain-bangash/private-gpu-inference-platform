@@ -64,7 +64,7 @@ The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retaine
 
 ## Final comparison provenance
 
-Serving refuses dirty intended source regardless of launch directory and records that checkout's revision/fingerprint. Use absolute model/work/output paths and keep output/cache outside source; serving does not yet enforce that path boundary or share development/final atomic retention. [Checks, reproduction and sharing limits](SERVING-SOURCE-PREFLIGHT.md).
+Serving refuses dirty intended source regardless of launch directory and records that checkout's revision/fingerprint. Use absolute model/work/output paths, a fresh runtime directory and a unique output in an existing directory outside source. Source-tree output is refused; atomic pre-start/in-progress checkpoints can remain after failed saves, so inspect revision/time/stage and exit status. Failure exits 2, cancellation 130; completed source drift remains 1. Checkpoint I/O can perturb sampling/scheduling. [Checks, retention and sharing limits](SERVING-SOURCE-PREFLIGHT.md).
 
 Use a new owned-runtime work directory per attempt; existing startup logs are preserved by exclusive creation. Await lifecycle operations sequentially. To interrupt startup, cancel and await its task before cleanup. A failed spawn/stop may retain handles requiring cleanup; overlap refusal does not stop a process. [Operator flow and limits](OWNED-RUNTIME-LIFECYCLE.md).
 
