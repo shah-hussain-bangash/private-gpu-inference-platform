@@ -132,7 +132,9 @@ Development mode accepts only exposed corpora. Final mode requires independent a
 python -m rehearsal.workstation_final \
   --vllm-executable /path/to/vllm-environment/bin/vllm \
   --model-dir /path/to/cached/model \
-  --work-dir ../owned-final-runtime --output ../final-quality.json
+  --work-dir ../owned-final-runtime --output ../final-quality-attempt-001.json
 ```
 
 Pending review causes exit 2. Do not edit the manifest to bypass the pending decision. [Verification and CI](LOCAL-VERIFICATION.md) · [Staging prerequisites](PRODUCTION-READINESS.md#pending-private-staging-acceptance).
+
+For a later authorized attempt, use a unique output filename in an existing directory outside the source checkout. The runner persists a blocked pre-start checkpoint before runtime construction and rechecks source integrity. Failure to save it blocks startup; success does not reserve disk space or guarantee the final save. Reusing an output filename replaces that earlier report with the new checkpoint. See [report preflight and limits](FINAL-QUALITY-PROVENANCE.md#report-destination-preflight).

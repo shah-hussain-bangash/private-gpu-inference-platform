@@ -21,6 +21,16 @@ from rehearsal.workstation_runner import OwnedVllm, TrackedBackend, artifact_man
 from rehearsal.workstation_provenance import require_baseline_artifacts, require_baseline_runtime, runtime_snapshot
 
 
+SOURCE_ROOT = Path(__file__).resolve().parents[1]
+
+
+def checked_output(output):
+    path = Path(output).absolute()
+    if path.resolve().is_relative_to(SOURCE_ROOT.resolve()):
+        raise ValueError('Keep final reports outside the source checkout to preserve pinned inputs.')
+    return path
+
+
 def write_report(output, report):
     """Replace only a complete flushed report; failed writes preserve the old file."""
     output = Path(output)
@@ -46,6 +56,7 @@ async def run(args):
     # Authorization for the exact reviewed dataset is required BEFORE starting any owned runtime.
     policy, freeze = load_contract()
     review = require_review()
+    output = checked_output(args.output)
     if subprocess.check_output(["git", "status", "--porcelain"], text=True).strip():
         raise ValueError("Commit the frozen source and reviewed dataset before the final run.")
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
@@ -53,10 +64,18 @@ async def run(args):
               "source_sha256": source_fingerprint(), "started_at": datetime.now(timezone.utc).isoformat(),
               "provenance": "real-local-GPU-synthetic-owner-reviewed-heldout-inputs", "label_review": review,
               "settings": {**policy["settings"], "seed": 0, "generation_config": "vllm", "dtype": "float16"},
-              "runs": [], "execution_status":"running", "evaluation_status":"not-started"}
+              "runs": [], "execution_status":"running", "evaluation_status":"not-started",
+              "report_stage":"pre-start", "quality_decision":{"decision":"block",
+                  "gates":{"runner_incomplete":{"passed":False}},"production_acceptance":"not established"}}
     runtime, pending_error = None, None
-    step = 'runtime-construction'
+    step = 'report-preflight'
     try:
+        write_report(output,report)
+        step = 'source-recheck'
+        if report['source_sha256'] != source_fingerprint():
+            raise ValueError('Source changed during report preflight; runtime startup blocked.')
+        report['report_preflight'] = {'passed':True}
+        step = 'runtime-construction'
         runtime = OwnedVllm(args.vllm_executable, args.model_dir, args.work_dir, policy["settings"])
         step = 'artifact-preflight'
         report["model_files"], report["baseline_artifact_reference"] = await asyncio.to_thread(
@@ -130,6 +149,7 @@ async def run(args):
             failed('source_fingerprint',error)
         report['finalization_failures'] = failures
         report['finalization_status'] = 'failed' if failures else 'completed'
+        report['report_stage'] = 'final-attempt'
         report["finished_at"] = datetime.now(timezone.utc).isoformat()
         try:
             report['quality_decision'] = decision(report)
@@ -142,11 +162,11 @@ async def run(args):
         if report['execution_status'] != 'completed' or failures:
             report['quality_decision']['decision'] = 'block'
         try:
-            write_report(args.output,report)
+            write_report(output,report)
         except Exception as error:
             if isinstance(pending_error,asyncio.CancelledError):
                 raise pending_error from error
-            if pending_error is not None:
+            if pending_error is not None and pending_error is not error:
                 raise error from pending_error
             raise
     if pending_error is not None:
@@ -159,7 +179,8 @@ def main():
     parser.add_argument("--vllm-executable", required=True)
     parser.add_argument("--model-dir", required=True)
     parser.add_argument("--work-dir", required=True)
-    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path,
+                        help='Unique report path outside the checkout; a blocked checkpoint is saved before startup.')
     args = parser.parse_args()
     try:
         result = asyncio.run(run(args))

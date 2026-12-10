@@ -51,6 +51,66 @@ class FinalRetentionTests(unittest.IsolatedAsyncioTestCase):
         self.runtime.start.assert_awaited_once()
         self.runtime.stop.assert_awaited_once()
 
+    async def test_blocked_checkpoint_exists_before_runtime_construction(self):
+        def construct(*args):
+            checkpoint = self.retained()
+            self.assertEqual(checkpoint['report_stage'],'pre-start')
+            self.assertEqual(checkpoint['execution_status'],'running')
+            self.assertEqual(checkpoint['evaluation_status'],'not-started')
+            self.assertEqual(checkpoint['runs'],[])
+            self.assertEqual(checkpoint['quality_decision']['decision'],'block')
+            return self.runtime
+        self.mock['OwnedVllm'].side_effect = construct
+        report = await self.execute()
+        self.assertTrue(report['report_preflight']['passed'])
+        self.assertEqual(report['report_stage'],'final-attempt')
+
+    async def test_failed_checkpoint_flush_blocks_runtime_and_model_metadata_work(self):
+        self.args.output.write_bytes(b'previous verified report')
+        def full_disk(_):
+            raise OSError('PRIVATE disk full')
+        with patch('rehearsal.workstation_final.os.fsync',side_effect=full_disk):
+            with self.assertRaises(OSError):
+                await self.execute()
+        self.mock['OwnedVllm'].assert_not_called()
+        self.mock['require_baseline_artifacts'].assert_not_called()
+        self.mock['runtime_snapshot'].assert_not_called()
+        self.runtime.start.assert_not_called()
+        self.assertEqual(self.args.output.read_bytes(),b'previous verified report')
+        self.assertEqual(list(Path(self.temp.name).iterdir()),[self.args.output])
+
+    async def test_source_change_after_checkpoint_blocks_runtime_construction(self):
+        self.mock['source_fingerprint'].side_effect = ['b'*64,'c'*64,'c'*64]
+        with self.assertRaisesRegex(ValueError,'Source changed'):
+            await self.execute()
+        report = self.retained()
+        self.assertEqual(report['failure']['step'],'source-recheck')
+        self.assertFalse(report['source_unchanged'])
+        self.assertEqual(report['quality_decision']['decision'],'block')
+        self.mock['OwnedVllm'].assert_not_called()
+
+    async def test_source_checkout_destination_is_refused_without_writing(self):
+        checkout = Path(self.temp.name)/'source'
+        checkout.mkdir()
+        protected = checkout/'frozen.json'
+        protected.write_bytes(b'protected fixture input')
+        self.args.output = protected
+        with patch('rehearsal.workstation_final.SOURCE_ROOT',checkout):
+            with self.assertRaisesRegex(ValueError,'outside the source checkout'):
+                await self.execute()
+        self.assertEqual(protected.read_bytes(),b'protected fixture input')
+        self.mock['source_fingerprint'].assert_not_called()
+        self.mock['OwnedVllm'].assert_not_called()
+
+    async def test_missing_output_parent_is_not_created_and_blocks_startup(self):
+        parent = Path(self.temp.name)/'missing'
+        self.args.output = parent/'report.json'
+        with self.assertRaises(FileNotFoundError):
+            await self.execute()
+        self.assertFalse(parent.exists())
+        self.mock['OwnedVllm'].assert_not_called()
+        self.runtime.start.assert_not_called()
+
     async def test_primary_error_survives_cleanup_failure_and_is_redacted(self):
         self.mock['require_baseline_artifacts'].side_effect = ValueError('PRIVATE artifact path')
         self.runtime.stop.side_effect = RuntimeError('PRIVATE cleanup token')
@@ -100,7 +160,7 @@ class FinalRetentionTests(unittest.IsolatedAsyncioTestCase):
         self.mock['evaluate'].side_effect = [measured,measured,ValueError('PRIVATE evaluation')]
         self.mock['artifact_manifest'].side_effect = OSError('PRIVATE after-files')
         self.mock['runtime_snapshot'].side_effect = [{'fixture':'not GPU'},TypeError('PRIVATE after-runtime')]
-        self.mock['source_fingerprint'].side_effect = ['b'*64,RuntimeError('PRIVATE source')]
+        self.mock['source_fingerprint'].side_effect = ['b'*64,'b'*64,RuntimeError('PRIVATE source')]
         self.mock['decision'].side_effect = ValueError('PRIVATE decision')
         with self.assertRaisesRegex(ValueError,'PRIVATE evaluation'):
             await self.execute()
@@ -129,20 +189,34 @@ class FinalRetentionTests(unittest.IsolatedAsyncioTestCase):
     async def test_persistence_failure_chains_primary_error_and_preserves_prior_file(self):
         self.args.output.write_text('prior report')
         self.mock['require_baseline_artifacts'].side_effect = ValueError('PRIVATE original')
-        with patch('rehearsal.workstation_final.write_report',side_effect=OSError('PRIVATE disk full')):
+        checkpoints = []
+        def preflight_then_fail(output,report):
+            if checkpoints:
+                raise OSError('PRIVATE disk full')
+            write_report(output,report)
+            checkpoints.append(output.read_bytes())
+        with patch('rehearsal.workstation_final.write_report',side_effect=preflight_then_fail):
             with self.assertRaises(OSError) as error:
                 await self.execute()
         self.assertIsInstance(error.exception.__cause__,ValueError)
-        self.assertEqual(self.args.output.read_text(),'prior report')
+        self.assertEqual(self.args.output.read_bytes(),checkpoints[0])
+        self.assertEqual(json.loads(checkpoints[0])['report_stage'],'pre-start')
 
     async def test_persistence_failure_does_not_convert_cancellation_to_success_or_io_error(self):
         self.args.output.write_text('prior report')
         self.runtime.start.side_effect = asyncio.CancelledError()
-        with patch('rehearsal.workstation_final.write_report',side_effect=OSError('PRIVATE disk full')):
+        checkpoints = []
+        def preflight_then_fail(output,report):
+            if checkpoints:
+                raise OSError('PRIVATE disk full')
+            write_report(output,report)
+            checkpoints.append(output.read_bytes())
+        with patch('rehearsal.workstation_final.write_report',side_effect=preflight_then_fail):
             with self.assertRaises(asyncio.CancelledError) as error:
                 await self.execute()
         self.assertIsInstance(error.exception.__cause__,OSError)
-        self.assertEqual(self.args.output.read_text(),'prior report')
+        self.assertEqual(self.args.output.read_bytes(),checkpoints[0])
+        self.assertEqual(json.loads(checkpoints[0])['quality_decision']['decision'],'block')
 
 
 class AtomicReportTests(unittest.TestCase):

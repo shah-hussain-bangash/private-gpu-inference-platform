@@ -47,6 +47,16 @@ This covers caught failures and observed cancellation, not abrupt process kill, 
 
 Twelve software tests use temporary files and mocked runtimes/evaluations. They exercise successful but blocked finalization, constructor/preflight/cleanup errors, partial completed corpora, independent metadata/source/decision failures, cancellation and exception precedence, redaction, and old-file preservation after serialization/fsync/replace errors. These are software/fixture results, not GPU inference or independently accepted labels.
 
+## Report destination preflight
+
+After genuine review and clean-source preflight, the runner now saves an atomic **blocked pre-start checkpoint before runtime construction, model-file hashing or hardware queries**. It records the attempt revision/settings/review metadata, `report_stage=pre-start`, `execution_status=running`, `evaluation_status=not-started` and an empty `runs` list. Its blocking incomplete-run decision is not quality measurement or acceptance. A source fingerprint recheck must also pass before constructing the runtime.
+
+A failed checkpoint save blocks startup even if later failure-report retention succeeds. Missing destination directories are not created. Output paths resolving inside this source checkout are rejected before writing, so a mistaken destination cannot overwrite the pinned inputs. This convenience check is not a security boundary against concurrent filesystem/path changes. The later final report uses `report_stage=final-attempt`, which means a finished attempt, not necessarily a passing one.
+
+Use an existing directory **outside the checkout and a unique output filename for every attempt**. A successful initial save intentionally replaces any file at that output path with the new blocked checkpoint. A failed later save preserves that checkpoint, rather than the previous attempt's report. If the first save fails, any older file remains unchanged. Check revision, stage and command status; neither a running checkpoint nor an older report can satisfy release acceptance.
+
+This demonstrates current writability/atomic replacement only. It reserves no disk space, predicts no final report size and cannot guarantee a later save after disk consumption, permission changes or host failure. It adds no startup retry, model call or held-out authorization. Five added temporary-file/mocked-runtime cases cover pre-construction persistence, flush failure, source drift, source-tree refusal and a missing parent. Existing cancellation and late-save tests now verify that the blocked checkpoint survives failure. The real review, frozen policy/candidate/datasets and pending final inference are unchanged.
+
 ## Reproduce software checks
 
 ```bash
