@@ -10,3 +10,4 @@
 /rehearsal/collect_correlation.sh text eol=lf
 /evidence/kubernetes-correlation-47824258397.zip -text
 /evidence/kubernetes-correlation-47827571178.zip -text
+/evidence/kubernetes-pre-isolation-failure-48499308922.zip -text
