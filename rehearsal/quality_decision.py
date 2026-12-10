@@ -1,6 +1,6 @@
 """Frozen, count-based bilingual release policy with an independent held-out review gate."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -33,15 +33,54 @@ def load_contract(root=ROOT):
     return policy, freeze
 
 
-def require_review(root=ROOT):
-    load_contract(root)
+def aware_timestamp(value):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("Review evidence requires a timezone-aware timestamp.")
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError:
+        raise ValueError('Review evidence requires a timezone-aware timestamp.') from None
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError("Review evidence requires a timezone-aware timestamp.")
+    return parsed
+
+
+def require_review(root=ROOT, *, not_after=None):
+    policy, _ = load_contract(root)
     review = json.loads((root / "evaluation/heldout-review-v2.json").read_bytes())
-    digest = sha256((root / "evaluation/bilingual-heldout-v2.json").read_bytes()).hexdigest()
-    if (review.get("status") != "approved" or review.get("dataset_sha256") != digest
-        or review.get("reviewed_pair_count") != 30 or not review.get("independent_reviewer")
-        or not review.get("review_reference") or not review.get("reviewed_at")):
+    raw = (root / "evaluation/bilingual-heldout-v2.json").read_bytes()
+    digest = sha256(raw).hexdigest()
+    required = policy['heldout']['cases_each_language']
+    if (not isinstance(review, dict) or type(review.get('schema_version')) is not int or review['schema_version'] != 1
+        or review.get("status") != "approved" or review.get("dataset_sha256") != digest
+        or any(type(review.get(key)) is not int or review[key] != required
+               for key in ('reviewed_pair_count','required_pair_count'))
+        or any(not isinstance(review.get(key), str) or not review[key].strip()
+               for key in ('independent_reviewer','review_reference'))):
         raise ValueError("Independent label review is pending or does not match the exact 30-pair corpus.")
+    reviewed = aware_timestamp(review.get('reviewed_at'))
+    created = aware_timestamp(json.loads(raw)['provenance']['created_at'])
+    limit = not_after if not_after is not None else datetime.now(timezone.utc)
+    if reviewed < created or reviewed > limit:
+        raise ValueError('Independent label review timestamp is outside the corpus-to-run review window.')
+    try:
+        json.dumps(review, allow_nan=False)
+    except ValueError:
+        raise ValueError('Independent label review contains invalid numeric metadata.') from None
     return review
+
+
+def review_capture_gate(suite, root=ROOT):
+    try:
+        expected = require_review(root)
+        canonical = lambda value: json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)
+        digest = sha256(canonical(expected).encode()).hexdigest()
+        matches = canonical(suite.get('label_review')) == canonical(expected)
+        before_start = aware_timestamp(expected['reviewed_at']) <= aware_timestamp(suite.get('started_at'))
+        return {'passed':matches and before_start, 'status':'matched' if matches and before_start else 'mismatch-or-review-after-start',
+                'approved_review_semantic_sha256':digest}
+    except (ValueError, TypeError):
+        return {'passed':False, 'status':'pending-or-invalid-review-capture'}
 
 
 def validate_traced_report(report, *, dataset_path, revision, variant):
@@ -129,6 +168,7 @@ def decision(suite, root=ROOT):
         result["gates"][name] = compare_reports(runs[key_base], runs[key_candidate], dataset_path=path,
             criteria=policy[name], revision=revision, baseline_variant=baseline, candidate_variant=candidate)
     result["gates"]["source_integrity"] = {"passed": suite.get("source_unchanged") is True}
+    result["gates"]["label_review_capture"] = review_capture_gate(suite, root)
     from rehearsal.workstation_provenance import final_provenance_gates
     result["gates"].update(final_provenance_gates(suite, policy, root))
     result["decision"] = "allow-local-quality" if all(item["passed"] for item in result["gates"].values()) else "block"

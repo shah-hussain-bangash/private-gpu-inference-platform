@@ -13,3 +13,4 @@
 /evidence/kubernetes-pre-isolation-failure-48499308922.zip -text
 /evidence/replacement-audit-48501783652.json -text
 /rehearsal/replacement_audit.py text eol=lf
+/evidence/quality-review-binding-replay.json -text

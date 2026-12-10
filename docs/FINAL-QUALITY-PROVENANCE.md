@@ -19,15 +19,27 @@ Files are hashed again and runtime/hardware metadata is captured again. The deci
 | `baseline_runtime_hardware` | Captured vLLM version and device/driver/total-memory inventory match the archived baseline |
 | `runtime_hardware_stability` | Nonempty Python/package/GPU metadata unchanged across the run |
 | `execution_completed` | The full runner completed successfully |
+| `label_review_capture` | Captured review matches the current validated approved manifest, and its review timestamp precedes or equals run start |
 
 Missing or failed evidence blocks local quality acceptance. Failed startup is retained with no measured runs. Existing per-language quality, citation, abstention, completion, regression, prompt/dataset/revision, source-integrity and independent-review checks remain required. Post-run metadata-capture failures are retained by error type and leave gates failed. Metadata commands have 15-second timeouts. No raw environment variables, paths to credentials or device UUIDs are published.
 
 Historical reports are not rewritten to add observations they never captured. Archived GPU replay still passes the exposed challenge (baseline EN 8/9, AR 5/9; candidate 9/9 each) and blocks overall release: independent held-out review is pending, and the old report lacks the newly required before/after provenance. These additional checks cannot retroactively turn old measurements into final acceptance.
 
+## Held-out review metadata and capture binding
+
+The shared guard used before final model startup and direct held-out evaluation now requires schema version 1 as an integer, the exact dataset digest, approved status, integer required/reviewed counts of 30, and nonblank textual reviewer/reference fields. A timezone-aware ISO timestamp must lie between corpus creation and the validation clock; future, naive and malformed timestamps fail. Nonfinite JSON metadata is invalid. This checks recorded metadata consistency; it cannot authenticate the reviewer or prove that human review occurred. Actual independent review is still required.
+
+The offline decision additionally requires the suite's captured `label_review` to match the currently validated approved manifest semantically, including field types, and review time to precede or equal `started_at`. It records only a canonical semantic SHA-256 in the new gate, without repeating reviewer/reference values. Missing, changed or post-start review evidence blocks acceptance even if other gates pass. Whitespace/key order in the JSON file is irrelevant; changed field values or numeric types are not. Revoked/pending current review blocks replay. This is a local provenance check, not a signature, trusted timestamp, serving deployment enforcement or promotion authority.
+
+The checked-in review remains pending. Frozen policy, candidate and dataset bytes are unchanged. Tests create clearly labelled approval fixtures only in temporary directories; no held-out model is called. They verify typed counts/identity, timestamp boundaries, missing/changed captures, revocation, and refusal before runtime construction, source queries or evaluator requests. A matching synthetic approval with no measurements still blocks the overall decision. Historical evidence is not backfilled with a review it never captured.
+
+The [blocked historical replay](../evidence/quality-review-binding-replay.json) and [provenance](../evidence/quality-review-binding-replay.provenance.json) retain the raw input/report/current-review hashes and LF-normalized decision-source hash. This replay uses existing exposed synthetic GPU responses; it adds no model calls or held-out acceptance. Its challenge passes while held-out review, review capture and missing historical provenance keep overall release blocked.
+
 ## Reproduce software checks
 
 ```bash
 python -m unittest discover -s tests -p 'test_workstation*.py' -v
+python -m unittest discover -s tests -p test_label_review_contract.py -v
 python -m rehearsal.quality_decision evidence/quality-serving-recovery.json
 # Expected exit 1: archived replay is blocked; no model inference occurs.
 ```

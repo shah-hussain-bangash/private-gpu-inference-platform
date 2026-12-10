@@ -4,6 +4,8 @@ Private document inference needs an answer-quality gate as well as a healthy end
 
 **Status: local portfolio demonstration; overall quality release blocked.** The frozen candidate passes the exposed workstation challenge. Independent label review and the fresh held-out run remain pending at the owner's request. Private staging and enterprise acceptance have not been demonstrated.
 
+The [final review guard](docs/FINAL-QUALITY-PROVENANCE.md#held-out-review-metadata-and-capture-binding) validates the exact corpus approval and binds its captured metadata to the run before allowing local quality acceptance. It checks provenance consistency; actual independent review remains required.
+
 [Experiment and reproduction](docs/QUALITY-EXPERIMENT-2026-12-07.md) · [Release decision](evidence/quality-release-decision.json) · [Paired error analysis](docs/BILINGUAL-ERROR-ANALYSIS.md) · [Verification](docs/LOCAL-VERIFICATION.md) · [Quality evidence consistency](docs/QUALITY-EVIDENCE-INTEGRITY.md) · [Staging prerequisites](docs/PRODUCTION-READINESS.md#pending-private-staging-acceptance)
 
 ## My contribution
