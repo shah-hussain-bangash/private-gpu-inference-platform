@@ -16,6 +16,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## Release decision and open gates
 
+The [serving source-preflight reproduction](SERVING-SOURCE-PREFLIGHT.md) demonstrates wrong-launch-directory attribution using disposable Git and mocked startup. It adds no fresh serving/recovery evidence or claim of error in original GPU reports.
+
 The [owned-runtime lifecycle reproduction](OWNED-RUNTIME-LIFECYCLE.md) demonstrates duplicate-start handle replacement with mocks and verifies refusal/log preservation afterward. No real process leak is claimed in archived GPU runs, and no new recovery timing is added.
 
 The [development failure-retention reproduction](DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts) uses injected startup/cleanup/save failures with no model. It first showed masked errors and now retains separate phases and atomic checkpoints; shared final-writer checks remain required. Archived GPU scores and decisions are unchanged.

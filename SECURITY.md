@@ -28,6 +28,8 @@ The [offline consistency checks](docs/QUALITY-EVIDENCE-INTEGRITY.md) re-score re
 
 ## Final comparison provenance
 
+Serving source checks now bind to the runner checkout, with dirty source refused before runtime construction and hardware/version queries. This is attribution consistency, not source authentication or protection from Git environment overrides. Serving output-path enforcement, atomic checkpoints and sanitised failure retention remain open; review reports before sharing. [Source checks and limits](docs/SERVING-SOURCE-PREFLIGHT.md).
+
 The shared owned-runtime helper refuses overlapping lifecycle calls and retains an existing process/log handle until cleanup. Startup logs use exclusive creation. These are same-event-loop consistency controls, not OS identity/descendant verification or a solution for cancellation before spawn returns a handle. [Ownership scope and tests](docs/OWNED-RUNTIME-LIFECYCLE.md).
 
 Development report/CLI failures now retain type and known phase without raw exception messages. Output inside the source checkout is refused. Shared atomic persistence preserves an existing destination on failed saves, but is not a filesystem-race or power-loss boundary. [Retention and limits](docs/DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts).

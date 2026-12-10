@@ -76,6 +76,8 @@ The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retaine
 
 ## Final comparison provenance
 
+Three [serving source-attribution tests](SERVING-SOURCE-PREFLIGHT.md) use disposable Git and controlled mocked startup failures. Run `python -W error::RuntimeWarning -m unittest discover -s tests -p test_serving_source.py -v`. They verify intended-source cleanliness, revision/fingerprint and drift detection; no load/restart or real-model quality samples are produced.
+
 Seven [owned-runtime lifecycle tests](OWNED-RUNTIME-LIFECYCLE.md) mock all subprocess creation, readiness and signals. Run `python -W error::RuntimeWarning -m unittest discover -s tests -p test_owned_vllm.py -v`. The duplicate-start case first failed before the fix; passing tests are software evidence, not GPU restart timing or proof of all-worker cleanup.
 
 Development failure retention has 14 temporary-file/mocked tests; the masking reproduction failed before the fix. Run `python -W error::RuntimeWarning -m unittest discover -s tests -p test_development_retention.py -v` plus the existing 18 final-report tests for the shared writer. [Results scope and persistence limits](DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts); no model or actual approval is involved.

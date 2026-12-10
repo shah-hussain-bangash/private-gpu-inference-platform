@@ -65,6 +65,8 @@ The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retaine
 
 ## Final comparison provenance
 
+All three workstation runners now use explicit checkout roots for Git/source attribution. Serving checks cleanliness before constructing the runtime; its workload and recovery flow are unchanged. [Serving boundary and remaining report limitations](SERVING-SOURCE-PREFLIGHT.md).
+
 Development, final and serving runners share guarded `OwnedVllm` lifecycle transitions. Start/stop overlap is refused, retained process/log handles require cleanup and startup log creation is exclusive. [State boundary and unresolved spawn window](OWNED-RUNTIME-LIFECYCLE.md).
 
 Development and final reports share finite atomic persistence in `rehearsal.report_store`. Development now separates evaluation/execution/finalization status and retains primary versus cleanup failures. [Failure flow and limits](DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts).

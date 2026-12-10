@@ -26,6 +26,9 @@ from rehearsal.quality_decision import load_contract
 from rehearsal.workstation_runner import OwnedVllm, artifact_manifest
 
 
+SOURCE_ROOT = Path(__file__).resolve().parents[1]
+
+
 def percentile(values, quantile):
     return round(sorted(values)[max(0, math.ceil(quantile * len(values)) - 1)] * 1000, 3) if values else None
 
@@ -62,11 +65,10 @@ async def profile(client, cases, variant, concurrency, requests=30, warmup=3):
 async def run(args):
     policy, freeze = load_contract()
     settings = policy["settings"]
-    runtime = OwnedVllm(args.vllm_executable, args.model_dir, args.work_dir, settings)
-    if subprocess.check_output(["git", "status", "--porcelain"], text=True).strip():
+    if subprocess.check_output(["git", "status", "--porcelain"], text=True, cwd=SOURCE_ROOT).strip():
         raise ValueError("Commit the source before a recorded serving comparison.")
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    report = {"schema_version": 1, "git_revision": revision, "source_sha256": source_fingerprint(),
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, cwd=SOURCE_ROOT).strip()
+    report = {"schema_version": 1, "git_revision": revision, "source_sha256": source_fingerprint(SOURCE_ROOT),
         "started_at": datetime.now(timezone.utc).isoformat(), "provenance": "real-local-GPU-synthetic-documents",
         "settings": {**settings, "seed": 0, "generation_config": "vllm", "dtype": "float16"},
         "hardware": subprocess.check_output([shutil.which("nvidia-smi") or "/usr/lib/wsl/lib/nvidia-smi",
@@ -79,6 +81,7 @@ async def run(args):
         "objective_scope": "Engineering rehearsal objective; not an approved production SLO.",
         "not_exercised": ["gateway failover", "database restoration", "GPU node loss", "zone loss", "full service recovery"],
         "cost_comparison": "not performed; no matched attributable managed-endpoint charges available"}
+    runtime = OwnedVllm(args.vllm_executable, args.model_dir, args.work_dir, settings)
     samples = []; sample_errors = 0; stop_samples = asyncio.Event()
     try:
         report["model_files"] = await asyncio.to_thread(artifact_manifest, args.model_dir)
@@ -167,7 +170,7 @@ async def run(args):
         raise
     finally:
         await runtime.stop()
-        report["source_unchanged"] = report["source_sha256"] == source_fingerprint()
+        report["source_unchanged"] = report["source_sha256"] == source_fingerprint(SOURCE_ROOT)
         report["finished_at"] = datetime.now(timezone.utc).isoformat()
         args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report
