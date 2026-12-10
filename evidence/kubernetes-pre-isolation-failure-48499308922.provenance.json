@@ -51,6 +51,16 @@
     "scope": "Disruptive replacement with deliberately wrong candidate; not the isolated stable continuity window or a zero-downtime claim."
   },
   "isolated_correlation_audit": "not reached; no new Kubernetes snapshot consistency acceptance",
-  "limitation": "Failed evaluator request has no correlation ID in this early replacement phase. Root cause cannot be established. Timeouts and assertions unchanged; no retry requested.",
+  "failed_request_diagnostic": {
+    "probe_id": "cb36cd3a95b3428fadf31033a436862d",
+    "event": "connection.connect_tcp.failed",
+    "exception_type": "ConnectTimeout",
+    "elapsed_ms": 5004.8778,
+    "response_headers_observed": false,
+    "matching_retained_server_rows": 0,
+    "retained_server_rows": 504
+  },
+  "correction": "The earlier claim of a missing probe ID was incorrect. The caller diagnostic is present in the unchanged archived release-candidate.json.",
+  "limitation": "Caller observed a connection-establishment timeout. Cleanup retained the rollback Pod, not the removed candidate Pod; no matching retained row does not prove non-receipt. Underlying cause remains unproven. Timeouts and assertions unchanged; no retry requested.",
   "scope": "Disposable CPU fixture only; held-out, GPU and private staging acceptance unaffected and pending."
 }

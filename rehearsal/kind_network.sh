@@ -152,7 +152,8 @@ deployment=deployment/private-inference
 
 observe_release() {
   local stage=$1 host=${2:-$service_ip} caller=${3:-allowed}
-  kubectl -n approved-client exec -i "$caller" -- python - "$host" "$stage" "$GITHUB_SHA" "$scenario" <<'PY' > "$release_dir/release-$stage.json"
+  local observation_status=0
+  kubectl -n approved-client exec -i "$caller" -- python - "$host" "$stage" "$GITHUB_SHA" "$scenario" <<'PY' > "$release_dir/release-$stage.json" || observation_status=$?
 import asyncio
 import json
 import os
@@ -199,6 +200,17 @@ async def observe():
 
 print(json.dumps(asyncio.run(observe()), indent=2))
 PY
+  # Preserve the currently serving Pod before the next replacement removes it.
+  # Capture is diagnostic: never mask the evaluator's original exit status.
+  if [[ "$scenario" == pod-loss ]]; then
+    case "$stage" in
+      stable|candidate|rollback)
+        bash rehearsal/collect_correlation.sh "$release_dir/replacement-$stage-correlation" \
+          || echo "Replacement correlation capture incomplete for $stage." >&2
+        ;;
+    esac
+  fi
+  return "$observation_status"
 }
 
 read_decision() {
