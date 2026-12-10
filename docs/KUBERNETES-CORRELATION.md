@@ -75,6 +75,23 @@ The pod-loss drill now captures filtered container traces and Pod identity after
 
 The evaluator exit status is preserved explicitly even if capture succeeds or fails. Diagnostic capture failure cannot turn an evaluation failure into success. A shell integration test invokes the actual observer/collector with an owned fake kubectl, verifying pre-transition Pod/log retention, redaction, refusal of a wrong cluster and preservation of an evaluator failure. Added collection can perturb timing and extends the candidate window before rollback; replacement caller timings include this diagnostic overhead and are not a matched performance comparison. This is improved evidence retention, not a connection-timeout repair. The failed request's historical trace is retained in [corrected provenance](../evidence/kubernetes-pre-isolation-failure-48499308922.provenance.json), with its original ZIP unchanged.
 
+## Reproduce replacement-stage acceptance
+
+`python -m rehearsal.replacement_audit EXTRACTED_ARTIFACT_DIRECTORY` verifies all three early snapshots offline. It uses the existing frozen **exposed CPU fixture** dataset and 100% per-language rehearsal policy to recompute stored decisions; it does not use the pending final held-out dataset. The expected fixture contract remains stable allow, deliberately incorrect Arabic citation candidate block, rollback allow, with all 24 requests completed per stage and only `holdout-source-01-ar` mismatching in the candidate.
+
+The audit requires matching stage labels, anonymous 401, exact case inventory, unchanged tested revision across stages, unique probe IDs, one gateway receipt and upstream receipt with a matching gateway ID/outcome from the same retained Pod for each request, one observed serving Pod per stage, and distinct serving Pod UIDs across stages. Container/component mismatches, duplicate receipts, rejected/truncated traces and missing identities cannot pass. These are stricter evidence-consistency checks on the existing fixture contract, not changed model-quality thresholds or promotion authorization.
+
+Output contains fixed check names, aggregates and per-input SHA-256, with no raw request/event rows, probe IDs, absolute paths or exception messages. Exit 0 means consistency passed, 1 means a check failed, and 2 means input is invalid, missing, unsupported or oversized. Reads cap each file at 8 MiB, each stage at 16 retained Pods and 32 trace files; trace filtering retains its existing row/line limits. The CLI never extracts a ZIP, contacts a service or changes release state. Consistent fabricated inputs can pass; hashes do not establish authenticity or independent acceptance. Missing rows cannot prove non-receipt.
+
+CPU CI now runs this audit after the existing drill and isolated audit, retains `replacement-audit.json`, and fails if it does not pass. Local tests cover missing/duplicate receipts, forged stored decisions, incorrect auth status, reused Pod UID, mixed revisions, cross-stage replay, truncation, container/identity mismatch and sanitised invalid input. Example reproduction after extracting the verified run 48501783652 artifact to a fresh directory:
+
+```bash
+python -m rehearsal.replacement_audit /tmp/replacement-48501783652
+python -m unittest discover -s tests -p test_replacement_audit.py -v
+```
+
+Local replay of that retained run reproduced all 72 stage joins and allow/block/allow. The [aggregate replay](../evidence/replacement-audit-48501783652.json) and [provenance](../evidence/replacement-audit-48501783652.provenance.json) retain input hashes, original source/merge revisions, verified artifact checksum and the auditor source checksum. It is existing synthetic evidence, not a new model or staging run. Exact new CI revisions/results are recorded in PR #19. The prior connection timeout remains unresolved; final independently reviewed held-out inference and private staging acceptance remain pending.
+
 ## Interpret the evidence
 
 Join `diagnostic.probe_id` in `isolated-stable-observations.json` to trace rows under `isolated-correlation/`. Use `pods.tsv` and the existing route snapshots to identify the stable Pod and containers. The caller's gateway response ID can also join the gateway observation. Inspect connection/header/body events, ASGI receipt/handoff and upstream observations rather than inferring the cause from HTTP status alone.

@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "scope": "Offline synthetic replacement fixture consistency; not quality acceptance or timeout causality.",
+  "passed": true,
+  "checks": {
+    "same_tested_revision": true,
+    "unique_probe_ids_across_stages": true,
+    "distinct_serving_pod_per_stage": true
+  },
+  "stages": {
+    "stable": {
+      "passed": true,
+      "checks": {
+        "stage_labels_match": true,
+        "anonymous_request_denied": true,
+        "stored_gate_matches_recomputed": true,
+        "expected_decision": true,
+        "all_requests_completed": true,
+        "expected_exact_match_failures": true,
+        "trace_export_complete": true,
+        "trace_components_match_container": true,
+        "unique_probe_ids": true,
+        "all_requests_join_same_pod_receipts_and_outcomes": true,
+        "one_serving_pod_observed": true
+      },
+      "requests": 24,
+      "joined_requests": 24,
+      "recomputed_decision": "allow",
+      "by_language": {
+        "en": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 12,
+          "minimum_exact_match": "1",
+          "all_requests_completed": true,
+          "accuracy_threshold_met": true
+        },
+        "ar": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 12,
+          "minimum_exact_match": "1",
+          "all_requests_completed": true,
+          "accuracy_threshold_met": true
+        }
+      },
+      "retained_pods": 1,
+      "observed_serving_pods": 1,
+      "trace_rows": 504,
+      "rejected_rows": 0
+    },
+    "candidate": {
+      "passed": true,
+      "checks": {
+        "stage_labels_match": true,
+        "anonymous_request_denied": true,
+        "stored_gate_matches_recomputed": true,
+        "expected_decision": true,
+        "all_requests_completed": true,
+        "expected_exact_match_failures": true,
+        "trace_export_complete": true,
+        "trace_components_match_container": true,
+        "unique_probe_ids": true,
+        "all_requests_join_same_pod_receipts_and_outcomes": true,
+        "one_serving_pod_observed": true
+      },
+      "requests": 24,
+      "joined_requests": 24,
+      "recomputed_decision": "block",
+      "by_language": {
+        "en": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 12,
+          "minimum_exact_match": "1",
+          "all_requests_completed": true,
+          "accuracy_threshold_met": true
+        },
+        "ar": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 11,
+          "minimum_exact_match": "1",
+          "all_requests_completed": true,
+          "accuracy_threshold_met": false
+        }
+      },
+      "retained_pods": 1,
+      "observed_serving_pods": 1,
+      "trace_rows": 504,
+      "rejected_rows": 0
+    },
+    "rollback": {
+      "passed": true,
+      "checks": {
+        "stage_labels_match": true,
+        "anonymous_request_denied": true,
+        "stored_gate_matches_recomputed": true,
+        "expected_decision": true,
+        "all_requests_completed": true,
+        "expected_exact_match_failures": true,
+        "trace_export_complete": true,
+        "trace_components_match_container": true,
+        "unique_probe_ids": true,
+        "all_requests_join_same_pod_receipts_and_outcomes": true,
+        "one_serving_pod_observed": true
+      },
+      "requests": 24,
+      "joined_requests": 24,
+      "recomputed_decision": "allow",
+      "by_language": {
+        "en": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 12,
+          "minimum_exact_match": "1",
+          "all_requests_completed": true,
+          "accuracy_threshold_met": true
+        },
+        "ar": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 12,
+          "minimum_exact_match": "1",
+          "all_requests_completed": true,
+          "accuracy_threshold_met": true
+        }
+      },
+      "retained_pods": 1,
+      "observed_serving_pods": 1,
+      "trace_rows": 504,
+      "rejected_rows": 0
+    }
+  },
+  "input_sha256": {
+    "release-stable.json": "73e8742ff2b12b07321c943d2a11b108c49a3271b5a416a825f989a9b96a8e97",
+    "replacement-stable-correlation/pods.tsv": "81b7e3729b09cdfb06011ab00e62759b159d91a2346a106d9001332b59261fb9",
+    "replacement-stable-correlation/trace-private-inference-8447597b74-kxgn5-gateway.json": "9383eec1a69d508470f6d7f272b2c7e7c75f02f282cfacd673f1a35606c575de",
+    "replacement-stable-correlation/trace-private-inference-8447597b74-kxgn5-vllm.json": "8f0d256a41e23fc563d89708962a106958417411649cb662f8a9c2c33aa1be99",
+    "release-candidate.json": "abd7bccf4284d01f0c04817481f9534595aeb80268def0bd70514422498f8cc1",
+    "replacement-candidate-correlation/pods.tsv": "26539495a4a02fcda688e4b8bf43bd609f395689cfa9820ca087df0b5f6bef9d",
+    "replacement-candidate-correlation/trace-private-inference-f9b4449cc-862p7-gateway.json": "65bd58d7f47f48db152a8529a1803067828d0a31d2765daee1d8a8e8a5b3998b",
+    "replacement-candidate-correlation/trace-private-inference-f9b4449cc-862p7-vllm.json": "9f082b3878bc83be73f685be18fcb97a8dd9be86ad93f77a5f2f704a530d9e4e",
+    "release-rollback.json": "b762359960fe7a905a428467909504359e44913384b89835505c2972f28d6b01",
+    "replacement-rollback-correlation/pods.tsv": "c1aabec8200cc40d33610bc271e39d485a15b64d2dafd5c7a8fd42cfda390ac4",
+    "replacement-rollback-correlation/trace-private-inference-8447597b74-27kjs-gateway.json": "3652ad56760bc39b21c703e37361747118c9034e7f1b4db3ed216a45a8f2c5f1",
+    "replacement-rollback-correlation/trace-private-inference-8447597b74-27kjs-vllm.json": "aea2b5934fc4b047e7de7a35b9548d71f081d9c1d5af8af3d48c5dc44c7e5264"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "measured_source_revision": "ef92311b5c2a1f963ed66d4c7d0cbd2589425bb6",
+  "measured_merge_revision": "56250141cd88549768cd383416b2ae2c5f0596e6",
+  "run_id": 48501783652,
+  "artifact_id": 16379439824,
+  "artifact_zip_sha256": "6d656310aa1a97fbfb04efbe43a8b51f53fa7cb75ffbcbac4e707464fed55158",
+  "downloaded_digest_verified": true,
+  "auditor": "rehearsal/replacement_audit.py",
+  "auditor_source_sha256": "62faf57311b04aaff112cc509f1c931a19031df840e10b3398c825032d569c07",
+  "audit_report_sha256": "3cdba134a559f485462c0f26fb95b4c69e9897e59cf6d33748459dfbc3555988",
+  "audit_exit_code": 0,
+  "scope": "Offline replay of existing synthetic CPU fixture; no new model inference, GPU timing or independent acceptance."
+}
