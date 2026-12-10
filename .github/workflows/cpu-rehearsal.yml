@@ -237,6 +237,7 @@ jobs:
             | tee "$evidence/no-persisted-workloads.txt"
 
           bash rehearsal/kind_network.sh "$manifest" "$evidence/network-policy-checks.tsv" "private-inference-gateway:$GITHUB_SHA"
+          python -m rehearsal.correlation_audit "$evidence" > "$evidence/correlation-audit.json"
 
       - name: Retain Kubernetes rehearsal evidence
         if: ${{ !cancelled() }}

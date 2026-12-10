@@ -50,7 +50,9 @@ async def sample_correlated_probe(client, fixture):
     result = await sample(client, fixture, observe_response=observed_response, observe_event=observed_event,
         observe_failure=lambda kind: trace.emit('caller.failure', exception_type=kind),
         request_headers={HEADER:trace.probe_id}, request_trace=trace.http_event)
-    return result, {'probe_id':trace.probe_id, **response, 'events':records, 'events_dropped':trace.dropped}
+    # Transport generator finalisation may run later. Keep checkpoint and final
+    # caller evidence at the same observation boundary instead of sharing a list.
+    return result, {'probe_id':trace.probe_id, **response, 'events':list(records), 'events_dropped':trace.dropped}
 
 
 async def sample_worker_probe(client, fixture):

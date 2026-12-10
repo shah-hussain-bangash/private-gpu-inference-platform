@@ -40,6 +40,25 @@ Caller completion latency was p50 37.2 ms, p95 105.4 ms and maximum 156.5 ms, us
 
 The successful run verifies correlation and checkpoint capture on a normal path. The earlier English/Arabic caller timeouts and untraced Arabic evaluator timeout remain unexplained. No timeout/retry/quality threshold was relaxed. Instrumentation changes timing, so this observation does not prove a repair or production availability. The independently reviewed final held-out run remains pending.
 
+## Offline audit and snapshot correction (2026-12-10)
+
+`python -m rehearsal.correlation_audit EXTRACTED_ARTIFACT_DIRECTORY` reproduces the isolated counts, nearest-rank latency percentiles, exact one-to-one receipt joins, gateway outcome/ID matches and checkpoint agreement. It emits aggregate JSON with SHA-256 for every consumed file. Exit 0 means all consistency checks passed; exit 1 means a recorded consistency/completion check failed; exit 2 means input is malformed, unsupported, unavailable or oversized. None authorizes model promotion or independent quality acceptance.
+
+The verifier exposed a narrower historical discrepancy: [archived run 47827571178](../evidence/kubernetes-correlation-47827571178.audit.json) has correct 94-request outcomes, times, joins and checkpoint totals, but its full diagnostic lists differ. A late HTTP generator cleanup appended `GeneratorExit` events to the same list already returned to the sampler after its checkpoint had been written. Thus the earlier statement that the checkpoint agrees means counts/outcomes, not byte-equivalent diagnostics. The archived ZIP and provenance remain unchanged; the stricter audit correctly exits 1 on it.
+
+The probe now returns a list snapshot. Later cleanup events cannot change returned evidence, and the recorded drop count refers to that same boundary. Events after that boundary are outside the caller snapshot; gateway/upstream observations remain separate. No scheduling wait, retry, serving timeout or original assertion changes. A regression test explicitly invokes a transport callback after return. New CPU CI runs audit the isolated snapshot after the existing successful Kubernetes drill and retain the audit JSON; audit failure cannot pass the workflow. Early drill failures retain the original failure/capture behavior.
+
+To reproduce the historical finding without a model or service:
+
+```bash
+python -m zipfile -e evidence/kubernetes-correlation-47827571178.zip /tmp/correlation-47827571178
+python -m rehearsal.correlation_audit /tmp/correlation-47827571178
+# Expected exit 1: checkpoint_requests_match=false; other checks pass.
+python -m unittest discover -s tests -p test_correlation_audit.py -v
+```
+
+Choose a fresh extraction directory. The CLI itself never extracts archives or accesses a network. It reads at most 8 MiB per known input, at most 16 trace files and 1,000 pairs. Output includes fixed check names, numeric aggregates and input digests, without raw rows, paths or exception messages. SHA-256 establishes reproducibility, not authenticity; mutually consistent fabricated input can still pass. This audit checks the isolated caller window, not every evaluator/scenario or complete service recovery. Missing/truncated evidence cannot prove non-receipt. Original timeout causality, final held-out review/inference and staging acceptance remain pending.
+
 ## Interpret the evidence
 
 Join `diagnostic.probe_id` in `isolated-stable-observations.json` to trace rows under `isolated-correlation/`. Use `pods.tsv` and the existing route snapshots to identify the stable Pod and containers. The caller's gateway response ID can also join the gateway observation. Inspect connection/header/body events, ASGI receipt/handoff and upstream observations rather than inferring the cause from HTTP status alone.
