@@ -35,11 +35,24 @@ The checked-in review remains pending. Frozen policy, candidate and dataset byte
 
 The [blocked historical replay](../evidence/quality-review-binding-replay.json) and [provenance](../evidence/quality-review-binding-replay.provenance.json) retain the raw input/report/current-review hashes and LF-normalized decision-source hash. This replay uses existing exposed synthetic GPU responses; it adds no model calls or held-out acceptance. Its challenge passes while held-out review, review capture and missing historical provenance keep overall release blocked.
 
+## Retaining failed final attempts
+
+After the review and initial source preflight succeed, the runner now retains constructor/startup/evaluation failures even when later cleanup, metadata capture, source fingerprinting or decision generation also fails. `failure` records the primary exception type and known step; `finalization_failures` records secondary failures by phase. Raw exception messages and tracebacks are excluded from the report and CLI failure summary. Completed corpus reports remain in `runs`; `active_evaluation` identifies an interrupted dataset/variant. An incomplete corpus does not acquire fabricated case counts or results.
+
+`evaluation_status` describes the evaluation phase separately from `execution_status` for the full attempt. Cleanup failure after completed evaluation leaves the former completed and the latter failed. Observed cancellation is retained and propagated, including cancellation during cleanup after an earlier error. `finalization_status` describes the cleanup/evidence phase, not whether quality passed. Missing source fingerprint sets `source_unchanged=false`. Decision-generation errors retain an explicit blocking fallback. Any runner/finalization failure forces a blocking decision; no error can publish a local allowance.
+
+Each report is serialized with finite JSON values, written to a unique temporary file in the destination directory, flushed and file-synced, then replaced with `os.replace`. Serialization, write/flush or replacement failure leaves any previous destination report intact; temporary-file cleanup is best effort. No parent directories are created. On persistence failure, the command returns nonzero; an old destination file is **not evidence of the current attempt**. Check its revision/time. Persistence errors preserve the original error as an exception cause where possible; cancellation remains cancellation. An error while stopping the owned runtime does not establish that it stopped successfully.
+
+This covers caught failures and observed cancellation, not abrupt process kill, host loss, hangs, repeated hard interruption, filesystem corruption, network-filesystem semantics or a power-loss durability guarantee. Directory metadata is not explicitly synced. A pre-review or initial-source failure can still exit before creating a report. No broader process termination, retry, serving timeout, model setting or quality threshold changes. Private staging and the final held-out run remain pending.
+
+Twelve software tests use temporary files and mocked runtimes/evaluations. They exercise successful but blocked finalization, constructor/preflight/cleanup errors, partial completed corpora, independent metadata/source/decision failures, cancellation and exception precedence, redaction, and old-file preservation after serialization/fsync/replace errors. These are software/fixture results, not GPU inference or independently accepted labels.
+
 ## Reproduce software checks
 
 ```bash
 python -m unittest discover -s tests -p 'test_workstation*.py' -v
 python -m unittest discover -s tests -p test_label_review_contract.py -v
+python -W error::RuntimeWarning -m unittest discover -s tests -p test_final_report_retention.py -v
 python -m rehearsal.quality_decision evidence/quality-serving-recovery.json
 # Expected exit 1: archived replay is blocked; no model inference occurs.
 ```
