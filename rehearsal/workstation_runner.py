@@ -61,12 +61,23 @@ class OwnedVllm:
         self.log = None
         self.port = None
         self.starts = 0
+        self._starting = False
+        self._stopping = False
 
     @property
     def origin(self):
         return f"http://127.0.0.1:{self.port}"
 
     async def start(self):
+        if self._starting or self._stopping or self.process is not None or self.log is not None:
+            raise RuntimeError('Runtime already owns an attempt or a lifecycle operation is in progress; stop it before restarting.')
+        self._starting = True
+        try:
+            await self._start()
+        finally:
+            self._starting = False
+
+    async def _start(self):
         self.work_dir.mkdir(parents=True, exist_ok=True)
         if self.port is None:
             with socket.create_server(("127.0.0.1", 0)) as listener:
@@ -78,7 +89,7 @@ class OwnedVllm:
                "CUDA_CACHE_PATH": str(cache / "cuda"), "TRITON_CACHE_DIR": str(cache / "triton"),
                "VLLM_CACHE_ROOT": str(cache / "vllm"), "TMPDIR": "/tmp"}
         self.starts += 1
-        self.log = (self.work_dir / f"vllm-start-{self.starts}.log").open("w", encoding="utf-8")
+        self.log = (self.work_dir / f"vllm-start-{self.starts}.log").open("x", encoding="utf-8")
         command = [str(self.executable), "serve", str(self.model), "--served-model-name", "private-rehearsal",
                    "--host", "127.0.0.1", "--port", str(self.port), "--max-model-len", str(self.settings["context_tokens"]),
                    "--max-num-seqs", str(self.settings["max_sequences"]), "--gpu-memory-utilization",
@@ -102,6 +113,15 @@ class OwnedVllm:
         raise TimeoutError("Owned vLLM startup exceeded 240 seconds.")
 
     async def stop(self):
+        if self._starting or self._stopping:
+            raise RuntimeError('Runtime lifecycle operation is in progress; await or cancel and await it before stopping.')
+        self._stopping = True
+        try:
+            await self._stop()
+        finally:
+            self._stopping = False
+
+    async def _stop(self):
         if self.process is not None:
             try:
                 os.killpg(self.process.pid, signal.SIGTERM)

@@ -16,6 +16,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## Release decision and open gates
 
+The [owned-runtime lifecycle reproduction](OWNED-RUNTIME-LIFECYCLE.md) demonstrates duplicate-start handle replacement with mocks and verifies refusal/log preservation afterward. No real process leak is claimed in archived GPU runs, and no new recovery timing is added.
+
 The [development failure-retention reproduction](DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts) uses injected startup/cleanup/save failures with no model. It first showed masked errors and now retains separate phases and atomic checkpoints; shared final-writer checks remain required. Archived GPU scores and decisions are unchanged.
 
 The [development attribution reproduction](DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution) demonstrates a launch-directory defect with disposable Git repositories and mocked inference, then verifies the fix. No archived GPU report is rewritten or claimed to have exhibited that defect.

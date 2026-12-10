@@ -28,6 +28,8 @@ The [offline consistency checks](docs/QUALITY-EVIDENCE-INTEGRITY.md) re-score re
 
 ## Final comparison provenance
 
+The shared owned-runtime helper refuses overlapping lifecycle calls and retains an existing process/log handle until cleanup. Startup logs use exclusive creation. These are same-event-loop consistency controls, not OS identity/descendant verification or a solution for cancellation before spawn returns a handle. [Ownership scope and tests](docs/OWNED-RUNTIME-LIFECYCLE.md).
+
 Development report/CLI failures now retain type and known phase without raw exception messages. Output inside the source checkout is refused. Shared atomic persistence preserves an existing destination on failed saves, but is not a filesystem-race or power-loss boundary. [Retention and limits](docs/DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts).
 
 Development policy/revision/fingerprint reads also bind to the runner checkout, preventing accidental use of a launch-directory policy. Git environment overrides and malicious source remain outside this consistency check. [Disposable reproduction and limits](docs/DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution).

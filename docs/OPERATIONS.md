@@ -64,6 +64,8 @@ The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retaine
 
 ## Final comparison provenance
 
+Use a new owned-runtime work directory per attempt; existing startup logs are preserved by exclusive creation. Await lifecycle operations sequentially. To interrupt startup, cancel and await its task before cleanup. A failed spawn/stop may retain handles requiring cleanup; overlap refusal does not stop a process. [Operator flow and limits](OWNED-RUNTIME-LIFECYCLE.md).
+
 Development output must be a unique path in an existing directory outside the checkout. A pre-start checkpoint precedes hardware/runtime work; failed later saves may leave that checkpoint or the latest cohort. Inspect revision/time/stage and command status. Failure exits 2, cancellation 130; completed source drift remains exit 1. [Retention, exception precedence and cleanup limits](DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts).
 
 Development can launch outside the checkout without importing that directory's policy or source identity. Relative model/work/output arguments still use the launch directory; use absolute paths. A dirty development checkout remains permitted and fingerprinted. [Reproduction and limits](DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution).
