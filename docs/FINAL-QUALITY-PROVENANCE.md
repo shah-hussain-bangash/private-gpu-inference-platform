@@ -20,6 +20,7 @@ Files are hashed again and runtime/hardware metadata is captured again. The deci
 | `runtime_hardware_stability` | Nonempty Python/package/GPU metadata unchanged across the run |
 | `execution_completed` | The full runner completed successfully |
 | `label_review_capture` | Captured review matches the current validated approved manifest, and its review timestamp precedes or equals run start |
+| `generation_observations` | Complete required case inventory with consistent measured usage, frozen per-request settings, reserved/observed context bounds and supported finish reasons |
 
 Missing or failed evidence blocks local quality acceptance. Failed startup is retained with no measured runs. Existing per-language quality, citation, abstention, completion, regression, prompt/dataset/revision, source-integrity and independent-review checks remain required. Post-run metadata-capture failures are retained by error type and leave gates failed. Metadata commands have 15-second timeouts. No raw environment variables, paths to credentials or device UUIDs are published.
 
@@ -57,11 +58,26 @@ Use an existing directory **outside the checkout and a unique output filename fo
 
 This demonstrates current writability/atomic replacement only. It reserves no disk space, predicts no final report size and cannot guarantee a later save after disk consumption, permission changes or host failure. It adds no startup retry, model call or held-out authorization. Five added temporary-file/mocked-runtime cases cover pre-construction persistence, flush failure, source drift, source-tree refusal and a missing parent. Existing cancellation and late-save tests now verify that the blocked checkpoint survives failure. The real review, frozen policy/candidate/datasets and pending final inference are unchanged.
 
+## Per-request generation observations
+
+The tracker now snapshots requested max tokens, temperature, top-p and context limit alongside the existing tokenizer count, upstream usage and finish reason. Usage is copied so later request mutation cannot rewrite an observation. It adds no model/tokenizer request and changes no inference values; the final runner explicitly supplies the frozen context limit.
+
+The offline `generation_observations` gate checks the complete baseline/candidate matrix for the challenge and final held-out corpus: four runs and 156 case observations. Case IDs/languages must match the frozen inventories without duplicates. Token counts must be nonnegative integers (not booleans/floats); upstream prompt count must equal the tokenizer observation; total must equal prompt plus completion; output must stay within 16 and prompt plus the reserved 16 must stay within context 1,024. Per-request max/context limits match frozen integers; temperature/top-p must be finite equivalent numeric values (0 and 0.0 are equivalent here). Existing strict declared-suite settings checks remain unchanged.
+
+Supported finish reasons are `stop` and `length`, consistent with the serving API. A `length` finish is counted and reported separately, **not automatically turned into a new stop-only quality failure**. All existing request-completion, exact-match, citation, abstention and regression rules still apply. No quality threshold is lowered or newly agreed semantic criterion invented.
+
+Profiles report expected/seen/valid/invalid counts, fixed invalid-reason categories, finish counts and maximum prompt/completion tokens by dataset, variant and language. Maxima and finish counts use valid observations only; null maxima and zero valid finish counts mean unavailable telemetry, not proof that truncation never occurred. Other exposed development cohorts are explicitly ignored by this final-comparison gate. Missing or corrupt metadata fails the gate without echoing raw prompts, outputs, settings values or exception messages into the aggregate diagnostics.
+
+The historical GPU suite has no generation rows. Its [new replay](../evidence/quality-generation-replay.json) and [checksums](../evidence/quality-generation-replay.provenance.json) therefore remain blocked: only the two exposed challenge runs belong to this required matrix, their 36 rows lack generation metadata, and both held-out runs remain missing. Older replay snapshots stay untouched. No counts, settings, token usage or finish reasons are backfilled. Tests fabricate metadata only; they do not query models or create held-out responses.
+
+This checks consistency with recorded observations, not authenticity, tokenizer correctness, semantic quality, physical hardware identity or a worker's actual compliance with its declarations. Model/artifact/runtime/source/review checks remain independently required, and the frozen quality criteria and real pending review are unchanged.
+
 ## Reproduce software checks
 
 ```bash
 python -m unittest discover -s tests -p 'test_workstation*.py' -v
 python -m unittest discover -s tests -p test_label_review_contract.py -v
+python -W error::RuntimeWarning -m unittest discover -s tests -p test_generation_provenance.py -v
 python -W error::RuntimeWarning -m unittest discover -s tests -p test_final_report_retention.py -v
 python -m rehearsal.quality_decision evidence/quality-serving-recovery.json
 # Expected exit 1: archived replay is blocked; no model inference occurs.

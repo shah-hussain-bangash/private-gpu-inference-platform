@@ -169,6 +169,8 @@ def decision(suite, root=ROOT):
             criteria=policy[name], revision=revision, baseline_variant=baseline, candidate_variant=candidate)
     result["gates"]["source_integrity"] = {"passed": suite.get("source_unchanged") is True}
     result["gates"]["label_review_capture"] = review_capture_gate(suite, root)
+    from rehearsal.generation_provenance import generation_gate
+    result['gates']['generation_observations'] = generation_gate(suite,policy,freeze,root)
     from rehearsal.workstation_provenance import final_provenance_gates
     result["gates"].update(final_provenance_gates(suite, policy, root))
     result["decision"] = "allow-local-quality" if all(item["passed"] for item in result["gates"].values()) else "block"

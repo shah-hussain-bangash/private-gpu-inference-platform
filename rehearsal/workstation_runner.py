@@ -35,11 +35,15 @@ class TrackedBackend:
         prompt_tokens = await self.backend.count_prompt_tokens(request)
         if prompt_tokens + request.max_tokens > self.context_tokens:
             raise ValueError("Prompt and reserved output exceed the fixed workstation context.")
+        settings = {'max_tokens':request.max_tokens,'temperature':request.temperature,
+                    'top_p':request.top_p,'context_tokens':self.context_tokens}
         try:
             async for delta in self.backend(request):
                 yield delta
         finally:
-            self.observations.append({"prompt_tokens": prompt_tokens, "usage": request._usage,
+            self.observations.append({"prompt_tokens": prompt_tokens,
+                                      "request_settings":settings,
+                                      "usage":dict(request._usage) if isinstance(request._usage,dict) else None,
                                       "finish_reason": request._finish_reason if request._usage else None})
 
 

@@ -87,7 +87,8 @@ async def run(args):
         await runtime.start()
         step = 'evaluation'
         report['evaluation_status'] = 'running'
-        backend = TrackedBackend(VllmBackend(runtime.origin, "private-rehearsal"))
+        backend = TrackedBackend(VllmBackend(runtime.origin, "private-rehearsal"),
+                                 context_tokens=policy['settings']['context_tokens'])
         token = secrets.token_urlsafe(24)
         app = create_app(token, backend, release_token="", timeout_seconds=30, readiness_check=backend.ready)
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://local-gateway",

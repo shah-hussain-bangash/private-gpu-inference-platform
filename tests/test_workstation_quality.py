@@ -169,7 +169,8 @@ class QualityContractTests(unittest.IsolatedAsyncioTestCase):
             count_prompt_tokens=AsyncMock(return_value=1009)
             async def __call__(self, request):
                 yield 'answer'
-        request=type('Request',(),dict(max_tokens=16,_usage={'completion_tokens':1},_finish_reason='stop'))()
+        request=type('Request',(),dict(max_tokens=16,temperature=0,top_p=1,
+            _usage={'completion_tokens':1},_finish_reason='stop'))()
         backend=TrackedBackend(Backend())
         with self.assertRaisesRegex(ValueError,'context'):
             _=[x async for x in backend(request)]
