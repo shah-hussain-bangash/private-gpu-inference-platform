@@ -111,6 +111,8 @@ The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directe
 
 ## Final comparison provenance
 
+Final source identity now binds to the runner's checkout, avoiding accidental attribution to a different launch directory. [Disposable Git/software checks](FINAL-QUALITY-PROVENANCE.md#source-checkout-binding) validate this behavior; they do not close held-out or staging acceptance.
+
 The [final quality provenance controls](FINAL-QUALITY-PROVENANCE.md) verify cached files against the archived baseline before startup, record runtime/GPU metadata, and require matching before/after artifacts, frozen settings and successful execution. Metadata alone cannot authenticate a model or establish hardware isolation. Historical reports retain their original missing observations; held-out review and inference remain pending.
 
 The same controls now reject malformed held-out review metadata and require the suite's captured review to match the current approved manifest with review time before run start. This does not approve the pending labels, authenticate a reviewer or integrate the workstation policy into serving enforcement. Independent review and later staging acceptance remain separate prerequisites.

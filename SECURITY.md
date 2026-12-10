@@ -28,6 +28,8 @@ The [offline consistency checks](docs/QUALITY-EVIDENCE-INTEGRITY.md) re-score re
 
 ## Final comparison provenance
 
+Final source queries use the runner's checkout rather than the launch directory. This prevents accidental attribution to another repository; it does not authenticate source or defend against Git environment overrides. See [source binding and limits](docs/FINAL-QUALITY-PROVENANCE.md#source-checkout-binding).
+
 The [final quality provenance controls](docs/FINAL-QUALITY-PROVENANCE.md) verify cached files against the archived baseline before startup, record runtime/GPU metadata, and require matching before/after artifacts, frozen settings and successful execution. Metadata alone cannot authenticate a model or establish hardware isolation. Historical reports retain their original missing observations; held-out review and inference remain pending.
 
 ## Validation errors and stale approval

@@ -85,6 +85,12 @@ A different baseline needs a separately versioned comparison cycle with matched 
 
 Six temporary/in-memory tests check current agreement, changed-baseline refusal before any runtime/output/source query, malformed/conflicting references, capture field types, archive-byte drift and historical replay behavior. They do not change repository prompts, approve real labels or call models.
 
+## Source checkout binding
+
+Final-run Git status, revision and all three source fingerprints now explicitly use the checkout containing the runner. Previously those commands inherited the launch directory, which could identify another repository while importing this project's evaluator. Launching from an unrelated directory can no longer substitute that directory's clean status, revision or source bytes. Fingerprints resolve both the Git inventory and file reads against the same explicit root; the shared helper retains its current-directory default for existing local rehearsal callers.
+
+Two disposable Git tests verify tracked/new source bytes from an unrelated launch directory, immunity to unrelated file changes, detection of actual source changes, default-call compatibility and refusal of a missing explicit root. A mocked final-run test verifies both Git queries and all three fingerprints use the runner root. No model, genuine review approval or held-out response is used. This binds a local checkout, not authenticated source origin; Git environment overrides, malicious imports, transient changes that revert between snapshots and concurrent filesystem changes remain outside this check. Relative model/work/output paths still follow the caller's directory; use absolute paths for reproducibility. Existing archived scores and decisions are unchanged.
+
 ## Reproduce software checks
 
 ```bash
@@ -93,6 +99,7 @@ python -m unittest discover -s tests -p test_label_review_contract.py -v
 python -W error::RuntimeWarning -m unittest discover -s tests -p test_generation_provenance.py -v
 python -W error::RuntimeWarning -m unittest discover -s tests -p test_baseline_prompt_identity.py -v
 python -W error::RuntimeWarning -m unittest discover -s tests -p test_final_report_retention.py -v
+python -W error::RuntimeWarning -m unittest discover -s tests -p test_source_fingerprint_root.py -v
 python -m rehearsal.quality_decision evidence/quality-serving-recovery.json
 # Expected exit 1: archived replay is blocked; no model inference occurs.
 ```

@@ -58,11 +58,11 @@ async def run(args):
     review = require_review()
     baseline_prompt = require_baseline_prompt(policy)
     output = checked_output(args.output)
-    if subprocess.check_output(["git", "status", "--porcelain"], text=True).strip():
+    if subprocess.check_output(["git", "status", "--porcelain"], text=True, cwd=SOURCE_ROOT).strip():
         raise ValueError("Commit the frozen source and reviewed dataset before the final run.")
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, cwd=SOURCE_ROOT).strip()
     report = {"schema_version": 1, "phase": "final-paired-quality", "git_revision": revision,
-              "source_sha256": source_fingerprint(), "started_at": datetime.now(timezone.utc).isoformat(),
+              "source_sha256": source_fingerprint(SOURCE_ROOT), "started_at": datetime.now(timezone.utc).isoformat(),
               "provenance": "real-local-GPU-synthetic-owner-reviewed-heldout-inputs", "label_review": review,
               "baseline_prompt_reference":baseline_prompt,
               "settings": {**policy["settings"], "seed": 0, "generation_config": "vllm", "dtype": "float16"},
@@ -74,7 +74,7 @@ async def run(args):
     try:
         write_report(output,report)
         step = 'source-recheck'
-        if report['source_sha256'] != source_fingerprint():
+        if report['source_sha256'] != source_fingerprint(SOURCE_ROOT):
             raise ValueError('Source changed during report preflight; runtime startup blocked.')
         report['report_preflight'] = {'passed':True}
         step = 'runtime-construction'
@@ -146,7 +146,7 @@ async def run(args):
             except (Exception,asyncio.CancelledError) as error:
                 failed('runtime_after',error)
         try:
-            report['source_unchanged'] = report['source_sha256'] == source_fingerprint()
+            report['source_unchanged'] = report['source_sha256'] == source_fingerprint(SOURCE_ROOT)
         except Exception as error:
             report['source_unchanged'] = False
             failed('source_fingerprint',error)

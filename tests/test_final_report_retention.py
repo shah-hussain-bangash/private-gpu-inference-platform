@@ -29,7 +29,7 @@ class FinalRetentionTests(unittest.IsolatedAsyncioTestCase):
             decision={'decision':'block'},evaluate={'cases':[],'by_language':{}},VllmBackend=object())
         self.mock = {name:self.stack.enter_context(patch('rehearsal.workstation_final.'+name,return_value=value))
                      for name,value in values.items()}
-        self.stack.enter_context(patch('rehearsal.workstation_final.subprocess.check_output',side_effect=['','a'*40]))
+        self.source_queries = self.stack.enter_context(patch('rehearsal.workstation_final.subprocess.check_output',side_effect=['','a'*40]))
 
     async def execute(self):
         with redirect_stdout(io.StringIO()):
@@ -50,6 +50,16 @@ class FinalRetentionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report['quality_decision']['decision'],'block')
         self.runtime.start.assert_awaited_once()
         self.runtime.stop.assert_awaited_once()
+
+    async def test_all_source_queries_bind_to_runner_checkout(self):
+        from rehearsal.workstation_final import SOURCE_ROOT
+        await self.execute()
+        self.assertEqual(len(self.source_queries.call_args_list),2)
+        for call in self.source_queries.call_args_list:
+            self.assertEqual(call.kwargs['cwd'],SOURCE_ROOT)
+        self.assertEqual(len(self.mock['source_fingerprint'].call_args_list),3)
+        for call in self.mock['source_fingerprint'].call_args_list:
+            self.assertEqual(call.args,(SOURCE_ROOT,))
 
     async def test_blocked_checkpoint_exists_before_runtime_construction(self):
         def construct(*args):

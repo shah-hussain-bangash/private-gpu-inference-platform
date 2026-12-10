@@ -76,6 +76,8 @@ The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retaine
 
 ## Final comparison provenance
 
+Source-root regression coverage uses two disposable Git tests and one mocked final-run test, without GPU inference or real review approval. Run `python -m unittest discover -s tests -p test_source_fingerprint_root.py -v` and the final report-retention tests. See [scope and limits](FINAL-QUALITY-PROVENANCE.md#source-checkout-binding).
+
 The [final quality provenance controls](FINAL-QUALITY-PROVENANCE.md) verify cached files against the archived baseline before startup, record runtime/GPU metadata, and require matching before/after artifacts, frozen settings and successful execution. Metadata alone cannot authenticate a model or establish hardware isolation. Historical reports retain their original missing observations; held-out review and inference remain pending.
 
 ## Validation errors and stale approval

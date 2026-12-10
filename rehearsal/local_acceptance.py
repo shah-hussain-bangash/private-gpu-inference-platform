@@ -14,13 +14,14 @@ from rehearsal.managed_loopback import rehearse as release_rehearsal
 from rehearsal.structured_citation_replay import replay_structured
 
 
-def source_fingerprint():
+def source_fingerprint(root=None):
     """Identify tracked and new source bytes, including an uncommitted checkout."""
     from pathlib import Path
-    files = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"])
+    base = Path.cwd() if root is None else Path(root).resolve()
+    files = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=base)
     digest = sha256()
     for raw in sorted(set(files.split(b"\0")) - {b""}):
-        path = Path(raw.decode())
+        path = base / raw.decode()
         if path.is_file():
             digest.update(raw + b"\0" + sha256(path.read_bytes()).digest())
     return digest.hexdigest()
