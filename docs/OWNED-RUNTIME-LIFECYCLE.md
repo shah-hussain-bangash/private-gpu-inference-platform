@@ -4,7 +4,7 @@ Development, final evaluation and serving/restart runners share `OwnedVllm`. Pre
 
 ## Sequential ownership
 
-`start()` now refuses when a startup/stop is in progress, a process handle is retained or an attempt log remains open. `stop()` refuses during another lifecycle operation. The flags are reserved before the first await and cleared in `finally`, covering exceptions and observed cancellation in one event loop. Refusal precedes new file/process/signal actions for that overlapping call. Existing sequential usage remains `await start()`, evaluate, `await stop()`, then restart if required.
+`start()` now refuses when a startup/stop is in progress, a process handle or creation task is retained, or an attempt log remains open. `stop()` refuses during another lifecycle operation. The flags are reserved before the first await and cleared in `finally`, covering exceptions and observed cancellation in one event loop. Refusal precedes new file/process/signal actions for that overlapping call. Existing sequential usage remains `await start()`, evaluate, `await stop()`, then restart if required.
 
 A failed spawn may leave a log open; call `stop()` to close it before retrying. An exited child still requires explicit cleanup before another start. A failed stop keeps retained handles rather than claiming cleanup succeeded; a caller can retry cleanup after resolving the failure. Once cleaned, repeated `stop()` remains safe. To stop during startup, cancel and await the startup task first, then call `stop()`; an overlapping stop is a refusal, not an interrupt or wait queue. The existing runners already finalize after their awaited startup returns or propagates cancellation.
 
@@ -14,14 +14,25 @@ Startup logs use exclusive creation (`x`). An existing filename raises `FileExis
 
 ```bash
 python -W error::RuntimeWarning -m unittest discover -s tests -p test_owned_vllm.py -v
+python -W error::RuntimeWarning -m unittest discover -s tests -p test_owned_spawn_cleanup.py -v
 python -m rehearsal.quality_decision evidence/quality-serving-recovery.json
 # Expected exit 1 / block; no final held-out inference occurs.
 ```
 
-Seven tests use temporary logs, a mocked subprocess factory, fake process handles, mocked HTTP readiness and mocked `killpg`. They cover duplicate starts, overlapping start/stop, overlapping stop/start, failed spawn cleanup, prior-log preservation, readiness cancellation/restart and stop-failure cleanup retry. No real child is spawned or signalled, no vLLM is loaded, and no GPU or service recovery measurement is made. The before-fix reproduction used the same mocks; it is not an observed leaked process in the original GPU run.
+Eleven tests use temporary logs, a mocked subprocess factory, fake process handles, mocked HTTP readiness and mocked `killpg`. They cover the original seven lifecycle cases plus cancellation during creation, cancellation of cleanup and retry, deferred factory failure, and cancellation after the factory returns but before handle adoption. No real child is spawned/signalled by this mock suite. The duplicate-start and cancelled-creation reproductions first failed before their fixes; they are not observed leaks in original GPU runs.
+
+## Cancellation before handle delivery
+
+Process creation is now retained as a shielded task owned by the helper. Cancelling the caller propagates promptly but does not cancel/discard that task. After cancelling and awaiting `start()`, call `stop()` as before: cleanup waits for the factory's eventual result, adopts the returned process handle and then applies the existing signal/wait flow. A second start remains refused while a creation task or handle is retained. Cancellation during this wait preserves the task/log for a later cleanup attempt rather than claiming the child stopped.
+
+Late factory errors are retained as outcome data until observed, then re-raised through the start/cleanup path. This avoids raw error messages being emitted by a cancelled shield's event-loop diagnostic handler. A test initially exposed that diagnostic before the outcome wrapper was added; it now asserts the loop receives no unobserved-error diagnostic. Direct callers still receive exceptions, and vLLM startup logs are not a general redaction boundary.
+
+If a deferred factory fails or cancels without ever returning a usable handle, cleanup fails and retains the attempt rather than guessing a PID or claiming success. Investigate before a new run. Waiting for a non-returning factory is not given a new timeout: discarding it on timeout would recreate the ownership loss. Existing worker shutdown deadlines are unchanged, and hard interruption/host loss or a factory that never supplies a handle remain open limits.
+
+One separate POSIX/WSL test uses a **real disposable CPU Python child**, replacing the model command with a bounded sleeper in its own new session/process group. It verifies that the child exists before handle delivery, cancels the caller, releases the factory, then adopts, signals and reaps only that known child. Creation/cleanup assertions have three-second fixture deadlines; those are test bounds, not measured service RTOs. Its fallback cleanup uses only the test-owned PID. It does not enumerate or stop existing services, run vLLM, query a GPU, launch a gateway or measure inference recovery. On non-POSIX systems this fixture is explicitly skipped.
 
 ## Limits and acceptance
 
-These are in-process guards for one helper on one event loop, not thread/multiprocess coordination, proof of OS process identity, a worker inventory or a guarantee all descendants have stopped. Existing signal/wait deadlines are unchanged. Cancellation while the OS/subprocess factory is creating a child before returning its handle remains an unresolved ownership window; abrupt host loss and repeated hard interruption are not covered. An error during cleanup still requires investigation. Existing live services are not discovered or stopped by these tests.
+These are in-process guards for one helper on one event loop, not thread/multiprocess coordination, general proof of OS process identity, a worker inventory or a guarantee all descendants have stopped. The controlled CPU fixture demonstrates adoption after caller cancellation when creation eventually returns a handle; it does not establish handling of a non-returning/failed factory, hard host loss, arbitrary runtime descendants or real-model recovery. An error during cleanup still requires investigation. Existing live services are not discovered or stopped by these tests.
 
 Frozen quality settings, prompts, policy, corpus and pending review remain unchanged. Historical GPU measurements are not rerun or rewritten. Independent held-out review/final inference, real-model staged recovery, ingress/database/full-service recovery and enterprise acceptance remain open. [Measured scopes](EVIDENCE-INDEX.md) · [Development failure retention](DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts) · [Private staging prerequisites](PRODUCTION-READINESS.md#pending-private-staging-acceptance).

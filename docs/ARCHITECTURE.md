@@ -69,7 +69,7 @@ Serving now shares finite atomic persistence with development/final runners. Pre
 
 All three workstation runners now use explicit checkout roots for Git/source attribution. Serving checks cleanliness before constructing the runtime; its workload and recovery flow are unchanged. [Serving boundary and remaining report limitations](SERVING-SOURCE-PREFLIGHT.md).
 
-Development, final and serving runners share guarded `OwnedVllm` lifecycle transitions. Start/stop overlap is refused, retained process/log handles require cleanup and startup log creation is exclusive. [State boundary and unresolved spawn window](OWNED-RUNTIME-LIFECYCLE.md).
+Development, final and serving runners share guarded `OwnedVllm` lifecycle transitions. A shielded creation task survives caller cancellation; cleanup adopts its eventual process handle before signalling. Start/stop overlap is refused, retained tasks/handles/logs require cleanup and log creation is exclusive. [State boundary, outcome capture and factory limits](OWNED-RUNTIME-LIFECYCLE.md).
 
 Development and final reports share finite atomic persistence in `rehearsal.report_store`. Development now separates evaluation/execution/finalization status and retains primary versus cleanup failures. [Failure flow and limits](DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts).
 

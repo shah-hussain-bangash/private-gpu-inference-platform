@@ -63,13 +63,14 @@ class OwnedVllm:
         self.starts = 0
         self._starting = False
         self._stopping = False
+        self._spawn_task = None
 
     @property
     def origin(self):
         return f"http://127.0.0.1:{self.port}"
 
     async def start(self):
-        if self._starting or self._stopping or self.process is not None or self.log is not None:
+        if self._starting or self._stopping or self._spawn_task is not None or self.process is not None or self.log is not None:
             raise RuntimeError('Runtime already owns an attempt or a lifecycle operation is in progress; stop it before restarting.')
         self._starting = True
         try:
@@ -95,8 +96,12 @@ class OwnedVllm:
                    "--max-num-seqs", str(self.settings["max_sequences"]), "--gpu-memory-utilization",
                    str(self.settings["gpu_memory_utilization"]), "--enforce-eager", "--dtype", "float16",
                    "--generation-config", "vllm", "--seed", "0"]
-        self.process = await asyncio.create_subprocess_exec(*command, env=env, stdout=self.log,
-                                                          stderr=self.log, start_new_session=True)
+        self._spawn_task = asyncio.create_task(self._capture_spawn(command,env))
+        try:
+            await self._adopt_spawn()
+        except Exception:
+            self._spawn_task = None  # The caller observed the factory failure; stop still closes the attempt log.
+            raise
         started = monotonic()
         async with httpx.AsyncClient(timeout=2, trust_env=False) as client:
             while monotonic() - started < 240:
@@ -112,6 +117,23 @@ class OwnedVllm:
                 await asyncio.sleep(.5)
         raise TimeoutError("Owned vLLM startup exceeded 240 seconds.")
 
+    async def _capture_spawn(self, command, env):
+        # Retain late errors as data so a cancelled shield does not emit their
+        # raw messages through the event-loop exception handler.
+        try:
+            process = await asyncio.create_subprocess_exec(
+                *command,env=env,stdout=self.log,stderr=self.log,start_new_session=True)
+            return process,None
+        except (Exception,asyncio.CancelledError) as error:
+            return None,error
+
+    async def _adopt_spawn(self):
+        process,error = await asyncio.shield(self._spawn_task)
+        if error is not None:
+            raise error
+        self.process = process
+        self._spawn_task = None
+
     async def stop(self):
         if self._starting or self._stopping:
             raise RuntimeError('Runtime lifecycle operation is in progress; await or cancel and await it before stopping.')
@@ -122,6 +144,10 @@ class OwnedVllm:
             self._stopping = False
 
     async def _stop(self):
+        if self._spawn_task is not None:
+            # Caller cancellation cannot discard child creation. Adopt its eventual
+            # handle before signalling; cancellation/factory failure retains the task.
+            await self._adopt_spawn()
         if self.process is not None:
             try:
                 os.killpg(self.process.pid, signal.SIGTERM)

@@ -154,3 +154,103 @@ class OwnedRuntimeTests(unittest.IsolatedAsyncioTestCase):
         await self.runtime.stop()
         self.assertTrue(log.closed)
         await self.runtime.stop()  # An already cleaned runtime remains safe to stop again.
+
+    async def test_cancelled_creation_is_retained_until_cleanup_adopts_returned_handle(self):
+        entered, release, cancelled = asyncio.Event(),asyncio.Event(),asyncio.Event()
+        async def spawn(*args,**kwargs):
+            entered.set()
+            try:
+                await release.wait()
+            except asyncio.CancelledError:
+                cancelled.set()
+                raise
+            return self.process
+        self.spawn.side_effect = spawn
+        attempt = asyncio.create_task(self.start())
+        try:
+            await asyncio.wait_for(entered.wait(),1)
+            attempt.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await attempt
+            self.assertFalse(cancelled.is_set(),'Caller cancellation must not discard pending process creation.')
+            with self.assertRaises(RuntimeError):
+                await self.runtime.start()
+        finally:
+            release.set()
+            await self.runtime.stop()
+        self.assertIsNone(self.runtime.process)
+        self.assertIsNone(self.runtime.log)
+        self.signals.assert_called_once()
+
+    async def test_cancelled_cleanup_retains_creation_for_retry(self):
+        entered, release = asyncio.Event(),asyncio.Event()
+        async def spawn(*args,**kwargs):
+            entered.set()
+            await release.wait()
+            return self.process
+        self.spawn.side_effect = spawn
+        attempt = asyncio.create_task(self.start())
+        await asyncio.wait_for(entered.wait(),1)
+        attempt.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await attempt
+        creation = self.runtime._spawn_task
+        cleanup = asyncio.create_task(self.runtime.stop())
+        try:
+            await asyncio.sleep(0)
+            cleanup.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await cleanup
+            self.assertIs(self.runtime._spawn_task,creation)
+            self.assertFalse(creation.cancelled())
+            self.assertFalse(self.runtime.log.closed)
+            self.signals.assert_not_called()
+        finally:
+            release.set()
+            await asyncio.wait_for(self.runtime.stop(),1)
+        self.assertIsNone(self.runtime._spawn_task)
+
+    async def test_factory_failure_after_caller_cancel_is_not_claimed_as_cleanup(self):
+        entered, release = asyncio.Event(),asyncio.Event()
+        async def spawn(*args,**kwargs):
+            entered.set()
+            await release.wait()
+            raise OSError('fixture deferred factory failure')
+        self.spawn.side_effect = spawn
+        loop = asyncio.get_running_loop()
+        prior_handler = loop.get_exception_handler()
+        diagnostics = []
+        loop.set_exception_handler(lambda loop,context:diagnostics.append(context))
+        attempt = asyncio.create_task(self.start())
+        await asyncio.wait_for(entered.wait(),1)
+        attempt.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await attempt
+        release.set()
+        try:
+            with self.assertRaises(OSError):
+                await self.runtime.stop()
+            self.assertIsNotNone(self.runtime._spawn_task)
+            self.assertFalse(self.runtime.log.closed)
+            self.signals.assert_not_called()
+            with self.assertRaises(RuntimeError):
+                await self.runtime.start()
+            await asyncio.sleep(0)
+            self.assertEqual(diagnostics,[],'Late factory errors must be observed, not logged by a cancelled shield.')
+        finally:
+            self.runtime.log.close()  # Test-only disposal; no child handle was fabricated.
+            loop.set_exception_handler(prior_handler)
+
+    async def test_cancel_after_factory_return_still_adopts_completed_task(self):
+        attempt = None
+        async def spawn(*args,**kwargs):
+            attempt.cancel()
+            return self.process
+        self.spawn.side_effect = spawn
+        attempt = asyncio.create_task(self.start())
+        with self.assertRaises(asyncio.CancelledError):
+            await attempt
+        self.assertTrue(self.runtime._spawn_task.done())
+        await self.runtime.stop()
+        self.signals.assert_called_once()
+        self.assertIsNone(self.runtime._spawn_task)

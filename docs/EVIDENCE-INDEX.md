@@ -16,6 +16,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## Release decision and open gates
 
+The [cancelled-creation adoption check](OWNED-RUNTIME-LIFECYCLE.md#cancellation-before-handle-delivery) adds four mock cases and one separate real disposable CPU-child cleanup fixture to the earlier lifecycle tests. It verifies adoption when a handle eventually returns; it adds no GPU/inference-recovery result and does not close failed/non-returning factory or enterprise acceptance dependencies.
+
 The [serving failure-retention tests](SERVING-SOURCE-PREFLIGHT.md#retaining-serving-failures-and-partial-results) first reproduced masked startup errors, then verify atomic progress and primary/nested cleanup failure records. Pipeline metrics/timings are fabricated fixtures, not new serving/recovery evidence. Original scores and releases remain unchanged.
 
 The [serving source-preflight reproduction](SERVING-SOURCE-PREFLIGHT.md) demonstrates wrong-launch-directory attribution using disposable Git and mocked startup. It adds no fresh serving/recovery evidence or claim of error in original GPU reports.

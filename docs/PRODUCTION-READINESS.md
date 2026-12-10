@@ -111,9 +111,9 @@ The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directe
 
 ## Final comparison provenance
 
-[Serving source attribution and failure retention](SERVING-SOURCE-PREFLIGHT.md) are covered by disposable-Git/mocked-pipeline tests only. Source-tree output, caught-error redaction and atomic progress retention are verified within that software scope; hard kill, persistence/cleanup hangs and the spawn-before-handle window remain open. No latency, throughput, GPU-memory or recovery measurement is added, and held-out/staging acceptance remains pending.
+[Serving source attribution and failure retention](SERVING-SOURCE-PREFLIGHT.md) are covered by disposable-Git/mocked-pipeline tests only. Source-tree output, caught-error redaction and atomic progress retention are verified within that software scope; hard kill and persistence/cleanup hangs remain open. The shared runtime's pending-creation adoption has separate mocked/disposable-CPU evidence below. No latency, throughput, GPU-memory or inference-recovery measurement is added, and held-out/staging acceptance remains pending.
 
-[Owned-runtime lifecycle guards](OWNED-RUNTIME-LIFECYCLE.md) are tested with mocked process handles/signals only. They preserve sequential ownership/logs but do not establish real-model recovery, OS identity, descendant cleanup or staging acceptance. The spawn-before-handle cancellation window remains open.
+[Owned-runtime lifecycle guards](OWNED-RUNTIME-LIFECYCLE.md) have eleven mocked checks plus one real disposable POSIX CPU-child cleanup fixture. Creation survives caller cancellation and its eventual handle is adopted before cleanup. Non-returning/failed factories, arbitrary descendants and hard host loss remain limits; this is not real-model recovery or staging acceptance.
 
 Development failure-retention checks preserve diagnostic evidence and completed cohorts; they are [mocked software checks](DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts), not GPU restart/full-service recovery or fresh quality acceptance. Held-out review/final inference and staging remain pending.
 
