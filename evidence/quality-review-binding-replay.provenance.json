@@ -3,7 +3,7 @@
   "input": "evidence/quality-serving-recovery.json",
   "input_sha256": "59f32a67aa64514fd5056af583512832f2cb96a81ca296e091dd1d69451fcd09",
   "decision_source": "rehearsal/quality_decision.py",
-  "report_sha256": "434681c3f7b3ac01cbf22956cb52835af93a67dada5510315ca3807645739068",
+  "report_sha256": "1c69d5d0f08e159403b40c8224b9d275b8b4d6f4d7729d6ab912a193f5bbd782",
   "current_review_sha256": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8",
   "replay_exit_code": 1,
   "scope": "Offline replay of retained exposed GPU synthetic responses; no new inference, label approval or independent acceptance.",
