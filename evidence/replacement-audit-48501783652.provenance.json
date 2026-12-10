@@ -5,6 +5,7 @@
   "run_id": 48501783652,
   "artifact_id": 16379439824,
   "artifact_zip_sha256": "6d656310aa1a97fbfb04efbe43a8b51f53fa7cb75ffbcbac4e707464fed55158",
+  "archive_repository_path": "evidence/kubernetes-replacement-capture-48501783652.zip",
   "downloaded_digest_verified": true,
   "auditor": "rehearsal/replacement_audit.py",
   "auditor_source_sha256": "62faf57311b04aaff112cc509f1c931a19031df840e10b3398c825032d569c07",

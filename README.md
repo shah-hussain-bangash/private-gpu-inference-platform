@@ -4,9 +4,9 @@ Private document inference needs an answer-quality gate as well as a healthy end
 
 **Status: local portfolio demonstration; overall quality release blocked.** The frozen candidate passes the exposed workstation challenge. Independent label review and the fresh held-out run remain pending at the owner's request. Private staging and enterprise acceptance have not been demonstrated.
 
-The [final review guard](docs/FINAL-QUALITY-PROVENANCE.md#held-out-review-metadata-and-capture-binding) validates the exact corpus approval and binds its captured metadata to the run before allowing local quality acceptance. It checks provenance consistency; actual independent review remains required.
+Start with the [evidence and release-gate index](docs/EVIDENCE-INDEX.md) for measured results, original revisions, retained failures and pending acceptance.
 
-[Experiment and reproduction](docs/QUALITY-EXPERIMENT-2026-12-07.md) · [Release decision](evidence/quality-release-decision.json) · [Paired error analysis](docs/BILINGUAL-ERROR-ANALYSIS.md) · [Verification](docs/LOCAL-VERIFICATION.md) · [Quality evidence consistency](docs/QUALITY-EVIDENCE-INTEGRITY.md) · [Staging prerequisites](docs/PRODUCTION-READINESS.md#pending-private-staging-acceptance)
+[Experiment and reproduction](docs/QUALITY-EXPERIMENT-2026-12-07.md) · [Blocked historical replay](evidence/quality-review-binding-replay.json) · [Paired error analysis](docs/BILINGUAL-ERROR-ANALYSIS.md) · [Verification history](docs/LOCAL-VERIFICATION.md) · [Staging prerequisites](docs/PRODUCTION-READINESS.md#pending-private-staging-acceptance)
 
 ## My contribution
 
@@ -33,7 +33,7 @@ Same cached Qwen2.5-3B-Instruct-AWQ weights, RTX 3080 10 GiB, vLLM 0.34.0, tempe
 
 | Dataset | Baseline EN | Candidate EN | Baseline AR | Candidate AR |
 | --- | --- | --- | --- | --- |
-| Development | 9/9 | 9/9 | 9/9 | 9/9 |
+| Exposed development | 9/9 | 9/9 | 9/9 | 9/9 |
 | Old holdout, now exposed regression data | 11/12 | 12/12 | 10/12 | 10/12 |
 | Exposed workstation challenge | 8/9 | 9/9 | 5/9 | 9/9 |
 | Fresh held-out v2 | Pending | Pending | Pending | Pending |
@@ -73,7 +73,7 @@ Real-model evidence used cached AWQ 3B weights on an RTX 3080 with 10 GiB VRAM, 
 
 - Independent review of the exact 30-pair labels and final paired evaluation; the owner kept this run pending.
 - Representative English/Arabic documents, OCR/layout, retrieval and independent labels; task routing without oracle metadata.
-- Private staging identity, isolation, real-model canary/rollback, gateway failover, isolated PostgreSQL restore and audit retention.
+- Private-staging identity/isolation, real-model canary/rollback, ingress failover, representative/off-host PostgreSQL restore and audit retention.
 - Application, platform and operations acceptance, intended-load SLOs and support ownership.
 - Matched attributable private-versus-managed costs. No cost advantage is claimed.
 
@@ -91,12 +91,11 @@ These variants use exposed data and do not replace the frozen v1 release candida
 
 Fresh independent evaluation and private staging remain pending; overall release remains blocked. Read the [abstention experiment](docs/ARABIC-ABSTENTION-DEVELOPMENT-2026-12-07.md) and [quantity experiments, including the failed attempt](docs/ARABIC-QUANTITY-DEVELOPMENT-2026-12-07.md). No serving-performance claim is added for these successors.
 
-## Isolated database restore verification
+## Further software and fixture evidence
 
-The [restore integrity runbook](docs/POSTGRES-RESTORE-REHEARSAL.md) adds content and sequence checks, unsafe-target refusal and a disposable PostgreSQL CI fixture. This covers a separate database-recovery boundary; it does not close held-out quality, private staging, off-host retention, gateway failover or full service recovery gates. The first disposable CI restore passed on 12 tables and four sequences, with post-restore synthetic requests and corruption controls. This was a tiny same-host fixture; see the runbook and PR #19 for measured timing, tested revisions and remaining acceptance limits.
-
-## Gateway process fault evidence
-
-The [gateway crash runbook](docs/GATEWAY-CRASH-REHEARSAL.md) now records the interrupted stream, intentional failed probe, caller-directed standby, replacement state and rollback. The local SQLite fixture completed 26/28 application attempts, including two observed fault losses; it is not a zero-downtime or production ingress claim. Real-model quality and private staging acceptance remain pending.
-
-The same controlled gateway crash also passed with a dedicated PostgreSQL CI database: 26/28 application attempts completed, including the two recorded fault losses; first exact caller-selected standby response was 0.0634 seconds. This is a separate same-host fixture observation, not a matched timing comparison with the local SQLite run. The runbook retains its aggregate report and checksum provenance.
+| Boundary | Evidence and limits |
+| --- | --- |
+| Database restore | [12 tables / four sequences / 11 rows verified](docs/POSTGRES-RESTORE-REHEARSAL.md) in a tiny disposable PostgreSQL fixture; no off-host or full-service recovery claim. |
+| Gateway process fault | [26/28 application attempts completed](docs/GATEWAY-CRASH-REHEARSAL.md), retaining two deliberate fault losses. Caller-selected warm standby; no production ingress or zero-downtime claim. |
+| Kubernetes trace consistency | [Permanent archive and offline replay commands](docs/EVIDENCE-INDEX.md#reproduce-without-a-model-or-cluster). Prior timeouts remain retained and unexplained. |
+| Final-run evidence controls | [Review binding, failure retention, atomic reports and blocked pre-start checkpoint](docs/FINAL-QUALITY-PROVENANCE.md). Software/temporary-file checks; final model evaluation remains pending. |

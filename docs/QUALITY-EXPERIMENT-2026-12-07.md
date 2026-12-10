@@ -1,5 +1,7 @@
 # Bilingual quality and reliability evidence — 7 December 2026
 
+This is the original measurement narrative. Publication statements describe that measurement stage, before later GitHub review work. Use the [evidence index](EVIDENCE-INDEX.md) for subsequent software/fixture verification, permanent replay inputs and current open gates; the measurements below keep their original revisions and scope.
+
 ## Decision and provenance
 
 **BLOCK.** The candidate passes the exposed challenge, but independent held-out review and final evaluation remain pending at the owner's request. No real-model release was promoted. Production acceptance is not established.

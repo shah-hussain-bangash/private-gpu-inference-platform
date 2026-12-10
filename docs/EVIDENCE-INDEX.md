@@ -1,0 +1,67 @@
+# Evidence and release-gate index
+
+This portfolio demonstrates a private-inference gateway and the engineering controls around it. **Overall quality release is blocked; production acceptance is not established.** Final held-out label review and inference remain pending at the owner's request. No private staging environment is available. Passing CI or deterministic fixtures cannot close those gates.
+
+## What was measured
+
+| Evidence class | Observation | Original source and limits |
+| --- | --- | --- |
+| Real-model GPU, synthetic quality | Task-routed baseline challenge EN 8/9, AR 5/9; frozen `bilingual-fewshot-v1` EN 9/9, AR 9/9. Old exposed holdout EN 11/12→12/12, AR 10/12→10/12, hiding a new unsafe Arabic abstention regression. | [Raw workstation suite](../evidence/quality-serving-recovery.json), source `8355e6889fd921fc8b55f594fbed9f34e282b1b4`. Qwen2.5-3B-Instruct-AWQ, pinned weights, vLLM 0.34.0, RTX 3080 10 GiB. Small exposed sets with evaluator-supplied task categories; not independent document acceptance. |
+| Real-model GPU, synthetic load | Four profiles completed 120/120 requests. Candidate completion p95 276.600/481.136 ms and throughput 5.478/7.189 requests/s at concurrency 1/2. Baseline p95 208.261/317.680 ms. | Same workstation suite/settings. Repeated known questions; distinct from its 120 quality-evaluation requests. Longer candidate prompts incurred a performance cost. No production SLO or cost advantage is demonstrated. |
+| Owned inference-process restart | Successful inference returned after 25.6624/26.1293 s from observed unready; temporary gateway stayed alive. Sampled device peak 8,227 MiB. | Same workstation suite. Device memory includes other applications. Not gateway, database or full-service recovery. |
+| Caller-directed gateway standby, CPU fixtures | SQLite and PostgreSQL each completed 26/28 application attempts, retaining the deliberately failed probe and interrupted stream. First exact standby: 0.0233 s locally / 0.0634 s in PostgreSQL CI. | [Gateway report and limits](GATEWAY-CRASH-REHEARSAL.md), [PostgreSQL aggregate](../evidence/gateway-fault-postgres-ci-2026-12-07.json) and [provenance](../evidence/gateway-fault-postgres-ci-2026-12-07.provenance.json). CI source `b266fb1`, merge `527acc17613e223586c072095fd014825ceda69b`. Known warm peer explicitly selected; no ingress failover or zero-downtime claim. These two environments are not a matched timing comparison. |
+| Disposable PostgreSQL restore, CPU fixtures | 12 tables, four sequences and 11 rows verified; restore 0.1387 s, total verifier 1.0528 s. Corruption/refusal controls passed. | [Restore report](../evidence/postgres-restore-ci-2026-12-07.json), [provenance](../evidence/postgres-restore-ci-2026-12-07.provenance.json) and [limits](POSTGRES-RESTORE-REHEARSAL.md). CI source `b839203`, merge `164977a2789f04dc0243d9570bd117f179e5b302`. Tiny same-host fixture; not off-host/PITR, database failover or full-service recovery. |
+| Kubernetes protocol fixtures and offline audits | Retained run 48501783652 has 24/24 request joins in each of stable/candidate/rollback and allow/block/allow decisions. Separate isolated window: 92/92 requests, full checkpoint agreement. | [Permanent synthetic archive](../evidence/kubernetes-replacement-capture-48501783652.zip), [replay](../evidence/replacement-audit-48501783652.json), [provenance](../evidence/replacement-audit-48501783652.provenance.json). Measured source `ef92311`, merge `56250141cd88549768cd383416b2ae2c5f0596e6`. Known fixtures; isolated probes repeat two cases, not 46 independent quality samples or GPU inference. |
+| Software controls | Frozen-review validation, captured-review binding, generation fencing, cancellation/error revocation, atomic report retention and blocked pre-start checkpoint. | [Final-run controls](FINAL-QUALITY-PROVENANCE.md), [release startup fencing](REVALIDATION-START.md), [cancellation](VALIDATION-CANCELLATION.md), [error revocation](VALIDATION-ERROR-REVOCATION.md). Mocked runtimes, temporary files and disposable databases validate behavior; they do not supply model-quality or private-staging evidence. |
+
+## Release decision and open gates
+
+The current offline compiler replay of the original workstation suite returns exit **1 / block**. The [retained replay](../evidence/quality-review-binding-replay.json) and [checksum provenance](../evidence/quality-review-binding-replay.provenance.json) were generated with the review-binding compiler; the [original decision](../evidence/quality-release-decision.json) remains a historical snapshot and predates later provenance checks. Neither is a fresh held-out run.
+
+| Gate or acceptance boundary | Finding |
+| --- | --- |
+| Exposed challenge, frozen candidate | Pass: 9/9 each language, required citations/abstentions correct, no challenge regressions. Exposed regression evidence only. |
+| Fresh held-out v2 | Pending independent review and final inference; never substitute exposed development successors. Exact corpus SHA-256 `e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa`. |
+| Captured approved review | Pending/failed in archived replay: actual checked-in review remains pending; no historic approval is invented. |
+| Baseline artifact and runtime before/after provenance | Failed on archived replay because required observations were not recorded. This is missing evidence, not a newly observed weight or hardware mismatch. |
+| Inference settings / original source-integrity assertion / original execution completion | Pass in archived replay. These describe that original exposed-data run, not completion of the final held-out comparison. |
+| Fixture block, promotion, persistence and rollback | Demonstrated within disposable CPU/model aliases and shared-state fixtures. Intended-deployment enforcement and real-model canary/rollback remain pending. |
+| Full service recovery / enterprise acceptance | Pending: ingress, node/zone/database availability, representative/off-host restore, sustained workload SLOs and named application/platform/operations acceptance. |
+| Private-versus-managed cost | Not established. A matched workload, attributable charges and explicit assumptions are required. |
+
+The frozen quality criteria remain challenge ≥8/9 per language with every citation/abstention correct and no challenge regressions; fresh held-out ≥27/30 per language with all 10 citations and 10 abstentions correct. Every baseline/candidate request must complete. No threshold was lowered.
+
+[Frozen policy](../evaluation/workstation-quality-policy-v1.json) · [Candidate freeze](../evaluation/candidate-freeze-v1.json) · [Actual pending review manifest](../evaluation/heldout-review-v2.json).
+
+## Retained failures matter
+
+- The frozen candidate's old Arabic holdout total stays 10/12 while citation matches improve 3/4→4/4 and required abstentions regress 2/2→1/2. [Paired error categories and coverage weaknesses](BILINGUAL-ERROR-ANALYSIS.md).
+- `procurement-bilingual` and `bilingual-fields-v3-dev` were unsuccessful. Later exposed-data successors do not replace the frozen v1 contract. [Abstention experiment](ARABIC-ABSTENTION-DEVELOPMENT-2026-12-07.md) and [quantity experiments](ARABIC-QUANTITY-DEVELOPMENT-2026-12-07.md).
+- Early Kubernetes runs timed out in English and Arabic; another failed before the isolated audit. Later passing runs do not prove repair. The retained English evaluator diagnostic is a caller TCP `ConnectTimeout` at about 5,005 ms; missing removed-Pod traces do not prove non-receipt. [Original failures](CI-CONTINUITY-FAILURE-2026-12-07.md), [corrected diagnosis, capture gaps and stricter failed historical audit](KUBERNETES-CORRELATION.md).
+
+## Reproduce without a model or cluster
+
+Use the project's installed Python environment and a fresh extraction directory. This archive is now in Git, independent of temporary Actions retention. Its 108 entries total 4,007,718 uncompressed bytes; SHA-256 is the original verified CI ZIP digest. The collection contains synthetic reports, Pod identity and filtered events, not a private deployment trace.
+
+```bash
+(
+set -e
+python -c "from pathlib import Path; from hashlib import sha256; p=Path('evidence/kubernetes-replacement-capture-48501783652.zip'); h=sha256(p.read_bytes()).hexdigest(); print(h); raise SystemExit(h != '6d656310aa1a97fbfb04efbe43a8b51f53fa7cb75ffbcbac4e707464fed55158')"
+python -m zipfile -e evidence/kubernetes-replacement-capture-48501783652.zip /tmp/private-inference-evidence-48501783652
+python -m rehearsal.replacement_audit /tmp/private-inference-evidence-48501783652
+python -m rehearsal.correlation_audit /tmp/private-inference-evidence-48501783652
+)
+```
+
+Both audits should exit 0. They verify consistency and checksums, not authenticity or independent acceptance. Separately:
+
+```bash
+python -m rehearsal.quality_decision evidence/quality-serving-recovery.json
+# Expected exit 1 / block; this replays existing synthetic outputs, not inference.
+```
+
+Do not run the future-only final-model command until actual label review and explicit authorization to resume. [Environment/access prerequisites for staging](PRODUCTION-READINESS.md#pending-private-staging-acceptance).
+
+## Software verification is revision-specific
+
+The last verified implementation snapshot before this documentation/archive consolidation is source `dd5d3f7c3b4349858f4fd7171d89c0b737b10c47`, PR merge `b79f3a57d424644559bdf900891a6ac89fd4f367`: 242 local tests ran, 241 passed, one isolated-PostgreSQL test skipped. Its [engineering](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/48516351413), [PostgreSQL](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/48516351487) and [CPU Kubernetes](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/48516351433) workflows passed. This is a dated snapshot, not a live badge or a production-readiness claim. The [draft PR](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19) tracks subsequent head checks; [verification history](LOCAL-VERIFICATION.md) keeps earlier counts tied to their revisions. The dashboard screenshot in the README is historical synthetic UI evidence.

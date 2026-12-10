@@ -1,4 +1,12 @@
-# Local verification — 7 December 2026
+# Verification evidence and revision history
+
+## Verified implementation snapshot — 10 December 2026
+
+Source `dd5d3f7c3b4349858f4fd7171d89c0b737b10c47`, tested PR merge `b79f3a57d424644559bdf900891a6ac89fd4f367`: 242 local tests ran, 241 passed and one isolated-PostgreSQL test skipped. Seventeen focused report tests passed with runtime warnings treated as errors; lint and whitespace checks passed. [Engineering](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/48516351413), [PostgreSQL](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/48516351487) and [CPU Kubernetes](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/48516351433) CI passed on that source. These are software/fixture checks, not fresh held-out or private-staging acceptance.
+
+This is a dated implementation snapshot, not a live CI badge. The [draft PR](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19) tracks later documentation/archive heads. The [evidence index](EVIDENCE-INDEX.md) maps each measurement, original revision, replay and open gate. Counts and publication statements below are historical records of the named stages; they do not describe the current head.
+
+## Original local quality verification — 7 December 2026
 
 The isolated branch starts from local `36d60dd4358ba3f33793c38be28e61fa6c262a49`. GPU/CPU acceptance tested **8355e6889fd921fc8b55f594fbed9f34e282b1b4**, unchanged during both runs. Follow-up `7202884` preserves exact frozen bytes across checkouts and requires baseline requests to complete. Candidate/policy/corpus bytes remain unchanged. [Machine verification record](../evidence/quality-verification.json).
 
@@ -30,7 +38,7 @@ New tests cover exact review identity, frozen hash tampering, category floors, c
 
 Initial serving attempts stopped before model startup because Windows and WSL disagreed about line endings. Only the isolated checkout's Git setting was aligned; attributes now preserve frozen bytes. Initial pip check could not import pip; existing bootstrap pip completed without package changes. A mock stream lacked its SSE header; the fixture was corrected before tests passed. Failed experimental prompt results are retained.
 
-## Remote CI is separate
+## Historical remote-CI inspection
 
 At inspection, GitHub main **a6f175441ddb88dfa6e347464268d6a886499188** had successful [Engineering quality](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47758136247), [CPU rehearsal](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47758136199) and [Enterprise staging rehearsal](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47758136197) runs. They do not validate the new unpushed local branch or a private GPU deployment. No external CI was triggered for this work.
 

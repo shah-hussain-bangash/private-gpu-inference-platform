@@ -90,7 +90,7 @@ python -m rehearsal.replacement_audit /tmp/replacement-48501783652
 python -m unittest discover -s tests -p test_replacement_audit.py -v
 ```
 
-Local replay of that retained run reproduced all 72 stage joins and allow/block/allow. The [aggregate replay](../evidence/replacement-audit-48501783652.json) and [provenance](../evidence/replacement-audit-48501783652.provenance.json) retain input hashes, original source/merge revisions, verified artifact checksum and the auditor source checksum. It is existing synthetic evidence, not a new model or staging run. Exact new CI revisions/results are recorded in PR #19. The prior connection timeout remains unresolved; final independently reviewed held-out inference and private staging acceptance remain pending.
+Local replay of that retained run reproduced all 72 stage joins and allow/block/allow. The [permanent input ZIP](../evidence/kubernetes-replacement-capture-48501783652.zip), [aggregate replay](../evidence/replacement-audit-48501783652.json) and [provenance](../evidence/replacement-audit-48501783652.provenance.json) retain input hashes, original source/merge revisions, verified artifact checksum and the auditor source checksum. The [evidence index](EVIDENCE-INDEX.md#reproduce-without-a-model-or-cluster) supplies checksum/extraction commands independent of expiring Actions artifacts. It is existing synthetic evidence, not a new model or staging run. Exact new CI revisions/results are recorded in PR #19. The prior connection timeout remains unresolved; final independently reviewed held-out inference and private staging acceptance remain pending.
 
 ## Interpret the evidence
 
