@@ -6,6 +6,8 @@ The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in th
 
 ## What was measured
 
+The [conditional profile follow-up](CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md#conditional-profile-follow-up) queried RDMA/FABRIC attributes, both false, then created/released one 2 MiB granule. The selected no-export profile matched the prior zero-flag control; no RDMA-on hardware path or model pressure was tested. Eight CPU controls are separate. The OOM and release block remain unresolved.
+
 The [one-granule allocation control](CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md) succeeded once at 2 MiB and released the handle, with no mapping or model. Six CPU controls are separate. This narrows basic native API behavior; it does not reproduce cache pressure, explain the model-startup OOM or change the blocked release.
 
 The [paired diagnostic JSON checks](BILINGUAL-ERROR-ANALYSIS.md#strict-json-at-the-diagnostic-boundary) reject ambiguous/non-finite input and sanitise read errors while retaining the existing exposed bilingual analysis. These are synthetic/parser checks; they add no model quality or release acceptance.

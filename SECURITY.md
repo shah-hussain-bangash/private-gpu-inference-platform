@@ -1,5 +1,7 @@
 # Security policy
 
+The [conditional-profile diagnostic](docs/CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md#conditional-profile-follow-up) adds attribute 110/128 and profile-specific granularity queries to a capped allocation control. It opens no IMEX channel, exports no handle and aborts on uncertain attributes or FABRIC support. Current source hashing does not authenticate the historical loaded allocator or driver library; a successful small allocation cannot authorise promotion or deployment.
+
 The [one-granule diagnostic](docs/CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md) allocates at most 2 MiB and releases only its own successfully created handle. It exports no handle/address/UUID and calls no map/export, kernel, context-create/retain or reset APIs. Use its bounded supervised workflow in the existing trusted driver environment. API release success and process exit are not independent all-resource cleanup or model-capacity acceptance; vendor internals remain untraced.
 
 The [paired error diagnostic](docs/BILINGUAL-ERROR-ANALYSIS.md#strict-json-at-the-diagnostic-boundary) rejects duplicate/non-finite report JSON and replaces post-argument input errors with a fixed message excluding raw exceptions/paths. Valid diagnostic provenance and synthetic case IDs are still output; this is not a private-document anonymizer or evidence authentication. In-memory callers remain responsible for their upstream decoding. The retained malformed cases demonstrate no promotion bypass.

@@ -33,6 +33,37 @@ The minimal zero-flag profile can currently create and release one granule. This
 
 No model was loaded and no frozen setting changed, including GPU memory fraction 0.55. The diagnostic's 2 MiB cap and admission threshold are separate bounds for this control, not a smaller candidate-serving configuration or relaxed quality criterion. Original quality/load/restart findings and the failed startup remain intact. Actual failed-worker allocation parameters and contemporaneous state are still needed from a distinct bounded diagnostic attempt.
 
+## Conditional profile follow-up
+
+A distinct bounded control at **16:07:30 Dubai / 12:07:30 UTC** examined the current allocator's conditional profile. [Raw result](../evidence/cuda-profile-granule-2026-12-11.json) · [Exact scripts, controls and preservation ledger](../evidence/cuda-profile-provenance-2026-12-11.json). Repository source context was clean `27d5a9b28fecdce36925d8f5a0a3c160df868e99` plus five separately hashed external scripts/dependencies. No model startup occurred.
+
+The inspected installed `utils/vmm_driver.py`, SHA-256 `55a73d05a4f288f6ead506d5f3cef04c63b3f2aba8b277779667d2ca9ebda1f5`, conditionally sets RDMA from device attribute 110 and FABRIC handles from attribute 128 plus IMEX availability. This probe queries both attributes explicitly and examines the **current no-export branch**, not the failed worker's actual export configuration or historical loaded bytes. It imports no torch/vLLM package and does not execute the installed allocator.
+
+| Observation | Result |
+| --- | --- |
+| Attribute 110 / 128 | Both query result 0, value 0: RDMA/FABRIC reported unsupported |
+| Selected profile | Pinned device; zero handles/compression/RDMA/usage; create flags 0 |
+| Profile-specific minimum granularity | 2,097,152 bytes; query result 0 |
+| Native create / release | One each at 2 MiB; both result 0 |
+| Child / context snapshots | Exit 0, empty stderr; current-thread/primary inactive before and after |
+| Supervised subprocess interval | 0.090520 s; 15 s wait deadline did not expire |
+| Shared-device free-memory points | 6,767 MiB before/after; total 10,240 MiB, driver 610.88 |
+| Existing dashboard after control | Health and operations HTTP 200; point observations only |
+
+The hypothesis that this **current no-export capability selection** needs a different RDMA/FABRIC flag was not supported: it selected the same profile as the earlier control. No RDMA-on hardware allocation was exercised. This is not a paired timing benchmark or causal elimination of the original OOM. Actual failed-worker parameters, loaded-model pressure, growth size and context state remain unmeasured. Avoid another unchanged cold-granule retry as an OOM diagnosis.
+
+Eight CPU fake-driver controls passed before the native attempt (0.001 s): ownership/release success, failed creation, unconfirmed release without retry, unsupported/oversized budget, unexpected contexts, sanitised load failure, capability uncertainty/FABRIC refusal and RDMA-off selection. Fake RDMA-on success verifies script wiring only, not hardware support.
+
+```bash
+python evidence/cuda-profile-probe-2026-12-11/check_cuda_profile_probe.py
+```
+
+The [worker](../evidence/cuda-profile-probe-2026-12-11/cuda_profile_probe_2026_12_11.py) requests at most one minimum granule capped at 2 MiB. The [supervisor](../evidence/cuda-profile-probe-2026-12-11/run_cuda_profile_probe.py) supplies at least 1,024 MiB free admission, a 15 s subprocess wait deadline, clean pinned source, unchanged allocator-source hash and fresh private output. It is workstation-bound: inspect/adapt for a distinct future attempt, never run the archived supervisor in place or repeatedly for a pass. The worker alone has no deadline/headroom check; OS creation/cleanup have no hard-deadline guarantee.
+
+Attribute failure/non-Boolean values or FABRIC support stop this probe without allocation. The installed runtime can instead treat failed attribute queries as false and has IMEX/FABRIC fallback paths; this restricted control does not reproduce those. It opens no IMEX channel and calls no context-create/retain, reserve/map/access/export, kernel or reset APIs. The nested metadata's eleven calls cover its zero-profile prefix only; the outer seven calls are recorded separately. No handle/address/UUID is published. API release plus child exit is not independent all-resource cleanup; driver-library bytes/vendor internals remain unattested. Free-memory points are not reserved capacity, attributable footprint or peak; elapsed time is not inference latency or RTO.
+
+The result and five executed scripts are byte-preserved. Archived controls passed again (eight tests, 0.001 s); script lint and 486 documentation links passed. Twenty-one earlier artifacts and four frozen inputs remain unchanged; historical consistency and the failed-startup decision still reproduce block. Application, repository tests and workflows are unchanged; the full local suite was not repeated. Base `27d5a9b` had three passing workflows with 378 tests per repository test job and documented dependency skips. Publication CI is recorded separately in draft PR #19 and does not run native GPU allocation. No quality/load/restart/fresh held-out request or label approval occurred. Startup OOM, independent quality, staging and enterprise acceptance remain open.
+
 ## Controls and reproduction
 
 Six **CPU fake-driver controls** passed in 0.001 s before the native attempt. They cover one create/release, failed creation without invalid release, failed release without retry/false completion, oversized/unsupported requests with no allocation, unexpected context state and sanitised load errors. They load no real GPU library. The prior query-control helper is included only as a dependency; it is not counted as six additional hardware observations.

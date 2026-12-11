@@ -12,6 +12,8 @@ The [offline startup diagnostic](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md#
 
 A [query-only CUDA probe](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md#query-only-cuda-capability-observation) reported VMM support and 2 MiB granularity. A separate [2 MiB create/release control](docs/CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md) succeeded. Neither reproduces model-cache pressure or resolves startup readiness.
 
+A [conditional allocation-profile check](docs/CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md#conditional-profile-follow-up) found RDMA/FABRIC attributes both false. The inspected no-export branch selected the same zero-flag profile; one more 2 MiB control succeeded. No RDMA-on allocation was exercised and the OOM remains unexplained.
+
 [Experiment and reproduction](docs/QUALITY-EXPERIMENT-2026-12-07.md) · [Blocked historical replay](evidence/quality-baseline-prompt-replay.json) · [Paired error analysis](docs/BILINGUAL-ERROR-ANALYSIS.md) · [Verification history](docs/LOCAL-VERIFICATION.md) · [Staging prerequisites](docs/PRODUCTION-READINESS.md#pending-private-staging-acceptance)
 
 ## My contribution

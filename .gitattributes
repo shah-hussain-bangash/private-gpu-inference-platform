@@ -40,3 +40,5 @@
 /evidence/quality-error-json-boundary-2026-12-11.json -text
 /evidence/cuda-allocation-*-2026-12-11.json -text
 /evidence/cuda-allocation-probe-2026-12-11/*.py -text
+/evidence/cuda-profile-*-2026-12-11.json -text
+/evidence/cuda-profile-probe-2026-12-11/*.py -text
