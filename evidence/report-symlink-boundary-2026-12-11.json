@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "scope": "report storage-parent and resolved-destination checks; native temporary POSIX filesystem fixtures",
+  "pre_fix_revision": "999a0e5501f09c1f46fab196ecb4b79f7f47f566",
+  "source_test_lf_sha256": {
+    "rehearsal/report_store.py": "8188e070bcd926eb25146004595890422e8c6cafe7869c50774377e511d62b45",
+    "rehearsal/workstation_final.py": "b92f9e11f74301e3001c7b00b56c42d6e553840e160ec22b81c6fc0b6c70a5fe",
+    "rehearsal/workstation_runner.py": "596aaccef29258e20e1ff7270218e79d3b2778253d7f34cf6c6c540c7141cddb",
+    "rehearsal/workstation_serving.py": "dc9fe0f0416a693d3876a8b004fdaace6c1bf3f4a4daeb9111f95c90b4e58bcf",
+    "tests/test_report_symlink_boundary.py": "2606832feb64ff32cf384026c8dceb70582367d4bf88ce4f748db309624c0a12"
+  },
+  "pre_fix": {
+    "command": "python -m unittest discover -s tests -p test_report_symlink_boundary.py -v",
+    "tests": 4,
+    "failed_subcases": 4,
+    "errors": 0,
+    "seconds": 0.01,
+    "existing_target_alias": "shared/final checks accepted an in-checkout file symlink; real atomic replacement put a blocked fixture report there while preserving the external target",
+    "dangling_target_alias": "shared/final checks accepted an in-checkout file symlink resolving to a missing external target",
+    "controls": "external file aliases into source already refused; parent-directory aliases with actual external storage already usable",
+    "model_startup_or_promotion_demonstrated": false,
+    "real_credential_or_source_exposure_demonstrated": false
+  },
+  "post_fix_targeted": {
+    "new_posix_tests": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 0.004
+    },
+    "existing_final_progress_retention": {
+      "command": "python -m unittest discover -s tests -p 'test_final*.py' -v",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 0.815
+    }
+  },
+  "checked_behaviour": {
+    "checks": [
+      "resolved parent directory outside checkout",
+      "resolved destination outside checkout"
+    ],
+    "callers": [
+      "development",
+      "serving",
+      "final"
+    ],
+    "final_guard": "delegates to shared guard",
+    "safe_parent_directory_alias": "permitted when actual storage and destination are outside",
+    "writer_atomic_checkpoint_semantics": "unchanged"
+  },
+  "full_local_regression": {
+    "command": "python -m unittest discover -s tests -v",
+    "tests": 375,
+    "passed": 374,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 154.263,
+    "skip_reason": "Requires isolated PostgreSQL service.",
+    "private_log_sha256": "ca2f66c57b424c86bdc56150e180e8c44276971e98d28fa05e01c44727b089d0"
+  },
+  "lint": "Existing project E9,F63,F7,F82 gate passed.",
+  "frozen_inputs_sha256": {
+    "workstation-quality-policy-v1.json": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+    "candidate-freeze-v1.json": "462d628c6f5bb03c5fbffa34518ede74872c7391564b49925c071d8bc600ed3a",
+    "bilingual-heldout-v2.json": "e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa",
+    "heldout-review-v2.json": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8"
+  },
+  "prior_failed_artifacts_sha256": {
+    "evidence/workstation-attempt-02-report-2026-12-11.json": "a6ab67be10b57588305c3836661b5fc311fa16c42636575813b8752ccbeea824",
+    "evidence/workstation-attempt-02-preflight-2026-12-11.json": "34206a8adfe5a292134671713285c86af0720bed290de3ec6ecf65651383819b",
+    "evidence/workstation-attempt-02-postflight-2026-12-11.json": "86392c2461069d19bad62c58382de044f8e0ef57293074c772752e3c03d8d54c",
+    "evidence/workstation-attempt-02-harness-2026-12-11.json": "9dfa04d23439c9c625636826f8278949a14f4ac87d7e36a3005eb08cd564d733",
+    "evidence/workstation-attempt-02-decision-2026-12-11.json": "6e1a9e2132d29a2d85f341ecdf940999feb564be4b52d61f4d95e8974decede9",
+    "evidence/workstation-attempt-02-verification-2026-12-11.json": "c7f301ca86c4099dd450f98d6174ce22b3ad017db832128e662c690c9d5d422e",
+    "evidence/workstation-attempt-02-harness-2026-12-11.py": "28a889b5bfeaa82b4e5ca3a925ab908be22878efa625ae5b0330a8f323ce1956"
+  },
+  "prior_success_artifacts_sha256": {
+    "evidence/workstation-harness-2026-12-11.json": "0e77291b7906ed101615c826795e0c5679398b753cfe00b338c954e8704a96ac",
+    "evidence/workstation-postflight-2026-12-11.json": "7f543b388a60f7221dd4fd2913a47186b1883cd81f4ed1289fa0c7f749bf5de1",
+    "evidence/workstation-preflight-2026-12-11.json": "b0ee6a4ef72ac84526e7994abe7507645e870ca8a04339ca6c15e58e0ddd90c7",
+    "evidence/workstation-quality-decision-2026-12-11.json": "3e7fc1eaef5369b3ab0081d61c2c901429375575a781af7511d3eaeb0714a539",
+    "evidence/workstation-quality-errors-2026-12-11.json": "b0aa45025d91ff05431aa86f467af7c2241d70c76c6904cb5d50036dc79739ed",
+    "evidence/workstation-serving-2026-12-11.json": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c",
+    "evidence/workstation-verification-2026-12-11.json": "332a96d764c067549eb6b5df3dc7ae90bb96c6a72e990108ff30e95cdadcb984"
+  },
+  "historical_audit": "verified consistency / block",
+  "failed_startup_decision": "semantically unchanged / block",
+  "new_model_requests": 0,
+  "new_load_profiles": 0,
+  "new_recovery_trials": 0,
+  "heldout_review": "pending; unchanged",
+  "release_decision": "block; unchanged",
+  "ci": "Publication CI outcomes and tested merge revision are recorded separately in draft PR #19.",
+  "limits": [
+    "Fixtures use POSIX temporary symlinks under WSL/Linux; native Windows junction/symlink acceptance is not established.",
+    "Existing-layout checks do not protect against concurrent parent-directory/symlink changes.",
+    "No unique filename reservation, external-report overwrite prevention or low-level writer sandbox is added.",
+    "No real model startup, GPU recovery, private-data exposure, promotion bypass or independent acceptance was demonstrated."
+  ]
+}

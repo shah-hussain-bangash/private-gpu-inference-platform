@@ -85,6 +85,8 @@ The [direct quality compilers](docs/FINAL-QUALITY-PROVENANCE.md#strict-json-at-d
 
 The [final runner checkpoints completed evaluation runs](docs/FINAL-QUALITY-PROVENANCE.md#completed-evaluation-progress-checkpoints) as blocked progress. This preserves earlier results if later evaluation/final saving fails; it adds no automatic resume. Actual held-out execution remains pending review.
 
+The [report path guard](docs/FINAL-QUALITY-PROVENANCE.md#report-storage-parent-and-symlink-boundary) checks actual storage parents and resolved destinations, including file-symlink cases. Continue using fresh private report paths outside the checkout.
+
 Real-model evidence used cached AWQ 3B weights on an RTX 3080 with 10 GiB VRAM, driver 610.88 and WSL/Linux. GPU memory fraction was 0.55, eager mode and one active sequence. This configuration is evidence for this short workload only. CPU or Kubernetes fixtures cannot substitute for GPU results. Follow the [exact commands](docs/QUALITY-EXPERIMENT-2026-12-07.md#reproduce) using separately owned processes.
 
 ## Open acceptance gates

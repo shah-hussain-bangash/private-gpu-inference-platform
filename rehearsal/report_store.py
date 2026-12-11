@@ -8,7 +8,9 @@ import tempfile
 
 def checked_output(output, source_root):
     path = Path(output).absolute()
-    if path.resolve().is_relative_to(Path(source_root).resolve()):
+    root = Path(source_root).resolve()
+    # os.replace replaces a leaf symlink itself; its parent is the write location.
+    if path.parent.resolve().is_relative_to(root) or path.resolve().is_relative_to(root):
         raise ValueError('Keep reports outside the source checkout to preserve pinned inputs.')
     return path
 

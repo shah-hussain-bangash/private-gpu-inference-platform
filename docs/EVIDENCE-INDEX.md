@@ -4,6 +4,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## What was measured
 
+The [report storage-parent tests](FINAL-QUALITY-PROVENANCE.md#report-storage-parent-and-symlink-boundary) reproduce and fix four shared/final checker subcases involving in-checkout file symlinks. Safe external-storage controls remain valid. These are native temporary POSIX filesystem checks, not model, Windows junction or independent security acceptance.
+
 The [query-only CUDA capability probe](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#query-only-cuda-capability-observation) reports current VMM support and 2 MiB granularity for a specified profile. One real query and four CPU fake-driver controls are recorded separately. It performs no allocation or startup retry and leaves the earlier OOM/release block unresolved.
 
 The [final progress-retention tests](FINAL-QUALITY-PROVENANCE.md#completed-evaluation-progress-checkpoints) show completed variant/corpus runs saved before later work, blocked intermediate evidence and correct stopping/cancellation on persistence failures. Four pre-fix mock failures remain recorded. No final held-out, model, load or recovery measurement occurred.

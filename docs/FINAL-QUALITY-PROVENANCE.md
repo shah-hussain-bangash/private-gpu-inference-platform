@@ -2,6 +2,23 @@
 
 Final held-out inference remains pending independent label review. This change adds reproducibility controls and tests; it does not run that evaluation, approve labels or change frozen criteria.
 
+## Report storage parent and symlink boundary
+
+The shared development/serving report guard now checks both the resolved **parent directory** and resolved destination against the source checkout. The final runner delegates to that same guard. This matters because atomic `os.replace` replaces a file symlink itself: a symlink stored inside the checkout can point outside, pass a destination-only check, then be replaced by a report inside the checkout. Both existing and dangling in-checkout file symlinks are now refused before report writing.
+
+At pre-fix `999a0e5501f09c1f46fab196ecb4b79f7f47f566`, the [temporary POSIX filesystem tests](../tests/test_report_symlink_boundary.py) recorded four failed subcases across the shared/final checks. The existing-target fixture actually replaced its disposable in-checkout symlink with a blocked synthetic report while preserving the external target. No real report, credential or repository source path was used. The dangling aliases were also accepted. Two controls already behaved correctly: an external file symlink pointing into the checkout was refused, and a directory symlink whose actual report storage is outside remained usable. This is a path/storage-boundary defect, not demonstrated model startup, data exfiltration or candidate promotion.
+
+The corrected four tests pass, with all 22 existing final-retention/progress tests. The safe directory-alias control still writes only into its external temporary directory. [Failure and verification ledger](../evidence/report-symlink-boundary-2026-12-11.json) retains exact source/test hashes and the unchanged historical evidence. These are POSIX temporary-symlink fixtures run under WSL/Linux; native Windows junction/symlink behavior is not independently accepted by them.
+
+```bash
+python -m unittest discover -s tests -p test_report_symlink_boundary.py -v
+python -m unittest discover -s tests -p 'test_final*.py' -v
+```
+
+For the pre-fix reproduction, copy only the new test into a disposable checkout of the recorded revision. It creates/replaces only its own temporary symlinks and blocked fixture report; do not reproduce by replacing paths in a serving checkout.
+
+This checks the existing path layout, not races where another actor changes parent directories/symlinks after checking. It does not reserve a unique report filename, prevent replacement of an existing external report or turn the low-level writer into a filesystem sandbox. Continue using fresh private outside-checkout destinations. Atomic checkpoint behavior, source/review preflight, frozen inputs, model settings and quality thresholds remain unchanged. No held-out/model request, serving/recovery measurement or independent acceptance occurred.
+
 ## Completed evaluation progress checkpoints
 
 The final runner now atomically saves each completed **evaluation run: one prompt variant on one corpus**, before starting the next. A successful full attempt has four such runs across the challenge and held-out corpora. Each intermediate report has `report_stage=in-progress`, execution/evaluation still `running` and the original blocked decision. The completed run is appended and its `active_evaluation` marker cleared before saving. An `in-progress` checkpoint cannot satisfy the existing final execution gate or authorise promotion.

@@ -1,5 +1,7 @@
 # Security and operations
 
+The [report destination guard](FINAL-QUALITY-PROVENANCE.md#report-storage-parent-and-symlink-boundary) checks the actual parent directory as well as the resolved destination. An in-checkout file symlink pointing outside is refused because atomic replacement would replace the symlink inside the checkout. Use fresh private external paths; the guard neither reserves filenames nor protects against concurrent directory/symlink changes. A parent-directory alias is permitted only when actual storage and destination are outside.
+
 The [CUDA capability probe](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#query-only-cuda-capability-observation) queries support/granularity in a fresh process without model startup or allocation APIs. Run it under a subprocess deadline with fresh report paths; the archived supervisor is workstation-bound. A completed query cannot establish allocatable capacity or resolve the earlier OOM. Never use its exit 0 as promotion or startup acceptance, and do not change frozen settings based solely on it.
 
 For a later authorised final run, [inspect checkpoint phases](FINAL-QUALITY-PROVENANCE.md#completed-evaluation-progress-checkpoints): `in-progress` retains completed variant/corpus runs but is blocked, with no claim that later cleanup/finalization succeeded. A failed progress write stops later evaluation; a failed final write can leave earlier progress. Preserve that file and use a fresh attempt path rather than resuming/replaying requests automatically. Actual final held-out execution remains pending review.

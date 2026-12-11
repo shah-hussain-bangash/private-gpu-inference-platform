@@ -14,7 +14,7 @@ from platform_local.vllm_backend import VllmBackend
 from rehearsal.evaluate import DATASETS, evaluate
 from rehearsal.local_acceptance import source_fingerprint
 from rehearsal.quality_decision import decision, load_contract, require_baseline_prompt, require_review
-from rehearsal.report_store import write_report
+from rehearsal.report_store import checked_output as checked_report_output, write_report
 from rehearsal.workstation_runner import OwnedVllm, TrackedBackend, artifact_manifest
 from rehearsal.workstation_provenance import require_baseline_artifacts, require_baseline_runtime, runtime_snapshot
 
@@ -23,10 +23,7 @@ SOURCE_ROOT = Path(__file__).resolve().parents[1]
 
 
 def checked_output(output):
-    path = Path(output).absolute()
-    if path.resolve().is_relative_to(SOURCE_ROOT.resolve()):
-        raise ValueError('Keep final reports outside the source checkout to preserve pinned inputs.')
-    return path
+    return checked_report_output(output,SOURCE_ROOT)
 
 
 async def run(args):
