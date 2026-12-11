@@ -64,6 +64,8 @@ The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retaine
 
 ## Final comparison provenance
 
+Retain the three GPU semaphore warnings while interpreting them with the [read-only/CPU follow-up](SEMAPHORE-WARNING-2026-12-11.md). The installed tracker attempts cleanup after warning; a controlled CPU case removed its known name automatically, with zero visible namespace entries before/after. No manual deletion, warning suppression or shutdown-policy change was performed. Actual vLLM unregister cause and original semaphore outcomes remain unverified.
+
 The [11 December owned-GPU repeat](WORKSTATION-REPEAT-2026-12-11.md) exercised current worker lifecycle/checkpoints with the existing dashboard HTTP 200 before/after. Six named log PIDs were absent and compute inventory empty afterward, but three semaphore warnings remain unresolved. Keep raw startup logs private; published reports contain exposed synthetic responses and sanitized metadata. This run did not promote a model or close held-out/staging acceptance.
 
 Serving refuses dirty intended source regardless of launch directory and records that checkout's revision/fingerprint. Use absolute model/work/output paths, a fresh runtime directory and a unique output in an existing directory outside source. Source-tree output is refused; atomic pre-start/in-progress checkpoints can remain after failed saves, so inspect revision/time/stage and exit status. Failure exits 2, cancellation 130; completed source drift remains 1. Checkpoint I/O can perturb sampling/scheduling. [Checks, retention and sharing limits](SERVING-SOURCE-PREFLIGHT.md).

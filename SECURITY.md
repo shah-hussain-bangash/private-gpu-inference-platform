@@ -8,6 +8,8 @@ Use a checkout or environment you control for reproduction. The CPU operations d
 
 ## Workstation evaluation evidence
 
+The [semaphore audit](docs/SEMAPHORE-WARNING-2026-12-11.md) reads aggregate namespace/source metadata and creates only its own disposable CPU fixture resource. It makes no manual shared-memory unlink call, changes no warning filters/packages and publishes no raw semaphore names or startup logs. A warning/empty namespace alone does not establish persistent leakage or exhaustive cleanup; exact vLLM cause remains open.
+
 Raw output tracing is opt-in and limited to explicitly declared synthetic protocol, CPU or GPU runs. Operator-approved endpoint tracing remains rejected. This declaration does not inspect or de-identify input: use publishable synthetic cases only. Default gateway telemetry still omits prompt/completion payloads.
 
 The [11 December publication](docs/WORKSTATION-REPEAT-2026-12-11.md) contains only exposed synthetic outputs, model hashes and bounded metadata. Raw startup logs remain private; postflight publishes PID/warning counts rather than private process paths. Exact evidence hashes and targeted credential/path-marker checks support consistency, not independent security acceptance or general anonymization. The fresh held-out corpus/review remain unchanged.

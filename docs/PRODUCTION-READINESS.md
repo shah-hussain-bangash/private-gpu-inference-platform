@@ -111,6 +111,8 @@ The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directe
 
 ## Final comparison provenance
 
+The [semaphore follow-up](SEMAPHORE-WARNING-2026-12-11.md) demonstrates a warning-compatible automatic-cleanup scenario on one CPU child. It does not close the actual vLLM unregister-cause, all-resource cleanup or enterprise acceptance dependencies. Original GPU warnings and fresh held-out/staging gates remain retained.
+
 The [11 December real GPU repeat](WORKSTATION-REPEAT-2026-12-11.md) reproduces exposed quality and validates two controlled worker restarts under current lifecycle code. It leaves the unsafe Arabic regression, unreviewed fresh corpus, missing final-run envelope, semaphore warnings and private staging/enterprise dependencies open. This is not final or production acceptance; [every compiler gate is listed explicitly](WORKSTATION-REPEAT-2026-12-11.md#release-ledger).
 
 [Serving source attribution and failure retention](SERVING-SOURCE-PREFLIGHT.md) are covered by disposable-Git/mocked-pipeline tests only. Source-tree output, caught-error redaction and atomic progress retention are verified within that software scope; hard kill and persistence/cleanup hangs remain open. The shared runtime's pending-creation adoption has separate mocked/disposable-CPU evidence below. No latency, throughput, GPU-memory or inference-recovery measurement is added, and held-out/staging acceptance remains pending.

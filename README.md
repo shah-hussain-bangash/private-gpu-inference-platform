@@ -50,7 +50,7 @@ The agreed final gate requires at least 8/9 per language on the challenge, every
 
 The latest four load profiles completed **120/120** measured requests plus 12 warmups. Candidate completion p95 was **169.612 / 301.288 ms** at concurrency 1 / 2, versus baseline **145.530 / 302.327 ms**. Candidate throughput was **7.900 / 8.457 requests/s**, below baseline **9.025 / 10.162**. This single fixed-order workstation run does not establish a production SLO or a code speedup across dates.
 
-Two owned vLLM restarts recovered exact inference after **27.9569 / 25.0660 s** from observed unready, with the temporary gateway live. Peak sampled device memory during load was **8,958 MiB**, including other applications. Three semaphore shutdown warnings remain unresolved. These are worker restarts, not gateway failover or full-service recovery. [Latest measurements and limits](docs/WORKSTATION-REPEAT-2026-12-11.md) · [Original December 7 measurements](docs/QUALITY-EXPERIMENT-2026-12-07.md).
+Two owned vLLM restarts recovered exact inference after **27.9569 / 25.0660 s** from observed unready, with the temporary gateway live. Peak sampled device memory during load was **8,958 MiB**, including other applications. Three semaphore warnings remain; a [CPU follow-up](docs/SEMAPHORE-WARNING-2026-12-11.md) demonstrates automatic cleanup despite the warning, while the actual vLLM cause stays unresolved. These are worker restarts, not gateway failover or full-service recovery. [Latest measurements and limits](docs/WORKSTATION-REPEAT-2026-12-11.md) · [Original December 7 measurements](docs/QUALITY-EXPERIMENT-2026-12-07.md).
 
 ## Run the local CPU demonstration
 

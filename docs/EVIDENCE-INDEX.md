@@ -21,6 +21,8 @@ The [11 December real-GPU repeat](WORKSTATION-REPEAT-2026-12-11.md) measured sou
 
 ## Release decision and open gates
 
+The [semaphore-warning follow-up](SEMAPHORE-WARNING-2026-12-11.md) is a separate real CPU-child counterexample plus read-only installed-source/namespace inspection. One warning occurred with automatic disappearance of the known fixture name and zero visible entries before/after. The actual vLLM cause and original resource identities remain unknown; all original GPU warnings and release blocks stay retained.
+
 The [new repeat decision](../evidence/workstation-quality-decision-2026-12-11.json) is also exit **1 / block**. [Its complete gate ledger](WORKSTATION-REPEAT-2026-12-11.md#release-ledger) distinguishes actual matching pre/postflight model/runtime observations from missing final-run envelope fields in this serving report. No sidecar or review is backfilled to force acceptance. Older snapshots below stay unchanged.
 
 The [post-kill confirmation checks](OWNED-RUNTIME-LIFECYCLE.md#confirming-exit-after-escalation) add three mock cases for 30/10-second await bounds, unconfirmed-exit retention and group-disappearance races, plus a second real disposable CPU child that ignores TERM and exits by KILL. Fixture-only short waits exercise escalation; they are not inference-recovery timing or production RTO evidence.

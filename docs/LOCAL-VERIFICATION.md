@@ -1,5 +1,7 @@
 # Verification evidence and revision history
 
+The [semaphore-warning CPU observation](SEMAPHORE-WARNING-2026-12-11.md) ran once on the installed model Python 3.12.16: one known semaphore was visible, one warning emitted, then the known name disappeared without parent unlink and namespace counts returned to zero. It is separately labelled CPU evidence, not new model/recovery measurements or a vLLM cause/fix. The script and exact observation hashes are published for reproduction.
+
 ## Real GPU repeat — 11 December 2026
 
 The [new repeat](WORKSTATION-REPEAT-2026-12-11.md) ran on clean source `7c8e6c9`: 120 exposed quality requests, 120 measured load requests, 12 warmups and two controlled worker restarts completed. Outputs reproduce December 7 exactly, including the unsafe Arabic regression. Strict offline decision exits 1/block; diagnostic exits 0. The measured revision already had 313 tests run (312 passed, one local PostgreSQL skip) and three passing GitHub workflows. This publication adds evidence/docs only; fresh held-out review/run remain pending. See [new provenance](../evidence/workstation-provenance-2026-12-11.json) and PR #19 for publication checks.

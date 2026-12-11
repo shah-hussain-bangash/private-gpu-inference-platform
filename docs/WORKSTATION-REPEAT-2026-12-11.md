@@ -60,6 +60,8 @@ Only the owned worker was stopped/restarted; the temporary gateway stayed alive.
 
 The original dashboard's health and operations page returned HTTP 200 before/after: status-only checks, not continuous availability or same-process identity proof. All six server/engine PIDs found in owned logs were absent afterward; compute inventory was empty. This is not exhaustive descendant/resource verification. **Three shutdown logs emitted one leaked-semaphore warning each; those warnings remain unresolved.** Raw startup logs remain private locally. Completed finalization does not erase these warnings.
 
+The [later warning investigation](SEMAPHORE-WARNING-2026-12-11.md) observed zero visible named resources and demonstrated a separate CPU warning followed by automatic cleanup. It narrows interpretation of the warning; it does not identify the actual GPU unregister cause or backfill missing semaphore identities into this run.
+
 ## Release ledger
 
 The strict [offline compiler](../evidence/workstation-quality-decision-2026-12-11.json) returns **1 / block**. Pre/postflight observations remain separate; missing fields are not backfilled into the serving suite to force a pass.
