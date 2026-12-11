@@ -1,0 +1,10 @@
+{
+  "scope": "read-only GPU UUID discovery only; no model startup/inference/load/recovery/label approval",
+  "captured_at": "2026-12-11T07:16:35.696234+00:00",
+  "base_revision": "9b8e7bb47f604c0862aab51fbc5935a47fe5a453",
+  "serving_source_lf_sha256": "d84c5346248c7bbea698fafb7a789f72aad2831f92fdaeaa13b5fcaefcf43057",
+  "expected_query_timeout_seconds": 15,
+  "model_requests": 0,
+  "device_identifiers_logged": false,
+  "outcome": "one-valid-visible-physical-device"
+}

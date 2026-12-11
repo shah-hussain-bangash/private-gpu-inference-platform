@@ -7,6 +7,7 @@ from contextlib import AsyncExitStack, asynccontextmanager
 from datetime import datetime, timezone
 import math
 from pathlib import Path
+import re
 import secrets
 import shutil
 import socket
@@ -28,6 +29,16 @@ from rehearsal.workstation_runner import OwnedVllm, artifact_manifest
 
 
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
+PHYSICAL_GPU_UUID = re.compile(r'GPU-[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}')
+
+
+async def query_gpu_uuid(executable):
+    output = await asyncio.to_thread(capture_metadata,
+        [executable, '--query-gpu=uuid', '--format=csv,noheader'])
+    rows = output.splitlines()
+    if len(rows) != 1 or not PHYSICAL_GPU_UUID.fullmatch(rows[0].strip()):
+        raise ValueError('Serving evidence requires exactly one visible physical GPU UUID.')
+    return rows[0].strip()
 
 
 def percentile(values, quantile):
@@ -128,9 +139,7 @@ async def run(args):
         await runtime.start()
         step = 'gpu-inventory'
         executable = shutil.which("nvidia-smi") or "/usr/lib/wsl/lib/nvidia-smi"
-        proc = await asyncio.create_subprocess_exec(executable, "--query-gpu=uuid", "--format=csv,noheader", stdout=asyncio.subprocess.PIPE)
-        output, _ = await proc.communicate()
-        gpu_uuid = output.decode().strip().splitlines()[0]
+        gpu_uuid = await query_gpu_uuid(executable)
         report["pre_profile_gpu"] = await read_gpu(executable, gpu_uuid)
         async def monitor():
             nonlocal sample_errors

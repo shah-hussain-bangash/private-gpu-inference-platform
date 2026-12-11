@@ -4,6 +4,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## What was measured
 
+The [GPU inventory smoke result](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) is a separate read-only metadata observation: one valid physical device, no UUID retained and zero model requests. Its bounded-helper/owned-worker failure tests are CPU/mock evidence. It does not add GPU serving, quality, memory or recovery measurements.
+
 For one-command offline verification, run `python -m rehearsal.workstation_audit`; see the [audit guide](WORKSTATION-EVIDENCE-AUDIT.md). Expected exit 1 means verified/blocked, not release approval. CI retains its compact ledger alongside the original evidence; no model calls or fresh quality samples are added.
 
 The [completion/finalization consistency check](FINAL-QUALITY-PROVENANCE.md#completion-and-finalization-consistency) has a [versioned offline replay](../evidence/execution-envelope-replay-2026-12-11.json). The dated GPU report's execution gate now fails for missing final-envelope fields; every other gate and the overall block are unchanged. Original measurements and original decisions remain preserved. This is a stricter metadata check, not new quality or recovery evidence.

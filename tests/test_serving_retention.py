@@ -4,6 +4,7 @@ import asyncio
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
 import io
 import json
+import subprocess
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -49,9 +50,9 @@ class ServingRetentionTests(unittest.IsolatedAsyncioTestCase):
         self.stack.enter_context(patch('rehearsal.workstation_serving.socket.create_server',return_value=object()))
         context = self.stack.enter_context(patch('rehearsal.workstation_serving.httpx.AsyncClient'))
         context.return_value.__aenter__.return_value = SimpleNamespace(get=AsyncMock(return_value=httpx.Response(200)))
-        self.mock['gpu_process'] = self.stack.enter_context(patch(
-            'rehearsal.workstation_serving.asyncio.create_subprocess_exec',new=AsyncMock(return_value=
-                SimpleNamespace(communicate=AsyncMock(return_value=(b'SYNTHETIC-GPU-ID\n',b''))))))
+        self.mock['gpu_inventory'] = self.stack.enter_context(patch(
+            'rehearsal.workstation_serving.query_gpu_uuid',new=AsyncMock(return_value=
+                'GPU-00000000-0000-0000-0000-000000000000')))
         self.mock['read_gpu'] = self.stack.enter_context(patch('rehearsal.workstation_serving.read_gpu',
             return_value={'memory_used_mib':1,'utilization_pct':1}))
         self.mock['evaluate'] = self.stack.enter_context(patch('rehearsal.workstation_serving.evaluate',
@@ -79,6 +80,24 @@ class ServingRetentionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report['runs'],[])
         self.assertEqual(report['profiles'],[])
         self.assertEqual(report['recovery_trials'],[])
+
+    async def test_poststart_inventory_timeout_retains_failure_and_stops_owned_worker(self):
+        self.pipeline()
+        self.mock['gpu_inventory'].side_effect = subprocess.TimeoutExpired(
+            ['PRIVATE inventory command'],15,output='PRIVATE output',stderr='PRIVATE error')
+        with self.assertRaises(subprocess.TimeoutExpired):
+            await self.execute()
+        report = self.retained()
+        self.assertEqual(report['failure'], {'type':'TimeoutExpired','step':'gpu-inventory'})
+        self.assertEqual(report['execution_status'],'failed')
+        self.assertEqual(report['runs'],[])
+        self.assertEqual(report['profiles'],[])
+        self.assertEqual(report['recovery_trials'],[])
+        self.runtime.start.assert_awaited_once()
+        self.runtime.stop.assert_awaited_once()
+        self.mock['start_server'].assert_not_called()
+        self.mock['evaluate'].assert_not_called()
+        self.mock['profile'].assert_not_called()
 
     async def test_prestart_checkpoint_precedes_hardware_runtime_and_completed_fixture_has_separate_status(self):
         self.pipeline()

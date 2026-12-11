@@ -1,5 +1,7 @@
 # Verification evidence and revision history
 
+The [post-start discovery checks](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) separate synthetic UUID/CPU tests and mocked owned-worker cleanup from a read-only workstation inventory smoke result. One valid physical device was observed without logging its ID or starting a model. This adds no bilingual quality, load, GPU-memory or recovery measurement.
+
 The [metadata deadline checks](SERVING-SOURCE-PREFLIGHT.md#bounded-pre-start-metadata) distinguish mocked pre-start failure retention from a disposable CPU query timeout. Three pre-integration subcases exposed missing deadlines; the final helper uses 15 seconds in production and 0.5 seconds for the CPU timeout fixture. No real GPU/model/held-out request or recovery measurement is added.
 
 The [retained workstation audit](WORKSTATION-EVIDENCE-AUDIT.md) verifies seven data hashes, four frozen inputs, four replay source/test hashes, the current decision/delta and paired error analysis without inference. Its six corruption/CLI regression tests use temporary copies. CPU CI requires verified/blocked/pending output and retains the ledger; passing audit consistency does not satisfy release acceptance.

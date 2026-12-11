@@ -1,5 +1,7 @@
 # System and data architecture
 
+Post-start [physical GPU discovery](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) uses the bounded metadata helper on an executor thread and requires one canonical UUID. Its failure joins the existing report/owned-worker cleanup path before gateway construction. It does not set device masks or authenticate model-to-device placement.
+
 The development and serving runners share a [bounded pre-start metadata capture](SERVING-SOURCE-PREFLIGHT.md#bounded-pre-start-metadata) helper. Query timeouts enter existing checkpoint/failure retention before model construction; this is separate from the final runner's existing runtime snapshot, post-start GPU monitoring and worker lifecycle.
 
 The [workstation evidence auditor](WORKSTATION-EVIDENCE-AUDIT.md) is an offline reader joining fixed artifact manifests, the versioned decision replay and exposed-error diagnostic. CPU CI retains its compact ledger. It has no model/client or release-store write path and supplies consistency evidence rather than deployed enforcement or independent provenance authentication.

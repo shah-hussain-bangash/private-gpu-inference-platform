@@ -1,5 +1,7 @@
 # Security and operations
 
+The serving runner now [rejects ambiguous GPU discovery](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) and uses the helper deadline off the event loop. Discovery failure is retained after worker startup and before requests; the owned-worker stop path is invoked. Do not infer worker placement or full cleanup from a visible UUID. Multi-GPU/MIG acceptance and bounded periodic-telemetry cleanup remain separate work.
+
 Pre-start development/serving GPU metadata and serving runtime-version queries now have [15-second helper timeouts](SERVING-SOURCE-PREFLIGHT.md#bounded-pre-start-metadata). If one times out, inspect the retained phase/type and checkpoint; no model was constructed. Keep the failed attempt and use a new report name for retry. This does not bound post-start monitoring, full-run cleanup or actual inference recovery.
 
 Use the [offline workstation audit](WORKSTATION-EVIDENCE-AUDIT.md) to verify the curated retained bundle before interpreting its release ledger. Exit 1 is the expected verified/blocked outcome; exit 2 means invalid evidence. It writes no release state. After legitimate review/compiler changes, version the evidence and audit deliberately; do not revert approval or weaken criteria to recreate a green historical audit.

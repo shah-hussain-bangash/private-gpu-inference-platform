@@ -24,3 +24,4 @@
 /evidence/worker-semaphore-probe-2026-12-11/*.py -text
 /evidence/heldout-dataset-identity-2026-12-11.json -text
 /evidence/execution-envelope-replay-2026-12-11.json -text
+/evidence/gpu-inventory-readonly-2026-12-11.json -text

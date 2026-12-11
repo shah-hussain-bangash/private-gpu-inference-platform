@@ -111,6 +111,8 @@ The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directe
 
 ## Final comparison provenance
 
+The [post-start GPU discovery change](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) has CPU/mock tests and a read-only single-device smoke check only. It adds no new inference, load or recovery evidence. Multi-GPU/MIG placement, periodic-query cleanup, private staging and final held-out acceptance remain pending.
+
 The [pre-start metadata deadline tests](SERVING-SOURCE-PREFLIGHT.md#bounded-pre-start-metadata) cover local mocked failures and one disposable CPU helper only. They do not demonstrate a real GPU-driver timeout/recovery, inference restart, full service recovery or private-staging acceptance. Final held-out review/run remains pending.
 
 The [offline workstation audit](WORKSTATION-EVIDENCE-AUDIT.md) checks the retained artifact/replay chain and emits a blocked ledger; CPU CI retains it. This is a reproducibility check for the curated pending-review snapshot, not new model evidence or private-staging acceptance. Later legitimate review/compiler changes require versioned evidence rather than weakening the audit.

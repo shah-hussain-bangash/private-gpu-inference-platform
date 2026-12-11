@@ -4,6 +4,36 @@ The workstation serving/load/restart runner now binds Git clean status, revision
 
 The dirty-source check also precedes runtime construction, hardware/version queries and model hashing. This keeps the existing clean-source requirement attached to the code being tested. Existing model/settings, workload order, profile sizes, timeouts, restart objectives and release thresholds are unchanged. Development, final and serving runners now all supply an explicit source root to the shared fingerprint helper.
 
+## Post-start GPU discovery
+
+After starting its owned model worker, the serving runner discovers the device through `query_gpu_uuid`. It runs the shared metadata helper in `asyncio.to_thread`, giving the short-lived query a 15-second subprocess timeout without synchronously blocking the event loop. Empty, malformed, MIG-only or multiple-device output is rejected. The identifier must have canonical physical GPU UUID shape; the runner no longer silently selects the first inventory line. Multi-GPU/MIG use needs an explicit placement/evidence design before acceptance.
+
+Previously this stage directly awaited an asynchronous process's `communicate()` with no timeout and selected line zero. A discovery timeout now retains `failure.type=TimeoutExpired` and `failure.step=gpu-inventory`, records failed execution, and enters the existing owned-worker cleanup. It occurs before gateway construction, quality requests, load profiles and recovery trials. Invalid discovery follows the same failure-retention path; no partial measurements are fabricated.
+
+The [read-only workstation observation](../evidence/gpu-inventory-readonly-2026-12-11.json) succeeded with one valid visible physical device. No identifiers were logged and no model was constructed or queried. It records base revision `9b8e7bb47f604c0862aab51fbc5935a47fe5a453` plus the candidate serving-source LF hash; the publication revision and CI checkout are recorded in PR #19. This is a device-discovery smoke check, not a benchmark, GPU allocation/placement attestation or recovery result.
+
+Three [discovery tests](../tests/test_gpu_inventory.py) use synthetic UUIDs and disposable CPU helpers for rejection cases, event-loop progress and timeout propagation. One [serving test](../tests/test_serving_retention.py) injects a post-start inventory timeout and checks retained/redacted failure, exactly one owned-worker stop and no gateway/evaluation/profile calls. It does not kill or hang a real NVIDIA process or model. The ordinary helper test uses a 2-second test timeout; its timeout case uses 0.2 seconds. Production discovery retains 15 seconds.
+
+```bash
+python -m unittest discover -s tests -p test_gpu_inventory.py -v
+python -m unittest discover -s tests -p test_serving_retention.py -v
+```
+
+For a deliberate read-only inventory smoke check on a configured workstation, this prints no UUID:
+
+```python
+import asyncio, shutil
+from rehearsal.workstation_serving import query_gpu_uuid
+
+async def check():
+    await query_gpu_uuid(shutil.which('nvidia-smi') or '/usr/lib/wsl/lib/nvidia-smi')
+    print('One valid visible physical device; identifier omitted.')
+
+asyncio.run(check())
+```
+
+The timeout applies to helper communication under normal subprocess semantics, not executor queueing, process creation or arbitrary OS stalls. Cancelling the coroutine does not forcibly terminate its executor thread; the helper continues under its own deadline and standard subprocess cleanup. The runner's existing model-stop/failure-retention path still runs. Periodic telemetry's five-second communication wait and potentially unbounded post-kill wait remain separate limits; this change does not establish an end-to-end serving/recovery bound or prove descendant cleanup. A visible UUID is not independent proof of the worker's GPU placement. Existing memory/latency/restart measurements, frozen inputs, pending review and blocked release are unchanged.
+
 ## Bounded pre-start metadata
 
 Development hardware capture and serving hardware/runtime-version capture now use the shared [metadata helper](../rehearsal/workstation_metadata.py). Each short-lived query has a **15-second subprocess timeout**, captures stdout, suppresses raw stderr and returns trimmed text. Timeout propagates through the existing failure-retention path as `TimeoutExpired` at `hardware-capture` or `runtime-version`. The initial checkpoint already exists; runtime/model construction is not reached. Reports and CLI summaries retain phase/type only, excluding the exception's command/output/error strings.
