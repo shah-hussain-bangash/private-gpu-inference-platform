@@ -1,6 +1,8 @@
 # Security and operations
 
-The serving runner now [rejects ambiguous GPU discovery](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) and uses the helper deadline off the event loop. Discovery failure is retained after worker startup and before requests; the owned-worker stop path is invoked. Do not infer worker placement or full cleanup from a visible UUID. Multi-GPU/MIG acceptance and bounded periodic-telemetry cleanup remain separate work.
+Treat [unconfirmed telemetry cleanup](GPU-TELEMETRY-LIFECYCLE.md) as fatal, not an ordinary dropped sample. New queries are blocked while retained state exists; retry only those retained handles on the original live event loop. A closed loop/host loss needs operator investigation. Do not clear the registry or signal guessed PIDs to bypass confirmation. These helper states are separate from model/gateway/database recovery.
+
+The serving runner now [rejects ambiguous GPU discovery](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) and uses the helper deadline off the event loop. Discovery failure is retained after worker startup and before requests; the owned-worker stop path is invoked. Do not infer worker placement or full cleanup from a visible UUID. Multi-GPU/MIG acceptance and real-driver validation of the [telemetry cleanup guard](GPU-TELEMETRY-LIFECYCLE.md) remain open.
 
 Pre-start development/serving GPU metadata and serving runtime-version queries now have [15-second helper timeouts](SERVING-SOURCE-PREFLIGHT.md#bounded-pre-start-metadata). If one times out, inspect the retained phase/type and checkpoint; no model was constructed. Keep the failed attempt and use a new report name for retry. This does not bound post-start monitoring, full-run cleanup or actual inference recovery.
 

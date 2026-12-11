@@ -25,3 +25,5 @@
 /evidence/heldout-dataset-identity-2026-12-11.json -text
 /evidence/execution-envelope-replay-2026-12-11.json -text
 /evidence/gpu-inventory-readonly-2026-12-11.json -text
+/evidence/gpu-query-*-2026-12-11.json -text
+/evidence/gpu-query-failed-loop-guard-2026-12-11.patch text eol=lf

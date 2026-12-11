@@ -1,5 +1,7 @@
 # Verification evidence and revision history
 
+The [telemetry helper lifecycle](GPU-TELEMETRY-LIFECYCLE.md) has ten mock/CPU tests for bounded confirmation, cancellation, retained ownership and retry, plus a separately labelled read-only point snapshot. The ledger preserves the failed loop-guard implementation and test-deadline failure alongside corrected results. No new model quality/load/recovery measurement is added.
+
 The [post-start discovery checks](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) separate synthetic UUID/CPU tests and mocked owned-worker cleanup from a read-only workstation inventory smoke result. One valid physical device was observed without logging its ID or starting a model. This adds no bilingual quality, load, GPU-memory or recovery measurement.
 
 The [metadata deadline checks](SERVING-SOURCE-PREFLIGHT.md#bounded-pre-start-metadata) distinguish mocked pre-start failure retention from a disposable CPU query timeout. Three pre-integration subcases exposed missing deadlines; the final helper uses 15 seconds in production and 0.5 seconds for the CPU timeout fixture. No real GPU/model/held-out request or recovery measurement is added.

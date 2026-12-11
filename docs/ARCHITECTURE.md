@@ -1,5 +1,7 @@
 # System and data architecture
 
+GPU sampling uses an [owned async query lifecycle](GPU-TELEMETRY-LIFECYCLE.md): query deadline, separate cleanup deadline, shielded creation/drain/wait tasks and a process-local unconfirmed registry. Fatal cleanup errors abort sampling and block replacement queries; retry is restricted to the original loop. It adds no database state or deployed release-policy enforcement.
+
 Post-start [physical GPU discovery](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) uses the bounded metadata helper on an executor thread and requires one canonical UUID. Its failure joins the existing report/owned-worker cleanup path before gateway construction. It does not set device masks or authenticate model-to-device placement.
 
 The development and serving runners share a [bounded pre-start metadata capture](SERVING-SOURCE-PREFLIGHT.md#bounded-pre-start-metadata) helper. Query timeouts enter existing checkpoint/failure retention before model construction; this is separate from the final runner's existing runtime snapshot, post-start GPU monitoring and worker lifecycle.

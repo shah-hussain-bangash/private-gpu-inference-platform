@@ -111,7 +111,9 @@ The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directe
 
 ## Final comparison provenance
 
-The [post-start GPU discovery change](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) has CPU/mock tests and a read-only single-device smoke check only. It adds no new inference, load or recovery evidence. Multi-GPU/MIG placement, periodic-query cleanup, private staging and final held-out acceptance remain pending.
+The [telemetry cleanup guard](GPU-TELEMETRY-LIFECYCLE.md) has mock/CPU ownership tests and one read-only shared-device snapshot, including retained failed experiments. It does not demonstrate real GPU-driver failure recovery, inference RTO, host-loss cleanup or private-staging acceptance. Pending held-out review/run and all enterprise acceptance dependencies remain open.
+
+The [post-start GPU discovery change](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) has CPU/mock tests and a read-only single-device smoke check only. It adds no new inference, load or recovery evidence. Multi-GPU/MIG placement, real-driver failure acceptance for [telemetry cleanup](GPU-TELEMETRY-LIFECYCLE.md), private staging and final held-out acceptance remain pending.
 
 The [pre-start metadata deadline tests](SERVING-SOURCE-PREFLIGHT.md#bounded-pre-start-metadata) cover local mocked failures and one disposable CPU helper only. They do not demonstrate a real GPU-driver timeout/recovery, inference restart, full service recovery or private-staging acceptance. Final held-out review/run remains pending.
 

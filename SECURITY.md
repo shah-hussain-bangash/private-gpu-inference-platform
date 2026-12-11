@@ -1,5 +1,7 @@
 # Security policy
 
+The [telemetry ownership guard](docs/GPU-TELEMETRY-LIFECYCLE.md) signals only its own direct helper and retains unresolved handles instead of guessing PIDs. Late task errors are captured as data; known query/startup and cleanup errors expose sanitised messages. Retry on another loop is refused before signalling. This is not durable ownership, hardware attestation or proof about arbitrary descendants; failed factory/host-loss limits remain explicit.
+
 The [GPU discovery smoke report](docs/SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) records only outcome and source identity, without the hardware UUID. Invalid inventory errors contain no raw IDs; timeout reports retain type/phase only. Executor cancellation and OS/process-creation limits are documented; discovery is not hardware attestation or proof of worker placement.
 
 The [short-lived metadata helper](docs/SERVING-SOURCE-PREFLIGHT.md#bounded-pre-start-metadata) suppresses raw stderr and gives pre-start inventory/version queries a 15-second timeout. Existing report/CLI failure handling records only type and phase, excluding captured command/output/error strings. It manages its own direct subprocess; it does not signal existing services or prove descendant cleanup.

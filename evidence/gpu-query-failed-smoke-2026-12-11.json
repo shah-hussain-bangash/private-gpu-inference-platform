@@ -1,0 +1,22 @@
+{
+  "scope": "one read-only device-wide telemetry snapshot; not load, inference, peak memory or recovery evidence",
+  "captured_at": "2026-12-11T07:38:45.586165+00:00",
+  "base_revision": "caa0b75ba66c5f8c21ea3075a37b2c38a0ddd165",
+  "source_lf_sha256": {
+    "platform_local/gpu_query.py": "75150c2b6f83b49ce1041f1210bc255c06d4f986fdce4ab26f0e4c8196a573d2",
+    "platform_local/session.py": "8c4c14dc01e95bd9b9d10bad7f03a52f8e36295e3ed4ec5ebc46f87b23cd7502"
+  },
+  "query_timeout_seconds": 5,
+  "cleanup_confirmation_seconds": 5,
+  "device_identifiers_logged": false,
+  "model_requests": 0,
+  "sample_count": 0,
+  "limits": [
+    "Device-wide snapshot can include other applications; no attribution, workload comparison, SLO or cost claim.",
+    "Zero retained queries means this helper observed completion; not exhaustive OS/descendant cleanup proof."
+  ],
+  "outcome": "failed",
+  "failure_type": "GpuQueryCleanupError",
+  "cleanup_retry_failure_type": "GpuQueryCleanupError",
+  "retained_queries_after": 1
+}

@@ -32,7 +32,7 @@ async def check():
 asyncio.run(check())
 ```
 
-The timeout applies to helper communication under normal subprocess semantics, not executor queueing, process creation or arbitrary OS stalls. Cancelling the coroutine does not forcibly terminate its executor thread; the helper continues under its own deadline and standard subprocess cleanup. The runner's existing model-stop/failure-retention path still runs. Periodic telemetry's five-second communication wait and potentially unbounded post-kill wait remain separate limits; this change does not establish an end-to-end serving/recovery bound or prove descendant cleanup. A visible UUID is not independent proof of the worker's GPU placement. Existing memory/latency/restart measurements, frozen inputs, pending review and blocked release are unchanged.
+The timeout applies to helper communication under normal subprocess semantics, not executor queueing, process creation or arbitrary OS stalls. Cancelling the coroutine does not forcibly terminate its executor thread; the helper continues under its own deadline and standard subprocess cleanup. The runner's existing model-stop/failure-retention path still runs. Periodic telemetry now has a separate [owned-query confirmation/retry guard](GPU-TELEMETRY-LIFECYCLE.md); neither path establishes an end-to-end serving/recovery bound or proves descendant cleanup. A visible UUID is not independent proof of the worker's GPU placement. Existing load-window memory/latency/restart measurements, frozen inputs, pending review and blocked release are unchanged.
 
 ## Bounded pre-start metadata
 

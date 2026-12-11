@@ -15,6 +15,7 @@ from uuid import uuid4
 import httpx
 
 from platform_local.benchmark import run
+from platform_local.gpu_query import GpuQueryCleanupError, query_output
 from platform_local.vllm_backend import validated_origin
 
 
@@ -50,23 +51,9 @@ def gpu_row(payload: str) -> dict:
 async def read_gpu(executable: str, gpu_uuid: str) -> dict:
     if not GPU_UUID.fullmatch(gpu_uuid):
         raise ValueError("Specify one physical GPU UUID from nvidia-smi.")
-    process = await asyncio.create_subprocess_exec(
+    output = await query_output([
         executable, f"--id={gpu_uuid}", f"--query-gpu={GPU_FIELDS}", "--format=csv,noheader,nounits",
-        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
-    )
-    try:
-        output, _ = await asyncio.wait_for(process.communicate(), 5)
-    except TimeoutError as error:
-        raise ValueError("NVIDIA telemetry query timed out.") from error
-    finally:
-        if process.returncode is None:
-            try:
-                process.kill()
-            except ProcessLookupError:
-                pass
-            await process.wait()
-    if process.returncode != 0:
-        raise ValueError("NVIDIA telemetry failed. Check device visibility and UUID.")
+    ])
     return gpu_row(output.decode())
 
 
@@ -232,7 +219,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         report = asyncio.run(run_cli(args))
-    except (ValueError, httpx.HTTPError, OSError) as error:
+    except (GpuQueryCleanupError, ValueError, httpx.HTTPError, OSError) as error:
         parser.error(str(error))
     print(json.dumps(report, indent=2))
     return int(any(
