@@ -32,6 +32,32 @@ jobs:
       - name: Run automated tests
         run: python -m unittest discover -s tests -v
 
+      - name: Audit retained workstation evidence without inference
+        shell: bash
+        run: |
+          set -euo pipefail
+          outcome=0
+          python -m rehearsal.workstation_audit > "$RUNNER_TEMP/workstation-evidence-audit.json" || outcome=$?
+          test "$outcome" = 1
+          python - "$RUNNER_TEMP/workstation-evidence-audit.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          report = json.loads(Path(sys.argv[1]).read_text())
+          assert report['audit_status'] == 'verified'
+          assert report['release_decision'] == 'block'
+          assert report['heldout_review'] == 'pending'
+          PY
+
+      - name: Retain workstation evidence audit
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: workstation-evidence-audit
+          path: ${{ runner.temp }}/workstation-evidence-audit.json
+          if-no-files-found: error
+
       - name: Replay bilingual release decision
         shell: bash
         run: |

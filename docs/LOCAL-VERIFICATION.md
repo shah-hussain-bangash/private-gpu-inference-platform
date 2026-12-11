@@ -1,5 +1,7 @@
 # Verification evidence and revision history
 
+The [retained workstation audit](WORKSTATION-EVIDENCE-AUDIT.md) verifies seven data hashes, four frozen inputs, four replay source/test hashes, the current decision/delta and paired error analysis without inference. Its six corruption/CLI regression tests use temporary copies. CPU CI requires verified/blocked/pending output and retains the ledger; passing audit consistency does not satisfy release acceptance.
+
 The [execution-envelope tests and replay](FINAL-QUALITY-PROVENANCE.md#completion-and-finalization-consistency) retain the top-level-only gate's failing-before subcases and verify strict phase/failure consistency. The final runner's successful mocked report is also checked against this gate. Historical replay remains blocked; a new versioned result records the execution-gate change without overwriting original GPU measurements or decisions.
 
 The [held-out file-copy checks](FINAL-QUALITY-PROVENANCE.md#held-out-dataset-copies-and-review-identity) reproduce the prior path-only guard gap with exposed synthetic fixtures and mocked request boundaries. The [software evidence](../evidence/heldout-dataset-identity-2026-12-11.json) separates failing-before controls from post-fix tests. No real held-out requests or manifest approvals occur in these checks.

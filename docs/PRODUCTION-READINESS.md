@@ -111,6 +111,8 @@ The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directe
 
 ## Final comparison provenance
 
+The [offline workstation audit](WORKSTATION-EVIDENCE-AUDIT.md) checks the retained artifact/replay chain and emits a blocked ledger; CPU CI retains it. This is a reproducibility check for the curated pending-review snapshot, not new model evidence or private-staging acceptance. Later legitimate review/compiler changes require versioned evidence rather than weakening the audit.
+
 The [completion/finalization consistency gate](FINAL-QUALITY-PROVENANCE.md#completion-and-finalization-consistency) requires a complete final report with no recorded failures or active evaluation. The dated GPU serving report now fails this gate for missing final-envelope metadata; its original measurements and decision stay intact, and a separate replay records the change. This closes no held-out, staging, cleanup or production acceptance gate.
 
 The [held-out copy guard](FINAL-QUALITY-PROVENANCE.md#held-out-dataset-copies-and-review-identity) prevents accidental review bypass through copied files and binds approval to loaded corpus bytes. Its tests use exposed synthetic cases and mocked requests; they do not approve labels, authenticate reviewers, execute fresh held-out inference or close staging acceptance.

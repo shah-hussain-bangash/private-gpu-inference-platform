@@ -4,6 +4,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## What was measured
 
+For one-command offline verification, run `python -m rehearsal.workstation_audit`; see the [audit guide](WORKSTATION-EVIDENCE-AUDIT.md). Expected exit 1 means verified/blocked, not release approval. CI retains its compact ledger alongside the original evidence; no model calls or fresh quality samples are added.
+
 The [completion/finalization consistency check](FINAL-QUALITY-PROVENANCE.md#completion-and-finalization-consistency) has a [versioned offline replay](../evidence/execution-envelope-replay-2026-12-11.json). The dated GPU report's execution gate now fails for missing final-envelope fields; every other gate and the overall block are unchanged. Original measurements and original decisions remain preserved. This is a stricter metadata check, not new quality or recovery evidence.
 
 The [held-out copy safeguard](FINAL-QUALITY-PROVENANCE.md#held-out-dataset-copies-and-review-identity) has separate [synthetic regression evidence](../evidence/heldout-dataset-identity-2026-12-11.json): retained pre-fix mocked-request failures and post-fix software checks. It adds no model quality, serving or recovery measurement; final held-out review/inference remains pending.
