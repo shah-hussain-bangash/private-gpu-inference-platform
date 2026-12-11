@@ -4,6 +4,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## What was measured
 
+The [final progress-retention tests](FINAL-QUALITY-PROVENANCE.md#completed-evaluation-progress-checkpoints) show completed variant/corpus runs saved before later work, blocked intermediate evidence and correct stopping/cancellation on persistence failures. Four pre-fix mock failures remain recorded. No final held-out, model, load or recovery measurement occurred.
+
 The [quality JSON boundary checks](FINAL-QUALITY-PROVENANCE.md#strict-json-at-direct-quality-cli-boundaries) reproduce permissive duplicate/non-finite decoding and private-path error output, then reject/sanitise those inputs in both direct quality CLIs. Valid failing controls remain blocked. This is synthetic parser/software evidence, not a new model score or demonstrated promotion bypass.
 
 The [exposed-data shortcut check](BILINGUAL-ERROR-ANALYSIS.md#prompt-only-shortcuts-on-exposed-data--11-december) measures five prompt-only rules across 60 exposed case IDs. Always-abstain passes all required abstentions but fails all answerable controls; first-source selection earns partial citation credit. These 300 deterministic predictions are zero new model requests and establish no independent acceptance.

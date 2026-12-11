@@ -77,6 +77,7 @@ async def run(args):
                 variants = [policy["comparison_baseline"], freeze["candidate"]]
                 if index: variants.reverse()
                 for variant in variants:
+                    step = 'evaluation'
                     report['active_evaluation'] = {'dataset':dataset_key,'prompt_variant':variant}
                     backend.observations.clear()
                     measured = await evaluate(client, label=f"final-{variant}-{dataset_key}", revision=revision,
@@ -87,6 +88,10 @@ async def run(args):
                     for case, observation in zip(measured["cases"], backend.observations):
                         case["generation"] = observation
                     report["runs"].append(measured)
+                    report.pop('active_evaluation',None)
+                    report['report_stage'] = 'in-progress'
+                    step = 'evaluation-checkpoint'
+                    write_report(output,report)
                     print(variant, dataset_key, measured["by_language"], flush=True)
         report.pop('active_evaluation',None)
         report['evaluation_status'] = 'completed'

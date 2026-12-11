@@ -1,5 +1,7 @@
 # System and data architecture
 
+The [final runner's per-evaluation checkpoints](FINAL-QUALITY-PROVENANCE.md#completed-evaluation-progress-checkpoints) use the existing atomic report writer after each completed variant/corpus run. Progress remains blocked and cannot satisfy the final execution envelope. Persistence failure stops later evaluations and uses existing owned-cleanup/finalization handling; there is no automatic resume or per-request persistence.
+
 The [direct quality CLI boundary](FINAL-QUALITY-PROVENANCE.md#strict-json-at-direct-quality-cli-boundaries) now separates strict report-byte decoding from existing in-memory quality/provenance assessment. Both direct compilers share a finite/unique-key reader; invalid bytes produce no decision JSON. Live gateway parsing, release-state transactions and internal contract readers are unchanged.
 
 The [shortcut diagnostic](BILINGUAL-ERROR-ANALYSIS.md#prompt-only-shortcuts-on-exposed-data--11-december) separates prompt-only deterministic prediction from gold-label cohort scoring over a fixed exposed inventory. It is an offline dataset diagnostic, with no gateway calls, model runtime, release-store writes or fresh held-out input. It does not remove or validate the actual evaluator's category-routing assumption.

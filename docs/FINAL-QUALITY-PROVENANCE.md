@@ -2,6 +2,23 @@
 
 Final held-out inference remains pending independent label review. This change adds reproducibility controls and tests; it does not run that evaluation, approve labels or change frozen criteria.
 
+## Completed evaluation progress checkpoints
+
+The final runner now atomically saves each completed **evaluation run: one prompt variant on one corpus**, before starting the next. A successful full attempt has four such runs across the challenge and held-out corpora. Each intermediate report has `report_stage=in-progress`, execution/evaluation still `running` and the original blocked decision. The completed run is appended and its `active_evaluation` marker cleared before saving. An `in-progress` checkpoint cannot satisfy the existing final execution gate or authorise promotion.
+
+If a progress write fails, later evaluations are not started. The runner retains the completed run in memory, attempts its existing cleanup/final report and reports failure at `evaluation-checkpoint`. If final persistence also fails, the latest successfully replaced checkpoint remains. If cancellation interrupts a later evaluation and final saving fails, cancellation still propagates and the earlier blocked progress file remains. A checkpoint is **not a finalization/cleanup receipt**: inspect its phase, statuses and missing finalization fields.
+
+At pre-fix `223427f385e8168dc7b749679afc6122822a3a4e`, all four [mocked progress tests](../tests/test_final_progress_checkpoints.py) failed: later work still saw only the pre-start file; completed runs were absent after a later evaluation/cancellation plus final-save failure; and no progress write existed at which a write failure could stop later evaluation. The corrected four tests passed, as did all 18 existing final-retention/atomic-write/CLI tests. [Failure and verification ledger](../evidence/final-progress-checkpoints-2026-12-11.json) records exact tested hashes and preserved evidence. These fixtures mock the review response, evaluator, runtime and GPU metadata; they never approve the real pending review or send a held-out/model request.
+
+```bash
+python -m unittest discover -s tests -p test_final_progress_checkpoints.py -v
+python -m unittest discover -s tests -p test_final_report_retention.py -v
+```
+
+Reproduce the four pre-fix failures by copying only the progress test into a disposable checkout of the recorded revision. Do not replace files in a serving checkout or run the real final evaluator while review is pending. Existing source/review/model preflight, final decision criteria, output-path restrictions, owned cleanup and cancellation/error precedence remain unchanged.
+
+This saves completed evaluation runs, not individual in-flight requests; an interrupted evaluator may return no partial run. Atomic file replacement and file flush are not a power-loss/directory-durability guarantee. A surviving checkpoint can lack later failure/cleanup details when final persistence fails, and no automatic inference resumption or replay is added. Use fresh private attempt paths and compare revision/time/phase; never treat old progress as a new final result. The original historical serving reports and gates are not backfilled. Independent label review/final inference, reliable GPU startup and private staging/enterprise acceptance remain pending.
+
 ## Strict JSON at direct quality CLI boundaries
 
 `python -m rehearsal.quality_decision REPORT` and `python -m rehearsal.release_gate REPORT ...` now decode report bytes with the shared [strict reader](../rehearsal/evidence_json.py). Duplicate decoded object keys are invalid at every depth, including identical values and Unicode-escape aliases. `NaN`, positive/negative infinity and numeric overflow such as `1e999` are invalid even in unused metadata. Literal strings such as `"NaN"` remain valid JSON strings. Existing report/schema, quality and provenance checks still run after decoding; no threshold or frozen input changes.
