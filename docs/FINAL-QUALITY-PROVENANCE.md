@@ -57,7 +57,7 @@ python -m rehearsal.workstation_audit
 
 To reproduce the pre-fix result, copy only `test_quality_json_cli.py` into a disposable checkout of the recorded revision and run that test command. Do not replace files in a serving checkout. The actual held-out review stays pending and its corpus is never queried.
 
-This change applies to the two direct CLI report decoders; in-memory `decision`/`assess` callers still receive Python objects and cannot reconstruct keys discarded by an earlier permissive decoder. Internal contract loading, other diagnostic CLIs and live gateway APIs are unchanged. The historical auditor already had its own strict reader. This is input consistency/privacy hardening, not evidence authentication, resource-bounded untrusted parsing, independent semantic review or intended-deployment policy enforcement. Older valid outputs and blocked decisions remain unchanged.
+This change applies to the two direct CLI report decoders; in-memory `decision`/`assess` callers still receive Python objects and cannot reconstruct keys discarded by an earlier permissive decoder. The [paired error-analysis CLI](BILINGUAL-ERROR-ANALYSIS.md#strict-json-at-the-diagnostic-boundary) subsequently adopted the same reader with its separate diagnostic-only exit semantics. Internal contract loading and live gateway APIs are unchanged; other diagnostics retain their documented reader scope. The historical auditor already had its own strict reader. This is input consistency/privacy hardening, not evidence authentication, resource-bounded untrusted parsing, independent semantic review or intended-deployment policy enforcement. Older valid outputs and blocked decisions remain unchanged.
 
 ## Completion and finalization consistency
 

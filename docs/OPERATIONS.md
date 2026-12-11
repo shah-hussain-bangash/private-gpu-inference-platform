@@ -1,5 +1,7 @@
 # Security and operations
 
+For [paired error analysis](BILINGUAL-ERROR-ANALYSIS.md#strict-json-at-the-diagnostic-boundary), exit 0 means valid diagnostic output even when regressions exist; it never authorizes release. Ambiguous/non-finite report JSON or an input error returns exit 2 with no diagnostic JSON and a sanitised message. Preserve malformed originals and correct their exporter; do not normalise away conflicting keys to make evidence appear valid.
+
 Use the [acceptance handoff](ACCEPTANCE-HANDOFF.md) for the next local/staging dependencies. Its environment fields are existing configuration/delivery references, not a provisioning or deployment request. Keep the actual held-out run pending until independent review and explicit authorization to resume; generic console smoke examples do not satisfy the frozen gate.
 
 The [report destination guard](FINAL-QUALITY-PROVENANCE.md#report-storage-parent-and-symlink-boundary) checks the actual parent directory as well as the resolved destination. An in-checkout file symlink pointing outside is refused because atomic replacement would replace the symlink inside the checkout. Use fresh private external paths; the guard neither reserves filenames nor protects against concurrent directory/symlink changes. A parent-directory alias is permitted only when actual storage and destination are outside.

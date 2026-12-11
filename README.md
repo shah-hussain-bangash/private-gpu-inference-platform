@@ -83,6 +83,8 @@ Verify the retained evidence without a GPU using `python -m rehearsal.workstatio
 
 The [direct quality compilers](docs/FINAL-QUALITY-PROVENANCE.md#strict-json-at-direct-quality-cli-boundaries) reject duplicate JSON keys and non-finite numbers before assessment. Invalid input returns exit 2 with no decision JSON; valid blocked evidence retains exit 1. Input errors omit private paths.
 
+The [paired-error diagnostic](docs/BILINGUAL-ERROR-ANALYSIS.md#strict-json-at-the-diagnostic-boundary) also rejects ambiguous JSON; its valid exit 0 means diagnostic completion, even when regressions exist.
+
 The [final runner checkpoints completed evaluation runs](docs/FINAL-QUALITY-PROVENANCE.md#completed-evaluation-progress-checkpoints) as blocked progress. This preserves earlier results if later evaluation/final saving fails; it adds no automatic resume. Actual held-out execution remains pending review.
 
 The [report path guard](docs/FINAL-QUALITY-PROVENANCE.md#report-storage-parent-and-symlink-boundary) checks actual storage parents and resolved destinations, including file-symlink cases. Continue using fresh private report paths outside the checkout.

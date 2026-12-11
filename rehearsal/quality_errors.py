@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 
 from rehearsal.evaluate import DATASETS, PROMPT_VARIANTS, classify_output, load_dataset
+from rehearsal.evidence_json import strict_loads
 from rehearsal.quality_decision import validate_traced_report
 
 
@@ -109,9 +110,9 @@ def main():
     args = parser.parse_args()
     try:
         raw = args.suite.read_bytes()
-        result = analyse(json.loads(raw), baseline=args.baseline, candidate=args.candidate)
-    except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
-        parser.exit(2, f'Invalid exposed quality evidence: {error}\n')
+        result = analyse(strict_loads(raw), baseline=args.baseline, candidate=args.candidate)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        parser.exit(2, 'Invalid exposed quality evidence: input could not be verified.\n')
     result['input_report_sha256'] = sha256(raw).hexdigest()
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0

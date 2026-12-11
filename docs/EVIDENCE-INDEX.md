@@ -6,6 +6,8 @@ The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in th
 
 ## What was measured
 
+The [paired diagnostic JSON checks](BILINGUAL-ERROR-ANALYSIS.md#strict-json-at-the-diagnostic-boundary) reject ambiguous/non-finite input and sanitise read errors while retaining the existing exposed bilingual analysis. These are synthetic/parser checks; they add no model quality or release acceptance.
+
 The [report storage-parent tests](FINAL-QUALITY-PROVENANCE.md#report-storage-parent-and-symlink-boundary) reproduce and fix four shared/final checker subcases involving in-checkout file symlinks. Safe external-storage controls remain valid. These are native temporary POSIX filesystem checks, not model, Windows junction or independent security acceptance.
 
 The [query-only CUDA capability probe](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#query-only-cuda-capability-observation) reports current VMM support and 2 MiB granularity for a specified profile. One real query and four CPU fake-driver controls are recorded separately. It performs no allocation or startup retry and leaves the earlier OOM/release block unresolved.

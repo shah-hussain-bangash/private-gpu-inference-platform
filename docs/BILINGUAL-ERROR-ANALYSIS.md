@@ -39,6 +39,20 @@ The tool splits abstention tasks by the existing expected label, then reports de
 
 These labels describe exact output contracts, not independently reviewed semantic causes. For example, an explanation containing an abstention can violate the output contract without proving the model asserted an unsupported fact. Formatting diagnostics do not relax any gate. Human error adjudication remains a limitation.
 
+## Strict JSON at the diagnostic boundary
+
+The `quality_errors` CLI now uses the same [finite, unique-key reader](../rehearsal/evidence_json.py) as the direct quality compilers. Duplicate decoded keys at any depth, non-finite constants and float overflow such as `1e999` are invalid even in unused metadata. Post-argument input/read/validation errors return **exit 2**, emit no diagnostic JSON and use a fixed message that omits raw exception content and private input paths. Normal argument-parser usage errors are outside this error boundary.
+
+At pre-fix `040ef74226f8d49086bfb8aa60b026bfb1951d6f`, three [CLI regression tests](../tests/test_quality_error_json_cli.py) recorded seven failed assertions: six malformed variants returned exit 0 instead of rejection, and one missing-file error disclosed a private fixture path. The valid archived result already matched its reference. These are diagnostic input/privacy defects, not a demonstrated release/promotion bypass; this command has never provided release authority.
+
+The corrected tests reject those inputs and preserve the valid [archived diagnostic](../evidence/bilingual-error-analysis.json) semantically, including its input digest, per-language/cohort counts and unsafe Arabic abstention regression. Valid analysis still exits **0 even when errors/regressions exist**. [Failure and verification ledger](../evidence/quality-error-json-boundary-2026-12-11.json) records exact source/test hashes and local results.
+
+```bash
+python -m unittest discover -s tests -p test_quality_error_json_cli.py -v
+```
+
+For the pre-fix reproduction, copy only this test into a disposable checkout of the recorded revision. It reads retained exposed evidence and writes malformed variants only in its own temporary directory. No model/held-out request or label approval occurs. The in-memory `analyse` API still receives Python objects and cannot recover duplicate keys discarded by an upstream decoder. This change adds no resource/file-size limit, semantic adjudication, evidence authentication or private-document anonymization; valid declared provenance/case IDs remain in output. Frozen policy, prompts, labels and live serving/release behavior are unchanged.
+
 ## Reproduce offline
 
 ```bash
