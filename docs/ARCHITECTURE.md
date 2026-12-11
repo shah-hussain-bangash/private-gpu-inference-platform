@@ -1,5 +1,7 @@
 # System and data architecture
 
+The [host-event collector](WORKSTATION-INTERRUPTION-2026-12-11.md#host-event-follow-up) runs on Windows outside WSL and reads a fixed incident window plus three current counters; its offline arithmetic has no serving/release authority. Host commit and GPU free memory are separate capacities. This retrospective collector is not yet a continuous external supervisor or accepted host-memory admission/abort controller.
+
 The [interrupted allocation trace](WORKSTATION-INTERRUPTION-2026-12-11.md) is an opt-in child-only ctypes symbol observer, outside serving/release paths. It cannot trace native allocation paths that bypass that lookup, and logging changes timing. An environment restart can bypass Python cleanup/final writers; prestart checkpoints need an external interruption sidecar and supervision outside that failure domain. The observed incident establishes neither a root cause nor accepted host-loss recovery.
 
 The [conditional-profile diagnostic](CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md#conditional-profile-follow-up) queries two capability attributes before one capped allocation. It remains outside serving/release paths. FABRIC support or inconclusive attributes stop it; it does not import/reproduce the full installed allocator, IMEX or fallback logic. Observed attributes selected the earlier zero-flag profile.

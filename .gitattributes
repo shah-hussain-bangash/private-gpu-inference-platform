@@ -44,3 +44,5 @@
 /evidence/cuda-profile-probe-2026-12-11/*.py -text
 /evidence/model-allocation-*-2026-12-11.json -text
 /evidence/model-allocation-trace-03-2026-12-11/* -text
+/evidence/host-incident-*-2026-12-11.json -text
+/evidence/host-incident-tools-2026-12-11/* -text

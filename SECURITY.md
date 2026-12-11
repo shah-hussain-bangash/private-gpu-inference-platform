@@ -1,5 +1,7 @@
 # Security policy
 
+The [read-only Windows collector](docs/WORKSTATION-INTERRUPTION-2026-12-11.md#host-event-follow-up) retains raw event XML privately because it contains host/process identifiers. Published fields omit computer names, SIDs, PIDs, VM GUIDs and paths; hashes bind retained bytes without independent authentication. It changes no logging/service/pagefile/WSL settings or credentials, and its diagnostic output cannot authorise startup or promotion.
+
 The [interrupted startup trace](docs/WORKSTATION-INTERRUPTION-2026-12-11.md) uses an opt-in observer only in newly owned diagnostic Python children. Published events omit handles/addresses/PIDs/private paths; raw logs and database copies remain private. ctypes interception is trusted instrumentation, not an isolation boundary or complete native-call trace. Environment loss bypassed final reporting; absent recorded PIDs cannot substitute for a cleanup receipt. Manual dashboard restoration retained the existing database and credentials.
 
 The [conditional-profile diagnostic](docs/CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md#conditional-profile-follow-up) adds attribute 110/128 and profile-specific granularity queries to a capped allocation control. It opens no IMEX channel, exports no handle and aborts on uncertain attributes or FABRIC support. Current source hashing does not authenticate the historical loaded allocator or driver library; a successful small allocation cannot authorise promotion or deployment.

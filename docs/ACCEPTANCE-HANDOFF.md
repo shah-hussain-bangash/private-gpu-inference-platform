@@ -31,7 +31,7 @@ The last successful exposed challenge remains source `7c8e6c9`: baseline EN 8/9,
 | Dependency | Evidence/action needed | Boundary |
 | --- | --- | --- |
 | Independent labels | Owner's independent review of all 30 English–Arabic pairs: equivalence, expected answers and ambiguity; reviewer, reference, time and exact dataset hash | No approval has been recorded; do not fabricate one or run inference while pending |
-| Existing-GPU startup | Investigate the WSL/workstation interruption read-only and establish supervision outside the lost environment before another bounded diagnostic; failed larger-cache parameters remain uncaptured | Preserve original failures and existing applications; no unchanged automatic retry, memory-setting reduction or reset for a pass |
+| Existing-GPU startup | Host-event follow-up found 99.79% commit usage but no confirmed restart mechanism. Establish host-memory admission/abort budget and durable supervision outside WSL before another bounded diagnostic; larger-cache failure parameters remain uncaptured | Preserve failures and existing applications; no unchanged automatic retry, memory-setting reduction, pagefile/WSL change or reset for a pass |
 | Final comparison | Actual review plus explicit authorization to resume the pending run, viable existing hardware, committed reviewed inputs and complete before/after provenance | Do not substitute a development successor or lower settings/thresholds to obtain a pass |
 | Release enforcement | Integrate/verify the frozen policy in the intended deployment; demonstrate real failing-candidate refusal, eligible promotion, persisted state and rollback to the intended artifact revision | CPU aliases/fixtures demonstrate controls only; staged real-model canary/rollback remain open |
 

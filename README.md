@@ -8,6 +8,8 @@ Start with the [evidence and release-gate index](docs/EVIDENCE-INDEX.md) for mea
 
 **Latest model-startup attempt — 11 December:** [instrumented startup was interrupted during a WSL restart](docs/WORKSTATION-INTERRUPTION-2026-12-11.md) at source `bf1ec59`; the cause is unconfirmed and the final report/cleanup receipt is missing. No inference request ran. The existing CPU dashboard was manually restored using its unchanged checkout/database. Further GPU startup is pending workstation investigation.
 
+A [read-only host-event follow-up](docs/WORKSTATION-INTERRUPTION-2026-12-11.md#host-event-follow-up) found Windows commit usage at **99.79%**, with **254.168 MiB** remaining just before the interruption. This identifies host-memory pressure, not a proven restart cause or model-attributable footprint. Host-memory budgeting and monitoring outside WSL remain prerequisites for another GPU trial.
+
 The earlier [driver-reported cache-allocation OOM](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md) at `9cb5699` remains unresolved. Frozen settings were unchanged. The [last successful repeat](docs/WORKSTATION-REPEAT-2026-12-11.md) retains 120 exact exposed-quality reproductions and 120/120 completed load requests; these are historical results. The fresh held-out set remains unqueried.
 
 The [offline startup diagnostic](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) records current allocator-source hashes and compares retained traceback lines without GPU activity. The error is consistent with failure after the built-in cache-emptying retry; the allocation cause remains unresolved.
