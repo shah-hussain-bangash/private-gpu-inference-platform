@@ -1,5 +1,7 @@
 # Security and operations
 
+After a fatal monitor failure, [later profiles are refused at the next profile boundary](GPU-TELEMETRY-LIFECYCLE.md#profile-boundary-failure-handling). A completed profile checkpoint can remain in a failed run; it is not complete-session acceptance. An in-flight profile is allowed to finish under its existing limits. The session tool preserves the original benchmark failure/cancellation while consuming monitor failure; fresh cancellation during cleanup still propagates.
+
 Treat [unconfirmed telemetry cleanup](GPU-TELEMETRY-LIFECYCLE.md) as fatal, not an ordinary dropped sample. New queries are blocked while retained state exists; retry only those retained handles on the original live event loop. A closed loop/host loss needs operator investigation. Do not clear the registry or signal guessed PIDs to bypass confirmation. These helper states are separate from model/gateway/database recovery.
 
 The serving runner now [rejects ambiguous GPU discovery](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) and uses the helper deadline off the event loop. Discovery failure is retained after worker startup and before requests; the owned-worker stop path is invoked. Do not infer worker placement or full cleanup from a visible UUID. Multi-GPU/MIG acceptance and real-driver validation of the [telemetry cleanup guard](GPU-TELEMETRY-LIFECYCLE.md) remain open.

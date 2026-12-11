@@ -1,5 +1,7 @@
 # Security policy
 
+The [monitor/profile boundary checks](docs/GPU-TELEMETRY-LIFECYCLE.md#profile-boundary-failure-handling) preserve existing error objects and cancellation rather than replacing them with a secondary monitor error. Workstation failure reports retain type/phase under their existing redaction policy. This does not add a general exception anonymizer or session partial-report persistence.
+
 The [telemetry ownership guard](docs/GPU-TELEMETRY-LIFECYCLE.md) signals only its own direct helper and retains unresolved handles instead of guessing PIDs. Late task errors are captured as data; known query/startup and cleanup errors expose sanitised messages. Retry on another loop is refused before signalling. This is not durable ownership, hardware attestation or proof about arbitrary descendants; failed factory/host-loss limits remain explicit.
 
 The [GPU discovery smoke report](docs/SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) records only outcome and source identity, without the hardware UUID. Invalid inventory errors contain no raw IDs; timeout reports retain type/phase only. Executor cancellation and OS/process-creation limits are documented; discovery is not hardware attestation or proof of worker placement.

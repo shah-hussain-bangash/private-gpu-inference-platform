@@ -191,6 +191,10 @@ async def run(args):
             try:
                 for variant in (policy["comparison_baseline"], freeze["candidate"]):
                     for concurrency in (1, 2):
+                        if task.done():
+                            step = 'gpu-monitor'
+                            task.result()
+                            raise RuntimeError('GPU telemetry monitor ended before load profiling completed.')
                         step = 'load-profile'
                         report['active_measurement'] = {'stage':'load','variant':variant,'concurrency':concurrency}
                         measured = await profile(client, cases, variant, concurrency)

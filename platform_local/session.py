@@ -125,13 +125,32 @@ async def capture(
 
     started = utc_now()
     task = asyncio.create_task(monitor()) if gpu_query else None
+    primary_error = None
+    def require_monitor():
+        if task is not None and task.done():
+            task.result()
+            raise RuntimeError('GPU telemetry monitor ended before profiling completed.')
     try:
+        require_monitor()
         baseline = await profile("baseline", 1)
+        require_monitor()
         concurrent = await profile("concurrent", concurrency)
+    except (Exception, asyncio.CancelledError) as error:
+        primary_error = error
+        raise
     finally:
         stop.set()
         if task is not None:
-            await task
+            caller = asyncio.current_task()
+            cancellations = caller.cancelling() if caller else 0
+            try:
+                await task
+            except asyncio.CancelledError:
+                if (caller and caller.cancelling() > cancellations) or primary_error is None:
+                    raise
+            except Exception:
+                if primary_error is None:
+                    raise
     post_profiles = None
     if initial is not None:
         try:

@@ -23,6 +23,23 @@ async def retry_owned_telemetry_cleanup():
 
 Do not use a new `asyncio.run` loop to recover an older loop's handles, clear the private registry to bypass a failure, or signal guessed PIDs. The state is not durable across process/loop/host loss and is not cross-process/thread coordination. A failed factory that supplies no handle relies on subprocess-library creation semantics; it does not establish an exhaustive child inventory. Operator investigation remains necessary when confirmation cannot be obtained.
 
+## Profile boundary failure handling
+
+The session tool checks monitor state before starting its baseline/concurrent profiles; the workstation runner checks before each load profile. If the monitor has already failed, its exception is surfaced before another profile starts. An unexpectedly completed monitor also blocks later work. This is a check **between profiles**: it does not interrupt an in-flight profile or guarantee immediate upstream cancellation. Existing request/operation timeouts and cleanup limits still apply.
+
+The workstation runner retains a completed profile and its checkpoint, records the fatal monitor as `failure.step=gpu-monitor`, and does not start later profiles or recovery trials. The same monitor exception is not counted again as a fabricated cleanup failure. If a profile itself fails first, the existing primary/secondary failure retention remains in effect.
+
+The session tool preserves its original benchmark error or cancellation when awaiting an already-failed monitor during cleanup. A fresh caller cancellation arriving during cleanup takes precedence. No complete session report is returned on those failures; this change does not add partial-report persistence to that tool.
+
+At pre-fix source `8f7a9bbe0d7cc35fe817cef00ba52c856bd6aaea`, three mocked session tests recorded one failure and two errors for continued later work and masked causes; the serving boundary test also failed. The [boundary evidence](../evidence/telemetry-profile-boundaries-2026-12-11.json) retains those log digests separately from corrected results. This demonstrated unwanted work/error propagation, not an observed candidate promotion or a real GPU failure. Four [session tests](../tests/test_telemetry_profile_boundaries.py) and the serving boundary regression use mocked operations and readiness responses only—zero GPU, model or actual load requests.
+
+```bash
+python -m unittest discover -s tests -p test_telemetry_profile_boundaries.py -v
+python -m unittest discover -s tests -p test_serving_retention.py -v
+```
+
+To reproduce the original failures, use a disposable checkout at the recorded pre-fix revision and copy the current boundary tests (and updated serving-retention test) into `tests`. Do not replace code in a serving checkout. Counts differ if the newer cancellation case is included; the recorded before-fix session run contained the original three tests. Frozen quality criteria and all historical model/serving measurements are unchanged; this increment performs no new hardware query or inference.
+
 ## Tests and retained failures
 
 ```bash

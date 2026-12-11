@@ -1,5 +1,7 @@
 # Verification evidence and revision history
 
+The [profile boundary/cause-preservation checks](GPU-TELEMETRY-LIFECYCLE.md#profile-boundary-failure-handling) use mocked telemetry and profile operations. They retain a completed profile, block later work after observed monitor failure, and preserve benchmark errors/cancellation, including fresh cancellation during cleanup. The before-fix failures remain recorded separately; no new hardware/load/recovery measurement is added.
+
 The [telemetry helper lifecycle](GPU-TELEMETRY-LIFECYCLE.md) has ten mock/CPU tests for bounded confirmation, cancellation, retained ownership and retry, plus a separately labelled read-only point snapshot. The ledger preserves the failed loop-guard implementation and test-deadline failure alongside corrected results. No new model quality/load/recovery measurement is added.
 
 The [post-start discovery checks](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) separate synthetic UUID/CPU tests and mocked owned-worker cleanup from a read-only workstation inventory smoke result. One valid physical device was observed without logging its ID or starting a model. This adds no bilingual quality, load, GPU-memory or recovery measurement.

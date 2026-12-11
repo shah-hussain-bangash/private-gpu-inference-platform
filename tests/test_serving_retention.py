@@ -14,6 +14,7 @@ from unittest.mock import AsyncMock, patch
 import httpx
 
 from rehearsal.workstation_serving import main, run, write_report
+from platform_local.gpu_query import GpuQueryCleanupError
 
 
 class ServingRetentionTests(unittest.IsolatedAsyncioTestCase):
@@ -139,6 +140,34 @@ class ServingRetentionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report['active_measurement']['stage'],'load')
         self.assertIn('gpu_profile_samples',report)
         self.assertEqual(report['finalization_failures'],{})  # No duplicate cleanup claim for propagated body error.
+
+    async def test_fatal_monitor_prevents_later_profiles_and_preserves_completed_profile(self):
+        self.pipeline()
+        failed = asyncio.Event()
+        calls = []
+        async def query(*args,**kwargs):
+            calls.append(1)
+            if len(calls) == 1:
+                return {'memory_used_mib':1,'utilization_pct':1}
+            failed.set()
+            raise GpuQueryCleanupError()
+        async def profile(*args,**kwargs):
+            await failed.wait()
+            return {'outcomes':{},'completion_ms':{},'fixture':'NO LOAD REQUESTS'}
+        self.mock['read_gpu'].side_effect = query
+        self.mock['profile'].side_effect = profile
+        with self.assertRaises(GpuQueryCleanupError):
+            await self.execute()
+        report = self.retained()
+        self.assertEqual(report['failure'],{'type':'GpuQueryCleanupError','step':'gpu-monitor'})
+        self.assertEqual(report['execution_status'],'failed')
+        self.assertEqual(len(report['profiles']),1)
+        self.assertEqual(len(report['runs']),6)
+        self.assertEqual(report['recovery_trials'],[])
+        self.assertEqual(report['finalization_failures'],{})
+        self.mock['profile'].assert_awaited_once()
+        self.mock['observe'].assert_not_called()
+        self.runtime.stop.assert_awaited_once()
 
     async def test_monitor_error_cannot_mask_load_error(self):
         self.pipeline()

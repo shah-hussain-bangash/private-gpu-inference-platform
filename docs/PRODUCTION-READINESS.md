@@ -111,6 +111,8 @@ The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directe
 
 ## Final comparison provenance
 
+The [profile boundary regression evidence](GPU-TELEMETRY-LIFECYCLE.md#profile-boundary-failure-handling) is mocked software behavior only. It stops later profiles and preserves failure causes; it does not establish immediate in-flight abort, an end-to-end RTO or private-staging acceptance. Held-out review/final inference remain pending.
+
 The [telemetry cleanup guard](GPU-TELEMETRY-LIFECYCLE.md) has mock/CPU ownership tests and one read-only shared-device snapshot, including retained failed experiments. It does not demonstrate real GPU-driver failure recovery, inference RTO, host-loss cleanup or private-staging acceptance. Pending held-out review/run and all enterprise acceptance dependencies remain open.
 
 The [post-start GPU discovery change](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) has CPU/mock tests and a read-only single-device smoke check only. It adds no new inference, load or recovery evidence. Multi-GPU/MIG placement, real-driver failure acceptance for [telemetry cleanup](GPU-TELEMETRY-LIFECYCLE.md), private staging and final held-out acceptance remain pending.

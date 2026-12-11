@@ -4,6 +4,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## What was measured
 
+The [profile-boundary failure ledger](GPU-TELEMETRY-LIFECYCLE.md#profile-boundary-failure-handling) is separate mocked evidence for stopping later work and preserving error/cancellation causes. It adds no model quality, GPU snapshot, load or recovery measurements and leaves release blocked.
+
 The [telemetry helper lifecycle ledger](GPU-TELEMETRY-LIFECYCLE.md) separates mock/CPU cleanup tests, retained failed implementation work and one read-only shared-device point snapshot. The snapshot is not attributable model memory or a load-window peak, and no new inference or service recovery was exercised.
 
 The [GPU inventory smoke result](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) is a separate read-only metadata observation: one valid physical device, no UUID retained and zero model requests. Its bounded-helper/owned-worker failure tests are CPU/mock evidence. It does not add GPU serving, quality, memory or recovery measurements.

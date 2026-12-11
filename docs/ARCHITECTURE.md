@@ -1,5 +1,7 @@
 # System and data architecture
 
+Telemetry supervision now has [profile boundary checks](GPU-TELEMETRY-LIFECYCLE.md#profile-boundary-failure-handling) in the session/workstation runners. These stop later operations after observed monitor failure while preserving completed checkpoints and error precedence. This is separate from immediate request cancellation, the helper's retained process ownership, and deployed release-policy enforcement.
+
 GPU sampling uses an [owned async query lifecycle](GPU-TELEMETRY-LIFECYCLE.md): query deadline, separate cleanup deadline, shielded creation/drain/wait tasks and a process-local unconfirmed registry. Fatal cleanup errors abort sampling and block replacement queries; retry is restricted to the original loop. It adds no database state or deployed release-policy enforcement.
 
 Post-start [physical GPU discovery](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) uses the bounded metadata helper on an executor thread and requires one canonical UUID. Its failure joins the existing report/owned-worker cleanup path before gateway construction. It does not set device masks or authenticate model-to-device placement.
