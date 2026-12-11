@@ -111,6 +111,8 @@ The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directe
 
 ## Final comparison provenance
 
+The [11 December real GPU repeat](WORKSTATION-REPEAT-2026-12-11.md) reproduces exposed quality and validates two controlled worker restarts under current lifecycle code. It leaves the unsafe Arabic regression, unreviewed fresh corpus, missing final-run envelope, semaphore warnings and private staging/enterprise dependencies open. This is not final or production acceptance; [every compiler gate is listed explicitly](WORKSTATION-REPEAT-2026-12-11.md#release-ledger).
+
 [Serving source attribution and failure retention](SERVING-SOURCE-PREFLIGHT.md) are covered by disposable-Git/mocked-pipeline tests only. Source-tree output, caught-error redaction and atomic progress retention are verified within that software scope; hard kill and persistence/cleanup hangs remain open. The shared runtime's pending-creation adoption has separate mocked/disposable-CPU evidence below. No latency, throughput, GPU-memory or inference-recovery measurement is added, and held-out/staging acceptance remains pending.
 
 [Owned-runtime lifecycle guards](OWNED-RUNTIME-LIFECYCLE.md) have fourteen mocked checks plus two real disposable POSIX CPU-child fixtures for TERM/KILL exit and reaping. Post-kill confirmation is bounded; unconfirmed exit retains state and blocks replacement start. Default wait bounds are asserted by mocks; the real escalation fixture uses shorter test-only waits. Non-returning/failed factories, arbitrary descendants and hard host loss remain limits. This is not real-model recovery, a production RTO or staging acceptance.

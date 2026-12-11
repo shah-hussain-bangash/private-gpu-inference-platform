@@ -17,3 +17,4 @@
 /evidence/kubernetes-replacement-capture-48501783652.zip -text
 /evidence/quality-generation-replay.json -text
 /evidence/quality-baseline-prompt-replay.json -text
+/evidence/workstation-*-2026-12-11.json -text

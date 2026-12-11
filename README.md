@@ -6,6 +6,8 @@ Private document inference needs an answer-quality gate as well as a healthy end
 
 Start with the [evidence and release-gate index](docs/EVIDENCE-INDEX.md) for measured results, original revisions, retained failures and pending acceptance.
 
+**Latest real GPU repeat — 11 December:** [quality, serving, restart and blocked-release report](docs/WORKSTATION-REPEAT-2026-12-11.md). All 120 exposed quality outputs reproduced exactly; 120/120 load requests completed. The held-out set remains unqueried.
+
 [Experiment and reproduction](docs/QUALITY-EXPERIMENT-2026-12-07.md) · [Blocked historical replay](evidence/quality-baseline-prompt-replay.json) · [Paired error analysis](docs/BILINGUAL-ERROR-ANALYSIS.md) · [Verification history](docs/LOCAL-VERIFICATION.md) · [Staging prerequisites](docs/PRODUCTION-READINESS.md#pending-private-staging-acceptance)
 
 ## My contribution
@@ -40,13 +42,15 @@ Same cached Qwen2.5-3B-Instruct-AWQ weights, RTX 3080 10 GiB, vLLM 0.34.0, tempe
 
 All 120 paired quality requests completed. Candidate challenge citations and abstentions each scored 3/3 in each language, with no challenge regressions. The old Arabic holdout retains an extraction error and has a **new unsafe abstention regression**; unchanged aggregate accuracy hides that regression. These small synthetic sets use task categories supplied by the evaluator and do not establish real document quality.
 
+The [11 December repeat](docs/WORKSTATION-REPEAT-2026-12-11.md#bilingual-quality-and-regressions) reproduced every retained output and the same unsafe regression. Repeated exposed cases add reproducibility evidence, not independent quality samples or label acceptance.
+
 The agreed final gate requires at least 8/9 per language on the challenge, every challenge citation and abstention correct, no challenge regressions, and at least 27/30 per language plus all 10 citations and 10 abstentions per language on the fresh set. Every request must complete. Thresholds were not lowered.
 
 ## Serving and recovery
 
-Four load profiles completed **120/120** requests using repeated exposed questions. Candidate completion p95 was **276.600 ms** at concurrency 1 and **481.136 ms** at concurrency 2, versus baseline **208.261 ms** and **317.680 ms**. Candidate throughput was **5.478** and **7.189 requests/s**. Longer prompts incurred a latency and throughput cost.
+The latest four load profiles completed **120/120** measured requests plus 12 warmups. Candidate completion p95 was **169.612 / 301.288 ms** at concurrency 1 / 2, versus baseline **145.530 / 302.327 ms**. Candidate throughput was **7.900 / 8.457 requests/s**, below baseline **9.025 / 10.162**. This single fixed-order workstation run does not establish a production SLO or a code speedup across dates.
 
-Two owned vLLM restarts recovered successful inference after **25.6624 s** and **26.1293 s** from observed unready; the temporary gateway remained live. Peak sampled device memory was **8,227 MiB**, including other applications. These brief workstation observations do not establish a production SLO or isolated model allocation. [Full measurements](evidence/quality-serving-recovery.json).
+Two owned vLLM restarts recovered exact inference after **27.9569 / 25.0660 s** from observed unready, with the temporary gateway live. Peak sampled device memory during load was **8,958 MiB**, including other applications. Three semaphore shutdown warnings remain unresolved. These are worker restarts, not gateway failover or full-service recovery. [Latest measurements and limits](docs/WORKSTATION-REPEAT-2026-12-11.md) · [Original December 7 measurements](docs/QUALITY-EXPERIMENT-2026-12-07.md).
 
 ## Run the local CPU demonstration
 

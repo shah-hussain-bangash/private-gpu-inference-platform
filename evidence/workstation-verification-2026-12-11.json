@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "verified_at": "2026-12-11T05:06:01.909222+00:00",
+  "measurement_git_revision": "7c8e6c993227b6029a39aabfe42b0c3336c26254",
+  "measurement_source_sha256": "726b6189380baa073e94a628317a647394a88b1c7f3004edbf04148df1f95f16",
+  "scope": "real local GPU on exposed synthetic data; no fresh held-out inference or independent acceptance",
+  "counts": {
+    "quality_requests": 120,
+    "quality_completed": 120,
+    "distinct_exposed_case_ids": 60,
+    "english_arabic_pairs": 30,
+    "load_requests": 120,
+    "load_completed": 120,
+    "load_warmup_requests": 12,
+    "inference_restart_trials": 2
+  },
+  "comparison_to_original": {
+    "reference": "evidence/quality-serving-recovery.json",
+    "reference_sha256": "59f32a67aa64514fd5056af583512832f2cb96a81ca296e091dd1d69451fcd09",
+    "measurement_git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+    "paired_quality_rows": 120,
+    "byte_equal_output_strings": 120,
+    "identical_exact_match_flags": 120,
+    "performance_scope": "Historical/new timing differences are not attributed to code; other applications and runner revision differ."
+  },
+  "within_run_performance": [
+    {
+      "variant": "task-routed",
+      "concurrency": 1,
+      "requests": 30,
+      "outcomes": {
+        "completed": 30
+      },
+      "successful_requests_per_second": 9.025,
+      "time_to_first_delta_ms": {
+        "p50": 63.079,
+        "p95": 78.079,
+        "p99": 78.922
+      },
+      "completion_ms": {
+        "p50": 106.8,
+        "p95": 145.53,
+        "p99": 152.662
+      },
+      "exact_matches": 22
+    },
+    {
+      "variant": "task-routed",
+      "concurrency": 2,
+      "requests": 30,
+      "outcomes": {
+        "completed": 30
+      },
+      "successful_requests_per_second": 10.162,
+      "time_to_first_delta_ms": {
+        "p50": 144.92,
+        "p95": 215.475,
+        "p99": 271.214
+      },
+      "completion_ms": {
+        "p50": 187.493,
+        "p95": 302.327,
+        "p99": 327.449
+      },
+      "exact_matches": 22
+    },
+    {
+      "variant": "bilingual-fewshot-v1",
+      "concurrency": 1,
+      "requests": 30,
+      "outcomes": {
+        "completed": 30
+      },
+      "successful_requests_per_second": 7.9,
+      "time_to_first_delta_ms": {
+        "p50": 67.239,
+        "p95": 80.925,
+        "p99": 99.849
+      },
+      "completion_ms": {
+        "p50": 124.137,
+        "p95": 169.612,
+        "p99": 180.008
+      },
+      "exact_matches": 30
+    },
+    {
+      "variant": "bilingual-fewshot-v1",
+      "concurrency": 2,
+      "requests": 30,
+      "outcomes": {
+        "completed": 30
+      },
+      "successful_requests_per_second": 8.457,
+      "time_to_first_delta_ms": {
+        "p50": 169.548,
+        "p95": 223.2,
+        "p99": 236.184
+      },
+      "completion_ms": {
+        "p50": 232.309,
+        "p95": 301.288,
+        "p99": 304.561
+      },
+      "exact_matches": 30
+    }
+  ],
+  "inference_restart_seconds": [
+    27.9569,
+    25.066
+  ],
+  "inference_restart_local_objective_met": [
+    true,
+    true
+  ],
+  "gpu_profile_samples": {
+    "sample_count": 29,
+    "sample_errors": 0,
+    "peak_device_memory_mib": 8958,
+    "peak_device_utilization_percent": 49,
+    "scope": "Device-wide samples, including other applications; not isolated model allocation."
+  },
+  "existing_dashboard_status_only_checks": {
+    "before": {
+      "healthz": 200,
+      "operations": 200
+    },
+    "after": {
+      "healthz": 200,
+      "operations": 200
+    },
+    "scope": "Observed loopback HTTP status checks only, not continuous availability or same-process attestation."
+  },
+  "release_decision": "block",
+  "decision_cli_expected_exit": 1,
+  "diagnostic_cli_exit": 0,
+  "gate_results": {
+    "challenge": {
+      "passed": true,
+      "status": null
+    },
+    "heldout": {
+      "passed": false,
+      "status": "pending-independent-review"
+    },
+    "source_integrity": {
+      "passed": true,
+      "status": null
+    },
+    "label_review_capture": {
+      "passed": false,
+      "status": "pending-or-invalid-review-capture"
+    },
+    "baseline_prompt_identity": {
+      "passed": false,
+      "status": null
+    },
+    "generation_observations": {
+      "passed": false,
+      "status": "observed-metadata-consistency-only"
+    },
+    "baseline_artifacts": {
+      "passed": false,
+      "status": null
+    },
+    "inference_settings": {
+      "passed": true,
+      "status": null
+    },
+    "baseline_runtime_hardware": {
+      "passed": false,
+      "status": null
+    },
+    "runtime_hardware_stability": {
+      "passed": false,
+      "status": null
+    },
+    "execution_completed": {
+      "passed": true,
+      "status": null
+    }
+  },
+  "no_backfill": "Pre/postflight are separate observations. Final-run envelope/review/generation fields are not invented in the serving suite.",
+  "limits": [
+    "Small exposed/regression sets with oracle task categories; no independent quality generalisation claim.",
+    "Repeated load requests are not independent quality examples. Fixed baseline-then-candidate order and warm caches can bias timings.",
+    "GPU memory/utilization are sampled device-wide during load, including other applications; no isolated allocation claim.",
+    "Three single-semaphore shutdown warnings remain unresolved; known PID absence is not exhaustive resource cleanup.",
+    "Worker restart with gateway alive is not gateway failover, database restoration or full-service recovery.",
+    "Private staging, final held-out review/run, deployment enforcement and enterprise acceptance remain pending.",
+    "No matched managed comparator, attributable cost or cheaper-private-serving claim."
+  ]
+}

@@ -65,6 +65,8 @@ The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retaine
 
 ## Final comparison provenance
 
+The [11 December real-model repeat](WORKSTATION-REPEAT-2026-12-11.md) exercised the separate owned vLLM worker and loopback gateway under current checkpoint/lifecycle code. The offline compiler still blocks release: matching pre/postflight sidecars are separate observations, not backfilled final-run fields or gateway promotion authority. Existing application service/state were not replaced.
+
 Serving now shares finite atomic persistence with development/final runners. Pre-start and per-cohort/profile/trial checkpoints retain progress; primary and nested monitor/observer/gateway/runtime cleanup failures have separate records and measurement/execution states. [Failure flow and limits](SERVING-SOURCE-PREFLIGHT.md#retaining-serving-failures-and-partial-results).
 
 All three workstation runners now use explicit checkout roots for Git/source attribution. Serving checks cleanliness before constructing the runtime; its workload and recovery flow are unchanged. [Serving boundary and remaining report limitations](SERVING-SOURCE-PREFLIGHT.md).

@@ -1,5 +1,9 @@
 # Verification evidence and revision history
 
+## Real GPU repeat — 11 December 2026
+
+The [new repeat](WORKSTATION-REPEAT-2026-12-11.md) ran on clean source `7c8e6c9`: 120 exposed quality requests, 120 measured load requests, 12 warmups and two controlled worker restarts completed. Outputs reproduce December 7 exactly, including the unsafe Arabic regression. Strict offline decision exits 1/block; diagnostic exits 0. The measured revision already had 313 tests run (312 passed, one local PostgreSQL skip) and three passing GitHub workflows. This publication adds evidence/docs only; fresh held-out review/run remain pending. See [new provenance](../evidence/workstation-provenance-2026-12-11.json) and PR #19 for publication checks.
+
 ## Verified implementation snapshot — 10 December 2026
 
 Source `dd5d3f7c3b4349858f4fd7171d89c0b737b10c47`, tested PR merge `b79f3a57d424644559bdf900891a6ac89fd4f367`: 242 local tests ran, 241 passed and one isolated-PostgreSQL test skipped. Seventeen focused report tests passed with runtime warnings treated as errors; lint and whitespace checks passed. [Engineering](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/48516351413), [PostgreSQL](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/48516351487) and [CPU Kubernetes](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/48516351433) CI passed on that source. These are software/fixture checks, not fresh held-out or private-staging acceptance.

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "measurement_git_revision": "7c8e6c993227b6029a39aabfe42b0c3336c26254",
+  "compiler_git_revision": "7c8e6c993227b6029a39aabfe42b0c3336c26254",
+  "publication_scope": "New reports/docs only; raw serving report copied byte-for-byte, older evidence untouched.",
+  "raw_report_sha256": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c",
+  "files_sha256": {
+    "evidence/workstation-harness-2026-12-11.json": "0e77291b7906ed101615c826795e0c5679398b753cfe00b338c954e8704a96ac",
+    "evidence/workstation-postflight-2026-12-11.json": "7f543b388a60f7221dd4fd2913a47186b1883cd81f4ed1289fa0c7f749bf5de1",
+    "evidence/workstation-preflight-2026-12-11.json": "b0ee6a4ef72ac84526e7994abe7507645e870ca8a04339ca6c15e58e0ddd90c7",
+    "evidence/workstation-quality-decision-2026-12-11.json": "3e7fc1eaef5369b3ab0081d61c2c901429375575a781af7511d3eaeb0714a539",
+    "evidence/workstation-quality-errors-2026-12-11.json": "b0aa45025d91ff05431aa86f467af7c2241d70c76c6904cb5d50036dc79739ed",
+    "evidence/workstation-serving-2026-12-11.json": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c",
+    "evidence/workstation-verification-2026-12-11.json": "332a96d764c067549eb6b5df3dc7ae90bb96c6a72e990108ff30e95cdadcb984"
+  },
+  "frozen_inputs_sha256": {
+    "workstation-quality-policy-v1.json": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+    "candidate-freeze-v1.json": "462d628c6f5bb03c5fbffa34518ede74872c7391564b49925c071d8bc600ed3a",
+    "bilingual-heldout-v2.json": "e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa",
+    "heldout-review-v2.json": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8"
+  },
+  "source_hash_scope": "LF-normalized source bytes; data files have exact raw-byte hashes.",
+  "source_lf_sha256": {
+    "rehearsal/workstation_serving.py": "2579106539f42e50b45fa4fc95f74bb129a7642bd03cea5e8a86250f46126812",
+    "rehearsal/workstation_runner.py": "16bac9ba028d0fc34eb6a81dcd42a2f29487c423345f8b0688fdbf5de6277451",
+    "rehearsal/report_store.py": "e4358fb7f9abf77412cd0634d808d2c8ed532b504b2c213c897d239a37d26e8d",
+    "rehearsal/quality_decision.py": "577d4d1f1aad6a13f227cd26a8e5f1cac134a1be5400e8af80aff89f40ddd7a5",
+    "rehearsal/quality_errors.py": "53afcaf72f59a8b70c8f052fd6a7217ca147329fe7652703c5983b1f8ae568fa",
+    "rehearsal/workstation_provenance.py": "01f11ae64f6056d58b6b7ec964645c75a554d85c8d48686586d4a011d825b717"
+  },
+  "derived_json_format": "UTF-8/LF, ensure_ascii=False, indent=2, trailing newline. Replay compare is semantic JSON.",
+  "decision_exit_code": 1,
+  "diagnostic_exit_code": 0,
+  "publication_checks": "Finite JSON, explicit known synthetic sources and targeted credential/path markers; not independent security acceptance."
+}

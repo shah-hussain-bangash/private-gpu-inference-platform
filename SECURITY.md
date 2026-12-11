@@ -10,6 +10,8 @@ Use a checkout or environment you control for reproduction. The CPU operations d
 
 Raw output tracing is opt-in and limited to explicitly declared synthetic protocol, CPU or GPU runs. Operator-approved endpoint tracing remains rejected. This declaration does not inspect or de-identify input: use publishable synthetic cases only. Default gateway telemetry still omits prompt/completion payloads.
 
+The [11 December publication](docs/WORKSTATION-REPEAT-2026-12-11.md) contains only exposed synthetic outputs, model hashes and bounded metadata. Raw startup logs remain private; postflight publishes PID/warning counts rather than private process paths. Exact evidence hashes and targeted credential/path-marker checks support consistency, not independent security acceptance or general anonymization. The fresh held-out corpus/review remain unchanged.
+
 Frozen hashes detect artifact mismatch; the local independent-review JSON is not a signed attestation or authorization boundary. A reviewer must assess every pair before its status changes. Final inference refuses pending review before model startup. It does not grant production release permission. Keep independent review records in the approved evidence system.
 
 Owned runners bind to loopback, use temporary tokens, disable downloads/usage reporting, cache outside source and terminate only their own process groups. They are development tools, not production supervisors. Check published artifacts for credentials/private details. [Experiment scope](docs/QUALITY-EXPERIMENT-2026-12-07.md).
