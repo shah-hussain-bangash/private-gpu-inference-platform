@@ -68,6 +68,12 @@ def final_provenance_gates(suite, policy, root=ROOT):
         and isinstance(before.get("packages"), dict)
         and all(isinstance(before["packages"].get(key), str) and bool(before["packages"][key].strip())
                 for key in ("vllm", "torch", "transformers")))
+    execution_complete = (
+        all(suite.get(key) == 'completed'
+            for key in ('execution_status', 'evaluation_status', 'finalization_status'))
+        and suite.get('report_stage') == 'final-attempt'
+        and type(suite.get('finalization_failures')) is dict and not suite['finalization_failures']
+        and 'failure' not in suite and 'active_evaluation' not in suite)
     return {
         "baseline_artifacts": {"passed": suite.get("baseline_artifact_reference") == reference
                                and suite.get("model_files") == reference["model_files"]
@@ -78,5 +84,5 @@ def final_provenance_gates(suite, policy, root=ROOT):
             and before["packages"]["vllm"] == reference["runtime"]["vllm"]
             and before["gpu_inventory"] == reference["runtime"]["gpu_inventory"])},
         "runtime_hardware_stability": {"passed": bool(runtime_complete and before == after)},
-        "execution_completed": {"passed": suite.get("execution_status") == "completed"},
+        "execution_completed": {"passed": execution_complete},
     }

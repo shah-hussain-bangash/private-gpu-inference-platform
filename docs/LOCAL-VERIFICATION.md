@@ -1,5 +1,7 @@
 # Verification evidence and revision history
 
+The [execution-envelope tests and replay](FINAL-QUALITY-PROVENANCE.md#completion-and-finalization-consistency) retain the top-level-only gate's failing-before subcases and verify strict phase/failure consistency. The final runner's successful mocked report is also checked against this gate. Historical replay remains blocked; a new versioned result records the execution-gate change without overwriting original GPU measurements or decisions.
+
 The [held-out file-copy checks](FINAL-QUALITY-PROVENANCE.md#held-out-dataset-copies-and-review-identity) reproduce the prior path-only guard gap with exposed synthetic fixtures and mocked request boundaries. The [software evidence](../evidence/heldout-dataset-identity-2026-12-11.json) separates failing-before controls from post-fix tests. No real held-out requests or manifest approvals occur in these checks.
 
 The [semaphore-warning CPU observation](SEMAPHORE-WARNING-2026-12-11.md) ran once on the installed model Python 3.12.16: one known semaphore was visible, one warning emitted, then the known name disappeared without parent unlink and namespace counts returned to zero. It is separately labelled CPU evidence, not new model/recovery measurements or a vLLM cause/fix. The script and exact observation hashes are published for reproduction.

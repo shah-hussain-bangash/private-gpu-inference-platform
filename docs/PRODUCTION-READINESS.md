@@ -111,6 +111,8 @@ The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directe
 
 ## Final comparison provenance
 
+The [completion/finalization consistency gate](FINAL-QUALITY-PROVENANCE.md#completion-and-finalization-consistency) requires a complete final report with no recorded failures or active evaluation. The dated GPU serving report now fails this gate for missing final-envelope metadata; its original measurements and decision stay intact, and a separate replay records the change. This closes no held-out, staging, cleanup or production acceptance gate.
+
 The [held-out copy guard](FINAL-QUALITY-PROVENANCE.md#held-out-dataset-copies-and-review-identity) prevents accidental review bypass through copied files and binds approval to loaded corpus bytes. Its tests use exposed synthetic cases and mocked requests; they do not approve labels, authenticate reviewers, execute fresh held-out inference or close staging acceptance.
 
 The [semaphore follow-up](SEMAPHORE-WARNING-2026-12-11.md) demonstrates a warning-compatible automatic-cleanup scenario on one CPU child. It does not close the actual vLLM unregister-cause, all-resource cleanup or enterprise acceptance dependencies. Original GPU warnings and fresh held-out/staging gates remain retained.

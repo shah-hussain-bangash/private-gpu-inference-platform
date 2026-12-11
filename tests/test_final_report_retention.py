@@ -47,6 +47,9 @@ class FinalRetentionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report['evaluation_status'],'completed')
         self.assertEqual(report['finalization_status'],'completed')
         self.assertEqual(report['finalization_failures'],{})
+        from rehearsal.quality_decision import load_contract
+        from rehearsal.workstation_provenance import final_provenance_gates
+        self.assertTrue(final_provenance_gates(report, load_contract()[0])['execution_completed']['passed'])
         self.assertEqual(report['quality_decision']['decision'],'block')
         self.runtime.start.assert_awaited_once()
         self.runtime.stop.assert_awaited_once()

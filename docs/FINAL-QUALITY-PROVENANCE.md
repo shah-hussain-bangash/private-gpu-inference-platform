@@ -2,6 +2,21 @@
 
 Final held-out inference remains pending independent label review. This change adds reproducibility controls and tests; it does not run that evaluation, approve labels or change frozen criteria.
 
+## Completion and finalization consistency
+
+The offline `execution_completed` gate requires all three of `execution_status`, `evaluation_status` and `finalization_status` to be `completed`, `report_stage` to be `final-attempt`, and `finalization_failures` to be an explicitly present empty object. A `failure` or `active_evaluation` key blocks the gate even if its value is empty. Thus a completed top-level claim cannot override unfinished evaluation, failed cleanup or an incomplete checkpoint. The final runner already emits these fields; its successful mocked report is checked against the same gate.
+
+At pre-fix source `e7fe237b02073a245dc80dee668f166a834ffed2`, three fabricated-metadata tests recorded 18 failure results across two test methods: the gate trusted the top-level status while accepting missing/contradictory finalization evidence. The positive execution-only fixture passed but lacked other provenance and could not authorise a release. [Regression tests](../tests/test_execution_envelope.py) cover missing phases, pending/failed states, malformed failure collections, stale active work and payload redaction. These are software checks, not new recovery observations or evidence that a real failed candidate was promoted.
+
+The [versioned replay and software evidence](../evidence/execution-envelope-replay-2026-12-11.json) preserves hashes of the input and original decision, the new decision and the exact changed gate. On the retained December 11 GPU serving report, `execution_completed` changes from pass to fail because the report lacks the required final envelope. All other gate results and the overall block are unchanged. This does **not** mean its historical requests failed; its original serving/quality/restart measurements remain intact. The original report and original decision are not overwritten or backfilled. Current CLI replay can therefore differ from the dated original decision; inspect the compiler revision/digests and this recorded delta.
+
+```bash
+python -m unittest discover -s tests -p test_execution_envelope.py -v
+python -m rehearsal.quality_decision evidence/workstation-serving-2026-12-11.json
+```
+
+Expected replay exit is 1 (block); invalid evidence returns 2. Reproduce the original guard failure in a disposable checkout of the pre-fix revision with the current regression test copied into `tests`; do not replace code in a serving checkout. A complete fabricated envelope passes only this metadata check and supplies no label approval, request authenticity, worker-identity verification, resource-cleanup proof or deployment enforcement. Quality thresholds, frozen inputs and independent held-out review remain unchanged; no final held-out or model requests are made by this replay.
+
 ## Held-out dataset copies and review identity
 
 The evaluator recognises the fresh held-out corpus by its canonical path, exact content digest or declared dataset identifier. A copied file with identical bytes still requires independent review. A file declaring that held-out identity with different bytes fails before sampling; even formatting changes require returning to the exact frozen bytes or a separately documented corpus/review cycle. The review digest must also match the bytes already loaded for evaluation, preventing a later reference-file read from silently authorising different loaded content.

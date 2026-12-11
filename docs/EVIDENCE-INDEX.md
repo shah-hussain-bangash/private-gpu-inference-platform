@@ -4,6 +4,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## What was measured
 
+The [completion/finalization consistency check](FINAL-QUALITY-PROVENANCE.md#completion-and-finalization-consistency) has a [versioned offline replay](../evidence/execution-envelope-replay-2026-12-11.json). The dated GPU report's execution gate now fails for missing final-envelope fields; every other gate and the overall block are unchanged. Original measurements and original decisions remain preserved. This is a stricter metadata check, not new quality or recovery evidence.
+
 The [held-out copy safeguard](FINAL-QUALITY-PROVENANCE.md#held-out-dataset-copies-and-review-identity) has separate [synthetic regression evidence](../evidence/heldout-dataset-identity-2026-12-11.json): retained pre-fix mocked-request failures and post-fix software checks. It adds no model quality, serving or recovery measurement; final held-out review/inference remains pending.
 
 The [11 December real-GPU repeat](WORKSTATION-REPEAT-2026-12-11.md) measured source `7c8e6c993227b6029a39aabfe42b0c3336c26254`; its 120 exposed quality outputs exactly match the original run. New serving/restart observations remain separate from December 7 timings and CPU/Kubernetes fixtures. Repeating the same cases adds no independent quality examples. Overall release is still blocked.

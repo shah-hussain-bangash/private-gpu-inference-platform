@@ -1,5 +1,7 @@
 # System and data architecture
 
+The offline [completion gate](FINAL-QUALITY-PROVENANCE.md#completion-and-finalization-consistency) cross-checks evaluation, finalization and report-stage metadata and rejects failure/stale-work markers. It is separate from request-quality scoring, observed runtime cleanup and serving release enforcement. Versioned replay preserves the prior decision when the metadata check becomes stricter.
+
 Offline evaluation binds [held-out dataset identity](FINAL-QUALITY-PROVENANCE.md#held-out-dataset-copies-and-review-identity) through path, content digest and declared dataset identifier. The independent review digest must match loaded bytes before sampling. This control belongs to the evaluation process; it does not add a gateway authorization boundary or deploy the workstation policy as serving enforcement.
 
 ## Logical architecture

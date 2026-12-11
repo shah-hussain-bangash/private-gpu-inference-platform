@@ -26,7 +26,9 @@ class ProvenanceTests(unittest.TestCase):
         return policy, {'settings':{**policy['settings'], 'seed':0, 'generation_config':'vllm', 'dtype':'float16'},
                         'baseline_artifact_reference':reference, 'model_files':reference['model_files'],
                         'model_files_after':deepcopy(reference['model_files']),
-                        'runtime_before':runtime, 'runtime_after':deepcopy(runtime), 'execution_status':'completed'}
+                        'runtime_before':runtime, 'runtime_after':deepcopy(runtime), 'execution_status':'completed',
+                        'evaluation_status':'completed', 'finalization_status':'completed',
+                        'finalization_failures':{}, 'report_stage':'final-attempt'}
 
     def test_changed_or_missing_model_and_tokenizer_files_block_preflight(self):
         with tempfile.TemporaryDirectory() as directory:

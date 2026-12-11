@@ -1,5 +1,7 @@
 # Security policy
 
+The [completion/finalization gate](docs/FINAL-QUALITY-PROVENANCE.md#completion-and-finalization-consistency) rejects contradictory completed claims and emits only a pass/fail result for execution metadata. Failure payloads are not copied into its result. This is report-consistency validation, not report authentication, proof of resource cleanup or a deployed authorisation boundary.
+
 The [held-out evaluation guard](docs/FINAL-QUALITY-PROVENANCE.md#held-out-dataset-copies-and-review-identity) follows exact file copies and rejects changed bytes retaining the held-out identity before requests. Review must match loaded bytes. This prevents accidental file-alias bypass; an operator able to alter code or relabel/rewrite arbitrary data can bypass it. It is not reviewer authentication, a general data-disclosure boundary or deployed release enforcement.
 
 Use **Security → Report a vulnerability** for private GitHub reporting if the option is available. Otherwise, contact [Shah Hussain Bangash on LinkedIn](https://www.linkedin.com/in/shah-hussain-bangash-8b3b87141/) to arrange a private reporting channel before sharing details.
