@@ -1,5 +1,7 @@
 # System and data architecture
 
+The [startup diagnostic](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) is a separate offline log/source reader. It has no runtime imports, GPU contexts, subprocesses, gateway calls or release-store writes. Its post-event source hashes and frame comparison provide diagnostic evidence, not readiness or historical binary attestation.
+
 The [retained real GPU startup failure](WORKSTATION-STARTUP-FAILURE-2026-12-11.md) demonstrates the boundary between metadata/headroom preflight and successful cache allocation/readiness. These are separate checks. The runner retained a failed startup and attempted owned cleanup; neither a matching manifest nor software CI proves current GPU readiness or final quality acceptance.
 
 Telemetry supervision now has [profile boundary checks](GPU-TELEMETRY-LIFECYCLE.md#profile-boundary-failure-handling) in the session/workstation runners. These stop later operations after observed monitor failure while preserving completed checkpoints and error precedence. This is separate from immediate request cancellation, the helper's retained process ownership, and deployed release-policy enforcement.

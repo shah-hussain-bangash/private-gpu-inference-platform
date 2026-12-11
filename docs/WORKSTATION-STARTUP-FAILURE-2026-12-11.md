@@ -35,6 +35,22 @@ Sanitised review of the previous successful private startup log and this failed 
 
 These CUDA log values have a different reporting scope from the NVIDIA preflight snapshots. Equal rounded counters and matching recorded versions do not prove identical available allocation, fragmentation, residency, implementation bytes or co-tenancy. The immediate failing operation was a driver allocation in extensible-cache growth; its ultimate cause remains unresolved. No allocator/library patch, cache override, GPU reset, existing-application termination or warning suppression was performed. The retained private-log hashes permit later comparison without publishing raw paths or device/process identities.
 
+## Offline allocation-path inspection
+
+The subsequent [read-only inspection](../evidence/startup-allocation-inspection-2026-12-11.json) hashes four **currently installed** vLLM Python files without importing vLLM/torch or opening a GPU context. Its log hash matches the retained failed startup log. In the inspected `_VirtualBuffer._map_chunk_at`, the first `driver.create` is at line 119; its `RuntimeError` handler calls `torch.accelerator.empty_cache()` at line 123 and retries `driver.create` at line 124. The retained chained traceback includes both create lines and reports OOM at the latter. This is consistent with failure after the built-in cache-emptying retry, rather than evidence that manually repeating the same startup will repair it.
+
+These runtime bytes were hashed after the failed event; their identity at event time is not independently established. The command reports only marker/frame co-occurrence with the current source layout, not causal correlation. Four OOM markers in repeated/chained tracebacks are **not four independent allocation failures**. Requested physical allocation size/granularity, contemporaneous allocator state and ultimate cause remain unknown. Existing successful-run source bytes were not archived, so these hashes cannot establish binary equality between successful and failed starts.
+
+```bash
+python -m rehearsal.startup_diagnosis \
+  --log /private/retained-worker-startup.log \
+  --runtime-root /existing/runtime/lib/python3.12/site-packages/vllm
+```
+
+The command reads at most 8 MiB of log and 2 MiB per fixed source file, parses source without executing it, and emits digests, allowlisted integer frame lines and a recognised/unknown retry layout. It exports no source snippets, input paths, process/device identifiers or raw error messages. Missing, oversized or invalid source input produces a sanitised error and exit 2. Exit 0 means the inspection completed, **not release approval**. Unknown layouts remain unknown. Output goes to stdout; preserve it under a fresh filename outside a serving checkout. No worker is launched or retried and no installed file is modified.
+
+The [six synthetic CPU tests](../tests/test_startup_diagnosis.py) cover source non-execution, private-marker exclusion, changed-layout refusal, marker-only ambiguity, repeated traceback handling, sanitised failures and the log-size bound. They do not reproduce a driver allocation failure. The full regression/CI outcomes and exact diagnostic source/test hashes are recorded in the [inspection provenance](../evidence/startup-allocation-inspection-provenance-2026-12-11.json).
+
 ## Cleanup and preserved service
 
 Postflight verified unchanged model files and recorded runtime/hardware metadata. The two known API/engine log PIDs were absent, driver compute inventory was empty, the visible named-semaphore count was zero and the harness retained-telemetry-query count was zero. The query count is not evidence that the new telemetry guard ran: that stage was never reached. These are namespace/time-specific observations, not arbitrary-descendant or OS-identity proof.

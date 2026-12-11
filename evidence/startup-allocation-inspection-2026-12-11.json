@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "scope": "offline log/source inspection; no GPU/runtime imports or model requests",
+  "inspection_status": "completed",
+  "release_decision": "not evaluated",
+  "log_sha256": "5d9a345759030656dd614fbe016e27ac68f26555b3c193454d9d117e8b6da6e2",
+  "current_runtime_source_sha256": {
+    "utils/extensible_tensor.py": "5382c40cf271b77b5c3f0f3a330a0beff94b8aa6233f178e7540778de3ef3f57",
+    "utils/vmm_driver.py": "55a73d05a4f288f6ead506d5f3cef04c63b3f2aba8b277779667d2ca9ebda1f5",
+    "v1/worker/extensible_kv_cache.py": "d91d6cee59278c57c191c934356ad9e249422a639683d50814a0a93bf246524d",
+    "v1/worker/gpu_worker.py": "f165f890363726a8b1c4b1baed44fd01639894d3266571517aea1dca475cccea"
+  },
+  "current_source_retry_layout": {
+    "status": "recognised",
+    "first_create_line": 119,
+    "empty_cache_line": 123,
+    "retry_create_line": 124
+  },
+  "retained_log_observations": {
+    "driver_oom_marker_count": 4,
+    "allocator_frame_lines": [
+      119,
+      124
+    ]
+  },
+  "comparison": {
+    "current_retry_line_present_in_retained_frames": true,
+    "oom_marker_and_retry_frame_both_present": true
+  },
+  "ultimate_allocation_cause": "unresolved",
+  "limits": [
+    "Current source hashes are captured after the event; historical byte identity is not established.",
+    "Marker/frame co-occurrence is not causal correlation, execution tracing or log authenticity proof.",
+    "Repeated traceback markers are not allocation-attempt or independent-failure counts.",
+    "No allocation size, granularity, allocator state, reserved capacity or exclusivity is measured.",
+    "A recognised retry layout and matching line do not demonstrate that a new retry would succeed.",
+    "Exit 0 means readable inspection only; this command cannot approve a release."
+  ]
+}

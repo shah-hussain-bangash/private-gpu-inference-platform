@@ -1,5 +1,9 @@
 # Verification evidence and revision history
 
+The [offline allocation-path inspection](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) adds six synthetic CPU tests and a read-only command. It recognises the installed create/cache-empty/retry layout and compares retained frame lines without importing GPU packages. Current runtime hashes are post-event observations; no new startup, inference, load or recovery trial was performed. Exit 0 is inspection completion, not acceptance.
+
+Local regression: **354 tests in 117.997 s**, 353 passed and one skipped for unavailable isolated PostgreSQL. The six new tests passed separately in 0.022 s; project lint passed. Exact source/test hashes, original failure-artifact preservation and all four unchanged frozen inputs are retained in the [diagnostic provenance](../evidence/startup-allocation-inspection-provenance-2026-12-11.json). Publication CI and its tested merge revision are recorded in draft PR #19 separately from these local results.
+
 The [latest real GPU attempt](WORKSTATION-STARTUP-FAILURE-2026-12-11.md) at clean `9cb5699` failed with driver-reported OOM during extensible-cache allocation. Runtime/model identity and nominal headroom checks passed, but no measurement stage ran. Failure/checkpoint/finalization evidence and separate postflight/status observations are retained; this does not supersede earlier successful scores with zero scores.
 
 The [profile boundary/cause-preservation checks](GPU-TELEMETRY-LIFECYCLE.md#profile-boundary-failure-handling) use mocked telemetry and profile operations. They retain a completed profile, block later work after observed monitor failure, and preserve benchmark errors/cancellation, including fresh cancellation during cleanup. The before-fix failures remain recorded separately; no new hardware/load/recovery measurement is added.

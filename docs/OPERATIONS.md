@@ -1,5 +1,7 @@
 # Security and operations
 
+Use [offline startup inspection](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) to retain a bounded log digest/current-runtime source fingerprint before considering a new diagnostic capacity window. It never imports GPU packages, retries a worker or changes installed sources. Matching traceback/current-source lines narrow an operation; they do not establish the allocation cause or sufficient capacity. Keep raw logs private and use fresh report paths.
+
 The [latest owned GPU startup failed before readiness](WORKSTATION-STARTUP-FAILURE-2026-12-11.md) despite passing nominal preflight headroom. Treat that check as admission information, not reserved allocator capacity. Preserve the failed attempt; use an approved capacity/diagnostic window and a separately versioned baseline if settings change. No reset, existing-process termination or memory-fraction change was used to obtain a pass.
 
 After a fatal monitor failure, [later profiles are refused at the next profile boundary](GPU-TELEMETRY-LIFECYCLE.md#profile-boundary-failure-handling). A completed profile checkpoint can remain in a failed run; it is not complete-session acceptance. An in-flight profile is allowed to finish under its existing limits. The session tool preserves the original benchmark failure/cancellation while consuming monitor failure; fresh cancellation during cleanup still propagates.
