@@ -4,6 +4,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## What was measured
 
+The [query-only CUDA capability probe](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#query-only-cuda-capability-observation) reports current VMM support and 2 MiB granularity for a specified profile. One real query and four CPU fake-driver controls are recorded separately. It performs no allocation or startup retry and leaves the earlier OOM/release block unresolved.
+
 The [final progress-retention tests](FINAL-QUALITY-PROVENANCE.md#completed-evaluation-progress-checkpoints) show completed variant/corpus runs saved before later work, blocked intermediate evidence and correct stopping/cancellation on persistence failures. Four pre-fix mock failures remain recorded. No final held-out, model, load or recovery measurement occurred.
 
 The [quality JSON boundary checks](FINAL-QUALITY-PROVENANCE.md#strict-json-at-direct-quality-cli-boundaries) reproduce permissive duplicate/non-finite decoding and private-path error output, then reject/sanitise those inputs in both direct quality CLIs. Valid failing controls remain blocked. This is synthetic parser/software evidence, not a new model score or demonstrated promotion bypass.

@@ -34,3 +34,5 @@
 /evidence/exposed-shortcut-*-2026-12-11.json -text
 /evidence/quality-json-boundary-2026-12-11.json -text
 /evidence/final-progress-checkpoints-2026-12-11.json -text
+/evidence/cuda-capability-*-2026-12-11.json -text
+/evidence/cuda-capability-probe-2026-12-11/*.py -text

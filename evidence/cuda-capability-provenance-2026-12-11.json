@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "scope": "one real driver metadata query plus separate CPU fake-driver controls; no model allocation trial",
+  "measurement_source_revision": "8f18c72405efb85dab34ffb9b02db76945a57d97",
+  "files_sha256": {
+    "evidence/cuda-capability-probe-2026-12-11/cuda_capability_probe_2026_12_11.py": "9b8a90d8956305b80c294263a1200d650182ab2449614e9fc6f21ee57705d153",
+    "evidence/cuda-capability-probe-2026-12-11/check_cuda_capability_probe.py": "12ab07f64aa4840232e7be3a42d3ed1a88cb754e9be505d6dbc77104c81a2790",
+    "evidence/cuda-capability-probe-2026-12-11/run_cuda_capability_probe.py": "e3e21b34403802d6c20873c6800048e23d631d148bf180efe0e056c4f84efe01",
+    "evidence/cuda-capability-query-2026-12-11.json": "7d49a6f77c18d6f90beeff4f145bf0066fb1bbdf706fb3c5e00f6bfec55fd700"
+  },
+  "probe_imports": [
+    "ctypes",
+    "json",
+    "sys"
+  ],
+  "hardware_context": {
+    "timing": "separate follow-up read-only NVIDIA inventory after the probe",
+    "name": "NVIDIA GeForce RTX 3080",
+    "driver_version": "610.88",
+    "memory_total_mib": 10240,
+    "command": "nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader,nounits"
+  },
+  "cpu_controls": {
+    "command": "python check_cuda_capability_probe.py",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.001,
+    "scope": "CPU fake function table only; no real driver library loaded"
+  },
+  "real_probe": {
+    "subprocess_exit_code": 0,
+    "subprocess_wait_timeout_seconds": 15,
+    "elapsed_seconds": 0.27455090900184587,
+    "public_driver_calls": 11,
+    "context_creation_or_retain_api_calls": 0,
+    "device_allocation_api_calls": 0,
+    "minimum_granularity_bytes": 2097152,
+    "recommended_granularity_bytes": 2097152,
+    "context_snapshots": "current/primary inactive before and after in the fresh probe process"
+  },
+  "source_scope": "scripts/data/docs only; application and repository test implementation unchanged",
+  "local_full_suite": "not repeated for this evidence-only increment; base 8f18c72 had 371 tests, 370 passed, one PostgreSQL skip and all three workflows passed",
+  "frozen_inputs_sha256": {
+    "workstation-quality-policy-v1.json": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+    "candidate-freeze-v1.json": "462d628c6f5bb03c5fbffa34518ede74872c7391564b49925c071d8bc600ed3a",
+    "bilingual-heldout-v2.json": "e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa",
+    "heldout-review-v2.json": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8"
+  },
+  "prior_failed_artifacts_sha256": {
+    "evidence/workstation-attempt-02-report-2026-12-11.json": "a6ab67be10b57588305c3836661b5fc311fa16c42636575813b8752ccbeea824",
+    "evidence/workstation-attempt-02-preflight-2026-12-11.json": "34206a8adfe5a292134671713285c86af0720bed290de3ec6ecf65651383819b",
+    "evidence/workstation-attempt-02-postflight-2026-12-11.json": "86392c2461069d19bad62c58382de044f8e0ef57293074c772752e3c03d8d54c",
+    "evidence/workstation-attempt-02-harness-2026-12-11.json": "9dfa04d23439c9c625636826f8278949a14f4ac87d7e36a3005eb08cd564d733",
+    "evidence/workstation-attempt-02-decision-2026-12-11.json": "6e1a9e2132d29a2d85f341ecdf940999feb564be4b52d61f4d95e8974decede9",
+    "evidence/workstation-attempt-02-verification-2026-12-11.json": "c7f301ca86c4099dd450f98d6174ce22b3ad017db832128e662c690c9d5d422e",
+    "evidence/workstation-attempt-02-harness-2026-12-11.py": "28a889b5bfeaa82b4e5ca3a925ab908be22878efa625ae5b0330a8f323ce1956"
+  },
+  "prior_success_artifacts_sha256": {
+    "evidence/workstation-harness-2026-12-11.json": "0e77291b7906ed101615c826795e0c5679398b753cfe00b338c954e8704a96ac",
+    "evidence/workstation-postflight-2026-12-11.json": "7f543b388a60f7221dd4fd2913a47186b1883cd81f4ed1289fa0c7f749bf5de1",
+    "evidence/workstation-preflight-2026-12-11.json": "b0ee6a4ef72ac84526e7994abe7507645e870ca8a04339ca6c15e58e0ddd90c7",
+    "evidence/workstation-quality-decision-2026-12-11.json": "3e7fc1eaef5369b3ab0081d61c2c901429375575a781af7511d3eaeb0714a539",
+    "evidence/workstation-quality-errors-2026-12-11.json": "b0aa45025d91ff05431aa86f467af7c2241d70c76c6904cb5d50036dc79739ed",
+    "evidence/workstation-serving-2026-12-11.json": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c",
+    "evidence/workstation-verification-2026-12-11.json": "332a96d764c067549eb6b5df3dc7ae90bb96c6a72e990108ff30e95cdadcb984"
+  },
+  "historical_audit": "verified consistency / block",
+  "failed_startup_decision": "semantically unchanged / block",
+  "service_snapshot": {
+    "timing": "after query",
+    "healthz_status": 200,
+    "operations_status": 200,
+    "limits": "Point observations only; not continuous availability or same-process attestation."
+  },
+  "new_model_requests": 0,
+  "new_load_profiles": 0,
+  "new_recovery_trials": 0,
+  "heldout_review": "pending; unchanged",
+  "release_decision": "block; unchanged",
+  "ci": "Publication CI and tested revision are recorded in draft PR #19; software fixture checks do not establish GPU readiness.",
+  "references": [
+    "https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__VA.html",
+    "https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__PRIMARY__CTX.html",
+    "https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__INITIALIZE.html",
+    "https://docs.nvidia.com/cuda/archive/12.8.2/cuda-driver-api/group__CUDA__TYPES.html"
+  ],
+  "limits": [
+    "Query profile is pinned device memory with no handles/compression/RDMA/usage; failed worker flags/size remain unknown.",
+    "Capability/granularity do not test cuMemCreate, reserve capacity or resolve the earlier OOM.",
+    "Vendor initialization internals and other-process state are not traced; shared-library bytes are not attested.",
+    "The archived bounded supervisor expects the original workstation layout and unique output; inspect/adapt before use."
+  ]
+}

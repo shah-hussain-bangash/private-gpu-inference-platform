@@ -1,5 +1,7 @@
 # System and data architecture
 
+The [query-only CUDA diagnostic](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#query-only-cuda-capability-observation) is a standalone archived script using a fixed driver-symbol allowlist and no GPU-runtime imports. It sits outside the serving/evaluation/release paths and creates no model/gateway process. It measures capability metadata with local context snapshots, not allocation success, readiness or historical binary identity.
+
 The [final runner's per-evaluation checkpoints](FINAL-QUALITY-PROVENANCE.md#completed-evaluation-progress-checkpoints) use the existing atomic report writer after each completed variant/corpus run. Progress remains blocked and cannot satisfy the final execution envelope. Persistence failure stops later evaluations and uses existing owned-cleanup/finalization handling; there is no automatic resume or per-request persistence.
 
 The [direct quality CLI boundary](FINAL-QUALITY-PROVENANCE.md#strict-json-at-direct-quality-cli-boundaries) now separates strict report-byte decoding from existing in-memory quality/provenance assessment. Both direct compilers share a finite/unique-key reader; invalid bytes produce no decision JSON. Live gateway parsing, release-state transactions and internal contract readers are unchanged.

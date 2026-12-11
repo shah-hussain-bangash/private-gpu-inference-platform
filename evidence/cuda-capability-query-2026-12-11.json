@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "scope": "one real query-only driver probe; no model startup/allocation trial",
+  "measurement_source_revision": "8f18c72405efb85dab34ffb9b02db76945a57d97",
+  "source_clean_before": true,
+  "source_clean_after": true,
+  "probe_source_sha256": "9b8a90d8956305b80c294263a1200d650182ab2449614e9fc6f21ee57705d153",
+  "started_at": "2026-12-11T10:30:03.966519+00:00",
+  "elapsed_wall_seconds": 0.27455090900184587,
+  "subprocess_wait_timeout_seconds": 15,
+  "subprocess_result": {
+    "exit_code": 0,
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "probe": {
+    "schema_version": 1,
+    "scope": "query-only current driver capability; no inference or allocation test",
+    "probe_status": "completed",
+    "device_count": 1,
+    "driver_api_version_encoded": 13030,
+    "vmm_attribute_102_supported": true,
+    "allocation_query_profile": {
+      "type": "pinned",
+      "location": "device",
+      "handle_types": 0,
+      "compression": 0,
+      "gpu_direct_rdma": 0,
+      "usage": 0
+    },
+    "allocation_granularity": {
+      "minimum_bytes": 2097152,
+      "recommended_bytes": 2097152
+    },
+    "process_context_before": {
+      "current_context_present": false,
+      "primary_context_active": false
+    },
+    "process_context_after": {
+      "current_context_present": false,
+      "primary_context_active": false
+    },
+    "driver_api_calls": [
+      "cuInit",
+      "cuDeviceGetCount",
+      "cuDriverGetVersion",
+      "cuDeviceGet",
+      "cuCtxGetCurrent",
+      "cuDevicePrimaryCtxGetState",
+      "cuDeviceGetAttribute",
+      "cuMemGetAllocationGranularity",
+      "cuMemGetAllocationGranularity",
+      "cuCtxGetCurrent",
+      "cuDevicePrimaryCtxGetState"
+    ],
+    "context_creation_or_retain_api_calls": 0,
+    "device_allocation_api_calls": 0,
+    "release_decision": "not evaluated",
+    "limits": [
+      "Capability/granularity are not allocatable capacity or a successful cuMemCreate test.",
+      "Current process snapshots do not establish GPU exclusivity or other-process context state.",
+      "The failed worker allocation size/flags and historical allocator state remain unknown.",
+      "No context-create/retain, allocation/map, reset, model request or runtime setting change is performed.",
+      "Vendor initialization internals are not traced; only the listed public API calls are recorded."
+    ]
+  },
+  "limits": [
+    "The subprocess wait deadline excludes OS process-creation/cleanup guarantees.",
+    "Probe success is capability metadata, not worker readiness or release acceptance."
+  ]
+}

@@ -51,6 +51,46 @@ The command reads at most 8 MiB of log and 2 MiB per fixed source file, parses s
 
 The [six synthetic CPU tests](../tests/test_startup_diagnosis.py) cover source non-execution, private-marker exclusion, changed-layout refusal, marker-only ambiguity, repeated traceback handling, sanitised failures and the log-size bound. They do not reproduce a driver allocation failure. The full regression/CI outcomes and exact diagnostic source/test hashes are recorded in the [inspection provenance](../evidence/startup-allocation-inspection-provenance-2026-12-11.json).
 
+## Query-only CUDA capability observation
+
+A separate [real driver query](../evidence/cuda-capability-query-2026-12-11.json) on 11 December at 14:30:03 Dubai / 10:30:03 UTC completed in **0.274551 s**. This includes the owned Python subprocess and driver-query work, not model startup, inference latency or RTO. The repository stayed clean at `8f18c72405efb85dab34ffb9b02db76945a57d97`; the external probe is bound by its exact source hash, not implied to have existed in that Git revision. [Provenance and CPU controls](../evidence/cuda-capability-provenance-2026-12-11.json) retain the exact scripts and four unchanged frozen inputs/14 earlier artifacts.
+
+| Observed field | Result |
+| --- | --- |
+| Single enumerated CUDA device | Yes |
+| Driver API encoded version | 13030; not the vLLM/torch/toolkit package version |
+| VMM attribute 102 | Supported |
+| Query profile | Pinned device memory; handle types, compression, RDMA and usage flags all zero |
+| Minimum / recommended allocation granularity | 2,097,152 / 2,097,152 bytes (2 MiB each) |
+| Probe current-thread context before / after | Absent / absent |
+| Probe primary context before / after | Inactive / inactive |
+| Public driver calls | 11 query/initialization calls; no create/retain, allocation/map, release/reset APIs |
+| Subprocess result | Exit 0, empty stderr; 15-second wait deadline did not expire |
+
+A separate follow-up NVIDIA inventory reported RTX 3080, driver 610.88 and 10,240 MiB total. This identifies the current observation's workstation context, not exclusive device ownership or the earlier failed worker's placement. Dashboard health/operations endpoints returned HTTP 200 after the query as point observations.
+
+NVIDIA describes [allocation granularity](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__VA.html) as a property of a specified allocation profile. Query success **does not reserve memory or test `cuMemCreate`**, and cannot show that the earlier failed allocation had a valid size/alignment or enough allocatable capacity. The [attribute identifier](https://docs.nvidia.com/cuda/archive/12.8.2/cuda-driver-api/group__CUDA__TYPES.html) is checked against NVIDIA's published enum. This result establishes basic current support, not its historical state or an OOM repair.
+
+The probe uses only a fixed eight-symbol allowlist. [`cuInit`](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__INITIALIZE.html) initializes the driver API and may preload libraries; [primary-context state queries](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__PRIMARY__CTX.html) are distinct from retaining/resetting a context. The script never calls those mutating APIs or imports torch/vLLM. Vendor initialization internals are not traced; inactive snapshots are local to the fresh probe process and do not describe other processes. Shared-library bytes are not attested, and no device-memory-use measurement is claimed.
+
+The [probe](../evidence/cuda-capability-probe-2026-12-11/cuda_capability_probe_2026_12_11.py) requires Linux/64-bit ABI and refuses multiple enumerated devices or unexpected active context state. [Four CPU fake-driver controls](../evidence/cuda-capability-probe-2026-12-11/check_cuda_capability_probe.py) passed without loading a GPU library; they cover the allowlist, refused inventory/context state, unsupported VMM and sanitised query/load errors. These controls are separate from the one real hardware query.
+
+Run the archived CPU controls without GPU access:
+
+```bash
+python evidence/cuda-capability-probe-2026-12-11/check_cuda_capability_probe.py
+```
+
+The probe itself has no internal time limit. For another query, use a fresh process supervised with a deadline and retain output under a fresh private filename. This example uses Python's subprocess wait timeout, which kills/waits for its direct child on expiry; process creation/OS cleanup are not hard-deadline guarantees:
+
+```bash
+python -c 'import subprocess,sys; raise SystemExit(subprocess.run([sys.executable,"evidence/cuda-capability-probe-2026-12-11/cuda_capability_probe_2026_12_11.py"], timeout=15).returncode)'
+```
+
+The [exact executed supervisor](../evidence/cuda-capability-probe-2026-12-11/run_cuda_capability_probe.py) additionally records clean source, hashes and subprocess outcome. It is workstation-bound to the original chat layout and unique output path; inspect/adapt it for a new attempt rather than running it from the archive in place. Exit 0 means a readable capability result, not release approval. Driver/load/refused-state errors return exit 2 with type/phase/code only, without raw exception paths.
+
+No startup retry, GPU reset, existing-process signal, model request, memory-fraction adjustment or installed-runtime change occurred. Actual failed-allocation size/flags and contemporaneous allocator/capacity state remain missing; further diagnosis needs those observations from a distinct bounded attempt. The earlier OOM, semaphore warnings, independent held-out review and private staging/enterprise gates remain unresolved.
+
 ## Cleanup and preserved service
 
 Postflight verified unchanged model files and recorded runtime/hardware metadata. The two known API/engine log PIDs were absent, driver compute inventory was empty, the visible named-semaphore count was zero and the harness retained-telemetry-query count was zero. The query count is not evidence that the new telemetry guard ran: that stage was never reached. These are namespace/time-specific observations, not arbitrary-descendant or OS-identity proof.

@@ -10,6 +10,8 @@ Start with the [evidence and release-gate index](docs/EVIDENCE-INDEX.md) for mea
 
 The [offline startup diagnostic](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) records current allocator-source hashes and compares retained traceback lines without GPU activity. The error is consistent with failure after the built-in cache-emptying retry; the allocation cause remains unresolved.
 
+A [query-only CUDA probe](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md#query-only-cuda-capability-observation) reported VMM support and 2 MiB granularity, with local contexts inactive before/after. It tested no allocation and does not resolve startup readiness.
+
 [Experiment and reproduction](docs/QUALITY-EXPERIMENT-2026-12-07.md) · [Blocked historical replay](evidence/quality-baseline-prompt-replay.json) · [Paired error analysis](docs/BILINGUAL-ERROR-ANALYSIS.md) · [Verification history](docs/LOCAL-VERIFICATION.md) · [Staging prerequisites](docs/PRODUCTION-READINESS.md#pending-private-staging-acceptance)
 
 ## My contribution

@@ -1,5 +1,7 @@
 # Security and operations
 
+The [CUDA capability probe](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#query-only-cuda-capability-observation) queries support/granularity in a fresh process without model startup or allocation APIs. Run it under a subprocess deadline with fresh report paths; the archived supervisor is workstation-bound. A completed query cannot establish allocatable capacity or resolve the earlier OOM. Never use its exit 0 as promotion or startup acceptance, and do not change frozen settings based solely on it.
+
 For a later authorised final run, [inspect checkpoint phases](FINAL-QUALITY-PROVENANCE.md#completed-evaluation-progress-checkpoints): `in-progress` retains completed variant/corpus runs but is blocked, with no claim that later cleanup/finalization succeeded. A failed progress write stops later evaluation; a failed final write can leave earlier progress. Preserve that file and use a fresh attempt path rather than resuming/replaying requests automatically. Actual final held-out execution remains pending review.
 
 For the [direct quality compilers](FINAL-QUALITY-PROVENANCE.md#strict-json-at-direct-quality-cli-boundaries), distinguish exit 2 (invalid/unreadable input, no decision JSON) from exit 1 (valid evidence blocked). Duplicate keys and non-finite metadata are invalid. Preserve the original source and correct its exporter rather than normalising ambiguous input into an accepted report. Post-argument errors omit private paths; retain detailed exporter diagnostics privately. Held-out review and release criteria remain unchanged.
