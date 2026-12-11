@@ -1,6 +1,8 @@
 # Retained GPU startup failure — 11 December 2026
 
-The latest real-GPU attempt at clean source **`9cb5699a71d3696694af9143c0794c5740ec8231` failed before readiness**. vLLM reported `GPU driver error 2: out of memory` while extending its KV cache. No exposed-quality, load or restart trial ran. This is an unresolved startup/allocator failure, not a new bilingual quality score or inference-recovery result. The configured memory fraction was not reduced and the attempt was not retried unchanged to obtain a pass.
+The retained real-GPU attempt at clean source **`9cb5699a71d3696694af9143c0794c5740ec8231` failed before readiness**. vLLM reported `GPU driver error 2: out of memory` while extending its KV cache. No exposed-quality, load or restart trial ran. This is an unresolved startup/allocator failure, not a new bilingual quality score or inference-recovery result. The configured memory fraction was not reduced and the attempt was not retried unchanged to obtain a pass.
+
+A later [instrumented startup at `bf1ec59`](WORKSTATION-INTERRUPTION-2026-12-11.md) was interrupted during an unexplained WSL restart. It captured one successful granule, not the failed cache allocation, and cannot replace or resolve this earlier failure. Its incomplete checkpoint and dashboard restoration are recorded separately.
 
 [Raw failed report](../evidence/workstation-attempt-02-report-2026-12-11.json) · [preflight](../evidence/workstation-attempt-02-preflight-2026-12-11.json) · [harness](../evidence/workstation-attempt-02-harness-2026-12-11.json) · [postflight](../evidence/workstation-attempt-02-postflight-2026-12-11.json) · [analysis/ledger](../evidence/workstation-attempt-02-verification-2026-12-11.json) · [blocked decision](../evidence/workstation-attempt-02-decision-2026-12-11.json) · [hash/source provenance](../evidence/workstation-attempt-02-provenance-2026-12-11.json).
 

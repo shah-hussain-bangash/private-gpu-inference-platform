@@ -6,7 +6,9 @@ Private document inference needs an answer-quality gate as well as a healthy end
 
 Start with the [evidence and release-gate index](docs/EVIDENCE-INDEX.md) for measured results and retained failures. The [acceptance handoff](docs/ACCEPTANCE-HANDOFF.md) lists the remaining gates and next dependencies, separating console smoke checks from frozen final-quality acceptance.
 
-**Latest model-startup attempt — 11 December:** [startup failed with driver-reported out-of-memory](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md) at source `9cb5699`, before readiness or measurements. Frozen settings were unchanged. The [earlier successful repeat](docs/WORKSTATION-REPEAT-2026-12-11.md) retains 120 exact exposed-quality reproductions and 120/120 completed load requests; those are historical results. The fresh held-out set remains unqueried.
+**Latest model-startup attempt — 11 December:** [instrumented startup was interrupted during a WSL restart](docs/WORKSTATION-INTERRUPTION-2026-12-11.md) at source `bf1ec59`; the cause is unconfirmed and the final report/cleanup receipt is missing. No inference request ran. The existing CPU dashboard was manually restored using its unchanged checkout/database. Further GPU startup is pending workstation investigation.
+
+The earlier [driver-reported cache-allocation OOM](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md) at `9cb5699` remains unresolved. Frozen settings were unchanged. The [last successful repeat](docs/WORKSTATION-REPEAT-2026-12-11.md) retains 120 exact exposed-quality reproductions and 120/120 completed load requests; these are historical results. The fresh held-out set remains unqueried.
 
 The [offline startup diagnostic](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) records current allocator-source hashes and compares retained traceback lines without GPU activity. The error is consistent with failure after the built-in cache-emptying retry; the allocation cause remains unresolved.
 

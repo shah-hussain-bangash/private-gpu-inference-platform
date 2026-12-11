@@ -6,6 +6,8 @@ The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in th
 
 ## What was measured
 
+The latest [instrumented startup interruption](WORKSTATION-INTERRUPTION-2026-12-11.md) captured one successful granule, then lost harness finalization during an unexplained WSL restart. A separate torch allocation warning is retained without causal attribution. The existing CPU dashboard was manually restored using its unchanged checkout/database; four release tables matched. No RTO, readiness, quality or recovery acceptance was established. Further GPU startup is pending workstation investigation.
+
 The [conditional profile follow-up](CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md#conditional-profile-follow-up) queried RDMA/FABRIC attributes, both false, then created/released one 2 MiB granule. The selected no-export profile matched the prior zero-flag control; no RDMA-on hardware path or model pressure was tested. Eight CPU controls are separate. The OOM and release block remain unresolved.
 
 The [one-granule allocation control](CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md) succeeded once at 2 MiB and released the handle, with no mapping or model. Six CPU controls are separate. This narrows basic native API behavior; it does not reproduce cache pressure, explain the model-startup OOM or change the blocked release.
@@ -24,7 +26,7 @@ The [exposed-data shortcut check](BILINGUAL-ERROR-ANALYSIS.md#prompt-only-shortc
 
 The [offline startup-path inspection](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) compares the retained traceback with post-event source hashes. It locates the reported error at the installed built-in allocation retry, with explicit identity/causality limits. No new GPU or model measurement was made.
 
-**Latest real GPU attempt:** [source `9cb5699` failed during cache allocation before readiness](WORKSTATION-STARTUP-FAILURE-2026-12-11.md), despite the nominal headroom check. Zero new quality/load/restart results; raw failure, pre/postflight and blocked decision are retained. The successful results below remain historical, not current-revision readiness acceptance.
+**Earlier complete startup-failure report:** [source `9cb5699` failed during cache allocation before readiness](WORKSTATION-STARTUP-FAILURE-2026-12-11.md), despite nominal headroom. Zero new quality/load/restart results; raw failure, pre/postflight and blocked decision are retained. The later interruption is separate. Successful results below remain historical, not current-revision readiness acceptance.
 
 The [profile-boundary failure ledger](GPU-TELEMETRY-LIFECYCLE.md#profile-boundary-failure-handling) is separate mocked evidence for stopping later work and preserving error/cancellation causes. It adds no model quality, GPU snapshot, load or recovery measurements and leaves release blocked.
 

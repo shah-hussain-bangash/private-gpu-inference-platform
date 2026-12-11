@@ -1,5 +1,7 @@
 # Security and operations
 
+After the [unexplained WSL interruption](WORKSTATION-INTERRUPTION-2026-12-11.md), GPU startup retries are pending read-only workstation investigation. Preserve stale checkpoints/log hashes rather than fabricating cleanup or readiness. The existing CPU dashboard was manually restored from its unchanged checkout/database after retaining a private copy; release tables matched. This supplies no RTO, automatic failover, database restoration or full-service recovery result. Do not reset WSL/GPU, replace the runtime or lower frozen settings to obtain a pass.
+
 The [conditional-profile follow-up](CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md#conditional-profile-follow-up) binds the inspected allocator-source hash, queries RDMA/FABRIC attributes and recomputes granularity for the selected no-export profile. Capability uncertainty/FABRIC support stops allocation. It retains the 2 MiB cap, supervisor headroom/deadline and owned-child boundaries. Both attributes were false; another unchanged cold-granule retry cannot diagnose the model-startup OOM.
 
 The [one-granule CUDA create/release control](CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md) allocates at most 2 MiB in an owned fresh process, without model, mapping or reset calls. Its supervisor supplies a free-memory admission check and subprocess deadline; the worker alone does not. Success is not worker readiness. Preserve release/time-out failures as unconfirmed, use distinct private attempt paths and never retry/reset or alter frozen serving settings merely for a pass.

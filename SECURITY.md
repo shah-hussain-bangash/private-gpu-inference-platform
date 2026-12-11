@@ -1,5 +1,7 @@
 # Security policy
 
+The [interrupted startup trace](docs/WORKSTATION-INTERRUPTION-2026-12-11.md) uses an opt-in observer only in newly owned diagnostic Python children. Published events omit handles/addresses/PIDs/private paths; raw logs and database copies remain private. ctypes interception is trusted instrumentation, not an isolation boundary or complete native-call trace. Environment loss bypassed final reporting; absent recorded PIDs cannot substitute for a cleanup receipt. Manual dashboard restoration retained the existing database and credentials.
+
 The [conditional-profile diagnostic](docs/CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md#conditional-profile-follow-up) adds attribute 110/128 and profile-specific granularity queries to a capped allocation control. It opens no IMEX channel, exports no handle and aborts on uncertain attributes or FABRIC support. Current source hashing does not authenticate the historical loaded allocator or driver library; a successful small allocation cannot authorise promotion or deployment.
 
 The [one-granule diagnostic](docs/CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md) allocates at most 2 MiB and releases only its own successfully created handle. It exports no handle/address/UUID and calls no map/export, kernel, context-create/retain or reset APIs. Use its bounded supervised workflow in the existing trusted driver environment. API release success and process exit are not independent all-resource cleanup or model-capacity acceptance; vendor internals remain untraced.

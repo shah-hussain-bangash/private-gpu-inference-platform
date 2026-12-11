@@ -1,6 +1,6 @@
 # Production readiness workflow
 
-**Current acceptance: blocked; this is a future evidence workflow, not a production-ready claim.** The latest actual startup attempt at `9cb5699` failed before measurements; independent labels/final inference and private staging remain pending. Start with the [acceptance handoff](ACCEPTANCE-HANDOFF.md) for every recorded compiler gate, frozen candidate criteria and the exact next dependencies.
+**Current acceptance: blocked; this is a future evidence workflow, not a production-ready claim.** The latest instrumented startup at `bf1ec59` was [interrupted during a WSL restart](WORKSTATION-INTERRUPTION-2026-12-11.md); cause and cleanup are unconfirmed. The earlier `9cb5699` cache-allocation OOM remains unresolved. Further GPU startup needs workstation investigation; independent labels/final inference and private staging remain pending. Start with the [acceptance handoff](ACCEPTANCE-HANDOFF.md) for the retained compiler gates, frozen criteria and next dependencies.
 
 The generic console evidence format below is separate from the frozen workstation-quality decision. Its exposed smoke examples and illustrative decimal minimums cannot satisfy or override the independent held-out/count-based gates. Neither an imported console review nor a local quality allowance authorizes deployment; intended-deployment policy enforcement and acceptance remain open.
 

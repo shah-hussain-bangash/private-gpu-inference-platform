@@ -1,5 +1,7 @@
 # System and data architecture
 
+The [interrupted allocation trace](WORKSTATION-INTERRUPTION-2026-12-11.md) is an opt-in child-only ctypes symbol observer, outside serving/release paths. It cannot trace native allocation paths that bypass that lookup, and logging changes timing. An environment restart can bypass Python cleanup/final writers; prestart checkpoints need an external interruption sidecar and supervision outside that failure domain. The observed incident establishes neither a root cause nor accepted host-loss recovery.
+
 The [conditional-profile diagnostic](CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md#conditional-profile-follow-up) queries two capability attributes before one capped allocation. It remains outside serving/release paths. FABRIC support or inconclusive attributes stop it; it does not import/reproduce the full installed allocator, IMEX or fallback logic. Observed attributes selected the earlier zero-flag profile.
 
 The [native one-granule diagnostic](CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md) is a standalone archived process, separate from serving/release paths. It creates/releases one physical allocation handle (maximum 2 MiB), without virtual mapping, sharing, kernels, model weights or context-create/retain APIs. Its metadata helper and six CPU controls are separately labelled; no result is imported as quality or deployment acceptance.

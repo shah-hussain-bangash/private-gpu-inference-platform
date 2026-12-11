@@ -4,7 +4,9 @@
 
 ## Recorded release decision
 
-The latest actual model-startup attempt, measured at `9cb5699`, failed with driver-reported OOM before readiness. It produced no quality, load or recovery measurement. This table describes its [retained strict decision](../evidence/workstation-attempt-02-decision-2026-12-11.json), not current-head GPU acceptance. Separate pre/postflight checks are not backfilled into the failed raw report.
+The latest startup diagnostic at `bf1ec59` was [interrupted during a WSL restart](WORKSTATION-INTERRUPTION-2026-12-11.md), with unconfirmed cause and no final report/wait receipt. The CPU dashboard was manually restored from its existing checkout/database. Further GPU startup is pending workstation investigation; no new quality/load/recovery acceptance was obtained.
+
+The earlier attempt at `9cb5699` failed with driver-reported OOM before readiness and still supplies the latest complete [retained strict decision](../evidence/workstation-attempt-02-decision-2026-12-11.json). The following table describes that historical decision, not current-head GPU acceptance. Separate checks and the later incomplete observation are not backfilled into its raw report.
 
 | Compiler gate | Recorded result | Meaning |
 | --- | --- | --- |
@@ -29,7 +31,7 @@ The last successful exposed challenge remains source `7c8e6c9`: baseline EN 8/9,
 | Dependency | Evidence/action needed | Boundary |
 | --- | --- | --- |
 | Independent labels | Owner's independent review of all 30 English–Arabic pairs: equivalence, expected answers and ambiguity; reviewer, reference, time and exact dataset hash | No approval has been recorded; do not fabricate one or run inference while pending |
-| Existing-GPU startup | A distinct bounded diagnostic/capacity attempt retaining actual allocation size/flags and contemporaneous state, pinned cached model/runtime/settings and source identity | Preserve the original failure and existing applications; query-only support is insufficient |
+| Existing-GPU startup | Investigate the WSL/workstation interruption read-only and establish supervision outside the lost environment before another bounded diagnostic; failed larger-cache parameters remain uncaptured | Preserve original failures and existing applications; no unchanged automatic retry, memory-setting reduction or reset for a pass |
 | Final comparison | Actual review plus explicit authorization to resume the pending run, viable existing hardware, committed reviewed inputs and complete before/after provenance | Do not substitute a development successor or lower settings/thresholds to obtain a pass |
 | Release enforcement | Integrate/verify the frozen policy in the intended deployment; demonstrate real failing-candidate refusal, eligible promotion, persisted state and rollback to the intended artifact revision | CPU aliases/fixtures demonstrate controls only; staged real-model canary/rollback remain open |
 
