@@ -1,5 +1,7 @@
 # Security and operations
 
+Pre-start development/serving GPU metadata and serving runtime-version queries now have [15-second helper timeouts](SERVING-SOURCE-PREFLIGHT.md#bounded-pre-start-metadata). If one times out, inspect the retained phase/type and checkpoint; no model was constructed. Keep the failed attempt and use a new report name for retry. This does not bound post-start monitoring, full-run cleanup or actual inference recovery.
+
 Use the [offline workstation audit](WORKSTATION-EVIDENCE-AUDIT.md) to verify the curated retained bundle before interpreting its release ledger. Exit 1 is the expected verified/blocked outcome; exit 2 means invalid evidence. It writes no release state. After legitimate review/compiler changes, version the evidence and audit deliberately; do not revert approval or weaken criteria to recreate a green historical audit.
 
 For final quality evidence, require the [complete finalization envelope](FINAL-QUALITY-PROVENANCE.md#completion-and-finalization-consistency), not just a top-level completed status. Failed/pending phases, stale active work or missing/malformed failure collections block the execution gate. Preserve dated decisions when replay rules change and retain the new gate delta separately. A passing metadata check does not verify OS resource cleanup or full-service recovery.

@@ -1,5 +1,7 @@
 # Exposed-data development plan preflight
 
+Development hardware capture now uses the [bounded pre-start metadata helper](SERVING-SOURCE-PREFLIGHT.md#bounded-pre-start-metadata): a 15-second query timeout with raw stderr suppressed. A timeout retains the failed `hardware-capture` phase before model construction. The tests use mocked metadata and disposable CPU helpers; they add no bilingual quality or GPU recovery results.
+
 Development comparisons must select known prompt variants and exposed corpora before allocating a GPU runtime. Previously the direct `development(args)` entry point checked datasets inside its evaluation loop, after metadata queries, model hashing and startup. CLI dataset choices already excluded the fresh corpus, but direct callers did not receive the same early refusal. Repeated CLI selections could also produce duplicate dataset/variant rows that the offline comparison rejects as ambiguous.
 
 The runner now validates the complete plan before reading policy/source metadata, querying hardware, constructing the runtime or writing a report. Variants and datasets must be nonempty lists or tuples containing unique known names. Dataset choices remain `bilingual-v1`, `bilingual-holdout-v1` and `bilingual-workstation-challenge-v1`; the old holdout is exposed regression data. Fresh `bilingual-heldout-v2` remains excluded even when preceded by an allowed corpus. Unknown/malformed selections fail with a fixed message without echoing their values.

@@ -23,6 +23,7 @@ from rehearsal.local_acceptance import source_fingerprint
 from rehearsal.loopback import start_server
 from rehearsal.quality_decision import load_contract
 from rehearsal.report_store import checked_output, write_report
+from rehearsal.workstation_metadata import capture_metadata
 from rehearsal.workstation_runner import OwnedVllm, artifact_manifest
 
 
@@ -114,11 +115,11 @@ async def run(args):
         if report['source_sha256'] != source_fingerprint(SOURCE_ROOT):
             raise ValueError('Source changed during report preflight; runtime startup blocked.')
         step = 'hardware-capture'
-        report['hardware'] = subprocess.check_output([shutil.which("nvidia-smi") or "/usr/lib/wsl/lib/nvidia-smi",
-            "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader,nounits"], text=True).strip()
+        report['hardware'] = capture_metadata([shutil.which("nvidia-smi") or "/usr/lib/wsl/lib/nvidia-smi",
+            "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader,nounits"])
         step = 'runtime-version'
-        report['vllm_version'] = subprocess.check_output([str(Path(args.vllm_executable).with_name("python")), "-c",
-            "from importlib.metadata import version; print(version('vllm'))"], text=True).strip()
+        report['vllm_version'] = capture_metadata([str(Path(args.vllm_executable).with_name("python")), "-c",
+            "from importlib.metadata import version; print(version('vllm'))"])
         step = 'runtime-construction'
         runtime = OwnedVllm(args.vllm_executable, args.model_dir, args.work_dir, settings)
         step = 'artifact-preflight'

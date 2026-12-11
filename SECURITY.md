@@ -1,5 +1,7 @@
 # Security policy
 
+The [short-lived metadata helper](docs/SERVING-SOURCE-PREFLIGHT.md#bounded-pre-start-metadata) suppresses raw stderr and gives pre-start inventory/version queries a 15-second timeout. Existing report/CLI failure handling records only type and phase, excluding captured command/output/error strings. It manages its own direct subprocess; it does not signal existing services or prove descendant cleanup.
+
 The [offline evidence audit](docs/WORKSTATION-EVIDENCE-AUDIT.md) restricts manifest file inventories, rejects duplicate/nonfinite JSON and emits generic invalid summaries without raw exceptions. It reads retained evidence only and never approves labels or writes release state. Coordinated edits to data/manifests or code can still fabricate consistency; checksums are not independent attestation.
 
 The [completion/finalization gate](docs/FINAL-QUALITY-PROVENANCE.md#completion-and-finalization-consistency) rejects contradictory completed claims and emits only a pass/fail result for execution metadata. Failure payloads are not copied into its result. This is report-consistency validation, not report authentication, proof of resource cleanup or a deployed authorisation boundary.

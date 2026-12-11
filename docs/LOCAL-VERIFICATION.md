@@ -1,5 +1,7 @@
 # Verification evidence and revision history
 
+The [metadata deadline checks](SERVING-SOURCE-PREFLIGHT.md#bounded-pre-start-metadata) distinguish mocked pre-start failure retention from a disposable CPU query timeout. Three pre-integration subcases exposed missing deadlines; the final helper uses 15 seconds in production and 0.5 seconds for the CPU timeout fixture. No real GPU/model/held-out request or recovery measurement is added.
+
 The [retained workstation audit](WORKSTATION-EVIDENCE-AUDIT.md) verifies seven data hashes, four frozen inputs, four replay source/test hashes, the current decision/delta and paired error analysis without inference. Its six corruption/CLI regression tests use temporary copies. CPU CI requires verified/blocked/pending output and retains the ledger; passing audit consistency does not satisfy release acceptance.
 
 The [execution-envelope tests and replay](FINAL-QUALITY-PROVENANCE.md#completion-and-finalization-consistency) retain the top-level-only gate's failing-before subcases and verify strict phase/failure consistency. The final runner's successful mocked report is also checked against this gate. Historical replay remains blocked; a new versioned result records the execution-gate change without overwriting original GPU measurements or decisions.

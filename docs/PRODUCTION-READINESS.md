@@ -111,6 +111,8 @@ The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directe
 
 ## Final comparison provenance
 
+The [pre-start metadata deadline tests](SERVING-SOURCE-PREFLIGHT.md#bounded-pre-start-metadata) cover local mocked failures and one disposable CPU helper only. They do not demonstrate a real GPU-driver timeout/recovery, inference restart, full service recovery or private-staging acceptance. Final held-out review/run remains pending.
+
 The [offline workstation audit](WORKSTATION-EVIDENCE-AUDIT.md) checks the retained artifact/replay chain and emits a blocked ledger; CPU CI retains it. This is a reproducibility check for the curated pending-review snapshot, not new model evidence or private-staging acceptance. Later legitimate review/compiler changes require versioned evidence rather than weakening the audit.
 
 The [completion/finalization consistency gate](FINAL-QUALITY-PROVENANCE.md#completion-and-finalization-consistency) requires a complete final report with no recorded failures or active evaluation. The dated GPU serving report now fails this gate for missing final-envelope metadata; its original measurements and decision stay intact, and a separate replay records the change. This closes no held-out, staging, cleanup or production acceptance gate.

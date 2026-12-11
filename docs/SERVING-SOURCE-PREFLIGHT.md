@@ -4,6 +4,26 @@ The workstation serving/load/restart runner now binds Git clean status, revision
 
 The dirty-source check also precedes runtime construction, hardware/version queries and model hashing. This keeps the existing clean-source requirement attached to the code being tested. Existing model/settings, workload order, profile sizes, timeouts, restart objectives and release thresholds are unchanged. Development, final and serving runners now all supply an explicit source root to the shared fingerprint helper.
 
+## Bounded pre-start metadata
+
+Development hardware capture and serving hardware/runtime-version capture now use the shared [metadata helper](../rehearsal/workstation_metadata.py). Each short-lived query has a **15-second subprocess timeout**, captures stdout, suppresses raw stderr and returns trimmed text. Timeout propagates through the existing failure-retention path as `TimeoutExpired` at `hardware-capture` or `runtime-version`. The initial checkpoint already exists; runtime/model construction is not reached. Reports and CLI summaries retain phase/type only, excluding the exception's command/output/error strings.
+
+Previously these three pre-start paths called `check_output` without a timeout. At source `013da12909758cdd26764df2edc3563110ad45b5`, a new query-shim test recorded three failing subcases for missing deadlines. This is a mocked deadline-policy reproduction, **not an observed hung NVIDIA driver or a measured GPU recovery failure**. The new helper/CPU tests were present as the scaffold before runner integration; the original runner call sites supplied no timeout.
+
+The [tests](../tests/test_workstation_metadata.py) cover normal metadata output, one disposable CPU child timing out, and all three runner failure phases with no model construction. The CPU child prints its PID then sleeps; a test-only 0.5-second timeout triggers Python's standard direct-child termination/wait. Its Linux `/proc` presence check observes the fixture PID absent afterward. This is direct helper evidence, not inference restart, descendant/process-identity proof or a service RTO. Production calls use 15 seconds; no production deadline was reduced to make a test pass.
+
+```bash
+python -m unittest discover -s tests -p test_workstation_metadata.py -v
+python -m rehearsal.workstation_audit
+# Audit expected exit 1: verified retained evidence, release still blocked.
+```
+
+This bounds the helper communication under normal OS subprocess semantics; process creation/OS stalls can exceed a nominal timeout. Synchronous capture can occupy the event-loop thread until completion/timeout. Git queries, hashing, worker startup, post-start GPU inventory/monitoring and broader cleanup remain separate paths; this change does not make the entire run time-bounded or fix all metadata hangs. No existing process is enumerated or signalled; the subprocess library manages only its newly created direct helper.
+
+The final runner's existing 15-second runtime/inventory metadata checks are unchanged. No real GPU query, model request, fresh held-out evaluation, benchmark or recovery drill was run for this change. Existing artifacts, frozen policy/prompt/corpus/review and release decisions remain intact; independent held-out review/final inference and private staging remain pending.
+
+To reproduce the missing-deadline assertions, use a disposable checkout at the recorded pre-fix revision and copy the current helper and test file into their matching paths. The two CPU-helper checks pass, while the three runner subcases report absent deadline arguments. Do not replace code in a serving checkout or run a real GPU hang to reproduce this finding.
+
 ## Reproduce without serving or a model
 
 ```bash
