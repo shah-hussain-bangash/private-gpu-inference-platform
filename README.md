@@ -35,6 +35,8 @@ The local demo uses synthetic CPU fixtures and SQLite. The enterprise design use
 
 These are the last successful exposed-data results. The latest startup failure produced no new baseline/candidate scores, load profile or recovery trial.
 
+An [offline shortcut check](docs/BILINGUAL-ERROR-ANALYSIS.md#prompt-only-shortcuts-on-exposed-data--11-december) shows why required-abstention scores need answerable controls: always `UNKNOWN` passes all seven required cases per language while withholding all three answerable controls. This is dataset diagnosis, not a new model result.
+
 Same cached Qwen2.5-3B-Instruct-AWQ weights, RTX 3080 10 GiB, vLLM 0.34.0, temperature 0, top-p 1, 16 output tokens and 1,024-token context. The candidate changes prompt rules only.
 
 | Dataset | Baseline EN | Candidate EN | Baseline AR | Candidate AR |

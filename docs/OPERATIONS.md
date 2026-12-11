@@ -1,5 +1,7 @@
 # Security and operations
 
+Run [exposed shortcut analysis](BILINGUAL-ERROR-ANALYSIS.md#prompt-only-shortcuts-on-exposed-data--11-december) offline when reviewing dataset coverage. Interpret required abstentions together with answerable controls, and keep deterministic shortcut predictions separate from model scores. Exit 0 is diagnostic completion, not promotion eligibility. The existing fresh held-out review/run remain pending and unchanged.
+
 Use [offline startup inspection](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) to retain a bounded log digest/current-runtime source fingerprint before considering a new diagnostic capacity window. It never imports GPU packages, retries a worker or changes installed sources. Matching traceback/current-source lines narrow an operation; they do not establish the allocation cause or sufficient capacity. Keep raw logs private and use fresh report paths.
 
 The [latest owned GPU startup failed before readiness](WORKSTATION-STARTUP-FAILURE-2026-12-11.md) despite passing nominal preflight headroom. Treat that check as admission information, not reserved allocator capacity. Preserve the failed attempt; use an approved capacity/diagnostic window and a separately versioned baseline if settings change. No reset, existing-process termination or memory-fraction change was used to obtain a pass.

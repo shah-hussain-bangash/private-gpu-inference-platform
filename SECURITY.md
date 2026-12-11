@@ -1,5 +1,7 @@
 # Security policy
 
+The [exposed shortcut diagnostic](docs/BILINGUAL-ERROR-ANALYSIS.md#prompt-only-shortcuts-on-exposed-data--11-december) accepts no arbitrary dataset path from the CLI. Its fixed exposed inventory and identity checks prevent routine accidental held-out selection; they are not a boundary against code/data replacement. Output excludes prompt/gold/generated strings but retains synthetic case IDs and hashes. Use only these publishable synthetic corpora; this is not a private-document anonymizer or independent review.
+
 The [offline startup diagnostic](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) bounds input bytes and parses fixed source paths without executing them. Output retains hashes and allowlisted numerical fields, excluding raw logs, source snippets and input paths; input-read/parse errors use a fixed message. This is a diagnostic privacy boundary, not authentication of logs, historical runtime identity or a general untrusted-file sandbox. Supply only existing authorised local inputs.
 
 The [failed GPU-startup publication](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md) keeps raw runtime logs private, publishing only digests, aggregate PID/warning counts and allowlisted numerical allocator observations. No hardware UUIDs, credentials or local absolute paths are exported. Targeted marker checks and checksums are consistency/privacy checks, not an independent security audit or exhaustive process-identity proof.

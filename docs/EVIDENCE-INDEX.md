@@ -4,6 +4,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## What was measured
 
+The [exposed-data shortcut check](BILINGUAL-ERROR-ANALYSIS.md#prompt-only-shortcuts-on-exposed-data--11-december) measures five prompt-only rules across 60 exposed case IDs. Always-abstain passes all required abstentions but fails all answerable controls; first-source selection earns partial citation credit. These 300 deterministic predictions are zero new model requests and establish no independent acceptance.
+
 The [offline startup-path inspection](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) compares the retained traceback with post-event source hashes. It locates the reported error at the installed built-in allocation retry, with explicit identity/causality limits. No new GPU or model measurement was made.
 
 **Latest real GPU attempt:** [source `9cb5699` failed during cache allocation before readiness](WORKSTATION-STARTUP-FAILURE-2026-12-11.md), despite the nominal headroom check. Zero new quality/load/restart results; raw failure, pre/postflight and blocked decision are retained. The successful results below remain historical, not current-revision readiness acceptance.

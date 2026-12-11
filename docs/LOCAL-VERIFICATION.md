@@ -1,5 +1,9 @@
 # Verification evidence and revision history
 
+The [prompt-only shortcut diagnostic](BILINGUAL-ERROR-ANALYSIS.md#prompt-only-shortcuts-on-exposed-data--11-december) has six synthetic/exposed-data tests and a fixed exposed-only corpus inventory. It quantifies positional credit and always-abstain coverage gaps; predictions see no labels/categories. No model/held-out evaluation or release-policy change occurs. Exact hashes, report regeneration and local results are retained in its [provenance](../evidence/exposed-shortcut-provenance-2026-12-11.json); CI is tied to the publication revision in draft PR #19.
+
+Shortcut increment local regression: **360 tests in 117.616 s**, 359 passed and one isolated-PostgreSQL skip. The six targeted tests passed in 0.030 s; project lint and exact report regeneration passed. Four frozen inputs and 14 earlier success/failure artifacts remain byte-identical. Both historical bundle consistency and the failed-startup decision still replay as blocked.
+
 The [offline allocation-path inspection](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) adds six synthetic CPU tests and a read-only command. It recognises the installed create/cache-empty/retry layout and compares retained frame lines without importing GPU packages. Current runtime hashes are post-event observations; no new startup, inference, load or recovery trial was performed. Exit 0 is inspection completion, not acceptance.
 
 Local regression: **354 tests in 117.997 s**, 353 passed and one skipped for unavailable isolated PostgreSQL. The six new tests passed separately in 0.022 s; project lint passed. Exact source/test hashes, original failure-artifact preservation and all four unchanged frozen inputs are retained in the [diagnostic provenance](../evidence/startup-allocation-inspection-provenance-2026-12-11.json). Publication CI and its tested merge revision are recorded in draft PR #19 separately from these local results.

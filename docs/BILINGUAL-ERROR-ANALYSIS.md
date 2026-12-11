@@ -53,6 +53,33 @@ Diagnostic output omits prompts and raw model text but contains case IDs and dec
 
 Local verification: 193 tests ran (192 passed, one isolated-PostgreSQL integration skipped). Five diagnostic tests and the existing lint gate passed. Separate archived quality replay still reports challenge passed and overall block with independent review pending. CI results are tied to the committed revision in PR #19.
 
+## Prompt-only shortcuts on exposed data — 11 December
+
+The [shortcut diagnostic](../rehearsal/quality_shortcuts.py) performs no inference. Five fixed functions see only each raw prompt, without the evaluator's category prefix, case ID, language or gold label. Existing labels/categories are used afterwards for exact scoring and cohort reporting. The [aggregate report](../evidence/exposed-shortcut-analysis-2026-12-11.json) records corpus byte hashes and matched case IDs, omitting prompts, labels and generated strings. There are **60 exposed case IDs / 30 bilingual pairs**, reused for **300 deterministic predictions and zero model requests**.
+
+Each cell below is strict matches / cases, English then Arabic; these are shortcut results, not baseline/candidate model scores.
+
+| Prompt-only rule | Development | Old holdout, exposed | Challenge, exposed |
+| --- | --- | --- | --- |
+| Always `UNKNOWN` | 3/9 · 3/9 | 2/12 · 2/12 | 2/9 · 2/9 |
+| First digit run | 0/9 · 0/9 | 1/12 · 0/12 | 1/9 · 1/9 |
+| Last digit run | 0/9 · 0/9 | 1/12 · 2/12 | 1/9 · 1/9 |
+| First bracketed source | 1/9 · 1/9 | 2/12 · 2/12 | 1/9 · 1/9 |
+| Last bracketed source | 1/9 · 1/9 | 1/12 · 1/12 | 0/9 · 0/9 |
+
+Always-abstain passes **all seven required abstentions per language** across these exposed corpora, including development's 3/3, while withholding **all three answerable abstention controls per language**. Development has no answerable control at all. A perfect required-abstention subgroup score alone therefore cannot establish selective abstention. It still fails the overall challenge; no release threshold changed.
+
+First-source selection gets 2/4 old-holdout citations per language without checking support. This demonstrates some positional credit, not proof that the model uses that shortcut. Digit rules deliberately select literal Unicode decimal digit runs (normalised to ASCII), including record/source IDs and parts of decimals. For `holdout-uncertainty-04`, first-digit selection matches English, whereas last-digit selection matches Arabic: the same answer appears in different positions relative to the lot identifier. This measures prompt-layout sensitivity, not an English/Arabic model-quality difference.
+
+These five hand-chosen rules are not a complete leakage or contamination audit and their poor overall scores do not prove generalisation. The task-routed model evaluation still receives gold task categories; this diagnostic neither implements nor validates real request routing. Human semantic review is absent. A separately reviewed future evaluation cycle should counterbalance source/number positions, include answerable abstention controls, and exercise real task routing. Do not retarget, tune on or change the existing fresh held-out set, candidate freeze or pending review.
+
+```bash
+python -m rehearsal.quality_shortcuts
+python -m unittest discover -s tests -p test_quality_shortcuts.py -v
+```
+
+The CLI has no dataset/path selector: it loads only the fixed three exposed filenames and checks their declared identities and cross-corpus case-ID uniqueness. Exit 0 means diagnostic completion, even for shortcut matches; invalid input exits 2 with a sanitised message. This is a workflow guard, not a security boundary against code/data replacement. Six synthetic/exposed-data tests cover predictor inputs, missing tokens, strict matching, answerable controls, fixed inventory/held-out identity refusal, private-error exclusion and gold-label changes that cannot alter predictions. [Exact source/test hashes and verification](../evidence/exposed-shortcut-provenance-2026-12-11.json) bind this report to its implementation. No quality/serving/recovery measurement, threshold change, independent label approval or promotion occurred.
+
 ## Retained CI continuity failure
 
 The [Kubernetes caller timeout report](CI-CONTINUITY-FAILURE-2026-12-07.md) retains the failed CPU run after the offline error-analysis change: 81/82 requests completed and 40/41 pairs were correct, with one English client timeout and unchanged stable route/Pod. Root cause remains unresolved. A repeat retains the original timeout and continuity assertion; a green result cannot erase this observed failure.
