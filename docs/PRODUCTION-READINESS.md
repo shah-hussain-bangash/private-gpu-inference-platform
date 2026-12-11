@@ -83,6 +83,8 @@ Open **Operations Console → Production readiness → Reports and history → I
 
 ## Pending private staging acceptance
 
+Current local GPU readiness is also unresolved: [the latest unchanged-settings attempt failed during cache allocation](WORKSTATION-STARTUP-FAILURE-2026-12-11.md) before quality/load/restart measurements. Nominal free-memory checks did not predict successful startup. Resolve capacity/allocator feasibility under an approved existing environment and retain a matched comparison before treating earlier successful measurements as current acceptance.
+
 No private staging environment is available. Local work does not authorize resources, deployment, credential changes, shared-state migration or merging. Fresh held-out inference is explicitly pending. The historical `bilingual-holdout-v1` example above is exposed regression data, not final acceptance.
 
 Before a later staging run, provide approved existing configuration/access:

@@ -6,7 +6,7 @@ Private document inference needs an answer-quality gate as well as a healthy end
 
 Start with the [evidence and release-gate index](docs/EVIDENCE-INDEX.md) for measured results, original revisions, retained failures and pending acceptance.
 
-**Latest real GPU repeat — 11 December:** [quality, serving, restart and blocked-release report](docs/WORKSTATION-REPEAT-2026-12-11.md). All 120 exposed quality outputs reproduced exactly; 120/120 load requests completed. The held-out set remains unqueried.
+**Latest GPU attempt — 11 December:** [startup failed with driver-reported out-of-memory](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md) at source `9cb5699`, before readiness or measurements. Frozen settings were unchanged. The [earlier successful repeat](docs/WORKSTATION-REPEAT-2026-12-11.md) retains 120 exact exposed-quality reproductions and 120/120 completed load requests; those are historical results. The fresh held-out set remains unqueried.
 
 [Experiment and reproduction](docs/QUALITY-EXPERIMENT-2026-12-07.md) · [Blocked historical replay](evidence/quality-baseline-prompt-replay.json) · [Paired error analysis](docs/BILINGUAL-ERROR-ANALYSIS.md) · [Verification history](docs/LOCAL-VERIFICATION.md) · [Staging prerequisites](docs/PRODUCTION-READINESS.md#pending-private-staging-acceptance)
 
@@ -30,6 +30,8 @@ flowchart LR
 The local demo uses synthetic CPU fixtures and SQLite. The enterprise design uses restricted identities, signed catalogs, private workers and shared PostgreSQL. The offline workstation decision is a separate evidence tool; its policy still needs integration and acceptance in the intended deployment. [Architecture](docs/ARCHITECTURE.md).
 
 ## Quality results
+
+These are the last successful exposed-data results. The latest startup failure produced no new baseline/candidate scores, load profile or recovery trial.
 
 Same cached Qwen2.5-3B-Instruct-AWQ weights, RTX 3080 10 GiB, vLLM 0.34.0, temperature 0, top-p 1, 16 output tokens and 1,024-token context. The candidate changes prompt rules only.
 

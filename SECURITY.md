@@ -1,5 +1,7 @@
 # Security policy
 
+The [failed GPU-startup publication](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md) keeps raw runtime logs private, publishing only digests, aggregate PID/warning counts and allowlisted numerical allocator observations. No hardware UUIDs, credentials or local absolute paths are exported. Targeted marker checks and checksums are consistency/privacy checks, not an independent security audit or exhaustive process-identity proof.
+
 The [monitor/profile boundary checks](docs/GPU-TELEMETRY-LIFECYCLE.md#profile-boundary-failure-handling) preserve existing error objects and cancellation rather than replacing them with a secondary monitor error. Workstation failure reports retain type/phase under their existing redaction policy. This does not add a general exception anonymizer or session partial-report persistence.
 
 The [telemetry ownership guard](docs/GPU-TELEMETRY-LIFECYCLE.md) signals only its own direct helper and retains unresolved handles instead of guessing PIDs. Late task errors are captured as data; known query/startup and cleanup errors expose sanitised messages. Retry on another loop is refused before signalling. This is not durable ownership, hardware attestation or proof about arbitrary descendants; failed factory/host-loss limits remain explicit.

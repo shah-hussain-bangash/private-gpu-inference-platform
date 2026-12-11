@@ -1,5 +1,7 @@
 # Security and operations
 
+The [latest owned GPU startup failed before readiness](WORKSTATION-STARTUP-FAILURE-2026-12-11.md) despite passing nominal preflight headroom. Treat that check as admission information, not reserved allocator capacity. Preserve the failed attempt; use an approved capacity/diagnostic window and a separately versioned baseline if settings change. No reset, existing-process termination or memory-fraction change was used to obtain a pass.
+
 After a fatal monitor failure, [later profiles are refused at the next profile boundary](GPU-TELEMETRY-LIFECYCLE.md#profile-boundary-failure-handling). A completed profile checkpoint can remain in a failed run; it is not complete-session acceptance. An in-flight profile is allowed to finish under its existing limits. The session tool preserves the original benchmark failure/cancellation while consuming monitor failure; fresh cancellation during cleanup still propagates.
 
 Treat [unconfirmed telemetry cleanup](GPU-TELEMETRY-LIFECYCLE.md) as fatal, not an ordinary dropped sample. New queries are blocked while retained state exists; retry only those retained handles on the original live event loop. A closed loop/host loss needs operator investigation. Do not clear the registry or signal guessed PIDs to bypass confirmation. These helper states are separate from model/gateway/database recovery.

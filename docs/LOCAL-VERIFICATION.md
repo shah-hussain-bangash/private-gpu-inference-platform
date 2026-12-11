@@ -1,5 +1,7 @@
 # Verification evidence and revision history
 
+The [latest real GPU attempt](WORKSTATION-STARTUP-FAILURE-2026-12-11.md) at clean `9cb5699` failed with driver-reported OOM during extensible-cache allocation. Runtime/model identity and nominal headroom checks passed, but no measurement stage ran. Failure/checkpoint/finalization evidence and separate postflight/status observations are retained; this does not supersede earlier successful scores with zero scores.
+
 The [profile boundary/cause-preservation checks](GPU-TELEMETRY-LIFECYCLE.md#profile-boundary-failure-handling) use mocked telemetry and profile operations. They retain a completed profile, block later work after observed monitor failure, and preserve benchmark errors/cancellation, including fresh cancellation during cleanup. The before-fix failures remain recorded separately; no new hardware/load/recovery measurement is added.
 
 The [telemetry helper lifecycle](GPU-TELEMETRY-LIFECYCLE.md) has ten mock/CPU tests for bounded confirmation, cancellation, retained ownership and retry, plus a separately labelled read-only point snapshot. The ledger preserves the failed loop-guard implementation and test-deadline failure alongside corrected results. No new model quality/load/recovery measurement is added.
