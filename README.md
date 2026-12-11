@@ -6,11 +6,11 @@ Private document inference needs an answer-quality gate as well as a healthy end
 
 Start with the [evidence and release-gate index](docs/EVIDENCE-INDEX.md) for measured results and retained failures. The [acceptance handoff](docs/ACCEPTANCE-HANDOFF.md) lists the remaining gates and next dependencies, separating console smoke checks from frozen final-quality acceptance.
 
-**Latest GPU attempt — 11 December:** [startup failed with driver-reported out-of-memory](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md) at source `9cb5699`, before readiness or measurements. Frozen settings were unchanged. The [earlier successful repeat](docs/WORKSTATION-REPEAT-2026-12-11.md) retains 120 exact exposed-quality reproductions and 120/120 completed load requests; those are historical results. The fresh held-out set remains unqueried.
+**Latest model-startup attempt — 11 December:** [startup failed with driver-reported out-of-memory](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md) at source `9cb5699`, before readiness or measurements. Frozen settings were unchanged. The [earlier successful repeat](docs/WORKSTATION-REPEAT-2026-12-11.md) retains 120 exact exposed-quality reproductions and 120/120 completed load requests; those are historical results. The fresh held-out set remains unqueried.
 
 The [offline startup diagnostic](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) records current allocator-source hashes and compares retained traceback lines without GPU activity. The error is consistent with failure after the built-in cache-emptying retry; the allocation cause remains unresolved.
 
-A [query-only CUDA probe](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md#query-only-cuda-capability-observation) reported VMM support and 2 MiB granularity, with local contexts inactive before/after. It tested no allocation and does not resolve startup readiness.
+A [query-only CUDA probe](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md#query-only-cuda-capability-observation) reported VMM support and 2 MiB granularity. A separate [2 MiB create/release control](docs/CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md) succeeded. Neither reproduces model-cache pressure or resolves startup readiness.
 
 [Experiment and reproduction](docs/QUALITY-EXPERIMENT-2026-12-07.md) · [Blocked historical replay](evidence/quality-baseline-prompt-replay.json) · [Paired error analysis](docs/BILINGUAL-ERROR-ANALYSIS.md) · [Verification history](docs/LOCAL-VERIFICATION.md) · [Staging prerequisites](docs/PRODUCTION-READINESS.md#pending-private-staging-acceptance)
 

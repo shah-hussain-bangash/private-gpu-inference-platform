@@ -1,5 +1,7 @@
 # System and data architecture
 
+The [native one-granule diagnostic](CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md) is a standalone archived process, separate from serving/release paths. It creates/releases one physical allocation handle (maximum 2 MiB), without virtual mapping, sharing, kernels, model weights or context-create/retain APIs. Its metadata helper and six CPU controls are separately labelled; no result is imported as quality or deployment acceptance.
+
 The [paired error-analysis CLI](BILINGUAL-ERROR-ANALYSIS.md#strict-json-at-the-diagnostic-boundary) now shares the finite/unique-key decoder with the direct quality compilers. Its in-memory analysis/cohort scoring and diagnostic-only authority remain separate from byte decoding and release decisions; valid archived results are unchanged. No gateway/model request or live policy integration is added.
 
 The [acceptance handoff](ACCEPTANCE-HANDOFF.md#keep-the-acceptance-scopes-separate) distinguishes two evidence flows: the generic console review compiler assembles source reports/attestations, while the frozen workstation quality compiler checks its separate candidate/review/provenance contract. Neither output authorizes production traffic. Intended-deployment enforcement and independent staging acceptance remain open; this clarification changes no runtime behavior.

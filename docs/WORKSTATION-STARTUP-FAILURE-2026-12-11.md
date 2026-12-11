@@ -91,6 +91,8 @@ The [exact executed supervisor](../evidence/cuda-capability-probe-2026-12-11/run
 
 No startup retry, GPU reset, existing-process signal, model request, memory-fraction adjustment or installed-runtime change occurred. Actual failed-allocation size/flags and contemporaneous allocator/capacity state remain missing; further diagnosis needs those observations from a distinct bounded attempt. The earlier OOM, semaphore warnings, independent held-out review and private staging/enterprise gates remain unresolved.
 
+A later, separate [one-granule physical-allocation control](CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md) successfully created/released 2 MiB with no model or mapping. It does not change this query-only result or the original worker failure, and does not reproduce cache pressure/actual failed-allocation parameters.
+
 ## Cleanup and preserved service
 
 Postflight verified unchanged model files and recorded runtime/hardware metadata. The two known API/engine log PIDs were absent, driver compute inventory was empty, the visible named-semaphore count was zero and the harness retained-telemetry-query count was zero. The query count is not evidence that the new telemetry guard ran: that stage was never reached. These are namespace/time-specific observations, not arbitrary-descendant or OS-identity proof.

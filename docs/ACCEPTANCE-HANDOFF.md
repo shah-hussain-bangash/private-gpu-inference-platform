@@ -20,7 +20,7 @@ The latest actual model-startup attempt, measured at `9cb5699`, failed with driv
 | `runtime_hardware_stability` | Failed envelope | Required before/after final-run captures absent |
 | `execution_completed` | Failed | Startup failed before measurement |
 
-Overall compiler result: **exit 1 / block**, with two passed recorded checks and nine non-passing/pending gates. [Startup failure, provenance and reproduction](WORKSTATION-STARTUP-FAILURE-2026-12-11.md). Query-only VMM support/granularity metadata does not establish allocatable capacity or repair that failure.
+Overall compiler result: **exit 1 / block**, with two passed recorded checks and nine non-passing/pending gates. [Startup failure, provenance and reproduction](WORKSTATION-STARTUP-FAILURE-2026-12-11.md). Query-only metadata and a later [successful 2 MiB create/release control](CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md) do not establish model-cache capacity or repair that failure.
 
 The last successful exposed challenge remains source `7c8e6c9`: baseline EN 8/9, AR 5/9; frozen candidate 9/9 each. Old-holdout Arabic stays 10/12 while required abstentions regress 2/2 → 1/2. These tuned synthetic results are historical regression evidence, not independent acceptance. [Paired errors and shortcut weaknesses](BILINGUAL-ERROR-ANALYSIS.md).
 

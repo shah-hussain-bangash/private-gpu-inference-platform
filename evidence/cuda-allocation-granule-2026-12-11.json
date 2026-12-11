@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "scope": "one-granule physical CUDA allocation/release diagnostic; no model startup",
+  "measurement_source_revision": "d0f7dff3729a10c70a7e7d68c37f2fb8277ff90a",
+  "source_clean_before": true,
+  "source_clean_after": true,
+  "script_sha256": {
+    "cuda_capability_probe_2026_12_11.py": "9b8a90d8956305b80c294263a1200d650182ab2449614e9fc6f21ee57705d153",
+    "check_cuda_capability_probe.py": "12ab07f64aa4840232e7be3a42d3ed1a88cb754e9be505d6dbc77104c81a2790",
+    "cuda_allocation_probe_2026_12_11.py": "66d24f55abe10ff2c5d36e19aa9218afdc4f30fd2d14a63221310fa2dae154c2",
+    "check_cuda_allocation_probe.py": "9371de1454cbfecde8863fc675ca8d07fba38d4c4d0bf6970ff361197ae8fea0",
+    "run_cuda_allocation_probe.py": "99d490a107796ae9477762e7e964ee1b0d4d937da2638dd7a4262807bd07f0a8"
+  },
+  "started_at": "2026-12-11T11:50:22.455494+00:00",
+  "elapsed_wall_seconds": 0.11739301797933877,
+  "subprocess_wait_timeout_seconds": 15,
+  "subprocess_result": {
+    "exit_code": 0,
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "direct_child_exit_confirmed": true
+  },
+  "preflight_required_free_mib": 1024,
+  "inventory_before": {
+    "name": "NVIDIA GeForce RTX 3080",
+    "driver_version": "610.88",
+    "total_mib": 10240,
+    "free_mib": 6861
+  },
+  "inventory_after": {
+    "name": "NVIDIA GeForce RTX 3080",
+    "driver_version": "610.88",
+    "total_mib": 10240,
+    "free_mib": 6861
+  },
+  "probe": {
+    "schema_version": 1,
+    "scope": "one physical allocation handle create/release; no model or memory mapping",
+    "probe_status": "completed",
+    "preallocation_metadata": {
+      "schema_version": 1,
+      "scope": "query-only current driver capability; no inference or allocation test",
+      "probe_status": "completed",
+      "device_count": 1,
+      "driver_api_version_encoded": 13030,
+      "vmm_attribute_102_supported": true,
+      "allocation_query_profile": {
+        "type": "pinned",
+        "location": "device",
+        "handle_types": 0,
+        "compression": 0,
+        "gpu_direct_rdma": 0,
+        "usage": 0
+      },
+      "allocation_granularity": {
+        "minimum_bytes": 2097152,
+        "recommended_bytes": 2097152
+      },
+      "process_context_before": {
+        "current_context_present": false,
+        "primary_context_active": false
+      },
+      "process_context_after": {
+        "current_context_present": false,
+        "primary_context_active": false
+      },
+      "driver_api_calls": [
+        "cuInit",
+        "cuDeviceGetCount",
+        "cuDriverGetVersion",
+        "cuDeviceGet",
+        "cuCtxGetCurrent",
+        "cuDevicePrimaryCtxGetState",
+        "cuDeviceGetAttribute",
+        "cuMemGetAllocationGranularity",
+        "cuMemGetAllocationGranularity",
+        "cuCtxGetCurrent",
+        "cuDevicePrimaryCtxGetState"
+      ],
+      "context_creation_or_retain_api_calls": 0,
+      "device_allocation_api_calls": 0,
+      "release_decision": "not evaluated",
+      "limits": [
+        "Capability/granularity are not allocatable capacity or a successful cuMemCreate test.",
+        "Current process snapshots do not establish GPU exclusivity or other-process context state.",
+        "The failed worker allocation size/flags and historical allocator state remain unknown.",
+        "No context-create/retain, allocation/map, reset, model request or runtime setting change is performed.",
+        "Vendor initialization internals are not traced; only the listed public API calls are recorded."
+      ]
+    },
+    "maximum_requested_bytes": 2097152,
+    "requested_bytes": 2097152,
+    "create_calls": 1,
+    "create_result_code": 0,
+    "release_calls": 1,
+    "release_result_code": 0,
+    "release_confirmed": true,
+    "additional_driver_api_calls": [
+      "cuMemCreate",
+      "cuMemRelease",
+      "cuCtxGetCurrent",
+      "cuDevicePrimaryCtxGetState"
+    ],
+    "context_creation_or_retain_api_calls": 0,
+    "mapping_or_export_api_calls": 0,
+    "release_decision": "not evaluated",
+    "failures": {},
+    "postallocation_context": {
+      "current_context_present": false,
+      "primary_context_active": false
+    },
+    "limits": [
+      "At most one minimum-granule request, capped at 2 MiB, with pinned-device zero-handle/compression/RDMA/usage profile.",
+      "No reserve/map/access/kernel/model API is called; memory contents and inference are not tested.",
+      "This does not reproduce model weights, warmup, failed-worker flags/size, cache growth or allocator pressure.",
+      "Release success is an API result, not independent device-wide resource/exclusivity proof.",
+      "Vendor internals are not traced; no automatic retry or reset is performed."
+    ]
+  },
+  "limits": [
+    "Headroom snapshots reserve no capacity and include other applications.",
+    "Before/after free-memory differences are not attributable allocation footprint or a peak.",
+    "The subprocess wait deadline excludes OS creation/cleanup guarantees.",
+    "This is not a model-weight/cache-pressure, mapping, inference or recovery acceptance test."
+  ]
+}

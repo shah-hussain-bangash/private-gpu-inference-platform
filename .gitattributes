@@ -38,3 +38,5 @@
 /evidence/cuda-capability-probe-2026-12-11/*.py -text
 /evidence/report-symlink-boundary-2026-12-11.json -text
 /evidence/quality-error-json-boundary-2026-12-11.json -text
+/evidence/cuda-allocation-*-2026-12-11.json -text
+/evidence/cuda-allocation-probe-2026-12-11/*.py -text

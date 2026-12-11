@@ -1,5 +1,7 @@
 # Security policy
 
+The [one-granule diagnostic](docs/CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md) allocates at most 2 MiB and releases only its own successfully created handle. It exports no handle/address/UUID and calls no map/export, kernel, context-create/retain or reset APIs. Use its bounded supervised workflow in the existing trusted driver environment. API release success and process exit are not independent all-resource cleanup or model-capacity acceptance; vendor internals remain untraced.
+
 The [paired error diagnostic](docs/BILINGUAL-ERROR-ANALYSIS.md#strict-json-at-the-diagnostic-boundary) rejects duplicate/non-finite report JSON and replaces post-argument input errors with a fixed message excluding raw exceptions/paths. Valid diagnostic provenance and synthetic case IDs are still output; this is not a private-document anonymizer or evidence authentication. In-memory callers remain responsible for their upstream decoding. The retained malformed cases demonstrate no promotion bypass.
 
 The [acceptance handoff](docs/ACCEPTANCE-HANDOFF.md) requests existing configuration identifiers and approved secret-delivery references, not secret values in public reports. Console review-format checks do not authenticate independent labels/attestations or authorize production traffic. Its checklist performs no provisioning, credential change, shared-state migration or deployment.

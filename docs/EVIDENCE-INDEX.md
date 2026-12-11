@@ -6,6 +6,8 @@ The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in th
 
 ## What was measured
 
+The [one-granule allocation control](CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md) succeeded once at 2 MiB and released the handle, with no mapping or model. Six CPU controls are separate. This narrows basic native API behavior; it does not reproduce cache pressure, explain the model-startup OOM or change the blocked release.
+
 The [paired diagnostic JSON checks](BILINGUAL-ERROR-ANALYSIS.md#strict-json-at-the-diagnostic-boundary) reject ambiguous/non-finite input and sanitise read errors while retaining the existing exposed bilingual analysis. These are synthetic/parser checks; they add no model quality or release acceptance.
 
 The [report storage-parent tests](FINAL-QUALITY-PROVENANCE.md#report-storage-parent-and-symlink-boundary) reproduce and fix four shared/final checker subcases involving in-checkout file symlinks. Safe external-storage controls remain valid. These are native temporary POSIX filesystem checks, not model, Windows junction or independent security acceptance.

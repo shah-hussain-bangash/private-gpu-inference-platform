@@ -1,5 +1,7 @@
 # Security and operations
 
+The [one-granule CUDA create/release control](CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md) allocates at most 2 MiB in an owned fresh process, without model, mapping or reset calls. Its supervisor supplies a free-memory admission check and subprocess deadline; the worker alone does not. Success is not worker readiness. Preserve release/time-out failures as unconfirmed, use distinct private attempt paths and never retry/reset or alter frozen serving settings merely for a pass.
+
 For [paired error analysis](BILINGUAL-ERROR-ANALYSIS.md#strict-json-at-the-diagnostic-boundary), exit 0 means valid diagnostic output even when regressions exist; it never authorizes release. Ambiguous/non-finite report JSON or an input error returns exit 2 with no diagnostic JSON and a sanitised message. Preserve malformed originals and correct their exporter; do not normalise away conflicting keys to make evidence appear valid.
 
 Use the [acceptance handoff](ACCEPTANCE-HANDOFF.md) for the next local/staging dependencies. Its environment fields are existing configuration/delivery references, not a provisioning or deployment request. Keep the actual held-out run pending until independent review and explicit authorization to resume; generic console smoke examples do not satisfy the frozen gate.
