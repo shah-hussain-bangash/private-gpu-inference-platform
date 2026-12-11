@@ -1,5 +1,7 @@
 # Security and operations
 
+Keep the canonical frozen corpus available when running evaluation. The [dataset identity guard](FINAL-QUALITY-PROVENANCE.md#held-out-dataset-copies-and-review-identity) also recognises copied held-out files: identical bytes still require review, while changed bytes retaining the same identity are rejected before requests. Do not treat a renamed or reformatted file as reviewed evidence. Final held-out review and inference remain pending.
+
 ## Environment progression
 
 | Environment | Access, data and operational intent |

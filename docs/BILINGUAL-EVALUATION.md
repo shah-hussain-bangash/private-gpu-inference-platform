@@ -137,6 +137,8 @@ The current CPU rehearsal uses an illustrative 55% overall minimum and a 60% ext
 
 ## Workstation evidence consistency
 
+The [held-out dataset identity guard](FINAL-QUALITY-PROVENANCE.md#held-out-dataset-copies-and-review-identity) requires review for byte-identical copies as well as the canonical corpus path. Changed bytes retaining that dataset identity fail before requests; the review digest must match the loaded bytes. Synthetic alias tests add no fresh quality results or label approval.
+
 The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retained synthetic answers and reject duplicate dataset/prompt runs. This prevents contradictory flags or silently overwritten failures from becoming local quality evidence. Original measurements and frozen review/policy remain unchanged. This does not authenticate reports or integrate the workstation policy into deployment enforcement.
 
 ## Paired bilingual error diagnostic

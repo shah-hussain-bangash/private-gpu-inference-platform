@@ -2,6 +2,24 @@
 
 Final held-out inference remains pending independent label review. This change adds reproducibility controls and tests; it does not run that evaluation, approve labels or change frozen criteria.
 
+## Held-out dataset copies and review identity
+
+The evaluator recognises the fresh held-out corpus by its canonical path, exact content digest or declared dataset identifier. A copied file with identical bytes still requires independent review. A file declaring that held-out identity with different bytes fails before sampling; even formatting changes require returning to the exact frozen bytes or a separately documented corpus/review cycle. The review digest must also match the bytes already loaded for evaluation, preventing a later reference-file read from silently authorising different loaded content.
+
+Previously, the direct evaluator checked only the canonical path. A temporary copy could reach sampling without review. At source `0fac979a7bab71956d5653f8532ff3b758d731d4`, synthetic tests reproduced two failures: an identical copy bypassed review and a changed copy retaining the held-out identifier reached the mocked request boundary. The canonical-path and exposed-data controls behaved as expected. These fixtures use **exposed development cases under a temporary synthetic identity**; no fresh held-out case was queried and the real pending review was never approved.
+
+The [regression tests](../tests/test_heldout_dataset_identity.py) cover canonical/copy rejection while review is pending, changed-byte rejection even when a mocked reviewer would approve, an exposed-data positive control, and exact/mismatching review-digest controls. A matching mocked review authorises only the temporary fixture; it does not modify or validate the repository review. [Recorded software evidence](../evidence/heldout-dataset-identity-2026-12-11.json) retains the pre-fix failures separately from post-fix results.
+
+```bash
+python -m unittest discover -s tests -p test_heldout_dataset_identity.py -v
+python -m unittest discover -s tests -v
+python -m ruff check --target-version py311 --select E9,F63,F7,F82 platform_local rehearsal deploy tests
+```
+
+To reproduce the original failure, use a disposable checkout at the recorded pre-fix revision and copy the current regression test into its `tests` directory. The canonical/copy and changed-byte tests reach their deliberately failing mock request boundary; the exposed-data control passes. The additional review-digest test also fails on the old code. Do not run this by replacing code in a serving checkout.
+
+This is an accidental-file-alias and evidence-consistency safeguard. It is not a security boundary against someone who can alter Python, rename and rewrite arbitrary corpus content, or bypass the evaluator. The canonical corpus reference must remain available even for exposed evaluation. File hashes and declared identities do not authenticate a reviewer, demonstrate semantic bilingual equivalence or enforce release policy in the deployed gateway. The final runner retains its earlier review-before-worker-start guard. Independent review, final held-out inference and staging acceptance remain pending; quality thresholds, prompts, frozen labels and candidate are unchanged.
+
 ## Before model startup
 
 The final runner still requires approval of the exact 30-pair corpus and a clean checkout first. It then compares cached model/config/tokenizer file names, sizes and SHA-256 hashes against the [archived workstation baseline](../evidence/quality-serving-recovery.json). A changed, missing or additional relevant file blocks startup. No downloads occur. The baseline artifact's raw digest is recorded, and byte-preserving Git attributes keep that reference stable across platforms.

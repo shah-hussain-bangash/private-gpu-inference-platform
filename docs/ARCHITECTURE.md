@@ -1,5 +1,7 @@
 # System and data architecture
 
+Offline evaluation binds [held-out dataset identity](FINAL-QUALITY-PROVENANCE.md#held-out-dataset-copies-and-review-identity) through path, content digest and declared dataset identifier. The independent review digest must match loaded bytes before sampling. This control belongs to the evaluation process; it does not add a gateway authorization boundary or deploy the workstation policy as serving enforcement.
+
 ## Logical architecture
 
 ```mermaid

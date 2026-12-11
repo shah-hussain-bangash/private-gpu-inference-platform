@@ -230,10 +230,18 @@ async def evaluate(client, *, label, revision, environment, threshold=None, capt
         raise ValueError("Output tracing is limited to explicitly synthetic CPU, GPU and protocol fixture runs.")
     if not 1 <= max_output_tokens <= 128:
         raise ValueError("Output token budget must be between 1 and 128.")
-    if Path(dataset_path).resolve() == DATASETS["bilingual-heldout-v2"].resolve():
-        from rehearsal.quality_decision import require_review
-        require_review()
     dataset, digest, cases = load_dataset(dataset_path)
+    heldout_path = DATASETS["bilingual-heldout-v2"]
+    heldout_raw = heldout_path.read_bytes()
+    heldout_digest = hashlib.sha256(heldout_raw).hexdigest()
+    if (Path(dataset_path).resolve() == heldout_path.resolve()
+        or digest == heldout_digest or dataset == json.loads(heldout_raw)['dataset']):
+        if digest != heldout_digest:
+            raise ValueError('Held-out dataset differs from the frozen corpus.')
+        from rehearsal.quality_decision import require_review
+        review = require_review()
+        if review['dataset_sha256'] != digest:
+            raise ValueError('Held-out review does not match the evaluated corpus bytes.')
     prefixes = PROMPT_VARIANTS[prompt_variant]
     results = []
     groups = defaultdict(Counter)
