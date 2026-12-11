@@ -6,6 +6,8 @@ The generic console evidence format below is separate from the frozen workstatio
 
 The [read-only host investigation](WORKSTATION-INTERRUPTION-2026-12-11.md#host-event-follow-up) found near-exhausted Windows commit before the WSL interruption. GPU-free-memory checks cannot replace host-memory admission/abort and external durable monitoring. Current post-incident counter/pagefile observations are not a validated budget, historical configuration or permission to change shared workstation settings. The restart trigger remains unconfirmed.
 
+The [Windows journal observer](WINDOWS-HOST-MONITOR.md) now retains bounded observations and interrupted prefixes outside WSL. It does not enforce model admission/abort, capture VM/process attribution or demonstrate survival of another WSL restart. Model-safe host-memory budgeting, supervisor handshake/freshness and actual workload abort remain acceptance dependencies; passing its observation tests cannot close quality/staging gates.
+
 The Operations Console has three review tracks. **Real GPU serving** reviews hardware measurements, bilingual quality, and capacity. **Recovery and cost** reviews a timed recovery drill, a matched private and managed comparison, and attributable costs. **Staging controls** reviews identity, an isolated database restore, network isolation, alert delivery, and sign-off.
 
 An archived review is operator-submitted evidence for one deployment and Git revision. The compiler checks linked source measurements and records their SHA-256 digests. The console validates the report format and revision. It does not independently authenticate the original evidence or authorize production traffic. Keep source artifacts and their approved reviewers in the team's evidence repository.

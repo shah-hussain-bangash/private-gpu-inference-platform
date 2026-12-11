@@ -43,6 +43,24 @@ CPU/fake-native tests cover delegation/page conversion, query failure, invalid m
 python -m unittest discover -s tests -p test_windows_host_monitor.py -v
 ```
 
-Native Windows observation and owned-observer interruption evidence must be recorded separately from these tests. A deliberately high observation floor can exercise the reported breach without allocating memory; it must be labelled synthetic policy input. Never create actual host pressure, restart WSL or terminate existing services merely to exercise this observer.
+Native Windows observations below are separate from these tests. A deliberately high observation floor exercises the reported breach without allocating memory; it is synthetic policy input. Never create actual host pressure, restart WSL or terminate existing services merely to exercise this observer.
+
+## Native Windows observations — 11 December 2026
+
+The three trials ran **17:14:14–17:14:35 Dubai / 13:14:14–13:14:35 UTC** using native Windows Python 3.14.8 and clean source `166bac7b3744bf4ac0aa1bc4b786ee6852995491`. [Exact trial report](../evidence/windows-host-monitor-trial-2026-12-11.json) · [Source/evidence hashes and verification](../evidence/windows-host-monitor-provenance-2026-12-11.json).
+
+| Trial | Actual result | Scope |
+| --- | --- | --- |
+| [Normal observation](../evidence/windows-host-monitor-bounded-observation-2026-12-11.jsonl) | 20 samples / 22 complete records; terminal `samples-completed`, exit 0; 19.166310 s including child startup/wait | 1,024 MiB demonstration floor; no workload permission |
+| [Synthetic high floor](../evidence/windows-host-monitor-synthetic-high-floor-2026-12-11.jsonl) | First measured sample reported breach; exit 1, 0.102278 s | Artificial 1,048,576 MiB floor above observed total commit limit; no memory pressure injected |
+| [Owned observer interruption](../evidence/windows-host-monitor-owned-observer-interruption-2026-12-11.jsonl) | Only the newly owned observer was terminated; three samples / four complete records remained readable; no terminal, correctly `incomplete` | Direct child exit confirmed; no WSL, dashboard, model or existing service was stopped |
+
+The normal trial's minimum measured host-commit headroom was **11,340,800,000 bytes / 10.561943 GiB**. This is a short shared-host observation, not reserved capacity, a workload-attributable footprint or a validated model-startup budget. Durations are observer process intervals, not inference latency, throughput or recovery RTO. All three direct-child exits were confirmed; stderr was empty. Source/test hashes and all journal summaries match the retained bytes.
+
+The [exact harness](../evidence/windows-host-monitor-harness-2026-12-11.py) is workstation-bound to the original layout and source-subject check. Do not run it from the archive in place; any distinct future observation needs fresh paths and an appropriate reviewed source pin. Its timeout/termination logic applies only to newly owned observer children; it creates no descendants or GPU/model processes. The actual interrupted journal had no torn tail; torn-tail handling is covered separately by CPU fixtures.
+
+Twelve targeted CPU/fake-native tests passed on Linux (0.049 s) and Windows (0.043 s). Full local regression ran **390 tests in 210.568 s**, 389 passed and one isolated-PostgreSQL dependency skip. Exact tested source/test bytes were committed as `166bac7`; the suite ran before that local commit. Asyncio slow-task messages and a SQLite ResourceWarning were observed; no memory-leak or host-restart cause is inferred from those diagnostics. Project Python lint passed. Forty-five prior artifacts and four frozen inputs remain unchanged; historical consistency and the earlier strict startup decision still reproduce block. Publication CI/tested revision are recorded in [draft PR #19](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19), separately from these local/native observations.
+
+Archived harness lint and 530 documentation links passed. Five evidence/harness hashes and two source/test hashes bind the recorded revision; all three archived journals replay exactly. Existing dashboard health and operations returned HTTP 200 at point checks. No GPU startup, inference, load or service-recovery acceptance trial occurred. A second WSL restart was not exercised. The missing larger-cache allocation parameters and restart mechanism remain unresolved; continuous VM/process attribution, a validated model host-memory budget, supervisor freshness/ownership handshake and bounded workload abort still need implementation/acceptance before a GPU trial.
 
 Overall release remains blocked. Independent labels/final held-out inference, host-memory budget and model-supervisor integration, unresolved WSL interruption/GPU startup, private staging and enterprise acceptance remain open.
