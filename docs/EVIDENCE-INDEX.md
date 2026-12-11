@@ -2,6 +2,8 @@
 
 This portfolio demonstrates a private-inference gateway and the engineering controls around it. **Overall quality release is blocked; production acceptance is not established.** Final held-out label review and inference remain pending at the owner's request. No private staging environment is available. Passing CI or deterministic fixtures cannot close those gates.
 
+The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in the latest retained failed-startup decision, unchanged candidate criteria and existing-environment/access dependencies. Generic console smoke reports and their illustrative minimums cannot replace the frozen independent-quality process.
+
 ## What was measured
 
 The [report storage-parent tests](FINAL-QUALITY-PROVENANCE.md#report-storage-parent-and-symlink-boundary) reproduce and fix four shared/final checker subcases involving in-checkout file symlinks. Safe external-storage controls remain valid. These are native temporary POSIX filesystem checks, not model, Windows junction or independent security acceptance.

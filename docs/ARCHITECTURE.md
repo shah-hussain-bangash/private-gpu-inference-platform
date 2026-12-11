@@ -1,5 +1,7 @@
 # System and data architecture
 
+The [acceptance handoff](ACCEPTANCE-HANDOFF.md#keep-the-acceptance-scopes-separate) distinguishes two evidence flows: the generic console review compiler assembles source reports/attestations, while the frozen workstation quality compiler checks its separate candidate/review/provenance contract. Neither output authorizes production traffic. Intended-deployment enforcement and independent staging acceptance remain open; this clarification changes no runtime behavior.
+
 Development, serving and final runners now share the [report parent/destination guard](FINAL-QUALITY-PROVENANCE.md#report-storage-parent-and-symlink-boundary). It accounts for atomic replacement of a file symlink rather than assuming writes follow that final symlink. The writer's checkpoint/flush behavior is unchanged; this is an existing-layout check, not a race-resistant filesystem boundary or unique-name reservation.
 
 The [query-only CUDA diagnostic](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#query-only-cuda-capability-observation) is a standalone archived script using a fixed driver-symbol allowlist and no GPU-runtime imports. It sits outside the serving/evaluation/release paths and creates no model/gateway process. It measures capability metadata with local context snapshots, not allocation success, readiness or historical binary identity.

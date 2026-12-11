@@ -1,12 +1,16 @@
 # Production readiness workflow
 
+**Current acceptance: blocked; this is a future evidence workflow, not a production-ready claim.** The latest actual startup attempt at `9cb5699` failed before measurements; independent labels/final inference and private staging remain pending. Start with the [acceptance handoff](ACCEPTANCE-HANDOFF.md) for every recorded compiler gate, frozen candidate criteria and the exact next dependencies.
+
+The generic console evidence format below is separate from the frozen workstation-quality decision. Its exposed smoke examples and illustrative decimal minimums cannot satisfy or override the independent held-out/count-based gates. Neither an imported console review nor a local quality allowance authorizes deployment; intended-deployment policy enforcement and acceptance remain open.
+
 The Operations Console has three review tracks. **Real GPU serving** reviews hardware measurements, bilingual quality, and capacity. **Recovery and cost** reviews a timed recovery drill, a matched private and managed comparison, and attributable costs. **Staging controls** reviews identity, an isolated database restore, network isolation, alert delivery, and sign-off.
 
 An archived review is operator-submitted evidence for one deployment and Git revision. The compiler checks linked source measurements and records their SHA-256 digests. The console validates the report format and revision. It does not independently authenticate the original evidence or authorize production traffic. Keep source artifacts and their approved reviewers in the team's evidence repository.
 
 ## 1. Real NVIDIA and vLLM run
 
-Deploy the approved model on the GPU visible to `nvidia-smi` using the [GPU rehearsal guide](GPU-REHEARSAL.md). Record the actual Git SHA, model and runtime versions, device UUID, and workload limits. Use synthetic data. Agree latency, throughput and per-language quality thresholds before the run.
+For a later authorised existing environment, follow the [GPU rehearsal guide](GPU-REHEARSAL.md). Record the actual Git SHA, model and runtime versions, device UUID, and workload limits privately. Use approved synthetic data. Define workload/SLO targets before that run; preserve the already-agreed frozen workstation quality policy. These instructions do not authorise external deployment or resource provisioning.
 
 Create a private session report with sampled GPU metrics and a linked bilingual quality report:
 
@@ -15,6 +19,7 @@ python -m platform_local.session --gpu-uuid "$GPU_UUID" --origin "$GPU_GATEWAY" 
   --label private-gpu --revision "$GIT_REVISION" --model-revision "$MODEL_REVISION" \
   --runtime-revision "$RUNTIME_REVISION" --requests 40 --concurrency 2 --warmup 4 > private-session.json
 
+# Exposed smoke/regression format example only; not independent quality acceptance.
 CAPTURE_ID=$(python -c 'import json; print(json.load(open("private-session.json"))["capture_id"])')
 python -m rehearsal.evaluate --origin "$GPU_GATEWAY" --label private-gpu-quality \
   --revision "$GIT_REVISION" --environment operator-approved-endpoint \
@@ -22,7 +27,7 @@ python -m rehearsal.evaluate --origin "$GPU_GATEWAY" --label private-gpu-quality
   --max-output-tokens 16 --min-exact-match 0.9 > private-quality.json
 ```
 
-Use the pre-agreed quality threshold in place of the example `0.9`. Set `LOCAL_GATEWAY_TOKEN` through your credential mechanism for each approved endpoint. Keep it out of source and reports. A session needs at least one in-window GPU sample with memory and utilization values. Increase the allowed sample size or duration if the profile ends before a GPU reading is collected. See [session evidence capture](SESSION-EVIDENCE.md).
+Here `bilingual-holdout-v1` is already exposed, and `0.9` is an illustrative smoke-report option. Neither changes the frozen candidate's 8/9 challenge and 27/30 fresh-set criteria or its mandatory citation/abstention, completion, regression and review gates. Do not use this smoke command as the pending final evaluation. Set `LOCAL_GATEWAY_TOKEN` through the existing credential mechanism for an approved endpoint and keep it out of source/reports. A session needs an in-window GPU sample with memory/utilisation; adjust only the separately agreed serving sample plan if necessary. See [session capture](SESSION-EVIDENCE.md) and [final acceptance criteria](ACCEPTANCE-HANDOFF.md#next-local-acceptance-steps).
 
 ## 2. Recovery and attributable cost
 
@@ -68,7 +73,7 @@ Omit any entry while it is pending. The compiler records these items as **Attest
 
 Use measured files if available. Each input group can be omitted to leave its check pending. Set the pre-agreed capacity and recovery thresholds when compiling.
 
-Pass the application owner's task minimums as `--minimum-extraction`, `--minimum-citation`, or `--minimum-abstention`. Each configured decimal minimum applies to English and Arabic independently on both endpoints. The imported report shows the private endpoint's task scores and marks any failed language. Either endpoint failing the bilingual policy blocks the hosting and cost checks.
+For the generic review format, application task minimums use `--minimum-extraction`, `--minimum-citation`, or `--minimum-abstention`. Each decimal minimum applies to English and Arabic independently on both endpoints; either endpoint failing it blocks that format's hosting/cost checks. These options do not replace or alter the frozen workstation contract, and a review passing them is not independent held-out acceptance. The imported report displays task scores and failed languages.
 
 ```bash
 python -m rehearsal.production_review --revision "$GIT_REVISION" --deployment "$DEPLOYMENT_ID" \
@@ -113,46 +118,18 @@ The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directe
 
 ## Final comparison provenance
 
-The [profile boundary regression evidence](GPU-TELEMETRY-LIFECYCLE.md#profile-boundary-failure-handling) is mocked software behavior only. It stops later profiles and preserves failure causes; it does not establish immediate in-flight abort, an end-to-end RTO or private-staging acceptance. Held-out review/final inference remain pending.
+The final run remains pending actual independent review and explicit authorization to resume. The [acceptance handoff](ACCEPTANCE-HANDOFF.md) records the frozen criteria, planned request counts and current failed/pending gate ledger. The [final-run guide](FINAL-QUALITY-PROVENANCE.md) documents source/review binding, generation observations and strict completion gates. No original evidence is backfilled to obtain a pass.
 
-The [telemetry cleanup guard](GPU-TELEMETRY-LIFECYCLE.md) has mock/CPU ownership tests and one read-only shared-device snapshot, including retained failed experiments. It does not demonstrate real GPU-driver failure recovery, inference RTO, host-loss cleanup or private-staging acceptance. Pending held-out review/run and all enterprise acceptance dependencies remain open.
+| Evidence/control | Demonstrated scope | Open acceptance |
+| --- | --- | --- |
+| [Latest startup failure](WORKSTATION-STARTUP-FAILURE-2026-12-11.md) | Clean `9cb5699` failed cache allocation; later query-only support/granularity metadata | Reliable existing-GPU startup, actual allocation parameters/state and complete new measurements |
+| [Earlier successful GPU repeat](WORKSTATION-REPEAT-2026-12-11.md) | Exposed outputs/load and controlled inference restart at `7c8e6c9` | Independent quality, sustained serving, current-revision readiness and full-service recovery |
+| [Source, prompt, model and review provenance](FINAL-QUALITY-PROVENANCE.md) | Software guards plus recorded manifests; independent review/final run still pending | Actual approved label review and complete final comparison; deployment enforcement |
+| [Progress](FINAL-QUALITY-PROVENANCE.md#completed-evaluation-progress-checkpoints) and [storage boundaries](FINAL-QUALITY-PROVENANCE.md#report-storage-parent-and-symlink-boundary) | Blocked progress, injected persistence/cancellation failures and temporary POSIX path controls | Host-loss/directory durability, path races and native Windows junction acceptance |
+| [Runtime ownership](OWNED-RUNTIME-LIFECYCLE.md) and [telemetry lifecycle](GPU-TELEMETRY-LIFECYCLE.md) | Mock/disposable-CPU cleanup and profile-boundary checks, separately scoped driver observations | Real driver-fault recovery, arbitrary-descendant/host-loss cleanup and staging RTO |
+| [Semaphore investigation](WORKER-SEMAPHORE-TRACE-2026-12-11.md) | One instrumented progress-bar-lock creation/automatic-unlink trace, zero inference | Why normal unregister was omitted; earlier warning identities and complete resource acceptance |
+| [Historical bundle audit](WORKSTATION-EVIDENCE-AUDIT.md) | Reproducible curated consistency ledger that remains blocked | Evidence/reviewer authenticity and new versioned capture after legitimate review/compiler changes |
 
-The [post-start GPU discovery change](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) has CPU/mock tests and a read-only single-device smoke check only. It adds no new inference, load or recovery evidence. Multi-GPU/MIG placement, real-driver failure acceptance for [telemetry cleanup](GPU-TELEMETRY-LIFECYCLE.md), private staging and final held-out acceptance remain pending.
+Pending review prevents even the final runner's pre-start checkpoint. A later authorised run must use a fresh private report destination in an existing external directory, save blocked progress and pass source/model/runtime checks before startup. Reusing an external filename can replace old evidence; the path guard does not reserve names. A failed later save may leave earlier progress, which is not final acceptance or a cleanup receipt. [Detailed persistence/path limits](FINAL-QUALITY-PROVENANCE.md).
 
-The [pre-start metadata deadline tests](SERVING-SOURCE-PREFLIGHT.md#bounded-pre-start-metadata) cover local mocked failures and one disposable CPU helper only. They do not demonstrate a real GPU-driver timeout/recovery, inference restart, full service recovery or private-staging acceptance. Final held-out review/run remains pending.
-
-The [offline workstation audit](WORKSTATION-EVIDENCE-AUDIT.md) checks the retained artifact/replay chain and emits a blocked ledger; CPU CI retains it. This is a reproducibility check for the curated pending-review snapshot, not new model evidence or private-staging acceptance. Later legitimate review/compiler changes require versioned evidence rather than weakening the audit.
-
-The [completion/finalization consistency gate](FINAL-QUALITY-PROVENANCE.md#completion-and-finalization-consistency) requires a complete final report with no recorded failures or active evaluation. The dated GPU serving report now fails this gate for missing final-envelope metadata; its original measurements and decision stay intact, and a separate replay records the change. This closes no held-out, staging, cleanup or production acceptance gate.
-
-The [held-out copy guard](FINAL-QUALITY-PROVENANCE.md#held-out-dataset-copies-and-review-identity) prevents accidental review bypass through copied files and binds approval to loaded corpus bytes. Its tests use exposed synthetic cases and mocked requests; they do not approve labels, authenticate reviewers, execute fresh held-out inference or close staging acceptance.
-
-The [semaphore follow-up](SEMAPHORE-WARNING-2026-12-11.md) demonstrates a warning-compatible automatic-cleanup scenario on one CPU child. It does not close the actual vLLM unregister-cause, all-resource cleanup or enterprise acceptance dependencies. Original GPU warnings and fresh held-out/staging gates remain retained.
-
-The [11 December real GPU repeat](WORKSTATION-REPEAT-2026-12-11.md) reproduces exposed quality and validates two controlled worker restarts under current lifecycle code. It leaves the unsafe Arabic regression, unreviewed fresh corpus, missing final-run envelope, semaphore warnings and private staging/enterprise dependencies open. This is not final or production acceptance; [every compiler gate is listed explicitly](WORKSTATION-REPEAT-2026-12-11.md#release-ledger).
-
-[Serving source attribution and failure retention](SERVING-SOURCE-PREFLIGHT.md) are covered by disposable-Git/mocked-pipeline tests only. Source-tree output, caught-error redaction and atomic progress retention are verified within that software scope; hard kill and persistence/cleanup hangs remain open. The shared runtime's pending-creation adoption has separate mocked/disposable-CPU evidence below. No latency, throughput, GPU-memory or inference-recovery measurement is added, and held-out/staging acceptance remains pending.
-
-[Owned-runtime lifecycle guards](OWNED-RUNTIME-LIFECYCLE.md) have fourteen mocked checks plus two real disposable POSIX CPU-child fixtures for TERM/KILL exit and reaping. Post-kill confirmation is bounded; unconfirmed exit retains state and blocks replacement start. Default wait bounds are asserted by mocks; the real escalation fixture uses shorter test-only waits. Non-returning/failed factories, arbitrary descendants and hard host loss remain limits. This is not real-model recovery, a production RTO or staging acceptance.
-
-Development failure-retention checks preserve diagnostic evidence and completed cohorts; they are [mocked software checks](DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts), not GPU restart/full-service recovery or fresh quality acceptance. Held-out review/final inference and staging remain pending.
-
-Development source binding is covered by [disposable checkout tests](DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution). It prevents accidental launch-path attribution errors; it does not establish source authenticity, independent labels, fresh quality or staging acceptance.
-
-The [exposed-data development preflight](DEVELOPMENT-PLAN-PREFLIGHT.md) prevents invalid/repeated/fresh-corpus plans from starting runtime work. Mocked software checks add no independent labels, final inference or staging acceptance.
-
-Final source identity now binds to the runner's checkout, avoiding accidental attribution to a different launch directory. [Disposable Git/software checks](FINAL-QUALITY-PROVENANCE.md#source-checkout-binding) validate this behavior; they do not close held-out or staging acceptance.
-
-The [final quality provenance controls](FINAL-QUALITY-PROVENANCE.md) verify cached files against the archived baseline before startup, record runtime/GPU metadata, and require matching before/after artifacts, frozen settings and successful execution. Metadata alone cannot authenticate a model or establish hardware isolation. Historical reports retain their original missing observations; held-out review and inference remain pending.
-
-The same controls now reject malformed held-out review metadata and require the suite's captured review to match the current approved manifest with review time before run start. This does not approve the pending labels, authenticate a reviewer or integrate the workstation policy into serving enforcement. Independent review and later staging acceptance remain separate prerequisites.
-
-The final runner also retains caught cleanup/source/decision failures with blocking outcomes and replaces reports atomically. A preserved older file after a failed save is not the current attempt's evidence; verify revision/time and command status. Mocked-runtime/filesystem tests do not satisfy GPU recovery, host-loss durability, private staging or final quality acceptance.
-
-Before constructing the runtime, an authorized attempt must persist a blocked pre-start checkpoint outside the source checkout and pass a source recheck. Use a unique output file in an existing directory; reusing a name replaces the older report. This tests present writability, not reserved capacity or guaranteed later persistence. Pending review still prevents even this attempt checkpoint from being created.
-
-Final local quality evidence also requires complete per-request generation observations across both variants/corpora. Token sums, tokenizer counts, frozen sampling/output settings and reserved/observed context must agree; stop/length finishes are profiled separately without a new stop-only threshold. Missing historical telemetry keeps evidence failed. Consistent metadata does not establish an honest worker or independent semantic quality; private staging and all other acceptance gates remain required.
-
-The comparison baseline prompt is now checked against the original archived digest before final startup, with the exact reference captured for offline binding. Current rules match the original baseline. Missing/ambiguous references or baseline drift fail closed and need a separately documented comparison cycle; they do not authorize changing the pending labels or frozen criteria.
-
-A later [instrumented GPU diagnostic](WORKER-SEMAPHORE-TRACE-2026-12-11.md) identifies one warning resource as the model-loading progress-bar lock and observes successful automatic unlink. Why normal finalization omitted unregister remains unresolved. This narrows one local observation, closes no production gate and leaves independent held-out/staging acceptance pending.
+Stop/length finishes are reported without a new stop-only threshold. The frozen baseline/candidate prompts, quality counts and hardware/inference settings remain unchanged. A changed model/runtime/hardware configuration or development successor needs its own appropriate comparison/evaluation cycle; historical successful timings cannot certify the later failed startup.

@@ -4,7 +4,7 @@ Private document inference needs an answer-quality gate as well as a healthy end
 
 **Status: local portfolio demonstration; overall quality release blocked.** The frozen candidate passes the exposed workstation challenge. Independent label review and the fresh held-out run remain pending at the owner's request. Private staging and enterprise acceptance have not been demonstrated.
 
-Start with the [evidence and release-gate index](docs/EVIDENCE-INDEX.md) for measured results, original revisions, retained failures and pending acceptance.
+Start with the [evidence and release-gate index](docs/EVIDENCE-INDEX.md) for measured results and retained failures. The [acceptance handoff](docs/ACCEPTANCE-HANDOFF.md) lists the remaining gates and next dependencies, separating console smoke checks from frozen final-quality acceptance.
 
 **Latest GPU attempt — 11 December:** [startup failed with driver-reported out-of-memory](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md) at source `9cb5699`, before readiness or measurements. Frozen settings were unchanged. The [earlier successful repeat](docs/WORKSTATION-REPEAT-2026-12-11.md) retains 120 exact exposed-quality reproductions and 120/120 completed load requests; those are historical results. The fresh held-out set remains unqueried.
 

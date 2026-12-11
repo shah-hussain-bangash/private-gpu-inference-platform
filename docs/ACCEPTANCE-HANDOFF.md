@@ -1,0 +1,80 @@
+# Acceptance handoff
+
+**Status on 11 December 2026: local portfolio demonstration; release blocked.** Independent label review/final inference remain pending at the owner's request, and no private staging environment is available. This handoff changes no label, threshold, candidate, credential or deployment. [Evidence map](EVIDENCE-INDEX.md) · [Detailed staging prerequisites](PRODUCTION-READINESS.md#pending-private-staging-acceptance).
+
+## Recorded release decision
+
+The latest actual model-startup attempt, measured at `9cb5699`, failed with driver-reported OOM before readiness. It produced no quality, load or recovery measurement. This table describes its [retained strict decision](../evidence/workstation-attempt-02-decision-2026-12-11.json), not current-head GPU acceptance. Separate pre/postflight checks are not backfilled into the failed raw report.
+
+| Compiler gate | Recorded result | Meaning |
+| --- | --- | --- |
+| `challenge` | Pending | No measurement ran in this attempt |
+| `heldout` | Pending | Independent review and final inference not completed |
+| `source_integrity` | Pass | Recorded measured source stayed unchanged |
+| `label_review_capture` | Pending | Actual review remains pending |
+| `baseline_prompt_identity` | Failed capture | Current rules match archive; required reference is outside the raw suite |
+| `generation_observations` | Failed evidence | Required measured runs/observations absent |
+| `baseline_artifacts` | Failed envelope | Separate cache-file checks matched; final-run fields absent |
+| `inference_settings` | Pass | Recorded frozen settings/types match |
+| `baseline_runtime_hardware` | Failed envelope | Separate metadata matched; required raw capture absent |
+| `runtime_hardware_stability` | Failed envelope | Required before/after final-run captures absent |
+| `execution_completed` | Failed | Startup failed before measurement |
+
+Overall compiler result: **exit 1 / block**, with two passed recorded checks and nine non-passing/pending gates. [Startup failure, provenance and reproduction](WORKSTATION-STARTUP-FAILURE-2026-12-11.md). Query-only VMM support/granularity metadata does not establish allocatable capacity or repair that failure.
+
+The last successful exposed challenge remains source `7c8e6c9`: baseline EN 8/9, AR 5/9; frozen candidate 9/9 each. Old-holdout Arabic stays 10/12 while required abstentions regress 2/2 → 1/2. These tuned synthetic results are historical regression evidence, not independent acceptance. [Paired errors and shortcut weaknesses](BILINGUAL-ERROR-ANALYSIS.md).
+
+## Next local acceptance steps
+
+| Dependency | Evidence/action needed | Boundary |
+| --- | --- | --- |
+| Independent labels | Owner's independent review of all 30 English–Arabic pairs: equivalence, expected answers and ambiguity; reviewer, reference, time and exact dataset hash | No approval has been recorded; do not fabricate one or run inference while pending |
+| Existing-GPU startup | A distinct bounded diagnostic/capacity attempt retaining actual allocation size/flags and contemporaneous state, pinned cached model/runtime/settings and source identity | Preserve the original failure and existing applications; query-only support is insufficient |
+| Final comparison | Actual review plus explicit authorization to resume the pending run, viable existing hardware, committed reviewed inputs and complete before/after provenance | Do not substitute a development successor or lower settings/thresholds to obtain a pass |
+| Release enforcement | Integrate/verify the frozen policy in the intended deployment; demonstrate real failing-candidate refusal, eligible promotion, persisted state and rollback to the intended artifact revision | CPU aliases/fixtures demonstrate controls only; staged real-model canary/rollback remain open |
+
+The held-out corpus hash awaiting review is `e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa`. The [actual review manifest](../evaluation/heldout-review-v2.json) is pending. Legitimate label corrections or later approval need their own documented review/evidence version; preserve the old pending-review snapshot rather than weakening its historical audit to appear green. Any successor selection needs an appropriate separate candidate/evaluation cycle. [Review binding and final-run controls](FINAL-QUALITY-PROVENANCE.md).
+
+The agreed [frozen policy](../evaluation/workstation-quality-policy-v1.json) remains:
+
+| Dataset | Cases per language | Candidate minimum exact matches per language | Candidate required citation / abstention matches per language |
+| --- | ---: | ---: | ---: |
+| Exposed challenge | 9 | 8 | 3 / 3; no regressions on previously correct challenge cases |
+| Fresh held-out | 30 | 27 | 10 / 10 |
+
+Every baseline/candidate request must complete. Baseline is `task-routed`; frozen candidate is `bilingual-fewshot-v1`. The planned full final inventory is four variant/corpus evaluations and **156 scored requests**, reusing 78 unique case IDs / 39 bilingual pairs, of which 30 pairs are fresh. These are planned counts, not completed measurements or 156 independent examples. Internal warmup and health requests are outside that scoring inventory.
+
+Keep the frozen cached Qwen2.5-3B-Instruct-AWQ revision `3559b226e8ce77211e2c1bd7ddfb7686fec4d6dd`, AWQ/float16, seed 0, temperature 0, top-p 1, 16 output tokens, 1,024 context, one sequence, eager mode and GPU memory fraction 0.55. A changed configuration needs a separately versioned matched baseline/candidate cycle; it cannot replace the original failed attempt with a pass. [Future-only final command and prerequisites](QUALITY-EXPERIMENT-2026-12-07.md#reproduce).
+
+## Existing private staging information needed
+
+Provide configuration identifiers and approved delivery references, not secret values in public reports. No private staging environment or staging access has been provided.
+
+| Area | Required existing information/access |
+| --- | --- |
+| Gateway and network | Private HTTPS origin, deployment ID, exact commit/image digest, trusted CA, approved source network/VPN |
+| Cluster and roles | Existing context/namespace, bounded rights for specified rehearsal workers, separate workload/reader/validator/promoter/metrics identities through existing secret delivery |
+| Model workers | Pinned model/tokenizer/runtime manifests, signed catalog/verification key, upstream TLS delivery and approved cache/PVC paths; stable+candidate capacity or an explicitly accepted sequential outage |
+| Shared state and restore | Restricted PostgreSQL connection with verify-full TLS, schema/backup access and a separate isolated restore target; no restore over live state |
+| Observability and faults | Request/model correlation, GPU/session metrics, audit retention, approved alert destination/acknowledgement; named operator, exact fault targets, abort criteria, workload/SLO/RTO/RPO and rollback revision |
+| Data and sign-off | Approved synthetic/de-identified documents, bilingual label review, processing/retention boundary and application/platform/operations acceptance references |
+| Cost comparison | Approved matched managed comparator, equivalent quality/workload/settings/window and attributable receipts with common currency/scope; label estimates and assumptions |
+
+No paid provisioning, external deployment, shared-state migration, credential change, unarchiving or merge follows from this handoff. [Full configuration/access checklist](PRODUCTION-READINESS.md#pending-private-staging-acceptance).
+
+## Keep the acceptance scopes separate
+
+The generic console `production_review` workflow compiles/imports evidence and operator attestations. Its exposed smoke examples and illustrative decimal minimums do **not** satisfy or change the frozen workstation gate. `quality_decision` can allow local quality only after its required gates pass; neither a console review nor `allow-local-quality` authorizes production traffic. Intended-deployment enforcement remains pending.
+
+Historical worker restarts (27.9569 / 25.0660 s at `7c8e6c9`) recovered inference with a live temporary gateway. Caller-selected warm-peer gateway fixtures and tiny same-host PostgreSQL restoration are different scopes. Automatic ingress failover, off-host/PITR restoration, sustained serving and full-service recovery have not been accepted. CPU/Kubernetes CI and driver metadata cannot replace real-model/staging evidence. No attributable matched cost advantage is established. [Recovery scopes](WORKSTATION-REPEAT-2026-12-11.md) · [Gateway rehearsal](GATEWAY-CRASH-REHEARSAL.md) · [Restore rehearsal](POSTGRES-RESTORE-REHEARSAL.md).
+
+Safe offline checks, requiring no model or staging deployment:
+
+```bash
+python -m rehearsal.quality_decision evidence/workstation-attempt-02-report-2026-12-11.json
+# Expected exit 1 / block; invalid input exits 2.
+python -m rehearsal.workstation_audit
+# Expected exit 1 / verified historical consistency with release blocked.
+```
+
+Software verification is revision-specific. The [draft PR](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19) records publication CI and tested revisions; [verification history](LOCAL-VERIFICATION.md) retains local results and skips. This document supplies a handoff, not new measurements or independent acceptance.

@@ -1,5 +1,7 @@
 # Security policy
 
+The [acceptance handoff](docs/ACCEPTANCE-HANDOFF.md) requests existing configuration identifiers and approved secret-delivery references, not secret values in public reports. Console review-format checks do not authenticate independent labels/attestations or authorize production traffic. Its checklist performs no provisioning, credential change, shared-state migration or deployment.
+
 The [report-path fix](docs/FINAL-QUALITY-PROVENANCE.md#report-storage-parent-and-symlink-boundary) refuses a report whose actual parent directory is inside the source checkout even if a final file symlink resolves outside. This prevents that symlink being replaced with an in-checkout report under the checked layout. Temporary POSIX fixtures reproduced the issue; no real credential/report/source exposure or promotion bypass was demonstrated. Concurrent path changes, external-file overwrite prevention and native Windows junction acceptance remain outside this evidence.
 
 The [archived CUDA query](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md#query-only-cuda-capability-observation) calls a fixed query/initialization symbol allowlist, with no context-create/retain, allocation/map or reset APIs. It exports scalars/context-presence flags and sanitised failure type/phase/code, not handles, UUIDs or raw paths. Use a fresh supervised process and the existing trusted driver environment. Driver-library resolution/vendor internals are not attested; this is no arbitrary-native-code sandbox, exclusivity proof or independent acceptance.
