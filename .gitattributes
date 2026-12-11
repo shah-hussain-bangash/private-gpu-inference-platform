@@ -20,3 +20,5 @@
 /evidence/workstation-*-2026-12-11.json -text
 /evidence/semaphore-warning-*-2026-12-11.json -text
 /evidence/semaphore-warning-replay-2026-12-11.py text eol=lf
+/evidence/worker-semaphore-*-2026-12-11.json -text
+/evidence/worker-semaphore-probe-2026-12-11/*.py -text

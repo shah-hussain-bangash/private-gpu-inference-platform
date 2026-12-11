@@ -110,3 +110,5 @@ Fresh independent evaluation and private staging remain pending; overall release
 | Owned runtime lifecycle | [Owned handles/logs preserved through cancellation, with bounded post-kill confirmation](docs/OWNED-RUNTIME-LIFECYCLE.md). Fourteen mocked checks plus two disposable CPU-child cleanup fixtures; no new GPU or inference-restart measurement. |
 | Serving source attribution | [Git status/revision and fingerprints bind to the runner checkout](docs/SERVING-SOURCE-PREFLIGHT.md). Disposable Git/mocked-startup checks; original performance measurements are unchanged. |
 | Serving failure evidence | [Atomic checkpoints and separate primary/cleanup failures](docs/SERVING-SOURCE-PREFLIGHT.md#retaining-serving-failures-and-partial-results). Mocked pipeline tests; no new GPU, load or recovery observations. |
+
+A separate [owned-GPU semaphore trace](docs/WORKER-SEMAPHORE-TRACE-2026-12-11.md) correlated one shutdown warning with a model-loading progress-bar lock and observed successful automatic unlink. The finalizer/unregister cause remains open; this adds no quality or performance samples.

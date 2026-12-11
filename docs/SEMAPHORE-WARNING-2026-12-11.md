@@ -1,5 +1,7 @@
 # Semaphore warning investigation — 11 December 2026
 
+Later evidence: an [instrumented owned-GPU follow-up](WORKER-SEMAPHORE-TRACE-2026-12-11.md) identifies the progress-bar lock and successful tracker unlink in one new run. The CPU-only investigation below remains historical evidence; it cannot identify the earlier GPU resources or explain their finalization.
+
 The [real GPU repeat](WORKSTATION-REPEAT-2026-12-11.md) retained three one-semaphore shutdown warnings. **Their actual vLLM unregister/shutdown cause remains unresolved.** This follow-up makes the interpretation more precise: a warning alone does not demonstrate a persistent visible named-semaphore leak. It does not close quality, cleanup or production acceptance.
 
 [Controlled CPU observation](../evidence/semaphore-warning-observation-2026-12-11.json) · [reproduction script](../evidence/semaphore-warning-replay-2026-12-11.py) · [hashes and private-log aggregate review](../evidence/semaphore-warning-provenance-2026-12-11.json).
