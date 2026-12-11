@@ -1,5 +1,7 @@
 # Security and operations
 
+For the [direct quality compilers](FINAL-QUALITY-PROVENANCE.md#strict-json-at-direct-quality-cli-boundaries), distinguish exit 2 (invalid/unreadable input, no decision JSON) from exit 1 (valid evidence blocked). Duplicate keys and non-finite metadata are invalid. Preserve the original source and correct its exporter rather than normalising ambiguous input into an accepted report. Post-argument errors omit private paths; retain detailed exporter diagnostics privately. Held-out review and release criteria remain unchanged.
+
 Run [exposed shortcut analysis](BILINGUAL-ERROR-ANALYSIS.md#prompt-only-shortcuts-on-exposed-data--11-december) offline when reviewing dataset coverage. Interpret required abstentions together with answerable controls, and keep deterministic shortcut predictions separate from model scores. Exit 0 is diagnostic completion, not promotion eligibility. The existing fresh held-out review/run remain pending and unchanged.
 
 Use [offline startup inspection](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) to retain a bounded log digest/current-runtime source fingerprint before considering a new diagnostic capacity window. It never imports GPU packages, retries a worker or changes installed sources. Matching traceback/current-source lines narrow an operation; they do not establish the allocation cause or sufficient capacity. Keep raw logs private and use fresh report paths.

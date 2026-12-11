@@ -79,6 +79,8 @@ This sanitised screenshot is from the existing synthetic console. The new experi
 
 Verify the retained evidence without a GPU using `python -m rehearsal.workstation_audit`. Expected exit **1** means verified evidence with release still blocked; exit **2** means invalid evidence. The [audit guide](docs/WORKSTATION-EVIDENCE-AUDIT.md) explains the hash checks, current gate ledger, CI artifact and limits. It makes no model requests or release-state changes.
 
+The [direct quality compilers](docs/FINAL-QUALITY-PROVENANCE.md#strict-json-at-direct-quality-cli-boundaries) reject duplicate JSON keys and non-finite numbers before assessment. Invalid input returns exit 2 with no decision JSON; valid blocked evidence retains exit 1. Input errors omit private paths.
+
 Real-model evidence used cached AWQ 3B weights on an RTX 3080 with 10 GiB VRAM, driver 610.88 and WSL/Linux. GPU memory fraction was 0.55, eager mode and one active sequence. This configuration is evidence for this short workload only. CPU or Kubernetes fixtures cannot substitute for GPU results. Follow the [exact commands](docs/QUALITY-EXPERIMENT-2026-12-07.md#reproduce) using separately owned processes.
 
 ## Open acceptance gates

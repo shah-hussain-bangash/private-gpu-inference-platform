@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 from rehearsal.evaluate import PROMPT_VARIANTS, load_dataset
+from rehearsal.evidence_json import strict_loads
 from rehearsal.release_gate import assess
 
 
@@ -226,9 +227,9 @@ def main():
     parser.add_argument("suite", type=Path)
     args = parser.parse_args()
     try:
-        result = decision(json.loads(args.suite.read_bytes()))
-    except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
-        parser.exit(2, f"Invalid workstation evidence: {error}\n")
+        result = decision(strict_loads(args.suite.read_bytes()))
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        parser.exit(2, "Invalid workstation evidence: input could not be verified.\n")
     print(json.dumps(result, indent=2))
     return int(result["decision"] != "allow-local-quality")
 

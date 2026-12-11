@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 from rehearsal.evaluate import CATEGORIES, DATASETS, load_dataset, parse_threshold
+from rehearsal.evidence_json import strict_loads
 
 
 def score_threshold(tally, minimum):
@@ -118,13 +119,13 @@ def main():
     try:
         raw = args.report.read_bytes()
         decision = assess(
-            json.loads(raw), dataset_path=DATASETS[args.dataset], revision=args.revision,
+            strict_loads(raw), dataset_path=DATASETS[args.dataset], revision=args.revision,
             environment=args.environment, max_output_tokens=args.max_output_tokens,
             minima={"en": args.minimum_english, "ar": args.minimum_arabic},
             category_minima=configured_category_minima(args),
         )
-    except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
-        parser.exit(2, f"Invalid release evidence: {error}\n")
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        parser.exit(2, "Invalid release evidence: input could not be verified.\n")
     decision["input_report_sha256"] = hashlib.sha256(raw).hexdigest()
     print(json.dumps(decision, indent=2))
     return int(decision["decision"] == "block")

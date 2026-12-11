@@ -4,6 +4,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 ## What was measured
 
+The [quality JSON boundary checks](FINAL-QUALITY-PROVENANCE.md#strict-json-at-direct-quality-cli-boundaries) reproduce permissive duplicate/non-finite decoding and private-path error output, then reject/sanitise those inputs in both direct quality CLIs. Valid failing controls remain blocked. This is synthetic parser/software evidence, not a new model score or demonstrated promotion bypass.
+
 The [exposed-data shortcut check](BILINGUAL-ERROR-ANALYSIS.md#prompt-only-shortcuts-on-exposed-data--11-december) measures five prompt-only rules across 60 exposed case IDs. Always-abstain passes all required abstentions but fails all answerable controls; first-source selection earns partial citation credit. These 300 deterministic predictions are zero new model requests and establish no independent acceptance.
 
 The [offline startup-path inspection](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) compares the retained traceback with post-event source hashes. It locates the reported error at the installed built-in allocation retry, with explicit identity/causality limits. No new GPU or model measurement was made.

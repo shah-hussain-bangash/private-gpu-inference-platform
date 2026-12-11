@@ -2,6 +2,29 @@
 
 Final held-out inference remains pending independent label review. This change adds reproducibility controls and tests; it does not run that evaluation, approve labels or change frozen criteria.
 
+## Strict JSON at direct quality CLI boundaries
+
+`python -m rehearsal.quality_decision REPORT` and `python -m rehearsal.release_gate REPORT ...` now decode report bytes with the shared [strict reader](../rehearsal/evidence_json.py). Duplicate decoded object keys are invalid at every depth, including identical values and Unicode-escape aliases. `NaN`, positive/negative infinity and numeric overflow such as `1e999` are invalid even in unused metadata. Literal strings such as `"NaN"` remain valid JSON strings. Existing report/schema, quality and provenance checks still run after decoding; no threshold or frozen input changes.
+
+Invalid decoding or an input-read/validation error exits **2**, writes a fixed diagnostic to stderr and emits no decision JSON. The error omits raw exception content, object keys and private input paths. Valid evidence retains existing allow/block semantics and exit codes. This error handling covers the post-argument-parsing evidence path; normal argument-parser usage errors are outside it.
+
+At pre-fix source `3470e972ad907adef651a2f222f27a4d636834a0`, three command tests recorded **14 assertion failures**: six malformed variants per CLI were processed with exit 1 instead of rejected with exit 2, and two missing-file errors exposed a private fixture path. Both valid failing controls already returned block. This is acceptance of ambiguous/non-finite input and an error-message privacy defect, **not a demonstrated failing-candidate promotion or release bypass**. An earlier test-fixture selection recorded three setup errors because no failing development run existed; it was corrected to an exposed failing challenge trace before reproducing the parser defect. No original report was edited.
+
+Four decoder tests cover finite/literal-string controls, nested/escaped duplicate keys, non-finite values and sanitised invalid inputs. Three subprocess tests exercise both CLIs using the retained failed-startup suite and an exposed challenge trace relabelled only inside a disposable protocol fixture. They make no model requests and approve no labels. [Machine-readable failure/verification ledger](../evidence/quality-json-boundary-2026-12-11.json) retains the pre-fix findings and exact tested source/test hashes.
+
+```bash
+python -m unittest discover -s tests -p test_evidence_json.py -v
+python -m unittest discover -s tests -p test_quality_json_cli.py -v
+python -m rehearsal.quality_decision evidence/workstation-attempt-02-report-2026-12-11.json
+# Valid retained failure: exit 1 / block; invalid JSON: exit 2 / no decision JSON.
+python -m rehearsal.workstation_audit
+# Existing historical consistency audit: exit 1 / verified / block.
+```
+
+To reproduce the pre-fix result, copy only `test_quality_json_cli.py` into a disposable checkout of the recorded revision and run that test command. Do not replace files in a serving checkout. The actual held-out review stays pending and its corpus is never queried.
+
+This change applies to the two direct CLI report decoders; in-memory `decision`/`assess` callers still receive Python objects and cannot reconstruct keys discarded by an earlier permissive decoder. Internal contract loading, other diagnostic CLIs and live gateway APIs are unchanged. The historical auditor already had its own strict reader. This is input consistency/privacy hardening, not evidence authentication, resource-bounded untrusted parsing, independent semantic review or intended-deployment policy enforcement. Older valid outputs and blocked decisions remain unchanged.
+
 ## Completion and finalization consistency
 
 The offline `execution_completed` gate requires all three of `execution_status`, `evaluation_status` and `finalization_status` to be `completed`, `report_stage` to be `final-attempt`, and `finalization_failures` to be an explicitly present empty object. A `failure` or `active_evaluation` key blocks the gate even if its value is empty. Thus a completed top-level claim cannot override unfinished evaluation, failed cleanup or an incomplete checkpoint. The final runner already emits these fields; its successful mocked report is checked against the same gate.

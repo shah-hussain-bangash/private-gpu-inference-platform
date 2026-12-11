@@ -1,5 +1,7 @@
 # Workstation quality evidence consistency
 
+The [direct CLI JSON boundary](FINAL-QUALITY-PROVENANCE.md#strict-json-at-direct-quality-cli-boundaries) also rejects duplicate object keys and non-finite values before the workstation/general release compiler sees a Python object. This byte-decoding check is separate from the duplicate dataset/prompt-run check below. Existing valid archived decisions remain unchanged.
+
 The workstation decision now re-scores retained synthetic answers against frozen expected answers using the evaluator's existing surrounding-whitespace-only normalization. A completed request requires a text trace. An incomplete request may retain null and can never match. Missing traces, non-text answers and contradictory match flags are invalid evidence. Case inventory, tallies, dataset hashes, prompt hashes and revision checks still apply.
 
 Previously, internally consistent flags and totals could disagree with retained outputs without rejection. Also, duplicate dataset/prompt runs silently selected the last result. Duplicate keys now fail in either order, including identical duplicates. Keep attempts in separate complete suites with their individual decisions; a failed attempt must not disappear behind a later pass.

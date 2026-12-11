@@ -1,5 +1,7 @@
 # System and data architecture
 
+The [direct quality CLI boundary](FINAL-QUALITY-PROVENANCE.md#strict-json-at-direct-quality-cli-boundaries) now separates strict report-byte decoding from existing in-memory quality/provenance assessment. Both direct compilers share a finite/unique-key reader; invalid bytes produce no decision JSON. Live gateway parsing, release-state transactions and internal contract readers are unchanged.
+
 The [shortcut diagnostic](BILINGUAL-ERROR-ANALYSIS.md#prompt-only-shortcuts-on-exposed-data--11-december) separates prompt-only deterministic prediction from gold-label cohort scoring over a fixed exposed inventory. It is an offline dataset diagnostic, with no gateway calls, model runtime, release-store writes or fresh held-out input. It does not remove or validate the actual evaluator's category-routing assumption.
 
 The [startup diagnostic](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) is a separate offline log/source reader. It has no runtime imports, GPU contexts, subprocesses, gateway calls or release-store writes. Its post-event source hashes and frame comparison provide diagnostic evidence, not readiness or historical binary attestation.
