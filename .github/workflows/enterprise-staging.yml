@@ -49,6 +49,24 @@ jobs:
       - name: Test two gateway instances against the same database
         run: python -m unittest discover -s tests -v
 
+      - name: Verify rollback audit failure in a new dedicated PostgreSQL database
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker exec -u postgres inference-postgres createdb gpuops_rollback_fault
+          export GPUOPS_DISPOSABLE_POSTGRES_ROLLBACK_FIXTURE=1
+          export PLATFORM_TEST_POSTGRES_ROLLBACK_DSN="postgresql://postgres:fixture-only@localhost:55432/gpuops_rollback_fault?sslmode=verify-full&sslrootcert=$RUNNER_TEMP/inference-postgres/server.crt"
+          python -m unittest discover -s tests -p test_postgres_rollback_atomicity.py -v \
+            > "$RUNNER_TEMP/postgres-rollback-audit-fixture.jsonl"
+      - name: Retain aggregate PostgreSQL rollback audit evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: postgres-rollback-audit-fixture-evidence
+          path: ${{ runner.temp }}/postgres-rollback-audit-fixture.jsonl
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Prepare isolated restore fixture databases and matching PostgreSQL clients
         shell: bash
         run: |

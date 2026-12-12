@@ -1,5 +1,7 @@
 # Rollback with an audit-write failure
 
+The later [dedicated PostgreSQL audit-fault fixture](POSTGRES-ROLLBACK-AUDIT-FAULT.md) exercises the actual shared-state adapter separately. Results and tested revision are recorded in draft PR #19; the original evidence below remains SQLite-only.
+
 The disposable SQLite fault-injection test verifies that rollback cannot partly commit when writing its audit event fails. Existing store behavior already satisfies this check; this increment adds evidence and a regression test, with **no runtime fix**. It does not close real-model rollback, PostgreSQL fault-injection or full-service recovery acceptance.
 
 ## Scenario and observations

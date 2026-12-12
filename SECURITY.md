@@ -1,5 +1,7 @@
 # Security policy
 
+The [dedicated PostgreSQL rollback audit-fault fixture](docs/POSTGRES-ROLLBACK-AUDIT-FAULT.md) adds a separate new loopback CI database, guarded target/empty-schema checks and the actual adapter exception/reopen/retry sequence. Generic full-suite jobs skip this integration; the dedicated CI step must execute it separately. No local database or runtime behavior changes, real-model rollback or service-recovery acceptance follow.
+
 The [rollback audit-write fault control](docs/ROLLBACK-AUDIT-ATOMICITY.md) verifies that a rejected rollback event preserves active/previous revisions, approval, live canary, generation and history across reopening. Removing the owned synthetic fault permits exactly one persisted rollback to the intended previous revision; stale retries remain blocked. Existing behavior passes without runtime changes. This is disposable SQLite evidence, not PostgreSQL fault injection or service recovery.
 
 The [dataset decoder](docs/BILINGUAL-ERROR-ANALYSIS.md#strict-dataset-decoding-before-scoring--12-december) now rejects duplicate decoded keys and non-finite values before scoring, including ignored nested metadata. Explicit shape checks prevent malformed fields from reaching request construction. These checks preserve original-byte hashes and exact strings; finite extension fields remain allowed. They authenticate neither the author nor label correctness and introduce no file-size/depth budget. Frozen hashes, independent review and release gates remain separate.
