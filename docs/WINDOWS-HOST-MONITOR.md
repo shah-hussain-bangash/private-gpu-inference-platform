@@ -47,6 +47,10 @@ The only positive signal is `current-within-observation-bound`, with **no worklo
 
 The guard never launches/stops a process. Any fixture coordinator using its signal must separately own, bound and retain cleanup of its disposable children. Production model admission/abort integration and survival of another WSL/host loss remain unaccepted.
 
+The local `rehearsal.owned_cpu_fixture.OwnedCpuTimer` is a separate single-attempt fixture owner. It launches only an isolated Python timer (1–60 s), with no PID adoption or arbitrary-command parameter, and uses a fresh outside-checkout log. It waits even when the child already appears exited, escalates a timed-out termination once to kill, and retains the handle/log when cleanup is unconfirmed. Explicit later cleanup can retry that same handle; no automatic new attempt is started. A factory error with no returned handle remains spawn-uncertain and blocks another start on that owner. Each new attempt needs a new owner/fresh log; `ownership_clear` describes retained handles, not permission to overwrite an existing log.
+
+Its cleanup result compiler cannot label a completed fixture successful while any cleanup is unconfirmed, and preserves prior failure/cancellation. Interrupted waits retain the original exception and owned state. These Python wait receipts are not exhaustive descendant/resource proof. The owner controls only the disposable CPU timer and is not a model/gateway supervisor or a way to adopt existing services. Cleanup wait limits exclude OS scheduling/call stalls and are not hard wall-clock guarantees.
+
 The result binds the exact journal snapshot SHA-256 and check time. It is a point-in-time signal: the observer or available memory can change immediately afterward. A real supervisor still needs continuous checks, owned-process lifecycle handling, a validated budget and accepted abort behavior. This helper is not an atomic capacity reservation or a distributed lease.
 
 ```bash
