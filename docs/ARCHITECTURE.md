@@ -111,6 +111,8 @@ The [owned gateway fault check](GATEWAY-CRASH-REHEARSAL.md) uses separate gatewa
 
 ## Workstation evidence consistency
 
+The [recorded-repeat comparator](WORKSTATION-REPEAT-2026-12-11.md#offline-repeat-comparison--12-december) is an offline consumer of the exposed trace validator. It separates settings/artifact/platform agreement from complete retained-output agreement and keeps declared source changes visible. It adds no serving path, policy gate or release-state write.
+
 The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retained synthetic answers and reject duplicate dataset/prompt runs. This prevents contradictory flags or silently overwritten failures from becoming local quality evidence. Original measurements and frozen review/policy remain unchanged. This does not authenticate reports or integrate the workstation policy into deployment enforcement.
 
 ## Final comparison provenance

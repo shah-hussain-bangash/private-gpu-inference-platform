@@ -34,6 +34,8 @@ The [joint bilingual replay](BILINGUAL-ERROR-ANALYSIS.md#joint-englisharabic-cor
 
 The [runtime readiness fix](READINESS-PROBE-FAILURES.md) keeps unexpected/non-boolean probe results unready and preserves cancellation in disposable tests. It does not establish atomic admission, real-model canary/rollback or a service recovery time; the recorded release and staging dependencies remain open.
 
+The [recorded-repeat audit](WORKSTATION-REPEAT-2026-12-11.md#offline-repeat-comparison--12-december) now separately checks metadata agreement and retained-output reproduction, with source changes and unavailable historical runtime dimensions visible. This is offline consistency, not independent review or final-run acceptance; it changes no recorded gate or threshold.
+
 ## Next local acceptance steps
 
 | Dependency | Evidence/action needed | Boundary |

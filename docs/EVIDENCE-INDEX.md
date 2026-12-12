@@ -6,6 +6,8 @@ The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in th
 
 ## What was measured
 
+The [offline repeat comparison](WORKSTATION-REPEAT-2026-12-11.md#offline-repeat-comparison--12-december) separately checks recorded metadata and outputs: 13 settings, seven model/tokenizer fingerprints and 120/120 retained positions match, while Git/source differences and missing historical runtime dimensions stay explicit. [Report](../evidence/quality-repeat-comparison-2026-12-12.json) and [source/replay ledger](../evidence/quality-repeat-provenance-2026-12-12.json) add no new model call, independent sample or performance/cost claim.
+
 The [readiness callback controls](READINESS-PROBE-FAILURES.md) reproduce a guard-terminating exception and a truthy non-boolean canary probe, then verify unready stops, subsequent-rollout supervision and cancellation. Five targeted controls and 445-test local regression are software/ASGI evidence; no model or recovery latency was measured. [Source/failure/preservation ledger](../evidence/readiness-guard-failures-2026-12-12.json).
 
 The [joint English–Arabic replay](BILINGUAL-ERROR-ANALYSIS.md#joint-englisharabic-correctness--12-december) shows why the old holdout's unchanged 10/12 jointly correct pairs still hide one recovered citation and one regressed abstention. Challenge joint correctness is baseline 5/9 versus frozen candidate 9/9. [Report](../evidence/bilingual-pair-analysis-2026-12-12.json) and [provenance](../evidence/bilingual-pair-provenance-2026-12-12.json) re-aggregate existing outputs only: 30 annotated pairs, zero new model requests, no semantic adjudication or new gate.

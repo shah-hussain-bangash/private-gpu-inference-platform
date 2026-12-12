@@ -19,6 +19,35 @@ Measured source: **`7c8e6c993227b6029a39aabfe42b0c3336c26254`**. Window: 08:58:5
 
 Baseline ran before candidate with fixed corpus order and warm caches. Background applications, order and checkpoint/sampling overhead limit timing comparisons. Cross-date timing differences are not attributed to a code optimization. No matched managed endpoint, attributable cost/energy or cheaper-private-serving claim is made.
 
+## Offline repeat comparison — 12 December
+
+The [recorded-repeat audit](../evidence/quality-repeat-comparison-2026-12-12.json) makes the original/repeat comparison reproducible without querying a model. It validates both exposed trace suites before comparing recorded inputs and retained outputs separately.
+
+| Recorded dimension | Finding |
+| --- | --- |
+| Inference settings | All 13 known fields match, including quantisation, model revision, seed, generation settings and limits |
+| Model/tokenizer inventory | All seven declared file byte counts/SHA-256 fingerprints match |
+| Platform | Hardware description/driver, vLLM version and gateway transport match |
+| Dataset/prompt comparisons | All three exposed corpora and both fixed variants validate: six dataset/variant comparisons |
+| Quality outputs | 120/120 paired request positions completed in both runs with identical retained strings and exact-match flags |
+| Source identity | Declared Git revisions and source fingerprints differ; both remain visible |
+| Unestablished dimensions | Original Python/torch/transformers versions, full before/after runtime capture and hardware exclusivity |
+
+There are **120 retained quality requests per run**, covering the same 60 case IDs / 30 annotated pairs with two variants. This audit adds zero model requests or independent examples. Matching recorded fields is not proof of identical code paths, worker authentication or full historical runtime equivalence. It reproduces the unsafe Arabic regression too; reproducibility does not make the candidate acceptable.
+
+```bash
+python -m rehearsal.quality_repeat
+python -m unittest discover -s tests -p test_quality_repeat.py -v
+```
+
+The CLI has no report/dataset selector: it reads the fixed original/repeat archive filenames. Valid completion exits 0 **even if recorded inputs differ or output reproduction fails**; invalid/ambiguous evidence exits 2 with fixed stderr and no report JSON. This is a diagnostic, not a new release gate. Missing dimensions do not match each other by default. Comparison is type-aware: integer/float representation drift is flagged without proving a different engine behavior. Unknown settings prevent a complete known-schema match; duplicate artifact names and malformed inventories are refused.
+
+Seven local tests pass in 1.985 s, with existing project lint passed. Tests modify synthetic copies to show that identical outputs cannot override missing/changed metadata, a changed wrong answer is visible despite unchanged match totals, and two matching incomplete requests do not count as reproduced quality. Order invariance, strict decoding, fixed exposed reads/no clients and output privacy are also checked. The full local suite was not rerun for this isolated new module; publication CI/full-suite skips and tested merge revision are recorded in draft PR #19.
+
+[Exact source/test/shared-validator hashes, CLI replay and preservation ledger](../evidence/quality-repeat-provenance-2026-12-12.json) retain 67 prior artifacts/four frozen inputs and unchanged per-language/joint diagnostics and strict decisions. Output omits raw prompts/model text/free-form provenance and reports statuses/hashes; declared synthetic case IDs remain. This is not an anonymizer or independent authenticity check.
+
+Latency, load, recovery and costs are deliberately not compared by this tool: shared-device use, fixed order and source/runtime limits prevent attributing cross-date timing changes to code. The frozen candidate/policy and pending independent review/final held-out inference are unchanged. Overall release remains blocked.
+
 ## Bilingual quality and regressions
 
 | Exposed corpus | Cases/language | Baseline EN → candidate EN | Baseline AR → candidate AR |

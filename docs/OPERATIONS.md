@@ -110,6 +110,8 @@ The [gateway crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) measures a killed owne
 
 ## Workstation evidence consistency
 
+Run `python -m rehearsal.quality_repeat` for the [fixed original/repeat audit](WORKSTATION-REPEAT-2026-12-11.md#offline-repeat-comparison--12-december). Exit 0 is diagnostic completion, including mismatches; inspect recorded-dimension and output flags separately. Missing metadata or matching failed requests do not establish reproducibility. The tool does not compare timing/costs or close pending quality/staging gates.
+
 The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retained synthetic answers and reject duplicate dataset/prompt runs. This prevents contradictory flags or silently overwritten failures from becoming local quality evidence. Original measurements and frozen review/policy remain unchanged. This does not authenticate reports or integrate the workstation policy into deployment enforcement.
 
 ## Final comparison provenance

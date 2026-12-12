@@ -78,6 +78,8 @@ The crash rehearsal uses only newly owned POSIX processes, ephemeral loopback li
 
 ## Workstation evidence consistency
 
+The [repeat comparator](docs/WORKSTATION-REPEAT-2026-12-11.md#offline-repeat-comparison--12-december) uses strict JSON and existing exposed trace validation, rejects ambiguous artifact inventories, and emits statuses/hashes rather than raw prompts/model outputs/free-form provenance. Unknown settings prevent a complete known-schema match without exposing their names/values. Synthetic IDs remain, and a modified checkout can replace fixed inputs; these are consistency controls, not anonymity, authentication or backend attestation.
+
 The [offline consistency checks](docs/QUALITY-EVIDENCE-INTEGRITY.md) re-score retained synthetic answers and reject duplicate dataset/prompt runs. This prevents contradictory flags or silently overwritten failures from becoming local quality evidence. Original measurements and frozen review/policy remain unchanged. This does not authenticate reports or integrate the workstation policy into deployment enforcement.
 
 ## Final comparison provenance

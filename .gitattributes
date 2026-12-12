@@ -60,3 +60,4 @@
 /evidence/canary-restart-consistency-2026-12-12.json -text
 /evidence/bilingual-pair-*-2026-12-12.json -text
 /evidence/readiness-guard-failures-2026-12-12.json -text
+/evidence/quality-repeat-*-2026-12-12.json -text

@@ -36,7 +36,7 @@ Historical real-model results from the [11 December repeat](docs/WORKSTATION-REP
 | Exposed workstation challenge | 8/9 | 9/9 | 5/9 | 9/9 |
 | Fresh held-out v2, 30 cases per language | Pending | Pending | Pending | Pending |
 
-All **120 quality requests completed**, reusing 60 case IDs in 30 bilingual pairs across two variants. Outputs reproduce the original run exactly; these are not 120 independent samples. Candidate challenge citations and abstention-category cases each scored 3/3 per language, with no challenge regressions.
+All **120 quality requests completed**, reusing 60 case IDs in 30 bilingual pairs across two variants. Outputs [reproduce the original run exactly](docs/WORKSTATION-REPEAT-2026-12-11.md#offline-repeat-comparison--12-december); these are not 120 independent samples. Candidate challenge citations and abstention-category cases each scored 3/3 per language, with no challenge regressions.
 
 The unchanged Arabic old-holdout total hides a regression: citations improve **3/4 → 4/4**, while required abstentions fall **2/2 → 1/2**. One extraction error remains. [Paired errors, case IDs and reproduction commands](docs/BILINGUAL-ERROR-ANALYSIS.md).
 
