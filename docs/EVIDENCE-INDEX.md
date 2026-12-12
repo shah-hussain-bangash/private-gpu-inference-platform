@@ -6,6 +6,8 @@ The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in th
 
 ## What was measured
 
+The [separate development stress pack](BILINGUAL-DEVELOPMENT-STRESS.md) contains 18 assistant-authored synthetic pairs, balanced annotated citation positions and required/answerable abstention controls. [Structural/shortcut report](../evidence/development-stress-coverage-2026-12-12.json) and [provenance](../evidence/development-stress-provenance-2026-12-12.json) record 180 deterministic predictions and zero model calls. Labels lack owner/independent review; this adds no model score or acceptance gate.
+
 The [offline repeat comparison](WORKSTATION-REPEAT-2026-12-11.md#offline-repeat-comparison--12-december) separately checks recorded metadata and outputs: 13 settings, seven model/tokenizer fingerprints and 120/120 retained positions match, while Git/source differences and missing historical runtime dimensions stay explicit. [Report](../evidence/quality-repeat-comparison-2026-12-12.json) and [source/replay ledger](../evidence/quality-repeat-provenance-2026-12-12.json) add no new model call, independent sample or performance/cost claim.
 
 The [readiness callback controls](READINESS-PROBE-FAILURES.md) reproduce a guard-terminating exception and a truthy non-boolean canary probe, then verify unready stops, subsequent-rollout supervision and cancellation. Five targeted controls and 445-test local regression are software/ASGI evidence; no model or recovery latency was measured. [Source/failure/preservation ledger](../evidence/readiness-guard-failures-2026-12-12.json).

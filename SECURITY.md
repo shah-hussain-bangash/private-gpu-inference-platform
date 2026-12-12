@@ -58,6 +58,8 @@ Use a checkout or environment you control for reproduction. The CPU operations d
 
 ## Workstation evaluation evidence
 
+The [development stress fixture](docs/BILINGUAL-DEVELOPMENT-STRESS.md) contains fictional assistant-authored text and explicit unreviewed provenance, with no supplied private document or model output. Its checker verifies declared stage/class/status and captured bytes, not semantic truth or an authenticated author. Fixed identity and selector exclusions are workflow guards, not protection against a modified checkout. Original held-out review/credentials are unchanged.
+
 The [semaphore audit](docs/SEMAPHORE-WARNING-2026-12-11.md) reads aggregate namespace/source metadata and creates only its own disposable CPU fixture resource. It makes no manual shared-memory unlink call, changes no warning filters/packages and publishes no raw semaphore names or startup logs. A warning/empty namespace alone does not establish persistent leakage or exhaustive cleanup; exact vLLM cause remains open.
 
 Raw output tracing is opt-in and limited to explicitly declared synthetic protocol, CPU or GPU runs. Operator-approved endpoint tracing remains rejected. This declaration does not inspect or de-identify input: use publishable synthetic cases only. Default gateway telemetry still omits prompt/completion payloads.

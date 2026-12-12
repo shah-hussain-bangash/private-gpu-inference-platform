@@ -36,6 +36,8 @@ The [runtime readiness fix](READINESS-PROBE-FAILURES.md) keeps unexpected/non-bo
 
 The [recorded-repeat audit](WORKSTATION-REPEAT-2026-12-11.md#offline-repeat-comparison--12-december) now separately checks metadata agreement and retained-output reproduction, with source changes and unavailable historical runtime dimensions visible. This is offline consistency, not independent review or final-run acceptance; it changes no recorded gate or threshold.
 
+The [separate synthetic development pack](BILINGUAL-DEVELOPMENT-STRESS.md) adds 18 author-labelled pairs and coverage/shortcut checks. Its labels have no owner/independent review recorded, no model comparison ran and it is not in current execution selectors. It cannot substitute for the pending untouched evaluation, change the candidate freeze or close an acceptance gate.
+
 ## Next local acceptance steps
 
 | Dependency | Evidence/action needed | Boundary |

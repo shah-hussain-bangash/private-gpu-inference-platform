@@ -128,6 +128,8 @@ The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directe
 
 ## Final comparison provenance
 
+The [unreviewed synthetic development pack](BILINGUAL-DEVELOPMENT-STRESS.md) adds structural coverage and shortcut checks, not independent evaluation or real-model evidence. Publishing/reviewing it cannot make it fresh acceptance data. It is outside current runner selectors and changes no frozen gate or current acceptance dependency.
+
 The [historical repeat audit](WORKSTATION-REPEAT-2026-12-11.md#offline-repeat-comparison--12-december) verifies captured dimensions and exact outputs only. Different source fingerprints and unrecorded original runtime packages remain explicit. Its diagnostic success supplies neither missing final-run provenance nor independent labels, intended-deployment enforcement or production acceptance. Frozen criteria and the pending final comparison remain unchanged.
 
 The final run remains pending actual independent review and explicit authorization to resume. The [acceptance handoff](ACCEPTANCE-HANDOFF.md) records the frozen criteria, planned request counts and current failed/pending gate ledger. The [final-run guide](FINAL-QUALITY-PROVENANCE.md) documents source/review binding, generation observations and strict completion gates. No original evidence is backfilled to obtain a pass.

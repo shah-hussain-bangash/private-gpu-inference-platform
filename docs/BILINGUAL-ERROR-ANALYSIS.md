@@ -51,6 +51,8 @@ The development corpus's abstention group has three required `UNKNOWN` cases per
 
 There are 60 exposed case IDs in 30 English–Arabic pairs across these corpora. Evaluating both prompt variants produced 120 requests, not 120 independent quality examples. Reused templates, prompt tuning on exposed inputs and evaluator-supplied task categories limit generalization. No population accuracy interval or significance claim is made from this selected regression set. A 9/9 exposed result does not establish zero production error.
 
+The [separate synthetic development stress pack](BILINGUAL-DEVELOPMENT-STRESS.md) now targets these coverage gaps with answerable abstention controls and balanced annotated citation positions. Its 18 pairs are assistant-authored, unreviewed development data; neither structural checks nor heuristic failures establish model quality or replace the pending fresh comparison.
+
 ## Diagnostic definitions
 
 The tool splits abstention tasks by the existing expected label, then reports denominators, completed requests, strict matches, output-contract categories and paired recoveries/regressions per language. It reuses the release comparison's strict trace validator: exact dataset/revision/prompt metadata, one result per case, consistent tallies and match flags re-scored from retained outputs. Duplicate runs, incomplete variant pairs, changed source and non-exposed corpora are rejected. Fresh held-out analysis is intentionally unsupported.
