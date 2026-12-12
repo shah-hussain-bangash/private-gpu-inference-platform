@@ -63,3 +63,5 @@
 /evidence/quality-repeat-*-2026-12-12.json -text
 /evaluation/development/bilingual-stress-v1.json -text
 /evidence/development-stress-*-2026-12-12.json -text
+/docs/BILINGUAL-DEVELOPMENT-LABEL-REVIEW.md -text
+/evidence/development-review-provenance-2026-12-12.json -text
