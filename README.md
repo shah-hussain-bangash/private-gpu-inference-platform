@@ -1,30 +1,14 @@
 # Private GPU Inference & Reliability Platform
 
-Private document inference needs an answer-quality gate as well as a healthy endpoint. This project provides an authenticated inference gateway, English–Arabic evaluation, bounded serving measurements, durable release controls and an operator console.
+Private document inference needs reliable answers as well as a healthy endpoint. I built an authenticated gateway, English–Arabic quality evaluation, durable release controls and an operations console to make both measurable.
 
-**Status: local portfolio demonstration; overall quality release blocked.** The frozen candidate passes the exposed workstation challenge. Independent label review and the fresh held-out run remain pending at the owner's request. Private staging and enterprise acceptance have not been demonstrated.
+**Status: local portfolio demonstration; quality release blocked.** The frozen candidate passes the exposed challenge but retains an unsafe Arabic abstention regression elsewhere. Independent label review/fresh held-out inference remain pending at the owner's request; private staging and enterprise acceptance are unproven.
 
-Start with the [evidence and release-gate index](docs/EVIDENCE-INDEX.md) for measured results and retained failures. The [acceptance handoff](docs/ACCEPTANCE-HANDOFF.md) lists the remaining gates and next dependencies, separating console smoke checks from frozen final-quality acceptance.
-
-**Latest model-startup attempt — 11 December:** [instrumented startup was interrupted during a WSL restart](docs/WORKSTATION-INTERRUPTION-2026-12-11.md) at source `bf1ec59`; the cause is unconfirmed and the final report/cleanup receipt is missing. No inference request ran. The existing CPU dashboard was manually restored using its unchanged checkout/database. Further GPU startup is pending workstation investigation.
-
-A [read-only host-event follow-up](docs/WORKSTATION-INTERRUPTION-2026-12-11.md#host-event-follow-up) found Windows commit usage at **99.79%**, with **254.168 MiB** remaining just before the interruption. This identifies host-memory pressure, not a proven restart cause or model-attributable footprint. Host-memory budgeting and monitoring outside WSL remain prerequisites for another GPU trial.
-
-The [Windows host-memory journal and freshness guard](docs/WINDOWS-HOST-MONITOR.md) retain observations outside WSL and hold on stale, missing, mismatched or ended observations. CPU fixtures verify owned-observer loss, synthetic staleness and explicit timer wait receipts; simulated cleanup uncertainty blocks successful completion. Real-model budget/admission/abort integration remains pending, and the signal has no workload or release authority.
-
-The earlier [driver-reported cache-allocation OOM](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md) at `9cb5699` remains unresolved. Frozen settings were unchanged. The [last successful repeat](docs/WORKSTATION-REPEAT-2026-12-11.md) retains 120 exact exposed-quality reproductions and 120/120 completed load requests; these are historical results. The fresh held-out set remains unqueried.
-
-The [offline startup diagnostic](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) records current allocator-source hashes and compares retained traceback lines without GPU activity. The error is consistent with failure after the built-in cache-emptying retry; the allocation cause remains unresolved.
-
-A [query-only CUDA probe](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md#query-only-cuda-capability-observation) reported VMM support and 2 MiB granularity. A separate [2 MiB create/release control](docs/CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md) succeeded. Neither reproduces model-cache pressure or resolves startup readiness.
-
-A [conditional allocation-profile check](docs/CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md#conditional-profile-follow-up) found RDMA/FABRIC attributes both false. The inspected no-export branch selected the same zero-flag profile; one more 2 MiB control succeeded. No RDMA-on allocation was exercised and the OOM remains unexplained.
-
-[Experiment and reproduction](docs/QUALITY-EXPERIMENT-2026-12-07.md) · [Blocked historical replay](evidence/quality-baseline-prompt-replay.json) · [Paired error analysis](docs/BILINGUAL-ERROR-ANALYSIS.md) · [Verification history](docs/LOCAL-VERIFICATION.md) · [Staging prerequisites](docs/PRODUCTION-READINESS.md#pending-private-staging-acceptance)
+[Evidence and release gates](docs/EVIDENCE-INDEX.md) · [Acceptance handoff](docs/ACCEPTANCE-HANDOFF.md) · [Local console](http://127.0.0.1:8000/ops/operations/)
 
 ## My contribution
 
-I built the gateway and operations workflows, investigated Arabic citation and abstention failures, froze a candidate and quality policy, and collected reproducible workstation measurements. I retained failed experiments and an unsafe Arabic regression in the evidence. This demonstrates engineering decisions and their limits; it does not claim an accepted production deployment.
+I implemented the gateway and operator workflows, investigated bilingual citation/abstention errors, froze a candidate and acceptance policy, and collected reproducible GPU quality, load and restart evidence. I retained unsuccessful experiments and blocked release when quality or provenance was insufficient. This repository supports review of that work; it does not claim a production deployment.
 
 ## Architecture
 
@@ -39,40 +23,41 @@ flowchart LR
   Eval --> Decision[Quality evidence and block decision]
 ```
 
-The local demo uses synthetic CPU fixtures and SQLite. The enterprise design uses restricted identities, signed catalogs, private workers and shared PostgreSQL. The offline workstation decision is a separate evidence tool; its policy still needs integration and acceptance in the intended deployment. [Architecture](docs/ARCHITECTURE.md).
+The local demonstration uses synthetic CPU fixtures and SQLite. The enterprise design uses restricted identities, signed catalogs, private workers and shared PostgreSQL. Frozen workstation policy still needs enforcement and acceptance in the intended deployment. [Detailed architecture](docs/ARCHITECTURE.md).
 
 ## Quality results
 
-These are the last successful exposed-data results. The latest startup failure produced no new baseline/candidate scores, load profile or recovery trial.
-
-An [offline shortcut check](docs/BILINGUAL-ERROR-ANALYSIS.md#prompt-only-shortcuts-on-exposed-data--11-december) shows why required-abstention scores need answerable controls: always `UNKNOWN` passes all seven required cases per language while withholding all three answerable controls. This is dataset diagnosis, not a new model result.
-
-A [task-routing audit](docs/BILINGUAL-ERROR-ANALYSIS.md#task-routing-cues-and-oracle-prefix-assumptions--12-december) confirms that a simple cue rule matches all exposed task categories (30/30 per language), yet matches only 3/8 deliberately selected stress cases per language. These are routing diagnostics, not model scores; the existing results remain conditional on evaluator-supplied task categories.
-
-Same cached Qwen2.5-3B-Instruct-AWQ weights, RTX 3080 10 GiB, vLLM 0.34.0, temperature 0, top-p 1, 16 output tokens and 1,024-token context. The candidate changes prompt rules only.
+Historical real-model results from the [11 December repeat](docs/WORKSTATION-REPEAT-2026-12-11.md), measured at `7c8e6c993227b6029a39aabfe42b0c3336c26254`. Baseline: `task-routed`; frozen candidate: `bilingual-fewshot-v1`. Same cached Qwen2.5-3B-Instruct-AWQ weights and workstation settings; only prompt rules differ.
 
 | Dataset | Baseline EN | Candidate EN | Baseline AR | Candidate AR |
 | --- | --- | --- | --- | --- |
 | Exposed development | 9/9 | 9/9 | 9/9 | 9/9 |
 | Old holdout, now exposed regression data | 11/12 | 12/12 | 10/12 | 10/12 |
 | Exposed workstation challenge | 8/9 | 9/9 | 5/9 | 9/9 |
-| Fresh held-out v2 | Pending | Pending | Pending | Pending |
+| Fresh held-out v2, 30 cases per language | Pending | Pending | Pending | Pending |
 
-All 120 paired quality requests completed. Candidate challenge citations and abstentions each scored 3/3 in each language, with no challenge regressions. The old Arabic holdout retains an extraction error and has a **new unsafe abstention regression**; unchanged aggregate accuracy hides that regression. These small synthetic sets use task categories supplied by the evaluator and do not establish real document quality.
+All **120 quality requests completed**, reusing 60 case IDs in 30 bilingual pairs across two variants. Outputs reproduce the original run exactly; these are not 120 independent samples. Candidate challenge citations and abstention-category cases each scored 3/3 per language, with no challenge regressions.
 
-The [11 December repeat](docs/WORKSTATION-REPEAT-2026-12-11.md#bilingual-quality-and-regressions) reproduced every retained output and the same unsafe regression. Repeated exposed cases add reproducibility evidence, not independent quality samples or label acceptance.
+The unchanged Arabic old-holdout total hides a regression: citations improve **3/4 → 4/4**, while required abstentions fall **2/2 → 1/2**. One extraction error remains. [Paired errors, case IDs and reproduction commands](docs/BILINGUAL-ERROR-ANALYSIS.md).
 
-The agreed final gate requires at least 8/9 per language on the challenge, every challenge citation and abstention correct, no challenge regressions, and at least 27/30 per language plus all 10 citations and 10 abstentions per language on the fresh set. Every request must complete. Thresholds were not lowered.
+These small, exposed synthetic sets use evaluator-supplied task categories and lack independent semantic adjudication. Offline checks reveal answerable-abstention coverage gaps and routing-template shortcuts; neither adds model-quality evidence. [Dataset/routing diagnostics and input validation](docs/BILINGUAL-ERROR-ANALYSIS.md#coverage-and-limits).
+
+The frozen final gate requires challenge **≥8/9 per language**, every citation/abstention-category case correct and no challenge regressions; fresh held-out **≥27/30 per language**, including all 10 citations and 10 abstention-category cases. Every baseline/candidate request must complete. [Exact policy and planned inventory](docs/ACCEPTANCE-HANDOFF.md#next-local-acceptance-steps).
 
 ## Serving and recovery
 
-The latest four load profiles completed **120/120** measured requests plus 12 warmups. Candidate completion p95 was **169.612 / 301.288 ms** at concurrency 1 / 2, versus baseline **145.530 / 302.327 ms**. Candidate throughput was **7.900 / 8.457 requests/s**, below baseline **9.025 / 10.162**. This single fixed-order workstation run does not establish a production SLO or a code speedup across dates.
+These are historical short-workload measurements on the same shared RTX 3080. The later startup failures produced no new quality, load or recovery results.
 
-Two owned vLLM restarts recovered exact inference after **27.9569 / 25.0660 s** from observed unready, with the temporary gateway live. Peak sampled device memory during load was **8,958 MiB**, including other applications. Three semaphore warnings remain; a [CPU follow-up](docs/SEMAPHORE-WARNING-2026-12-11.md) demonstrates automatic cleanup despite the warning, while the actual vLLM cause stays unresolved. These are worker restarts, not gateway failover or full-service recovery. [Latest measurements and limits](docs/WORKSTATION-REPEAT-2026-12-11.md) · [Original December 7 measurements](docs/QUALITY-EXPERIMENT-2026-12-07.md).
+| Measured scope | Baseline | Frozen candidate | Limit |
+| --- | --- | --- | --- |
+| Completion p95, concurrency 1 / 2 | 145.530 / 302.327 ms | 169.612 / 301.288 ms | Fixed-order run; no statistical speedup or production SLO claim |
+| Throughput, concurrency 1 / 2 | 9.025 / 10.162 requests/s | 7.900 / 8.457 requests/s | Four profiles: 120/120 measured requests, plus 12 warmups |
+
+Two owned worker restarts recovered exact inference after **27.9569 / 25.0660 s** from observed unready, with the temporary gateway live. These are worker restarts, not gateway failover, database or full-service recovery. Peak sampled device memory during load was **8,958 MiB**, including other applications. Three semaphore warnings remain; the actual vLLM cleanup cause is unresolved. [Latency percentiles, workload, telemetry and recovery limits](docs/WORKSTATION-REPEAT-2026-12-11.md#serving-observations).
 
 ## Run the local CPU demonstration
 
-Use Python 3.11+ on Linux or WSL. No GPU is required for the fixture demo.
+Use Python 3.11+ on Linux or WSL; no GPU is required. If port 8000 is occupied, choose an unused port and preserve the existing service.
 
 ```bash
 python3 -m venv .venv
@@ -81,62 +66,47 @@ python -m pip install --require-hashes -r requirements.lock.txt
 python -m uvicorn rehearsal.operations_demo:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Open [Operations Console](http://127.0.0.1:8000/ops/operations/), select **Use demo credentials**, then **Sign in**. The [guided walkthrough](http://127.0.0.1:8000/portfolio/) demonstrates blocked validation, gated promotion, persistence and rollback with disposable fixtures. If port 8000 is occupied, choose an unused port and preserve the existing service. Local addresses work on the machine running the server.
+Open [Operations Console](http://127.0.0.1:8000/ops/operations/), select **Use demo credentials**, then **Sign in**. The [guided walkthrough](http://127.0.0.1:8000/portfolio/) demonstrates blocked validation, eligible-fixture promotion, persistence and rollback. Local links require the server on the same machine and must use its selected port.
 
-![Existing synthetic operations console; historical screenshot](docs/images/gpu-operations-overview.jpg)
+![Synthetic operations console; sanitised historical screenshot](docs/images/gpu-operations-overview.jpg)
 
-This sanitised screenshot is from the existing synthetic console. The new experiment is linked as file evidence; dashboard historical GPU cards still describe their original run.
+The screenshot and dashboard GPU cards describe their original runs; the linked reports retain later evidence separately.
 
 ## Hardware and reproduction
 
-Verify the retained evidence without a GPU using `python -m rehearsal.workstation_audit`. Expected exit **1** means verified evidence with release still blocked; exit **2** means invalid evidence. The [audit guide](docs/WORKSTATION-EVIDENCE-AUDIT.md) explains the hash checks, current gate ledger, CI artifact and limits. It makes no model requests or release-state changes.
+Recorded real-model profile: RTX 3080 **10 GiB**, driver 610.88, WSL/Linux, vLLM 0.34.0; cached Qwen2.5-3B-Instruct-AWQ revision `3559b226e8ce77211e2c1bd7ddfb7686fec4d6dd`, AWQ/float16, seed 0, temperature 0, top-p 1, 16 output tokens, 1,024-token context, one sequence, eager mode and GPU fraction 0.55. This is a tested historical profile, not a general capacity guarantee.
 
-The [direct quality compilers](docs/FINAL-QUALITY-PROVENANCE.md#strict-json-at-direct-quality-cli-boundaries) reject duplicate JSON keys and non-finite numbers before assessment. Invalid input returns exit 2 with no decision JSON; valid blocked evidence retains exit 1. Input errors omit private paths.
+**GPU startup is currently unresolved:** an earlier cache-allocation OOM was followed by an instrumented attempt interrupted during a WSL restart. Near-exhausted Windows commit was observed; the restart trigger remains unconfirmed. The CPU dashboard was manually restored with its existing checkout/database. A validated host-memory budget and real-model supervision/abort remain prerequisites for another trial. [Incident and host investigation](docs/WORKSTATION-INTERRUPTION-2026-12-11.md) · [OOM report](docs/WORKSTATION-STARTUP-FAILURE-2026-12-11.md) · [Windows/CPU monitoring fixtures](docs/WINDOWS-HOST-MONITOR.md).
 
-The [paired-error diagnostic](docs/BILINGUAL-ERROR-ANALYSIS.md#strict-json-at-the-diagnostic-boundary) also rejects ambiguous JSON; its valid exit 0 means diagnostic completion, even when regressions exist.
+Verify retained evidence without a GPU:
 
-The [final runner checkpoints completed evaluation runs](docs/FINAL-QUALITY-PROVENANCE.md#completed-evaluation-progress-checkpoints) as blocked progress. This preserves earlier results if later evaluation/final saving fails; it adds no automatic resume. Actual held-out execution remains pending review.
+```bash
+python -m rehearsal.workstation_audit
+```
 
-The [report path guard](docs/FINAL-QUALITY-PROVENANCE.md#report-storage-parent-and-symlink-boundary) checks actual storage parents and resolved destinations, including file-symlink cases. Continue using fresh private report paths outside the checkout.
-
-Real-model evidence used cached AWQ 3B weights on an RTX 3080 with 10 GiB VRAM, driver 610.88 and WSL/Linux. GPU memory fraction was 0.55, eager mode and one active sequence. This configuration is evidence for this short workload only. CPU or Kubernetes fixtures cannot substitute for GPU results. Follow the [exact commands](docs/QUALITY-EXPERIMENT-2026-12-07.md#reproduce) using separately owned processes.
+Expected exit **1** means verified consistency with release blocked; exit **2** means invalid evidence. This makes no model request or release-state change. [Audit guide](docs/WORKSTATION-EVIDENCE-AUDIT.md) · [Historical measurement commands and future-only final-run prerequisites](docs/QUALITY-EXPERIMENT-2026-12-07.md#reproduce) · [Tested revisions, commands and skips](docs/LOCAL-VERIFICATION.md).
 
 ## Open acceptance gates
 
 - Independent review of the exact 30-pair labels and final paired evaluation; the owner kept this run pending.
-- Representative English/Arabic documents, OCR/layout, retrieval and independent labels; task routing without oracle metadata.
-- Private-staging identity/isolation, real-model canary/rollback, ingress failover, representative/off-host PostgreSQL restore and audit retention.
-- Application, platform and operations acceptance, intended-load SLOs and support ownership.
-- Matched attributable private-versus-managed costs. No cost advantage is claimed.
+- Viable GPU startup, host-memory budget and real-model supervision; representative English/Arabic documents, OCR/layout/retrieval and independent labels.
+- A documented known-task caller contract or separately reviewed natural-request routing evaluation.
+- Private-staging identity/isolation, real-model canary/rollback, ingress failover, representative/off-host database restore and audit retention.
+- Application/platform/operations acceptance, intended-load SLOs, support ownership and a matched attributable cost comparison. **No private-serving cost advantage is claimed.**
 
-[Security](SECURITY.md) · [Operations](docs/OPERATIONS.md) · [Inference capabilities](docs/INFERENCE-CAPABILITIES.md) · [Enterprise staging](docs/ENTERPRISE-STAGING.md) · [Historical GPU rehearsal](docs/RTX3080-WORKSTATION-REHEARSAL.md) · [Kubernetes fixture evidence](docs/KUBERNETES-REHEARSAL.md)
+[Every recorded compiler gate and next dependency](docs/ACCEPTANCE-HANDOFF.md) · [Exact staging access/configuration prerequisites](docs/PRODUCTION-READINESS.md#pending-private-staging-acceptance).
 
 ## Separate development follow-ups
 
-These variants use exposed data and do not replace the frozen v1 release candidate.
-
-The [development plan preflight](docs/DEVELOPMENT-PLAN-PREFLIGHT.md) rejects invalid, repeated or fresh-corpus selections before model startup. [Development source attribution](docs/DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution) binds policy, revision and fingerprints to the runner checkout; neither control adds held-out acceptance.
-
-[Failed development attempts](docs/DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts) retain primary/cleanup failures and completed cohorts with atomic checkpoints; software fault tests add no new quality or GPU measurement.
-
-| Development variant | Old holdout EN / AR | Challenge EN / AR | Finding |
-| --- | --- | --- | --- |
-| bilingual-conflict-v2-dev | 12/12 / 11/12 | 9/9 / 9/9 | Recovered unsafe Arabic abstention |
-| bilingual-fields-v3-dev | 12/12 / 12/12 | 9/9 / 8/9 | Failed: traded one extraction miss for another |
-| bilingual-fields-v4-dev | 12/12 / 12/12 | 9/9 / 9/9 | Recovered remaining exposed miss without regressions |
-
-Fresh independent evaluation and private staging remain pending; overall release remains blocked. Read the [abstention experiment](docs/ARABIC-ABSTENTION-DEVELOPMENT-2026-12-07.md) and [quantity experiments, including the failed attempt](docs/ARABIC-QUANTITY-DEVELOPMENT-2026-12-07.md). No serving-performance claim is added for these successors.
+The exposed-data [abstention](docs/ARABIC-ABSTENTION-DEVELOPMENT-2026-12-07.md) and [quantity experiments](docs/ARABIC-QUANTITY-DEVELOPMENT-2026-12-07.md) retain a failed v3 tradeoff and a v4 result of 60/60 exposed cases. These tuned successors do not replace the frozen candidate or establish independent quality. Their serving performance and fresh held-out acceptance remain unmeasured.
 
 ## Further software and fixture evidence
 
-| Boundary | Evidence and limits |
+| Boundary | Evidence and scope |
 | --- | --- |
-| Database restore | [12 tables / four sequences / 11 rows verified](docs/POSTGRES-RESTORE-REHEARSAL.md) in a tiny disposable PostgreSQL fixture; no off-host or full-service recovery claim. |
-| Gateway process fault | [26/28 application attempts completed](docs/GATEWAY-CRASH-REHEARSAL.md), retaining two deliberate fault losses. Caller-selected warm standby; no production ingress or zero-downtime claim. |
-| Kubernetes trace consistency | [Permanent archive and offline replay commands](docs/EVIDENCE-INDEX.md#reproduce-without-a-model-or-cluster). Prior timeouts remain retained and unexplained. |
-| Final-run evidence controls | [Review binding, failure retention, atomic reports and blocked pre-start checkpoint](docs/FINAL-QUALITY-PROVENANCE.md), plus [source checkout binding](docs/FINAL-QUALITY-PROVENANCE.md#source-checkout-binding). Software/temporary-file checks; final model evaluation remains pending. |
-| Owned runtime lifecycle | [Owned handles/logs preserved through cancellation, with bounded post-kill confirmation](docs/OWNED-RUNTIME-LIFECYCLE.md). Fourteen mocked checks plus two disposable CPU-child cleanup fixtures; no new GPU or inference-restart measurement. |
-| Serving source attribution | [Git status/revision and fingerprints bind to the runner checkout](docs/SERVING-SOURCE-PREFLIGHT.md). Disposable Git/mocked-startup checks; original performance measurements are unchanged. |
-| Serving failure evidence | [Atomic checkpoints and separate primary/cleanup failures](docs/SERVING-SOURCE-PREFLIGHT.md#retaining-serving-failures-and-partial-results). Mocked pipeline tests; no new GPU, load or recovery observations. |
+| Release controls | [Review binding, generation fencing, failed-run retention and checkpoints](docs/FINAL-QUALITY-PROVENANCE.md); synthetic eligible/failing promotion, persisted state and rollback, with real-model staging pending |
+| Gateway fault | [26/28 application attempts completed](docs/GATEWAY-CRASH-REHEARSAL.md); two deliberate losses retained, caller-selected warm peer |
+| Database restore | [12 tables / four sequences / 11 rows verified](docs/POSTGRES-RESTORE-REHEARSAL.md); tiny same-host PostgreSQL fixture |
+| Kubernetes | [Permanent archive, retained failures and offline replay](docs/EVIDENCE-INDEX.md#reproduce-without-a-model-or-cluster); protocol fixtures, not GPU/staging acceptance |
 
-A separate [owned-GPU semaphore trace](docs/WORKER-SEMAPHORE-TRACE-2026-12-11.md) correlated one shutdown warning with a model-loading progress-bar lock and observed successful automatic unlink. The finalizer/unregister cause remains open; this adds no quality or performance samples.
+[Security](SECURITY.md) · [Operations](docs/OPERATIONS.md) · [Inference capabilities](docs/INFERENCE-CAPABILITIES.md) · [Complete evidence index](docs/EVIDENCE-INDEX.md)
