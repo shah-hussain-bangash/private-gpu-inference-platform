@@ -7,6 +7,8 @@ from hashlib import sha256
 import json
 import math
 from pathlib import Path
+import re
+import secrets
 import sys
 import time
 import os
@@ -73,8 +75,9 @@ def persist(stream,row):
 def observe(stream, *, samples,interval,minimum_headroom_mib,sampler=sample_windows,
             sleep=time.sleep,write=persist):
     checked_config(samples,interval,minimum_headroom_mib)
+    run_id = secrets.token_hex(16)
     def emit(event,**fields):
-        write(stream,{'schema_version':1,'event':event,
+        write(stream,{'schema_version':2,'run_id':run_id,'event':event,
             'at_utc':datetime.now(timezone.utc).isoformat(),**fields})
     emit('header',requested_samples=samples,interval_seconds=interval,
         minimum_headroom_mib=minimum_headroom_mib,
@@ -86,6 +89,7 @@ def observe(stream, *, samples,interval,minimum_headroom_mib,sampler=sample_wind
         try:
             if index:
                 sleep(interval)
+            measurement_started_at = datetime.now(timezone.utc).isoformat()
             values = checked_memory(sampler())
         except KeyboardInterrupt:
             outcome,code = 'cancelled',130
@@ -95,7 +99,8 @@ def observe(stream, *, samples,interval,minimum_headroom_mib,sampler=sample_wind
             outcome,code = 'measurement-failed',2
             break
         breached = values['remaining_commit_bytes'] < minimum_headroom_mib*MIB
-        emit('sample',sample_index=index+1,memory=values,headroom_breached=breached)
+        emit('sample',sample_index=index+1,memory=values,headroom_breached=breached,
+             measurement_started_at_utc=measurement_started_at)
         count += 1
         if breached:
             outcome,code = 'headroom-breach',1
@@ -106,7 +111,17 @@ def observe(stream, *, samples,interval,minimum_headroom_mib,sampler=sample_wind
     return code
 
 
-def inspect_journal(path):
+def utc_time(value):
+    if not isinstance(value,str):
+        raise ValueError('Invalid UTC timestamp.')
+    stamp = datetime.fromisoformat(value)
+    if stamp.utcoffset() is None or stamp.utcoffset().total_seconds() != 0:
+        raise ValueError('Invalid UTC timestamp.')
+    return stamp
+
+
+def read_journal(path):
+    """Validate one bounded byte snapshot; v1 replay remains separate from v2 live use."""
     with Path(path).open('rb') as stream:
         raw = stream.read(8*1024*1024+1)
     if len(raw) > 8*1024*1024:
@@ -116,19 +131,41 @@ def inspect_journal(path):
     if partial:
         lines.pop()  # A torn final write is an incomplete tail, never a completed observation.
     rows = [strict_loads(line) for line in lines]
-    if not rows or rows[0].get('event') != 'header' or rows[0].get('schema_version') != 1:
+    if (not rows or not all(isinstance(row,dict) for row in rows)
+            or rows[0].get('event') != 'header'
+            or type(rows[0].get('schema_version')) is not int or rows[0]['schema_version'] not in (1,2)):
         raise ValueError('Missing monitor header.')
     header = rows[0]
+    version = header['schema_version']
+    previous_time = None
+    if version == 2:
+        if (not isinstance(header.get('run_id'),str) or not re.fullmatch('[0-9a-f]{32}',header['run_id'])
+                or not isinstance(header.get('implementation_sha256'),str)
+                or not re.fullmatch('[0-9a-f]{64}',header['implementation_sha256'])):
+            raise ValueError('Invalid live journal identity.')
+        previous_time = utc_time(header.get('at_utc'))
     checked_config(header['requested_samples'],header['interval_seconds'],header['minimum_headroom_mib'])
     samples,terminal,error_seen = [],None,False
     for row in rows[1:]:
-        if terminal is not None or row.get('schema_version') != 1:
+        if terminal is not None or type(row.get('schema_version')) is not int or row['schema_version'] != version:
             raise ValueError('Invalid journal ordering.')
+        if version == 2:
+            stamp = utc_time(row.get('at_utc'))
+            if row.get('run_id') != header['run_id'] or stamp < previous_time:
+                raise ValueError('Invalid live identity or clock ordering.')
+            previous_time = stamp
         if row['event'] == 'sample':
-            if error_seen or row['sample_index'] != len(samples)+1 or len(samples) >= header['requested_samples']:
+            if (error_seen or type(row['sample_index']) is not int or row['sample_index'] != len(samples)+1
+                    or len(samples) >= header['requested_samples']):
                 raise ValueError('Invalid journal sample sequence.')
+            if version == 2:
+                started = utc_time(row.get('measurement_started_at_utc'))
+                preceding = utc_time(samples[-1]['at_utc'] if samples else header['at_utc'])
+                if not preceding <= started <= stamp:
+                    raise ValueError('Invalid measurement clock ordering.')
             values = checked_memory(row['memory'])
-            if row['memory'].get('remaining_commit_bytes') != values['remaining_commit_bytes']:
+            if (type(row['memory'].get('remaining_commit_bytes')) is not int
+                    or row['memory']['remaining_commit_bytes'] != values['remaining_commit_bytes']):
                 raise ValueError('Invalid derived headroom.')
             if row['headroom_breached'] is not (values['remaining_commit_bytes'] < header['minimum_headroom_mib']*MIB):
                 raise ValueError('Invalid journal headroom flag.')
@@ -136,24 +173,31 @@ def inspect_journal(path):
                 raise ValueError('Observation continued after breach.')
             samples.append(row)
         elif row['event'] == 'measurement-error':
-            if error_seen or row['sample_index'] != len(samples)+1:
+            if (error_seen or type(row['sample_index']) is not int or row['sample_index'] != len(samples)+1
+                    or (samples and samples[-1]['headroom_breached'])):
                 raise ValueError('Invalid measurement-error sequence.')
             error_seen = True
         elif row['event'] == 'terminal':
             outcome = row.get('outcome')
-            if row.get('samples_written') != len(samples):
+            if type(row.get('samples_written')) is not int or row['samples_written'] != len(samples):
                 raise ValueError('Terminal count mismatch.')
             breach = bool(samples and samples[-1]['headroom_breached'])
             expected = {'samples-completed':0,'headroom-breach':1,'measurement-failed':2,'cancelled':130}
-            if (outcome not in expected or row.get('exit_code') != expected[outcome]
+            if (outcome not in expected or type(row.get('exit_code')) is not int or row['exit_code'] != expected[outcome]
                     or row.get('release_decision') != 'not evaluated' or row.get('workload_authority') != 'none'
                     or (outcome == 'samples-completed' and (len(samples) != header['requested_samples'] or breach or error_seen))
                     or (outcome == 'headroom-breach' and (not breach or error_seen))
-                    or (outcome == 'measurement-failed' and not error_seen)):
+                    or (outcome == 'measurement-failed' and not error_seen)
+                    or (outcome == 'cancelled' and (breach or error_seen or len(samples) >= header['requested_samples']))):
                 raise ValueError('Invalid terminal observation.')
             terminal = row
         else:
             raise ValueError('Unknown journal event.')
+    return raw,rows,header,samples,terminal,partial
+
+
+def inspect_journal(path):
+    raw,rows,header,samples,terminal,partial = read_journal(path)
     return {'schema_version':1,'journal_sha256':sha256(raw).hexdigest(),'complete_records':len(rows),
         'sample_count':len(samples),'partial_tail':partial,
         'observation_status':'terminal-recorded' if terminal and not partial else 'incomplete',

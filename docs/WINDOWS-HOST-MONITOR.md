@@ -37,6 +37,20 @@ Flush/fsync requests improve retained evidence but do not guarantee power-loss d
 
 ## Verification scope
 
+### Live freshness signal — 12 December 2026
+
+New monitor journals use protocol v2: a random per-run correlation ID appears in every record, with the measurement-start UTC time on each sample. Protocol-v1 journals remain readable for historical replay; they cannot satisfy the new live signal. Old evidence is not rewritten.
+
+`rehearsal.host_monitor_guard.assess` reads one bounded byte snapshot and requires the caller's pinned run ID, implementation SHA-256, observation floor, maximum measurement age and owned-observer liveness. A current signal also requires a complete sample, consistent UTC clock ordering, no partial tail/error/breach, remaining sample budget and no terminal record. Query-start age is used so a delayed query cannot look fresh merely because its later write is recent. Missing, stale, future-dated, mixed-run, policy/source-mismatched or terminal observations return `hold`.
+
+The only positive signal is `current-within-observation-bound`, with **no workload or release authority**. The caller must obtain liveness from its own process handle; a PID or Boolean copied from a journal is not ownership proof. Correlation IDs/source hashes do not authenticate a writer or prevent edits/replay by a party controlling the file. Strict clocks can conservatively hold after clock adjustments; there is no clock-synchronisation or distributed-lease claim. Maximum-age and floor inputs require a separately validated model contract before use with real inference.
+
+The guard never launches/stops a process. Any fixture coordinator using its signal must separately own, bound and retain cleanup of its disposable children. Production model admission/abort integration and survival of another WSL/host loss remain unaccepted.
+
+```bash
+python -m unittest discover -s tests -p '*host_monitor*.py' -v
+```
+
 CPU/fake-native tests cover delegation/page conversion, query failure, invalid memory/configuration, configured breach, cancellation, persistence failure, exclusive/outside-checkout storage and prefix/terminal validation. Run:
 
 ```bash
