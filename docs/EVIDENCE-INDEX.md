@@ -4,6 +4,8 @@ This portfolio demonstrates a private-inference gateway and the engineering cont
 
 The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in the latest retained failed-startup decision, unchanged candidate criteria and existing-environment/access dependencies. Generic console smoke reports and their illustrative minimums cannot replace the frozen independent-quality process.
 
+The [engineering case study](ENGINEERING-CASE-STUDY.md) is a narrative guide to the existing measured findings and open gates. It adds no new experiment or acceptance result.
+
 ## What was measured
 
 A [generated development review packet](BILINGUAL-DEVELOPMENT-LABEL-REVIEW.md) makes the 18 synthetic pairs inspectable with separate author keys and blank reviewer fields. [Hash-bound rendering/escaping checks](../evidence/development-review-provenance-2026-12-12.json) confirm text generation and unchanged source data only. No actual owner/independent review, model score or approval was recorded.

@@ -6,6 +6,8 @@ Private document inference needs reliable answers as well as a healthy endpoint.
 
 [Evidence and release gates](docs/EVIDENCE-INDEX.md) · [Acceptance handoff](docs/ACCEPTANCE-HANDOFF.md) · [Local console](http://127.0.0.1:8000/ops/operations/)
 
+[Engineering case study for interviews and technical review](docs/ENGINEERING-CASE-STUDY.md) explains the bilingual regression, serving tradeoff and release decision.
+
 ## My contribution
 
 I implemented the gateway and operator workflows, investigated bilingual citation/abstention errors, froze a candidate and acceptance policy, and collected reproducible GPU quality, load and restart evidence. I retained unsuccessful experiments and blocked release when quality or provenance was insufficient. This repository supports review of that work; it does not claim a production deployment.
