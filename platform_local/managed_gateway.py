@@ -271,9 +271,16 @@ def build_managed_gateway(
 
     async def healthy(name: str, timeout: float | None = None) -> bool:
         try:
-            return await asyncio.wait_for(revisions[name].backend.ready(),
-                                          timeout=timeout or config.request_timeout_seconds)
+            result = await asyncio.wait_for(revisions[name].backend.ready(),
+                                            timeout=timeout or config.request_timeout_seconds)
+            if type(result) is not bool:
+                LOG.warning("Serving readiness probe returned a non-boolean result")
+                return False
+            return result
         except (httpx.HTTPError, TimeoutError):
+            return False
+        except Exception as error:
+            LOG.warning("Serving readiness probe failed (%s)", type(error).__name__)
             return False
 
     async def ready() -> bool:
