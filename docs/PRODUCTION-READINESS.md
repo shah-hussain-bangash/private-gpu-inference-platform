@@ -146,4 +146,6 @@ Stop/length finishes are reported without a new stop-only threshold. The frozen 
 
 ## Canary restart configuration
 
+[Readiness fault controls](READINESS-PROBE-FAILURES.md) now cover unexpected callbacks, truthy non-boolean values, a subsequent guarded rollout and cancellation. They remain disposable CPU/ASGI software evidence, with no new real-model probe, timed recovery, sustained SLO or private-staging acceptance. Frozen bilingual quality gates remain unchanged.
+
 The [startup consistency guard](CANARY-RESTART-CONSISTENCY.md) and disposable restart tests now cover missing persisted canary configuration, including expired rollouts. They do not demonstrate model startup, rolling upgrade, ingress continuity, full-service recovery or a real-model rollout. Intended-deployment policy enforcement and private staging acceptance remain pending; preserve the frozen independent-quality gates.

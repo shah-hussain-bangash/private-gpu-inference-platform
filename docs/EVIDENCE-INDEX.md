@@ -6,6 +6,8 @@ The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in th
 
 ## What was measured
 
+The [readiness callback controls](READINESS-PROBE-FAILURES.md) reproduce a guard-terminating exception and a truthy non-boolean canary probe, then verify unready stops, subsequent-rollout supervision and cancellation. Five targeted controls and 445-test local regression are software/ASGI evidence; no model or recovery latency was measured. [Source/failure/preservation ledger](../evidence/readiness-guard-failures-2026-12-12.json).
+
 The [joint English–Arabic replay](BILINGUAL-ERROR-ANALYSIS.md#joint-englisharabic-correctness--12-december) shows why the old holdout's unchanged 10/12 jointly correct pairs still hide one recovered citation and one regressed abstention. Challenge joint correctness is baseline 5/9 versus frozen candidate 9/9. [Report](../evidence/bilingual-pair-analysis-2026-12-12.json) and [provenance](../evidence/bilingual-pair-provenance-2026-12-12.json) re-aggregate existing outputs only: 30 annotated pairs, zero new model requests, no semantic adjudication or new gate.
 
 The [canary restart consistency fix](CANARY-RESTART-CONSISTENCY.md) rejects configuration missing a persisted live/expired candidate. Four disposable SQLite controls retain two pre-fix failures, matching reopen and explicit-stop removal behavior; rejected initialization leaves state/history/inventory unchanged. This is software restart consistency, not measured service recovery. [Source/evidence ledger](../evidence/canary-restart-consistency-2026-12-12.json).

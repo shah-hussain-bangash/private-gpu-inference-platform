@@ -140,4 +140,6 @@ The [owned-worker trace](docs/WORKER-SEMAPHORE-TRACE-2026-12-11.md) publishes re
 
 ## Persisted canary configuration
 
+The [readiness helper](docs/READINESS-PROBE-FAILURES.md) logs an exception class or fixed invalid-type warning rather than raw callback errors/return values. Synthetic tests verify injected private detail stays out of those warnings and HTTP bodies. This is not a general log anonymizer, backend authentication or resource-isolation boundary; task cancellation and other BaseException signals remain distinct from unready.
+
 The [restart guard](docs/CANARY-RESTART-CONSISTENCY.md) refuses a missing persisted canary rather than accepting inconsistent backend/state references. Existing fingerprint, identity and generation checks remain separate controls. The fixed error contains no candidate name or credential; rejected initialization changes no persisted release state. This is configuration consistency, not backend attestation, authorization replacement or real-model staging acceptance.

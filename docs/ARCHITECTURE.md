@@ -175,4 +175,6 @@ The [baseline prompt guard](FINAL-QUALITY-PROVENANCE.md#comparison-baseline-prom
 
 ## Persisted canary configuration
 
+The separate [runtime readiness helper](READINESS-PROBE-FAILURES.md) now accepts only boolean probe results and converts ordinary callback faults to unready without swallowing cancellation. This keeps the existing canary guard available for its generation-checked stop path. No admission reservation, schema or full-service recovery capability is added.
+
 The [restart consistency guard](CANARY-RESTART-CONSISTENCY.md) requires the persisted canary revision in configuration, alongside the existing active/rollback references. The shared SQLite/PostgreSQL initializer checks this inside its write transaction; rejection preserves rollout/generation/history and rolls back prospective inserts. A matching reopen preserves the existing window and identity. This adds no lease, automatic rollback or real-model acceptance.

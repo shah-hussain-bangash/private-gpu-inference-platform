@@ -182,4 +182,6 @@ The [owned-worker trace](WORKER-SEMAPHORE-TRACE-2026-12-11.md) identifies the mo
 
 ## Canary restart configuration
 
+For [runtime probe faults](READINESS-PROBE-FAILURES.md), inspect the fixed non-boolean warning or exception-class warning and correct the backend callback to return a boolean. The existing guard can stop the matching canary as `candidate_unready`; cancellation still propagates. A failed state write is still retried under existing behavior, so do not treat a probe result as atomic traffic exclusion or a completed recovery.
+
 If startup reports a [missing persisted canary](CANARY-RESTART-CONSISTENCY.md), restore its original configuration/fingerprint, then use the existing authenticated, generation-checked canary-stop workflow. Confirm canary absence before removing a candidate that is neither active nor required for rollback. An expired persisted rollout also requires that transition. Do not edit shared release tables to bypass the check; no running service/state was changed by these disposable tests.
