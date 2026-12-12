@@ -61,3 +61,5 @@
 /evidence/bilingual-pair-*-2026-12-12.json -text
 /evidence/readiness-guard-failures-2026-12-12.json -text
 /evidence/quality-repeat-*-2026-12-12.json -text
+/evaluation/development/bilingual-stress-v1.json -text
+/evidence/development-stress-*-2026-12-12.json -text
