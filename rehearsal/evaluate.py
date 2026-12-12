@@ -16,6 +16,7 @@ import httpx
 
 from platform_local.benchmark import sample
 from platform_local.vllm_backend import validated_origin
+from rehearsal.evidence_json import strict_loads
 
 
 DATASET = Path(__file__).resolve().parents[1] / "evaluation" / "bilingual-v1.json"
@@ -171,12 +172,20 @@ OUTER_QUOTES = (('"', '"'), ("'", "'"), ("`", "`"), ("“", "”"), ("«", "»")
 
 def load_dataset(path=DATASET):
     payload = path.read_bytes()
-    document = json.loads(payload)
+    document = strict_loads(payload)
+    if (not isinstance(document, dict)
+            or not isinstance(document.get("dataset"), str) or not document["dataset"].strip()
+            or not isinstance(document.get("cases"), list) or not document["cases"]):
+        raise ValueError("Invalid evaluation dataset.")
     cases = document["cases"]
     ids = set()
     pairs = defaultdict(dict)
     coverage = set()
     for case in cases:
+        if (not isinstance(case, dict)
+                or any(not isinstance(case.get(key), str)
+                       for key in ("id", "language", "category", "prompt", "expected"))):
+            raise ValueError("Invalid evaluation dataset.")
         case_id, language, category = case["id"], case["language"], case["category"]
         if (
             case_id in ids or language not in LANGUAGES or category not in CATEGORIES
