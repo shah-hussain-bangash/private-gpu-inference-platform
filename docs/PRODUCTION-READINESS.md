@@ -10,6 +10,8 @@ The [Windows journal observer](WINDOWS-HOST-MONITOR.md) now retains bounded obse
 
 The later [freshness signal and CPU fixtures](WINDOWS-HOST-MONITOR.md#windows-freshness-fixtures--12-december) verify run/source/floor/age consistency, owned-observer-loss hold and a fixed disposable CPU abort. This narrows the foundation gap; continuous real-model supervisor ownership/abort and validated host policy are still not accepted. No model, quality or staging gate follows from a `current-within-observation-bound` result.
 
+The [timer cleanup controls](WINDOWS-HOST-MONITOR.md#owned-timer-cleanup-fixtures--12-december) add confirmed wait handling and preserve uncertain/failing/cancelled fixture outcomes. Their native successes and simulated failures remain CPU lifecycle evidence. Real-model process ownership, descendant/resource cleanup, budget and abort acceptance still require a separately scoped implementation and viable existing hardware.
+
 The Operations Console has three review tracks. **Real GPU serving** reviews hardware measurements, bilingual quality, and capacity. **Recovery and cost** reviews a timed recovery drill, a matched private and managed comparison, and attributable costs. **Staging controls** reviews identity, an isolated database restore, network isolation, alert delivery, and sign-off.
 
 An archived review is operator-submitted evidence for one deployment and Git revision. The compiler checks linked source measurements and records their SHA-256 digests. The console validates the report format and revision. It does not independently authenticate the original evidence or authorize production traffic. Keep source artifacts and their approved reviewers in the team's evidence repository.

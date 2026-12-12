@@ -1,6 +1,6 @@
 # Acceptance handoff
 
-**Status on 11 December 2026: local portfolio demonstration; release blocked.** Independent label review/final inference remain pending at the owner's request, and no private staging environment is available. This handoff changes no label, threshold, candidate, credential or deployment. [Evidence map](EVIDENCE-INDEX.md) · [Detailed staging prerequisites](PRODUCTION-READINESS.md#pending-private-staging-acceptance).
+**Status on 12 December 2026: local portfolio demonstration; release blocked.** Independent label review/final inference remain pending at the owner's request, and no private staging environment is available. This handoff changes no label, threshold, candidate, credential or deployment. [Evidence map](EVIDENCE-INDEX.md) · [Detailed staging prerequisites](PRODUCTION-READINESS.md#pending-private-staging-acceptance).
 
 ## Recorded release decision
 
@@ -40,6 +40,8 @@ The held-out corpus hash awaiting review is `e3e7b739df6ee42522704f35221ee50c334
 The [Windows journal evidence](WINDOWS-HOST-MONITOR.md) separates a normal 20-sample observation, synthetic floor input and termination of its own new observer. It does not establish WSL-restart survival, model admission/abort or inference/service recovery.
 
 The [freshness fixtures](WINDOWS-HOST-MONITOR.md#windows-freshness-fixtures--12-december) add a bound run identity and owned-handle liveness signal, with a disposable CPU-timer abort and a synthetic stale-age hold. They do not close real-model supervision/budget or deployment gates; original v1 journals remain historical replay only.
+
+The [owned-timer cleanup controls](WINDOWS-HOST-MONITOR.md#owned-timer-cleanup-fixtures--12-december) retain unconfirmed handles and prevent a successful fixture result when cleanup is uncertain. Native Windows cases confirmed active-timer termination/wait and naturally exited-timer wait; failure paths are fake-handle tests. These do not validate real-model ownership/abort or exhaustive resource cleanup.
 
 The agreed [frozen policy](../evaluation/workstation-quality-policy-v1.json) remains:
 

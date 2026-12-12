@@ -52,3 +52,6 @@
 /evidence/host-guard-*-2026-12-12.json -text
 /evidence/host-guard-*-2026-12-12.jsonl -text
 /evidence/host-guard-harness-2026-12-12.py -text
+/evidence/owned-cpu-*-2026-12-12.json -text
+/evidence/owned-cpu-*-2026-12-12.jsonl -text
+/evidence/owned-cpu-harness-2026-12-12.py -text

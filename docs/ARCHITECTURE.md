@@ -1,5 +1,7 @@
 # System and data architecture
 
+The [fixed CPU owner](WINDOWS-HOST-MONITOR.md#owned-timer-cleanup-fixtures--12-december) is separate from guard assessment and serving. It creates only its bounded isolated Python timer, accepts no PID/general command, retains uncertain ownership and requires explicit wait returns before clearing its handle/log. Its trusted coordinator result compiler preserves failure/cancellation and refuses completed status on uncertain cleanup. It is not a model supervisor or external-attestation compiler.
+
 The [live journal guard](WINDOWS-HOST-MONITOR.md#live-freshness-signal--12-december-2026) checks one v2 snapshot against caller-pinned run/source/floor/age and owned-handle liveness. Query-start time prevents a slow query's later write from refreshing old data. Old v1 logs still replay but cannot be live signals. The helper exposes no process-control or release interface; the separate fixture coordinator controls only its own observer/CPU timer. Real-model continuous supervision, validated budget and abort acceptance remain open.
 
 The [Windows host-memory observer](WINDOWS-HOST-MONITOR.md) reads fixed OS performance fields and appends flushed/fsync-requested records outside the source checkout and WSL. The strict prefix reader distinguishes complete observations from missing/torn terminal records. It has no model launch/termination, release or admission interface; external supervisor freshness/ownership and validated host-memory budget integration remain open. It captures aggregate host values, not VM/process attribution.

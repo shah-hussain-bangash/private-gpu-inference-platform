@@ -6,6 +6,8 @@ The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in th
 
 ## What was measured
 
+The [CPU-owner lifecycle cases](WINDOWS-HOST-MONITOR.md#owned-timer-cleanup-fixtures--12-december) confirmed native Windows wait handling for a guarded active timer and an already-exited timer. Eleven fake-handle controls separately test cleanup failures/interruption and prevent uncertain cleanup from being labelled complete. Local regression ran 416 tests with one dependency skip. No real-model abort or service-recovery acceptance follows from these CPU fixtures.
+
 The [v2 freshness signal](WINDOWS-HOST-MONITOR.md#windows-freshness-fixtures--12-december) held after the owned observer exited despite still-fresh bytes, and a separate alive observer held under a synthetic short age bound. A separate coordinator aborted only its fixed CPU timer. Twenty-seven monitor/guard controls and 405-test regression are separate from these native Windows/CPU fixtures. No model budget, GPU startup, service recovery or staging acceptance was established.
 
 The [Windows memory journal](WINDOWS-HOST-MONITOR.md) retained 20 native observations, reported an intentionally high synthetic floor and preserved three samples after terminating only its newly owned observer. Twelve CPU/fake-native tests and 390-test local regression are separate. These are monitor evidence, not a WSL-restart, model-budget, inference or service-recovery acceptance result.

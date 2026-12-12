@@ -53,8 +53,24 @@ Its cleanup result compiler cannot label a completed fixture successful while an
 
 The result binds the exact journal snapshot SHA-256 and check time. It is a point-in-time signal: the observer or available memory can change immediately afterward. A real supervisor still needs continuous checks, owned-process lifecycle handling, a validated budget and accepted abort behavior. This helper is not an atomic capacity reservation or a distributed lease.
 
+#### Owned timer cleanup fixtures — 12 December
+
+At **09:29:11–09:29:13 Dubai / 05:29:11–05:29:13 UTC**, two native Windows/Python 3.14.8 fixtures used clean implementation `63d30d32917dbf3d8fe4cfc5a78826ce47643da6`. [Exact report](../evidence/owned-cpu-trial-2026-12-12.json) · [Source/evidence hashes and verification](../evidence/owned-cpu-provenance-2026-12-12.json).
+
+| Case | Observed cleanup | Scope |
+| --- | --- | --- |
+| Guard held an active owned timer | The new observer exited; its still-fresh prefix held. `OwnedCpuTimer` requested termination of its fixed 30 s timer, obtained a wait receipt, closed its log and cleared retained ownership. Observer cleanup was also confirmed. | Newly owned CPU timer/observer only; no existing service/model was signalled |
+| Already-exited timer | A fixed 1 s timer exited 0; cleanup still called wait, requested no termination/kill, closed its log and cleared retained ownership. | Confirms Python wait-return handling, not independent native syscall/resource tracing |
+
+Both final fixture statuses were completed only after all required cleanup results were confirmed. Both private timer logs were empty; raw payloads remain private. The first check/timer-cleanup interval was 0.003656 s after observer exit; the natural-timer case took 1.511294 s including its deliberate sleep. These are fixture lifecycle intervals, not inference latency, service RTO or SLO. The [observer prefix](../evidence/owned-cpu-guard-held-owned-timer-2026-12-12.jsonl) remains correctly incomplete because the observer was deliberately stopped. The [exact coordinator](../evidence/owned-cpu-harness-2026-12-12.py) is workstation/source-pinned; do not run it from the archive in place or adapt it to signal existing processes.
+
+Eleven new fake-handle tests cover failed signal/wait/log closure, timeout escalation, interrupted waits, uncertain creation, overlap, exclusive logs and result classification. These are **simulated failure controls**, not native OS failure observations; both native cases had successful cleanup. Targeted Windows controls passed in 0.020 s, and full Linux regression ran **416 tests in 211.568 s**, 415 passed and one isolated-PostgreSQL skip. Exact tested source/test bytes were committed as `63d30d3` immediately afterward. Project lint passed. Asyncio slow-task messages and SQLite ResourceWarnings were observed without a new leak/root-cause diagnosis.
+
+Archived harness lint and 555 documentation links passed. Three evidence/harness hashes, four implementation/test hashes, 56 prior artifact hashes and four frozen inputs were checked. Both guard signals and both fixture classifications replay from the retained clocks/results; replay does not repeat native cleanup or establish current liveness. Historical consistency and the earlier strict startup decision still reproduce block. Publication CI/tested revision are recorded separately in draft PR #19. No GPU/model request, WSL restart, service-recovery trial, label approval, configuration/credential change or existing-service signal occurred. This CPU-only owner and trusted-result compiler do not accept real-model admission/abort, host-memory budget, exhaustive descendant cleanup or WSL-failure-domain recovery.
+
 ```bash
 python -m unittest discover -s tests -p '*host_monitor*.py' -v
+python -m unittest discover -s tests -p test_owned_cpu_fixture.py -v
 ```
 
 #### Windows freshness fixtures — 12 December
