@@ -31,13 +31,15 @@ The last successful exposed challenge remains source `7c8e6c9`: baseline EN 8/9,
 | Dependency | Evidence/action needed | Boundary |
 | --- | --- | --- |
 | Independent labels | Owner's independent review of all 30 English–Arabic pairs: equivalence, expected answers and ambiguity; reviewer, reference, time and exact dataset hash | No approval has been recorded; do not fabricate one or run inference while pending |
-| Existing-GPU startup | Host pressure is recorded and a Windows observation journal now retains interrupted prefixes. A validated model host-memory budget, external supervisor freshness/ownership handshake, VM/process attribution and bounded workload abort remain pending; larger-cache parameters/restart mechanism are unresolved | Preserve failures and existing applications; the observer authorises no workload. No unchanged retry, memory-setting reduction, pagefile/WSL change or reset for a pass |
+| Existing-GPU startup | Host pressure, durable prefixes and a v2 run/source/floor/clock/liveness signal are recorded; owned CPU fixtures held/aborted as scoped. A validated model budget, continuous real-model supervisor/abort, VM/process attribution and WSL-failure-domain acceptance remain pending; cache parameters/restart cause are unresolved | Preserve failures and existing applications; the signal authorises no workload. No unchanged retry, memory-setting reduction, pagefile/WSL change or reset for a pass |
 | Final comparison | Actual review plus explicit authorization to resume the pending run, viable existing hardware, committed reviewed inputs and complete before/after provenance | Do not substitute a development successor or lower settings/thresholds to obtain a pass |
 | Release enforcement | Integrate/verify the frozen policy in the intended deployment; demonstrate real failing-candidate refusal, eligible promotion, persisted state and rollback to the intended artifact revision | CPU aliases/fixtures demonstrate controls only; staged real-model canary/rollback remain open |
 
 The held-out corpus hash awaiting review is `e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa`. The [actual review manifest](../evaluation/heldout-review-v2.json) is pending. Legitimate label corrections or later approval need their own documented review/evidence version; preserve the old pending-review snapshot rather than weakening its historical audit to appear green. Any successor selection needs an appropriate separate candidate/evaluation cycle. [Review binding and final-run controls](FINAL-QUALITY-PROVENANCE.md).
 
 The [Windows journal evidence](WINDOWS-HOST-MONITOR.md) separates a normal 20-sample observation, synthetic floor input and termination of its own new observer. It does not establish WSL-restart survival, model admission/abort or inference/service recovery.
+
+The [freshness fixtures](WINDOWS-HOST-MONITOR.md#windows-freshness-fixtures--12-december) add a bound run identity and owned-handle liveness signal, with a disposable CPU-timer abort and a synthetic stale-age hold. They do not close real-model supervision/budget or deployment gates; original v1 journals remain historical replay only.
 
 The agreed [frozen policy](../evaluation/workstation-quality-policy-v1.json) remains:
 

@@ -1,5 +1,7 @@
 # System and data architecture
 
+The [live journal guard](WINDOWS-HOST-MONITOR.md#live-freshness-signal--12-december-2026) checks one v2 snapshot against caller-pinned run/source/floor/age and owned-handle liveness. Query-start time prevents a slow query's later write from refreshing old data. Old v1 logs still replay but cannot be live signals. The helper exposes no process-control or release interface; the separate fixture coordinator controls only its own observer/CPU timer. Real-model continuous supervision, validated budget and abort acceptance remain open.
+
 The [Windows host-memory observer](WINDOWS-HOST-MONITOR.md) reads fixed OS performance fields and appends flushed/fsync-requested records outside the source checkout and WSL. The strict prefix reader distinguishes complete observations from missing/torn terminal records. It has no model launch/termination, release or admission interface; external supervisor freshness/ownership and validated host-memory budget integration remain open. It captures aggregate host values, not VM/process attribution.
 
 The [host-event collector](WORKSTATION-INTERRUPTION-2026-12-11.md#host-event-follow-up) runs on Windows outside WSL and reads a fixed incident window plus three current counters; its offline arithmetic has no serving/release authority. Host commit and GPU free memory are separate capacities. This retrospective collector is not yet a continuous external supervisor or accepted host-memory admission/abort controller.

@@ -47,9 +47,26 @@ The only positive signal is `current-within-observation-bound`, with **no worklo
 
 The guard never launches/stops a process. Any fixture coordinator using its signal must separately own, bound and retain cleanup of its disposable children. Production model admission/abort integration and survival of another WSL/host loss remain unaccepted.
 
+The result binds the exact journal snapshot SHA-256 and check time. It is a point-in-time signal: the observer or available memory can change immediately afterward. A real supervisor still needs continuous checks, owned-process lifecycle handling, a validated budget and accepted abort behavior. This helper is not an atomic capacity reservation or a distributed lease.
+
 ```bash
 python -m unittest discover -s tests -p '*host_monitor*.py' -v
 ```
+
+#### Windows freshness fixtures — 12 December
+
+Two native Windows host-observation/CPU-control fixtures ran at **09:07:35 Dubai / 05:07:35 UTC**, with clean source `5d8cc0d8225dec2c6de2a212eeaaaafa5a24a780` and Python 3.14.8. [Exact fixture report](../evidence/host-guard-trial-2026-12-12.json) · [Hashes, compatibility and verification](../evidence/host-guard-provenance-2026-12-12.json).
+
+| Fixture | Observed signal/action | Limit |
+| --- | --- | --- |
+| [Owned observer loss](../evidence/host-guard-owned-observer-loss-2026-12-12.jsonl) | Initial bound prefix current; after terminating only the new observer, identical still-fresh bytes returned `hold` for unconfirmed running state. The separate coordinator then terminated its fixed owned CPU timer and confirmed exit. | A Python sleep fixture, not a model, inference request or existing service |
+| [Alive but stale](../evidence/host-guard-alive-but-stale-2026-12-12.jsonl) | Observer was still alive, but a query-start age of 0.425196 s exceeded a synthetic 0.2 s maximum and returned `hold`. | Deliberately shorter than its 2 s sampling interval; not a production freshness contract or natural monitor failure |
+
+Both observers retained one sample/header prefix without a terminal, correctly incomplete. All three owned child exits were confirmed with empty stderr. The first fixture's check-and-CPU-exit interval was 0.003819 s after observer exit; this excludes prior observer startup/termination and is **not** an inference latency, service RTO or SLO. Both guards used a 1,024 MiB demonstration floor; no host pressure was injected and no model-safe budget was inferred. The archived [fixed-fixture harness](../evidence/host-guard-harness-2026-12-12.py) binds source, run identity and owned handles; it is workstation/source-pinned, not a generic model supervisor. Do not run it from the archive in place or use it to signal existing processes.
+
+Twenty-seven CPU/fake-native monitor/guard tests passed on Windows (0.108 s) and Linux (0.080 s); 15 are new guard controls. Full local regression ran **405 tests in 284.277 s**, 404 passed and one isolated-PostgreSQL dependency skip. Tests ran against the exact source/test bytes immediately before the implementation commit; the retained hashes bind those bytes. Project lint passed. Asyncio slow-task messages and a SQLite ResourceWarning were observed without a new leak or host-failure diagnosis. The three original v1 journal summaries still replay exactly; no historical record is retroactively a v2 live observation.
+
+Archived harness lint and 543 documentation links passed. Four evidence/harness hashes, three implementation/test hashes, 51 prior artifact hashes and four frozen inputs were checked. Guard snapshot hashes match complete byte prefixes of the retained native journals; all four recorded signals replay at their captured clocks/liveness inputs, which is historical replay rather than a current liveness check. Historical consistency and the earlier strict startup decision still reproduce block. Publication CI/tested revision are recorded separately in draft PR #19. No GPU startup, inference, service recovery, label approval, configuration/credential change, WSL restart or existing-service signal occurred. Real-model budget/supervisor/abort and WSL-failure-domain acceptance remain pending.
 
 CPU/fake-native tests cover delegation/page conversion, query failure, invalid memory/configuration, configured breach, cancellation, persistence failure, exclusive/outside-checkout storage and prefix/terminal validation. Run:
 

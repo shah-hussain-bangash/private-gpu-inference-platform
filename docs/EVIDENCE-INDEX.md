@@ -6,6 +6,8 @@ The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in th
 
 ## What was measured
 
+The [v2 freshness signal](WINDOWS-HOST-MONITOR.md#windows-freshness-fixtures--12-december) held after the owned observer exited despite still-fresh bytes, and a separate alive observer held under a synthetic short age bound. A separate coordinator aborted only its fixed CPU timer. Twenty-seven monitor/guard controls and 405-test regression are separate from these native Windows/CPU fixtures. No model budget, GPU startup, service recovery or staging acceptance was established.
+
 The [Windows memory journal](WINDOWS-HOST-MONITOR.md) retained 20 native observations, reported an intentionally high synthetic floor and preserved three samples after terminating only its newly owned observer. Twelve CPU/fake-native tests and 390-test local regression are separate. These are monitor evidence, not a WSL-restart, model-budget, inference or service-recovery acceptance result.
 
 The [host-event follow-up](WORKSTATION-INTERRUPTION-2026-12-11.md#host-event-follow-up) retained sanitised Windows event fields and three later memory-counter points. Event 2004 shows 99.79% commit usage and 254.168 MiB remaining; no restart mechanism, leak or model-attributable footprint is established. Six CPU controls and the native OS records are separate. No model workload or setting changed.
