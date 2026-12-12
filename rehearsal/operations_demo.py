@@ -28,10 +28,18 @@ class FixtureRevision:
     async def ready(self):
         return not self.unavailable
 
+    async def count_prompt_tokens(self, request):
+        # Exact deterministic fixture units, not a tokenizer for a real model.
+        return 4 + sum(len(message.content) + 8 for message in request.messages)
+
     async def __call__(self, request):
         if self.unavailable:
             raise RuntimeError("Synthetic endpoint unavailable")
-        yield self.answers.get(request.messages[-1].content, "UNKNOWN")
+        answer = self.answers.get(request.messages[-1].content, "UNKNOWN")
+        prompt_units = await self.count_prompt_tokens(request)
+        request._usage = {"prompt_tokens": prompt_units, "completion_tokens": len(answer),
+                          "total_tokens": prompt_units + len(answer)}
+        yield answer
 
 
 async def fixture_identity(request: Request, role: str) -> str | None:

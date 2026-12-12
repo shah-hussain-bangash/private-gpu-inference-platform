@@ -127,3 +127,24 @@ In the private CPU Codespace, use the sample username `demo` and password `gpu-d
 The **Operator attention** card prioritizes an unavailable active endpoint, open incidents, missed service targets, and open staging evidence. Follow its action to the relevant view. The card calls out unavailable telemetry when a refresh fails.
 
 On a narrow screen, select **Navigate** to open the grouped workspace menu. On the overview, select a bar or time bucket to see completed and unsuccessful requests for that interval. With the chart focused, use the arrow keys, Home, or End to move between buckets. The overview displays current telemetry status and target details beside the headline metrics.
+
+
+## Model selection, budgets and permissions
+
+The header identifies the selected public model. Multi-model gateways list only deployments accessible to the current operator. Switching changes the model's operational workspace, release state, budget history and review queue while keeping the access token in this tab on the same origin. A single-model gateway lists its one configured model. Unsaved budget and review drafts must be finished or cleared before switching.
+
+Open **Models & budgets** for context/output/concurrency settings, rolling token-consumption meters, model permissions, your granted actions and an explicit inference-feature matrix. Tool calling, images/audio, embeddings and asynchronous batches remain marked **Not implemented**.
+
+Budget changes are authenticated operations mutations. Changes persist in the release database, use optimistic versions and record operator, reason and timestamp. Roll every gateway replica to this version before enabling dashboard overrides; older binaries do not enforce them. Runtime caps cannot exceed the original approved workload ceilings; signed configuration remains the source of those ceilings. A changed base policy invalidates an old override. Minute and 24-hour usage includes active reservations and settled usage. Unknown usage is not estimated. Standalone counters reset on restart; PostgreSQL counters and reservations survive gateway restarts. Local accounting retains at most 50,000 request records per workload over 24 hours and rejects further admissions until capacity becomes available. CPU demo quantities are explicitly synthetic fixture units, not real-model token measurements.
+
+Controls for operations mutations, validation and promotion follow the session's verified permissions. Read-only users can inspect data but do not see mutation buttons. The server independently checks every action. These controls do not modify identity-provider credentials or grant permissions.
+
+## Evidence-backed document review
+
+**Document review** provides pending/accepted/rejected filters, canonical claim fields, source facts, a supporting-source selector and a required decision note. Accepting requires the server to verify the selected source against the exact record, field and value without unresolved conflicts. Rejection returns the claim for correction. Decisions record the actor and time and cannot be overwritten by a stale review.
+
+The CPU workspace seeds ten explicitly synthetic English/Arabic review cases. Managed deployments do not receive fixture cases. An application adapter can supply up to 250 trusted, versioned cases through `build_managed_gateway(document_review_cases=...)`. A case includes `id`, `language`, `claim` (`record_id`, `field`, `value`), `evidence` (source IDs and independent canonical facts), `source_reference`, `provenance` and `reason`. The decision endpoint never accepts replacement facts from the operator form. Reusing an ID with changed evidence is rejected; use a new versioned ID. Do not supply model-authored or unreviewed facts as trusted evidence. Queue records persist source facts: apply the application's approved data access and retention policy before connecting real documents. This workflow does not measure extraction from unstructured source documents.
+
+## Latest local measurements
+
+**GPU evidence → Latest local validation** shows the 7 December 2026 real RTX 3080 session separately from the deterministic fixture results and the older workstation archive. The real-model document challenge remains 8/9 English and 5/9 Arabic; promotion stays blocked. A report download preserves its source hashes, provenance and tested Git revision. The view identifies when that revision differs from the deployed code. One local vLLM restart and short synthetic probes do not complete production availability or staging acceptance. The existing production-readiness views retain the pending organization identity, paging, PostgreSQL restore, infrastructure failover and operational sign-off checks.

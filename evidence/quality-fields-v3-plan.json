@@ -1,0 +1,22 @@
+{
+  "recorded_at_utc": "2026-12-07T08:26:05.424872+00:00",
+  "experiment": "bilingual-fields-v3-dev",
+  "baseline": "bilingual-conflict-v2-dev",
+  "hypothesis": "A requested-versus-confirmed quantity example may reduce selection of the first/reserved quantity. This does not establish an explanation of model reasoning.",
+  "change_scope": "extraction prefix only; citation and abstention byte-identical to development v2; frozen v1 unchanged",
+  "datasets": [
+    "bilingual-v1",
+    "bilingual-holdout-v1",
+    "bilingual-workstation-challenge-v1"
+  ],
+  "success_checks": [
+    "recover holdout-number-02-ar to exact 184",
+    "no lost baseline-correct cases across exposed datasets",
+    "preserve corrected Arabic conflict abstention and all challenge matches",
+    "all 120 paired requests complete"
+  ],
+  "release_status": "development only; no replacement of the frozen v1 release contract",
+  "fresh_heldout": "pending and not queried; do not retarget existing v1-bound corpus",
+  "settings": "same cached Qwen AWQ weights and workstation-quality-v1 configuration",
+  "thresholds_changed": false
+}

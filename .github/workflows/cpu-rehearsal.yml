@@ -32,6 +32,32 @@ jobs:
       - name: Run automated tests
         run: python -m unittest discover -s tests -v
 
+      - name: Audit retained workstation evidence without inference
+        shell: bash
+        run: |
+          set -euo pipefail
+          outcome=0
+          python -m rehearsal.workstation_audit > "$RUNNER_TEMP/workstation-evidence-audit.json" || outcome=$?
+          test "$outcome" = 1
+          python - "$RUNNER_TEMP/workstation-evidence-audit.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          report = json.loads(Path(sys.argv[1]).read_text())
+          assert report['audit_status'] == 'verified'
+          assert report['release_decision'] == 'block'
+          assert report['heldout_review'] == 'pending'
+          PY
+
+      - name: Retain workstation evidence audit
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: workstation-evidence-audit
+          path: ${{ runner.temp }}/workstation-evidence-audit.json
+          if-no-files-found: error
+
       - name: Replay bilingual release decision
         shell: bash
         run: |
@@ -49,7 +75,7 @@ jobs:
           revision=bd60ec7d66cc725d4de6a451beba0b87f40d3eea
           outcome=0
           python -m rehearsal.release_gate "$RUNNER_TEMP/model-quality.json" \
-            --dataset bilingual-holdout-v1 --revision "$revision" --environment cpu-model \
+            --dataset bilingual-holdout-cpu-replay-v1 --revision "$revision" --environment cpu-model \
             --max-output-tokens 64 --minimum-english 0.55 --minimum-arabic 0.55 \
             --minimum-extraction 0.60 \
             > "$RUNNER_TEMP/bilingual-release-decision.json" || outcome=$?
@@ -96,6 +122,17 @@ jobs:
         with:
           name: managed-release-evidence
           path: ${{ runner.temp }}/managed-release.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Rehearse owned gateway crash with temporary SQLite state
+        run: python -m rehearsal.gateway_failover > "$RUNNER_TEMP/gateway-crash-sqlite-fixture.json"
+
+      - name: Retain aggregate SQLite gateway crash evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: gateway-crash-sqlite-fixture-evidence
+          path: ${{ runner.temp }}/gateway-crash-sqlite-fixture.json
           if-no-files-found: error
           retention-days: 7
 
@@ -178,6 +215,10 @@ jobs:
           export KUBECONFIG="$RUNNER_TEMP/inference-kind.kubeconfig"
           cluster=inference-cpu-admission
           cleanup() {
+            # Collect only allowlisted diagnostic fields before removing the owned cluster.
+            if [[ -n "${evidence:-}" && -d "$evidence" ]]; then
+              bash rehearsal/collect_correlation.sh "$evidence/correlation-final" || true
+            fi
             kind delete cluster --name "$cluster" || true
           }
           trap cleanup EXIT
@@ -222,6 +263,8 @@ jobs:
             | tee "$evidence/no-persisted-workloads.txt"
 
           bash rehearsal/kind_network.sh "$manifest" "$evidence/network-policy-checks.tsv" "private-inference-gateway:$GITHUB_SHA"
+          python -m rehearsal.correlation_audit "$evidence" > "$evidence/correlation-audit.json"
+          python -m rehearsal.replacement_audit "$evidence" > "$evidence/replacement-audit.json"
 
       - name: Retain Kubernetes rehearsal evidence
         if: ${{ !cancelled() }}

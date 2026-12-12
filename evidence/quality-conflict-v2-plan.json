@@ -1,0 +1,23 @@
+{
+  "recorded_at_utc": "2026-12-07T08:18:19.384870+00:00",
+  "experiment": "bilingual-conflict-v2-dev",
+  "baseline": "frozen bilingual-fewshot-v1",
+  "tested_revision": "7c7f2473984169d54a7275384f299aeef9f3158c",
+  "hypothesis": "Adding a missing Arabic unresolved-conflict example and explicit value comparison may reduce agreement-example bias. This is a hypothesis, not an established model explanation.",
+  "change_scope": "abstention prefix only; extraction and citation prefixes byte-identical to frozen v1",
+  "datasets": [
+    "bilingual-v1",
+    "bilingual-holdout-v1",
+    "bilingual-workstation-challenge-v1"
+  ],
+  "success_checks": [
+    "recover holdout-uncertainty-02-ar to exact UNKNOWN",
+    "no lost baseline-correct cases in any exposed dataset",
+    "preserve 9/9 challenge per language and all citation/abstention matches",
+    "all 120 paired requests complete"
+  ],
+  "release_status": "development-only; not eligible for promotion under the frozen v1 contract",
+  "fresh_heldout": "not run; original review remains pending; original v2 corpus is tied to v1 freeze, not retargeted to the new candidate",
+  "settings": "same cached Qwen AWQ weights and existing workstation-quality-v1 configuration",
+  "followup": "Record all recoveries, regressions, remaining failures and generation limits. Do not lower thresholds."
+}

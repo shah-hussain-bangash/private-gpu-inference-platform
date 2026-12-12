@@ -48,3 +48,99 @@ jobs:
             "postgresql://postgres:fixture-only@localhost:55432/inference?sslmode=verify-full&sslrootcert=$dir/server.crt" >> "$GITHUB_ENV"
       - name: Test two gateway instances against the same database
         run: python -m unittest discover -s tests -v
+
+      - name: Verify rollback audit failure in a new dedicated PostgreSQL database
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker exec -u postgres inference-postgres createdb gpuops_rollback_fault
+          export GPUOPS_DISPOSABLE_POSTGRES_ROLLBACK_FIXTURE=1
+          export PLATFORM_TEST_POSTGRES_ROLLBACK_DSN="postgresql://postgres:fixture-only@localhost:55432/gpuops_rollback_fault?sslmode=verify-full&sslrootcert=$RUNNER_TEMP/inference-postgres/server.crt"
+          python -m unittest discover -s tests -p test_postgres_rollback_atomicity.py -v \
+            > "$RUNNER_TEMP/postgres-rollback-audit-fixture.jsonl"
+      - name: Retain aggregate PostgreSQL rollback audit evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: postgres-rollback-audit-fixture-evidence
+          path: ${{ runner.temp }}/postgres-rollback-audit-fixture.jsonl
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Prepare isolated restore fixture databases and matching PostgreSQL clients
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/pg-restore-fixture"
+          mkdir -m 700 "$dir" "$dir/bin"
+          cp "$RUNNER_TEMP/inference-postgres/server.crt" "$dir/server.crt"
+          docker exec -u postgres inference-postgres createdb gpuops_restore_source
+          docker exec -u postgres inference-postgres createdb gpuops_restore_target
+          cat > "$dir/services.conf" <<EOF
+          [ci-restore-source]
+          host=localhost
+          port=5432
+          dbname=gpuops_restore_source
+          user=postgres
+          password=fixture-only
+          sslmode=verify-full
+          sslrootcert=$dir/server.crt
+          [ci-restore-target]
+          host=localhost
+          port=5432
+          dbname=gpuops_restore_target
+          user=postgres
+          password=fixture-only
+          sslmode=verify-full
+          sslrootcert=$dir/server.crt
+          EOF
+          chmod 600 "$dir/services.conf"
+          cat > "$dir/bin/psql" <<'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          exec docker run --rm -i --network container:inference-postgres \
+            --read-only --cap-drop ALL --security-opt no-new-privileges:true \
+            --user "$(id -u):$(id -g)" \
+            --mount "type=bind,src=$GPUOPS_RESTORE_FIXTURE_DIR,dst=$GPUOPS_RESTORE_FIXTURE_DIR" \
+            -e PGSERVICEFILE="$PGSERVICEFILE" postgres:16 "${0##*/}" "$@"
+          EOF
+          cp "$dir/bin/psql" "$dir/bin/pg_dump"
+          cp "$dir/bin/psql" "$dir/bin/pg_restore"
+          chmod 700 "$dir/bin/psql" "$dir/bin/pg_dump" "$dir/bin/pg_restore"
+          printf '%s\n' "$dir/bin" >> "$GITHUB_PATH"
+          printf 'PGSERVICEFILE=%s\nGPUOPS_RESTORE_FIXTURE_DIR=%s\nGPUOPS_DISPOSABLE_POSTGRES_FIXTURE=1\n' \
+            "$dir/services.conf" "$dir" >> "$GITHUB_ENV"
+          printf 'GPUOPS_RESTORE_SOURCE_DSN=%s\n' \
+            "postgresql://postgres:fixture-only@localhost:55432/gpuops_restore_source?sslmode=verify-full&sslrootcert=$dir/server.crt" >> "$GITHUB_ENV"
+          printf 'GPUOPS_RESTORE_TARGET_DSN=%s\n' \
+            "postgresql://postgres:fixture-only@localhost:55432/gpuops_restore_target?sslmode=verify-full&sslrootcert=$dir/server.crt" >> "$GITHUB_ENV"
+      - name: Verify isolated PostgreSQL restore and corruption controls
+        run: |
+          python -m rehearsal.postgres_restore_fixture \
+            --destination "$GPUOPS_RESTORE_FIXTURE_DIR/verified.dump" > "$RUNNER_TEMP/postgres-restore-fixture.json"
+      - name: Retain aggregate restore evidence without database payloads
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: postgres-restore-fixture-evidence
+          path: ${{ runner.temp }}/postgres-restore-fixture.json
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Prepare dedicated gateway crash fixture state
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker exec -u postgres inference-postgres createdb gpuops_gateway_failover
+          printf 'GPUOPS_GATEWAY_FAILOVER_DSN=%s\n' \
+            "postgresql://postgres:fixture-only@localhost:55432/gpuops_gateway_failover?sslmode=verify-full&sslrootcert=$GPUOPS_RESTORE_FIXTURE_DIR/server.crt" >> "$GITHUB_ENV"
+      - name: Rehearse owned gateway crash and caller-directed standby
+        run: python -m rehearsal.gateway_failover --postgres-fixture > "$RUNNER_TEMP/gateway-crash-postgres-fixture.json"
+      - name: Retain aggregate gateway crash evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: gateway-crash-postgres-fixture-evidence
+          path: ${{ runner.temp }}/gateway-crash-postgres-fixture.json
+          if-no-files-found: warn
+          retention-days: 7

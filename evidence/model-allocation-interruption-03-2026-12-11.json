@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "observation_status": "interrupted_incomplete",
+  "release_decision": "block; unchanged",
+  "scope": "one instrumented local model-startup attempt; not quality, load or recovery acceptance",
+  "measurement_source_revision": "bf1ec5986b42db7435b753316f4ea83584b7cfd4",
+  "files_sha256": {
+    "evidence/model-allocation-trace-03-2026-12-11/sitecustomize.py": "42ca1fc77e0cdf3f1b6b9154f5e5658e5be1a52d3159c9209ba2e9572ac9f7d0",
+    "evidence/model-allocation-trace-03-2026-12-11/check_hook.py": "92d3f5a70f0931b822d971acc1fc018f34687c14e2e4c3d05481f2535d227c0c",
+    "evidence/model-allocation-trace-03-2026-12-11/run_allocation_trace_03.py": "4b843a0a38c1ab16696163ca27658200858b70de9422d7fac3e0fe9f37028f08",
+    "evidence/model-allocation-trace-03-2026-12-11/restore_existing_dashboard_03.py": "c6add36e73c588e48c466f7e070c19b3255afc632970d4702f2304b854fab27f",
+    "evidence/model-allocation-checkpoint-03-2026-12-11.json": "2c496cacf92b88b87d8da7b878c63802fdf1987e31137a4cd5ba371d0b296965",
+    "evidence/model-allocation-trace-03-2026-12-11/process-1.jsonl": "108ccfa293322d957b3b895d02c8051b6414d5a15f9e77e4df3b9da52bd34bb9",
+    "evidence/model-allocation-trace-03-2026-12-11/process-2.jsonl": "108ccfa293322d957b3b895d02c8051b6414d5a15f9e77e4df3b9da52bd34bb9",
+    "evidence/model-allocation-trace-03-2026-12-11/process-3.jsonl": "108ccfa293322d957b3b895d02c8051b6414d5a15f9e77e4df3b9da52bd34bb9",
+    "evidence/model-allocation-trace-03-2026-12-11/process-4.jsonl": "8e4dc402b16b1d77d6fd126e6021199d4bd87b792945baf2b313234772a20fa4",
+    "evidence/model-allocation-trace-03-2026-12-11/check_hook_portable.py": "8a248bb6e1a81ec4d98be9440a722eb4c2edb24096730c42c6ee28d4e556defd"
+  },
+  "preserved_prior_artifacts_sha256": {
+    "evidence/cuda-allocation-provenance-2026-12-11.json": "03c8ccebdd1db02f533091f85faf8fd8c272a33b778b2a414cf2a97024733d1e",
+    "evidence/cuda-allocation-probe-2026-12-11/cuda_capability_probe_2026_12_11.py": "9b8a90d8956305b80c294263a1200d650182ab2449614e9fc6f21ee57705d153",
+    "evidence/cuda-allocation-probe-2026-12-11/check_cuda_capability_probe.py": "12ab07f64aa4840232e7be3a42d3ed1a88cb754e9be505d6dbc77104c81a2790",
+    "evidence/cuda-allocation-probe-2026-12-11/cuda_allocation_probe_2026_12_11.py": "66d24f55abe10ff2c5d36e19aa9218afdc4f30fd2d14a63221310fa2dae154c2",
+    "evidence/cuda-allocation-probe-2026-12-11/check_cuda_allocation_probe.py": "9371de1454cbfecde8863fc675ca8d07fba38d4c4d0bf6970ff361197ae8fea0",
+    "evidence/cuda-allocation-probe-2026-12-11/run_cuda_allocation_probe.py": "99d490a107796ae9477762e7e964ee1b0d4d937da2638dd7a4262807bd07f0a8",
+    "evidence/cuda-allocation-granule-2026-12-11.json": "9d8c84cc4d2adffddb96d6b06c43f632067d17416146563090245d07f7ec82c1",
+    "evidence/workstation-attempt-02-report-2026-12-11.json": "a6ab67be10b57588305c3836661b5fc311fa16c42636575813b8752ccbeea824",
+    "evidence/workstation-attempt-02-preflight-2026-12-11.json": "34206a8adfe5a292134671713285c86af0720bed290de3ec6ecf65651383819b",
+    "evidence/workstation-attempt-02-postflight-2026-12-11.json": "86392c2461069d19bad62c58382de044f8e0ef57293074c772752e3c03d8d54c",
+    "evidence/workstation-attempt-02-harness-2026-12-11.json": "9dfa04d23439c9c625636826f8278949a14f4ac87d7e36a3005eb08cd564d733",
+    "evidence/workstation-attempt-02-decision-2026-12-11.json": "6e1a9e2132d29a2d85f341ecdf940999feb564be4b52d61f4d95e8974decede9",
+    "evidence/workstation-attempt-02-verification-2026-12-11.json": "c7f301ca86c4099dd450f98d6174ce22b3ad017db832128e662c690c9d5d422e",
+    "evidence/workstation-attempt-02-harness-2026-12-11.py": "28a889b5bfeaa82b4e5ca3a925ab908be22878efa625ae5b0330a8f323ce1956",
+    "evidence/workstation-harness-2026-12-11.json": "0e77291b7906ed101615c826795e0c5679398b753cfe00b338c954e8704a96ac",
+    "evidence/workstation-postflight-2026-12-11.json": "7f543b388a60f7221dd4fd2913a47186b1883cd81f4ed1289fa0c7f749bf5de1",
+    "evidence/workstation-preflight-2026-12-11.json": "b0ee6a4ef72ac84526e7994abe7507645e870ca8a04339ca6c15e58e0ddd90c7",
+    "evidence/workstation-quality-decision-2026-12-11.json": "3e7fc1eaef5369b3ab0081d61c2c901429375575a781af7511d3eaeb0714a539",
+    "evidence/workstation-quality-errors-2026-12-11.json": "b0aa45025d91ff05431aa86f467af7c2241d70c76c6904cb5d50036dc79739ed",
+    "evidence/workstation-serving-2026-12-11.json": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c",
+    "evidence/workstation-verification-2026-12-11.json": "332a96d764c067549eb6b5df3dc7ae90bb96c6a72e990108ff30e95cdadcb984",
+    "evidence/cuda-profile-probe-2026-12-11/cuda_capability_probe_2026_12_11.py": "9b8a90d8956305b80c294263a1200d650182ab2449614e9fc6f21ee57705d153",
+    "evidence/cuda-profile-probe-2026-12-11/check_cuda_capability_probe.py": "12ab07f64aa4840232e7be3a42d3ed1a88cb754e9be505d6dbc77104c81a2790",
+    "evidence/cuda-profile-probe-2026-12-11/cuda_profile_probe_2026_12_11.py": "5eecf16707dab878fcf84e3ca1129baf678017e6327ece7fb4e715ba28676f52",
+    "evidence/cuda-profile-probe-2026-12-11/check_cuda_profile_probe.py": "6304c15b2df1ff45d8521238e5e27d2219635fabfc837a75a2d19eb1a5e11c6c",
+    "evidence/cuda-profile-probe-2026-12-11/run_cuda_profile_probe.py": "c532ab742442c71810a3e2e263cc0695a677965844897bb506e555082c46e3bb",
+    "evidence/cuda-profile-granule-2026-12-11.json": "375c05e445ccae9e76249d5d2fd4081ff518ce5ae1203a3c90ea11867b62ae3e",
+    "evidence/cuda-profile-provenance-2026-12-11.json": "7aa6621ac7f251ef86d9e1626cb6549f5f46ddd43ebb9746b65f95c46278131b"
+  },
+  "frozen_inputs_sha256": {
+    "workstation-quality-policy-v1.json": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+    "candidate-freeze-v1.json": "462d628c6f5bb03c5fbffa34518ede74872c7391564b49925c071d8bc600ed3a",
+    "bilingual-heldout-v2.json": "e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa",
+    "heldout-review-v2.json": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8"
+  },
+  "prestart_checkpoint": "Byte-preserved not-started status is a stale prestart checkpoint; logs prove model startup began.",
+  "external_wsl_command": {
+    "exit_code": 1,
+    "combined_tool_output_bytes": 0,
+    "output_scope": "Outer execution tool reported no combined output; original process streams/exit receipt were not independently retained.",
+    "harness_final_report_received": false
+  },
+  "trace_summary": {
+    "processes_with_hook_loaded": 4,
+    "observed_create_calls": 1,
+    "observed_requested_bytes": 2097152,
+    "properties": {
+      "type": 1,
+      "handle_types": 0,
+      "location_type": 1,
+      "device_ordinal": 0,
+      "compression": 0,
+      "gpu_direct_rdma": 0,
+      "usage": 0
+    },
+    "flags": 0,
+    "observed_result_code": 0,
+    "observation_cap_markers": 0,
+    "failed_cache_allocation_parameters": "not captured; one successful granule only"
+  },
+  "private_log": {
+    "sha256": "a621d73580d96346bcaa7250462640fd93431b462b299a361918bf0dbe945136",
+    "bytes": 12108,
+    "sanitised_pytorch_warning": {
+      "requested_bytes": 180355072,
+      "reported_free_bytes": 6602883072,
+      "reported_total_bytes": 10736893952
+    },
+    "trace_write_failure_markers": 0,
+    "sitecustomize_error_markers": 0,
+    "prior_vmm_driver_oom_marker_count": 0
+  },
+  "interruption_observations": {
+    "trace_monotonic_seconds": 370528.699246541,
+    "first_post_interruption_uptime_seconds": 63.34,
+    "first_post_interruption_observed_epoch": 1796991939.5685294,
+    "observation_source": "read-only tool output during this chat; not independently attested",
+    "kernel_boot_messages_observed": "16:24:36 Dubai; unclean journal recovery message also observed",
+    "wsl_restart_command_issued": false,
+    "cause": "unconfirmed; correlation during startup is not proof of cause"
+  },
+  "cleanup": "No harness finalization/wait receipt; recorded trace PIDs absent after interruption, not exhaustive cleanup proof.",
+  "recorded_trace_processes_still_present": 0,
+  "dashboard_recovery": {
+    "unavailable_observed": true,
+    "restored_at": "2026-12-11T12:26:53.776912+00:00",
+    "unchanged_source_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49",
+    "existing_database_retained": true,
+    "private_raw_database_copy_taken": true,
+    "release_tables_before_after": {
+      "release_state": {
+        "rows": 1,
+        "sha256": "ef01196ba2495ba3c2fff8941c1383b8b74f155151ccae8bc69c993f081552ba"
+      },
+      "release_canary": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "release_events": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "revisions": {
+        "rows": 3,
+        "sha256": "184e25a093ded68401d3bcaced82f942274937edd2f5e74df9d861dea99c3c37"
+      }
+    },
+    "release_tables_unchanged": true,
+    "sqlite_integrity": "ok before/after",
+    "http_status_after": {
+      "/healthz": 200,
+      "/ops/operations/": 200
+    },
+    "credentials_changed": false,
+    "scope": "Manual same-host CPU demo restart, not database restoration, automatic failover or full-service recovery.",
+    "rto": "not measured; no continuous outage poll or proven interruption start time"
+  },
+  "verification_at": "2026-12-11T12:29:01.984179+00:00",
+  "source_and_allocator_hashes_match_prestart": true,
+  "cpu_controls": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.001,
+    "scope": "fake ctypes/library only"
+  },
+  "application_repository_tests_workflows_changed": false,
+  "full_local_suite_repeated": false,
+  "historical_audit": "verified consistency / block",
+  "prior_failed_startup_decision": "semantically unchanged / block",
+  "model_inference_requests": 0,
+  "quality_cohorts": 0,
+  "load_profiles": 0,
+  "recovery_acceptance_trials": 0,
+  "heldout_review": "pending; unchanged",
+  "automatic_gpu_retry": false,
+  "next_gpu_startup": "pending investigation of workstation/WSL interruption; do not repeat unchanged workload",
+  "limitations": [
+    "The observer wraps only ctypes CDLL attribute lookups for cuMemCreate; other native allocation paths are outside it.",
+    "The torch C++ allocation warning is a separate observation, not the traced call or proven VM-restart cause.",
+    "No endpoint readiness, failed large-cache parameters, per-call free memory, peak GPU use or allocator fragmentation was captured.",
+    "Python event writes alter timing; no release/map trace, independent all-resource cleanup or acceptance is established.",
+    "Other workstation applications were not assessed or changed; no WSL/host restart, driver/runtime edit or GPU reset was requested.",
+    "Raw logs/database copies/trace filename PIDs remain private; published process labels do not identify OS processes."
+  ],
+  "archive_reproduction": {
+    "initial_python314_direct_import": {
+      "tests": 7,
+      "errors": 7,
+      "seconds": 0.036,
+      "cause": "An already-loaded sitecustomize module hid the archived module; all tests failed setup."
+    },
+    "portable_wrapper": {
+      "command": "python evidence/model-allocation-trace-03-2026-12-11/check_hook_portable.py",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 0.001,
+      "scope": "Loads exact original archived hook/controls by path, restoring prior module binding; no GPU call or native retry."
+    },
+    "original_executed_scripts": "unchanged; wrapper added separately after the native interruption"
+  },
+  "documentation_links_checked": 501
+}

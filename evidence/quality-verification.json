@@ -1,0 +1,112 @@
+{
+  "captured_at_utc": "2026-12-07T08:05:00.322590+00:00",
+  "software_tested_revision": "91a6f3142cbd2f9854339ff63067aedbc5f77d1a",
+  "measurement_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+  "branch": "quality/bilingual-evidence",
+  "code_base_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49",
+  "github_main_at_inspection": "a6f175441ddb88dfa6e347464268d6a886499188",
+  "tests": {
+    "run": 153,
+    "passed": 152,
+    "skipped": 1,
+    "seconds": 67.238,
+    "skip_reason": "isolated PostgreSQL integration DSN not configured"
+  },
+  "coverage": {
+    "percent_displayed": 64,
+    "minimum_unchanged": 64,
+    "passed": true,
+    "scope": "branch coverage platform_local,rehearsal"
+  },
+  "checks": [
+    {
+      "name": "unit-tests",
+      "command": "coverage run --branch --source=platform_local,rehearsal -m unittest discover -s tests -q",
+      "exit_code": 0,
+      "log": "quality-unit-tests.log"
+    },
+    {
+      "name": "coverage",
+      "command": "coverage report --fail-under=64",
+      "exit_code": 0,
+      "log": "quality-coverage.log"
+    },
+    {
+      "name": "types",
+      "command": "mypy --follow-imports=silent --check-untyped-defs platform_local/operations_migrations.py platform_local/operations_store.py",
+      "exit_code": 0,
+      "log": "quality-types.log"
+    },
+    {
+      "name": "lint",
+      "command": "ruff check --target-version py311 --select E9,F63,F7,F82 platform_local rehearsal deploy tests",
+      "exit_code": 0,
+      "log": "quality-lint.log"
+    },
+    {
+      "name": "dependencies-bootstrap",
+      "command": "existing bootstrap pip check using target interpreter",
+      "exit_code": 0,
+      "log": "quality-dependencies-bootstrap.log"
+    }
+  ],
+  "javascript_syntax": {
+    "commands": [
+      "node --check platform_local/operations_ui/ops.js",
+      "node --check rehearsal/dashboard/portfolio.js"
+    ],
+    "exit_codes": [
+      0,
+      0
+    ]
+  },
+  "release_decision_cli": {
+    "command": "python -m rehearsal.quality_decision ../../outputs/quality-serving-recovery.json",
+    "exit_code": 1,
+    "decision": "block",
+    "reason": "independent held-out review and final measurement pending"
+  },
+  "final_run_guard": {
+    "invocation": "workstation_final with unused paths; only pending-review guard exercised",
+    "exit_code": 2,
+    "message": "Final run blocked: Independent label review is pending or does not match the exact 30-pair corpus.",
+    "model_started": false,
+    "heldout_inference_calls": 0
+  },
+  "not_rerun": [
+    "browser: no UI changed in quality task",
+    "Docker image build/security scan: local access unavailable",
+    "Kubernetes: no local cluster exercise this task",
+    "shared PostgreSQL: isolated DSN absent",
+    "private staging: unavailable",
+    "fresh held-out inference: owner requested pending"
+  ],
+  "earlier_failed_checks": [
+    "WSL clean-source preflight rejected Git line-ending differences before model start; isolated repository configuration aligned",
+    "pip module absent in reused environment; existing bootstrap pip check passed without installation",
+    "initial mock stream missing SSE header; fixture corrected before passing suite"
+  ],
+  "production_ready": false,
+  "external_push_deploy_merge": false,
+  "cost_comparison": "not performed; no private-cost savings claim",
+  "remote_ci": [
+    {
+      "name": "Engineering quality",
+      "revision": "a6f175441ddb88dfa6e347464268d6a886499188",
+      "conclusion": "success",
+      "url": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47758136247"
+    },
+    {
+      "name": "CPU rehearsal",
+      "revision": "a6f175441ddb88dfa6e347464268d6a886499188",
+      "conclusion": "success",
+      "url": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47758136199"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "revision": "a6f175441ddb88dfa6e347464268d6a886499188",
+      "conclusion": "success",
+      "url": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47758136197"
+    }
+  ]
+}

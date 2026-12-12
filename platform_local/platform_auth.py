@@ -54,7 +54,7 @@ class IntrospectionIdentity:
 
     async def __call__(self, request: Request, role: str) -> str | None:
         token = bearer(request)
-        if role == "release" and "authorization" not in request.headers:
+        if role in {"release", "operations", "validate", "promote"} and "authorization" not in request.headers:
             token = getattr(request.state, "browser_operator_token", None)
         return await self.check_token(token, role)
 

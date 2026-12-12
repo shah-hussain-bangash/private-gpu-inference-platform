@@ -72,16 +72,46 @@ class VllmBackend:
             self.instrument_client(client)
         return client
 
+    async def json_response(self, client, method, path, **kwargs):
+        async with client.stream(method, path, **kwargs) as response:
+            response.raise_for_status()
+            body = bytearray()
+            async for chunk in response.aiter_bytes():
+                if len(body) + len(chunk) > 1_048_576:
+                    raise ValueError("Upstream metadata exceeded the byte limit.")
+                body.extend(chunk)
+            return json.loads(body)
+
     async def ready(self) -> bool:
         async with self.client() as client, client.stream("GET", "/health") as response:
-            return response.is_success
+            if not response.is_success:
+                return False
+        async with self.client() as client:
+            try:
+                catalog = await self.json_response(client, "GET", "/v1/models")
+                return any(row.get("id") == self.model for row in catalog.get("data", []))
+            except (httpx.HTTPError, ValueError, AttributeError, TypeError):
+                return False
+
+    async def count_prompt_tokens(self, request: GenerationRequest) -> int:
+        async with self.client() as client:
+            result = await self.json_response(client, "POST", "/tokenize", json={
+                "model": self.model, "messages": [message.model_dump() for message in request.messages],
+                "add_generation_prompt": True,
+            })
+            count = result["count"]
+            if type(count) is not int or count < 0:
+                raise ValueError("Invalid tokenizer count.")
+            return count
 
     async def __call__(self, request: GenerationRequest) -> AsyncIterator[str]:
         payload = {
             "model": self.model,
             "messages": [message.model_dump() for message in request.messages],
             "max_tokens": request.max_tokens,
-            "temperature": 0,
+            "temperature": request.temperature,
+            "top_p": request.top_p,
+            "stream_options": {"include_usage": True},
             "stream": True,
         }
         if self.grammar is not None:
@@ -97,6 +127,13 @@ class VllmBackend:
                 message = json.loads(event)
                 if "error" in message:
                     raise ValueError("Upstream generation failed.")
+                if usage := message.get("usage"):
+                    keys = ("prompt_tokens", "completion_tokens", "total_tokens")
+                    if any(type(usage.get(key)) is not int or usage[key] < 0 for key in keys):
+                        raise ValueError("Invalid upstream usage.")
+                    if usage["total_tokens"] != usage["prompt_tokens"] + usage["completion_tokens"]:
+                        raise ValueError("Inconsistent upstream usage.")
+                    request._usage = {key: usage[key] for key in keys}
                 for choice in message["choices"]:
                     if choice["index"] != 0:
                         raise ValueError("Unexpected upstream choice.")
@@ -107,6 +144,7 @@ class VllmBackend:
                         if content:
                             yield content
                     if choice.get("finish_reason") in {"stop", "length"}:
+                        request._finish_reason = choice["finish_reason"]
                         finished = True
         raise ValueError("Upstream event stream ended early.")
 

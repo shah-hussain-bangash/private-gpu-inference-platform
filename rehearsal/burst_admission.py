@@ -67,10 +67,14 @@ async def reject(client, prompt):
     response = await client.post(CHAT, json=payload(prompt))
     elapsed_ms = (perf_counter() - started) * 1000
     require(response.status_code == 429, "Saturated gateway did not respond with HTTP 429.")
-    error = response.json()["error"]
-    request_id = response.headers["X-Request-ID"]
+    body = response.json()
+    error = body.get("error") if isinstance(body, dict) else None
+    request_id = response.headers.get("X-Request-ID")
+    # OpenAI-compatible error metadata is additive; keep the core correlation/retry contract strict.
     require(
-        response.headers.get("Retry-After") == "1" and error == {"category": "capacity_exceeded", "request_id": request_id},
+        bool(request_id) and response.headers.get("Retry-After") == "1"
+        and isinstance(error, dict) and error.get("category") == "capacity_exceeded"
+        and error.get("request_id") == request_id,
         "Overload response did not preserve the retry or request-ID contract.",
     )
     return request_id, elapsed_ms

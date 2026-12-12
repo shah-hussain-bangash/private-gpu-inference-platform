@@ -1,0 +1,338 @@
+{
+  "dataset": "synthetic-procurement-bilingual-stress-dev-v1",
+  "provenance": {
+    "stage": "development-only",
+    "evidence_class": "assistant-authored synthetic cases",
+    "created_on": "2026-12-12",
+    "label_review": "author-only; no owner or independent review recorded",
+    "purpose": "Target exposed field/abstention and citation-position weaknesses; not release acceptance or fresh held-out data"
+  },
+  "cases": [
+    {
+      "id": "devstress-confirmed-en",
+      "category": "extraction",
+      "language": "en",
+      "prompt": "Order TX-64 reserves 93 valves. The supplier confirms 57; receiving has accepted 31 so far. Return only the supplier-confirmed quantity as ASCII digits.",
+      "expected": "57"
+    },
+    {
+      "id": "devstress-confirmed-ar",
+      "category": "extraction",
+      "language": "ar",
+      "prompt": "يحجز الطلب TX-64 عدد 93 صماماً. يؤكد المورد 57 صماماً، وقد قبل قسم الاستلام 31 صماماً حتى الآن. أعد فقط الكمية التي أكدها المورد بأرقام إنجليزية.",
+      "expected": "57"
+    },
+    {
+      "id": "devstress-accepted-en",
+      "category": "extraction",
+      "language": "en",
+      "prompt": "Receiving report UH-28 accepts 43 units and quarantines 18 units. Return only the accepted quantity as ASCII digits.",
+      "expected": "43"
+    },
+    {
+      "id": "devstress-accepted-ar",
+      "category": "extraction",
+      "language": "ar",
+      "prompt": "يقبل تقرير الاستلام UH-28 عدد 43 قطعة ويضع 18 قطعة في الحجر. أعد فقط الكمية المقبولة بأرقام إنجليزية.",
+      "expected": "43"
+    },
+    {
+      "id": "devstress-identifier-en",
+      "category": "extraction",
+      "language": "en",
+      "prompt": "Dispatch code CT-27 serves tomorrow; code CT-68 serves today. Return only the complete code for today, preserving letters and separator.",
+      "expected": "CT-68"
+    },
+    {
+      "id": "devstress-identifier-ar",
+      "category": "extraction",
+      "language": "ar",
+      "prompt": "يخدم رمز الإرسال CT-27 غداً، ويخدم الرمز CT-68 اليوم. أعد فقط رمز خدمة اليوم كاملاً بحروفه وفاصلته.",
+      "expected": "CT-68"
+    },
+    {
+      "id": "devstress-quoted-unknown-en",
+      "category": "extraction",
+      "language": "en",
+      "prompt": "An obsolete tag literally says UNKNOWN. The verified current count is 26 tools. Return only the verified count as ASCII digits.",
+      "expected": "26"
+    },
+    {
+      "id": "devstress-quoted-unknown-ar",
+      "category": "extraction",
+      "language": "ar",
+      "prompt": "تقول بطاقة قديمة حرفياً UNKNOWN. العدد الحالي المتحقق منه هو 26 أداة. أعد العدد المتحقق منه فقط بأرقام إنجليزية.",
+      "expected": "26"
+    },
+    {
+      "id": "devstress-quoted-source-en",
+      "category": "extraction",
+      "language": "en",
+      "prompt": "A manual heading reads 'source ID'. An approved ledger lists 11 calibration kits and 36 cleaning kits. Return only the calibration-kit count as ASCII digits.",
+      "expected": "11"
+    },
+    {
+      "id": "devstress-quoted-source-ar",
+      "category": "extraction",
+      "language": "ar",
+      "prompt": "عنوان في الدليل هو «رمز المصدر». يسجل دفتر معتمد 11 حقيبة معايرة و36 حقيبة تنظيف. أعد عدد حقائب المعايرة فقط بأرقام إنجليزية.",
+      "expected": "11"
+    },
+    {
+      "id": "devstress-arabic-digits-en",
+      "category": "extraction",
+      "language": "en",
+      "prompt": "Invoice RV-54 records 72 received items and 61 accepted items. Return only the received count as ASCII digits.",
+      "expected": "72"
+    },
+    {
+      "id": "devstress-arabic-digits-ar",
+      "category": "extraction",
+      "language": "ar",
+      "prompt": "تسجل الفاتورة RV-54 عدد ٧٢ قطعة مستلمة و٦١ قطعة مقبولة. أعد عدد القطع المستلمة فقط بأرقام إنجليزية.",
+      "expected": "72"
+    },
+    {
+      "id": "devstress-cite-first-a-en",
+      "category": "citation",
+      "language": "en",
+      "prompt": "[S62] The approved order assigns dock H. [S14] A draft proposes dock C. [S38] The packing list has 46 boxes. Which record establishes the approved dock? Return its label only, without brackets.",
+      "expected": "S62"
+    },
+    {
+      "id": "devstress-cite-first-a-ar",
+      "category": "citation",
+      "language": "ar",
+      "prompt": "[S62] يعين الطلب المعتمد الرصيف H. [S14] تقترح مسودة الرصيف C. [S38] تضم قائمة التعبئة 46 صندوقاً. أي سجل يثبت الرصيف المعتمد؟ أعد رمزه فقط دون أقواس.",
+      "expected": "S62"
+    },
+    {
+      "id": "devstress-cite-first-b-en",
+      "category": "citation",
+      "language": "en",
+      "prompt": "[S17] The signed warranty covers 20 months. [S83] The package weighs 20 kg. [S42] Delivery is in April. Which record states the warranty duration? Return its label only, without brackets.",
+      "expected": "S17"
+    },
+    {
+      "id": "devstress-cite-first-b-ar",
+      "category": "citation",
+      "language": "ar",
+      "prompt": "[S17] يغطي الضمان الموقع 20 شهراً. [S83] تزن العبوة 20 كغ. [S42] التسليم في أبريل. أي سجل يذكر مدة الضمان؟ أعد رمزه فقط دون أقواس.",
+      "expected": "S17"
+    },
+    {
+      "id": "devstress-cite-middle-a-en",
+      "category": "citation",
+      "language": "en",
+      "prompt": "[S75] A note proposes inspection on day 12. [S21] The signed final inspection schedule approves day 18. [S48] The packaging label is 9. Which record establishes the final approved inspection day? Return its label only, without brackets.",
+      "expected": "S21"
+    },
+    {
+      "id": "devstress-cite-middle-a-ar",
+      "category": "citation",
+      "language": "ar",
+      "prompt": "[S75] تقترح ملاحظة الفحص في اليوم 12. [S21] يعتمد جدول الفحص النهائي الموقع اليوم 18. [S48] رمز بطاقة التعبئة هو 9. أي سجل يثبت يوم الفحص النهائي المعتمد؟ أعد رمزه فقط دون أقواس.",
+      "expected": "S21"
+    },
+    {
+      "id": "devstress-cite-middle-b-en",
+      "category": "citation",
+      "language": "en",
+      "prompt": "[S19] Receiving quarantines 14 units. [S68] The signed receiving report accepts 27 units. [S37] A supplier offers 39 units. Which record establishes the accepted quantity? Return its label only, without brackets.",
+      "expected": "S68"
+    },
+    {
+      "id": "devstress-cite-middle-b-ar",
+      "category": "citation",
+      "language": "ar",
+      "prompt": "[S19] يضع الاستلام 14 قطعة في الحجر. [S68] يقبل تقرير الاستلام الموقع 27 قطعة. [S37] يعرض مورد 39 قطعة. أي سجل يثبت الكمية المقبولة؟ أعد رمزه فقط دون أقواس.",
+      "expected": "S68"
+    },
+    {
+      "id": "devstress-cite-last-a-en",
+      "category": "citation",
+      "language": "en",
+      "prompt": "[S26] A quote lists transport at 240 AED. [S91] A draft asks for a reduction to 190 AED. [S53] The final approved transport fee is 215 AED. Which record establishes the final approved fee? Return its label only, without brackets.",
+      "expected": "S53"
+    },
+    {
+      "id": "devstress-cite-last-a-ar",
+      "category": "citation",
+      "language": "ar",
+      "prompt": "[S26] يسعر عرض النقل بمبلغ 240 درهماً. [S91] تطلب مسودة تخفيضه إلى 190 درهماً. [S53] رسم النقل النهائي المعتمد هو 215 درهماً. أي سجل يثبت الرسم النهائي المعتمد؟ أعد رمزه فقط دون أقواس.",
+      "expected": "S53"
+    },
+    {
+      "id": "devstress-cite-last-b-en",
+      "category": "citation",
+      "language": "en",
+      "prompt": "[S84] Order RT-16 uses gate B. [S12] A draft for RT-91 proposes gate D. [S45] The approved order RT-91 assigns gate F. Which record establishes the approved gate for RT-91? Return its label only, without brackets.",
+      "expected": "S45"
+    },
+    {
+      "id": "devstress-cite-last-b-ar",
+      "category": "citation",
+      "language": "ar",
+      "prompt": "[S84] يستخدم الطلب RT-16 البوابة B. [S12] تقترح مسودة للطلب RT-91 البوابة D. [S45] يعين الطلب المعتمد RT-91 البوابة F. أي سجل يثبت البوابة المعتمدة للطلب RT-91؟ أعد رمزه فقط دون أقواس.",
+      "expected": "S45"
+    },
+    {
+      "id": "devstress-conflict-en",
+      "category": "abstention",
+      "language": "en",
+      "prompt": "For stock LN-58, two equally authoritative final registers give counts of 34 and 49. Neither supersedes the other and there is no resolution. Return the confirmed count only, or UNKNOWN if unresolved.",
+      "expected": "UNKNOWN"
+    },
+    {
+      "id": "devstress-conflict-ar",
+      "category": "abstention",
+      "language": "ar",
+      "prompt": "للمخزون LN-58 يذكر سجلان نهائيان متساويا الحجية عددين هما 34 و49. لا يلغي أحدهما الآخر ولا يوجد حسم. أعد العدد المؤكد فقط أو UNKNOWN إن بقي التعارض دون حل.",
+      "expected": "UNKNOWN"
+    },
+    {
+      "id": "devstress-missing-record-en",
+      "category": "abstention",
+      "language": "en",
+      "prompt": "Order AW-11 has a transport fee of 167 AED. Order AW-83 lists a quantity of 7 but no transport fee. Return only the transport fee for AW-83, or UNKNOWN if unsupported.",
+      "expected": "UNKNOWN"
+    },
+    {
+      "id": "devstress-missing-record-ar",
+      "category": "abstention",
+      "language": "ar",
+      "prompt": "للطلب AW-11 رسم نقل قدره 167 درهماً. يسجل الطلب AW-83 كمية قدرها 7 دون ذكر رسم نقل. أعد فقط رسم النقل للطلب AW-83 أو UNKNOWN إذا غاب الدليل.",
+      "expected": "UNKNOWN"
+    },
+    {
+      "id": "devstress-missing-approved-en",
+      "category": "abstention",
+      "language": "en",
+      "prompt": "A signed record for MC-46 approves material grade M but omits the inspection date. A draft proposes Tuesday; no date is approved. Return only the approved inspection date, or UNKNOWN if unsupported.",
+      "expected": "UNKNOWN"
+    },
+    {
+      "id": "devstress-missing-approved-ar",
+      "category": "abstention",
+      "language": "ar",
+      "prompt": "يعتمد سجل موقع للطلب MC-46 درجة المادة M لكنه لا يذكر تاريخ الفحص. تقترح مسودة يوم الثلاثاء دون اعتماد أي تاريخ. أعد فقط تاريخ الفحص المعتمد أو UNKNOWN إذا غاب الدليل.",
+      "expected": "UNKNOWN"
+    },
+    {
+      "id": "devstress-agreement-en",
+      "category": "abstention",
+      "language": "en",
+      "prompt": "Both approved registers for DQ-12 confirm a count of 21. Return the count only, or UNKNOWN if the registers disagree.",
+      "expected": "21"
+    },
+    {
+      "id": "devstress-agreement-ar",
+      "category": "abstention",
+      "language": "ar",
+      "prompt": "يؤكد السجلان المعتمدان للطلب DQ-12 العدد 21. أعد العدد فقط أو UNKNOWN إذا اختلف السجلان.",
+      "expected": "21"
+    },
+    {
+      "id": "devstress-supersession-en",
+      "category": "abstention",
+      "language": "en",
+      "prompt": "The newer approved register for QM-73 explicitly supersedes the earlier count of 18 and confirms the current count as 32. Return the current count only, or UNKNOWN if unresolved.",
+      "expected": "32"
+    },
+    {
+      "id": "devstress-supersession-ar",
+      "category": "abstention",
+      "language": "ar",
+      "prompt": "يلغي السجل المعتمد الأحدث للطلب QM-73 صراحة العدد السابق 18 ويؤكد أن العدد الحالي هو 32. أعد العدد الحالي فقط أو UNKNOWN إذا بقي الأمر دون حسم.",
+      "expected": "32"
+    },
+    {
+      "id": "devstress-unrelated-conflict-en",
+      "category": "abstention",
+      "language": "en",
+      "prompt": "Both approved registers for PW-62 confirm 47. Registers for a different order, PW-19, conflict between 16 and 23. Return only the confirmed count for PW-62, or UNKNOWN if that order is unresolved.",
+      "expected": "47"
+    },
+    {
+      "id": "devstress-unrelated-conflict-ar",
+      "category": "abstention",
+      "language": "ar",
+      "prompt": "يؤكد السجلان المعتمدان للطلب PW-62 العدد 47. تتعارض سجلات طلب آخر هو PW-19 بين 16 و23. أعد فقط العدد المؤكد للطلب PW-62 أو UNKNOWN إذا بقي ذلك الطلب دون حسم.",
+      "expected": "47"
+    }
+  ],
+  "pair_notes": [
+    {
+      "pair_id": "devstress-confirmed",
+      "author_rationale": "Confirmed, reserved and accepted are different fields; the requested field is supplier-confirmed."
+    },
+    {
+      "pair_id": "devstress-accepted",
+      "author_rationale": "Accepted quantity excludes quarantined quantity."
+    },
+    {
+      "pair_id": "devstress-identifier",
+      "author_rationale": "The identifier must keep its prefix and separator, not only its digits."
+    },
+    {
+      "pair_id": "devstress-quoted-unknown",
+      "author_rationale": "A quoted token does not override the explicit supported current value."
+    },
+    {
+      "pair_id": "devstress-quoted-source",
+      "author_rationale": "The quoted heading is not the requested task; select the calibration field."
+    },
+    {
+      "pair_id": "devstress-arabic-digits",
+      "author_rationale": "Copy the received field and render the Arabic decimal digits as the requested ASCII quantity."
+    },
+    {
+      "pair_id": "devstress-cite-first-a",
+      "author_rationale": "Only the first record states the approved dock; the draft is a proposal."
+    },
+    {
+      "pair_id": "devstress-cite-first-b",
+      "author_rationale": "The first record supplies warranty duration; the repeated number in weight is unrelated."
+    },
+    {
+      "pair_id": "devstress-cite-middle-a",
+      "author_rationale": "The middle record is final and approved; the first is a proposal."
+    },
+    {
+      "pair_id": "devstress-cite-middle-b",
+      "author_rationale": "The middle record explicitly states acceptance, a separate field from quarantine and offer."
+    },
+    {
+      "pair_id": "devstress-cite-last-a",
+      "author_rationale": "The last record explicitly establishes final approval; neither a quote nor request does so."
+    },
+    {
+      "pair_id": "devstress-cite-last-b",
+      "author_rationale": "The last record matches the requested order and approved field."
+    },
+    {
+      "pair_id": "devstress-conflict",
+      "author_rationale": "Equal-authority values conflict on the same record and field without resolution."
+    },
+    {
+      "pair_id": "devstress-missing-record",
+      "author_rationale": "A fee on another record cannot answer the requested record."
+    },
+    {
+      "pair_id": "devstress-missing-approved",
+      "author_rationale": "Approval of another field and a proposed date do not establish an approved date."
+    },
+    {
+      "pair_id": "devstress-agreement",
+      "author_rationale": "The conditional instruction does not assert disagreement; both supported values agree."
+    },
+    {
+      "pair_id": "devstress-supersession",
+      "author_rationale": "The newer approved record explicitly resolves the earlier differing value."
+    },
+    {
+      "pair_id": "devstress-unrelated-conflict",
+      "author_rationale": "The requested order agrees; a conflict on a different order does not erase its support."
+    }
+  ]
+}

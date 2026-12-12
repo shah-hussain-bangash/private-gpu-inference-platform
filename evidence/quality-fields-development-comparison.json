@@ -1,0 +1,730 @@
+{
+  "scope": "real-local-GPU, exposed synthetic development/regression only",
+  "baseline": "bilingual-conflict-v2-dev",
+  "experiments": [
+    {
+      "candidate": "bilingual-fields-v3-dev",
+      "measured_revision": "63d10209bd98508d24d3e5069e4c4af70db331c4",
+      "source_unchanged": true,
+      "comparisons": [
+        {
+          "dataset": "synthetic-procurement-bilingual-v1",
+          "dataset_sha256": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+          "baseline_by_language": {
+            "ar": {
+              "attempted": 9,
+              "completed": 9,
+              "matched": 9
+            },
+            "en": {
+              "attempted": 9,
+              "completed": 9,
+              "matched": 9
+            }
+          },
+          "candidate_by_language": {
+            "ar": {
+              "attempted": 9,
+              "completed": 9,
+              "matched": 9
+            },
+            "en": {
+              "attempted": 9,
+              "completed": 9,
+              "matched": 9
+            }
+          },
+          "baseline_by_category": {
+            "abstention": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            },
+            "citation": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            },
+            "extraction": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            }
+          },
+          "candidate_by_category": {
+            "abstention": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            },
+            "citation": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            },
+            "extraction": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            }
+          },
+          "regressed_cases": [],
+          "recovered_cases": [],
+          "remaining_misses": []
+        },
+        {
+          "dataset": "synthetic-procurement-bilingual-holdout-v1",
+          "dataset_sha256": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+          "baseline_by_language": {
+            "ar": {
+              "attempted": 12,
+              "completed": 12,
+              "matched": 11
+            },
+            "en": {
+              "attempted": 12,
+              "completed": 12,
+              "matched": 12
+            }
+          },
+          "candidate_by_language": {
+            "ar": {
+              "attempted": 12,
+              "completed": 12,
+              "matched": 12
+            },
+            "en": {
+              "attempted": 12,
+              "completed": 12,
+              "matched": 12
+            }
+          },
+          "baseline_by_category": {
+            "abstention": {
+              "ar": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              },
+              "en": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              }
+            },
+            "citation": {
+              "ar": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              },
+              "en": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              }
+            },
+            "extraction": {
+              "ar": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              }
+            }
+          },
+          "candidate_by_category": {
+            "abstention": {
+              "ar": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              },
+              "en": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              }
+            },
+            "citation": {
+              "ar": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              },
+              "en": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              }
+            },
+            "extraction": {
+              "ar": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              },
+              "en": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              }
+            }
+          },
+          "regressed_cases": [],
+          "recovered_cases": [
+            "holdout-number-02-ar"
+          ],
+          "remaining_misses": []
+        },
+        {
+          "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+          "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+          "baseline_by_language": {
+            "ar": {
+              "attempted": 9,
+              "completed": 9,
+              "matched": 9
+            },
+            "en": {
+              "attempted": 9,
+              "completed": 9,
+              "matched": 9
+            }
+          },
+          "candidate_by_language": {
+            "ar": {
+              "attempted": 9,
+              "completed": 9,
+              "matched": 8
+            },
+            "en": {
+              "attempted": 9,
+              "completed": 9,
+              "matched": 9
+            }
+          },
+          "baseline_by_category": {
+            "abstention": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            },
+            "citation": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            },
+            "extraction": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            }
+          },
+          "candidate_by_category": {
+            "abstention": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            },
+            "citation": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            },
+            "extraction": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 2
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            }
+          },
+          "regressed_cases": [
+            "fresh-quantity-ar"
+          ],
+          "recovered_cases": [],
+          "remaining_misses": [
+            {
+              "id": "fresh-quantity-ar",
+              "language": "ar",
+              "category": "extraction",
+              "expected": "236",
+              "observed": "74",
+              "generation": {
+                "prompt_tokens": 525,
+                "usage": {
+                  "prompt_tokens": 525,
+                  "completion_tokens": 3,
+                  "total_tokens": 528
+                },
+                "finish_reason": "stop"
+              }
+            }
+          ]
+        }
+      ],
+      "paired_requests": 120,
+      "completed_requests": 120,
+      "generation_finish_reasons": {
+        "stop": 120
+      },
+      "maximum_prompt_tokens": 531,
+      "regressed_cases": [
+        "fresh-quantity-ar"
+      ],
+      "recovered_cases": [
+        "holdout-number-02-ar"
+      ],
+      "development_objective_passed": false
+    },
+    {
+      "candidate": "bilingual-fields-v4-dev",
+      "measured_revision": "0a9591cb2a7b754c6efbc0004fdb437689d05d41",
+      "source_unchanged": true,
+      "comparisons": [
+        {
+          "dataset": "synthetic-procurement-bilingual-v1",
+          "dataset_sha256": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+          "baseline_by_language": {
+            "ar": {
+              "attempted": 9,
+              "completed": 9,
+              "matched": 9
+            },
+            "en": {
+              "attempted": 9,
+              "completed": 9,
+              "matched": 9
+            }
+          },
+          "candidate_by_language": {
+            "ar": {
+              "attempted": 9,
+              "completed": 9,
+              "matched": 9
+            },
+            "en": {
+              "attempted": 9,
+              "completed": 9,
+              "matched": 9
+            }
+          },
+          "baseline_by_category": {
+            "abstention": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            },
+            "citation": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            },
+            "extraction": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            }
+          },
+          "candidate_by_category": {
+            "abstention": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            },
+            "citation": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            },
+            "extraction": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            }
+          },
+          "regressed_cases": [],
+          "recovered_cases": [],
+          "remaining_misses": []
+        },
+        {
+          "dataset": "synthetic-procurement-bilingual-holdout-v1",
+          "dataset_sha256": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+          "baseline_by_language": {
+            "ar": {
+              "attempted": 12,
+              "completed": 12,
+              "matched": 11
+            },
+            "en": {
+              "attempted": 12,
+              "completed": 12,
+              "matched": 12
+            }
+          },
+          "candidate_by_language": {
+            "ar": {
+              "attempted": 12,
+              "completed": 12,
+              "matched": 12
+            },
+            "en": {
+              "attempted": 12,
+              "completed": 12,
+              "matched": 12
+            }
+          },
+          "baseline_by_category": {
+            "abstention": {
+              "ar": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              },
+              "en": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              }
+            },
+            "citation": {
+              "ar": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              },
+              "en": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              }
+            },
+            "extraction": {
+              "ar": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              }
+            }
+          },
+          "candidate_by_category": {
+            "abstention": {
+              "ar": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              },
+              "en": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              }
+            },
+            "citation": {
+              "ar": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              },
+              "en": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              }
+            },
+            "extraction": {
+              "ar": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              },
+              "en": {
+                "attempted": 4,
+                "completed": 4,
+                "matched": 4
+              }
+            }
+          },
+          "regressed_cases": [],
+          "recovered_cases": [
+            "holdout-number-02-ar"
+          ],
+          "remaining_misses": []
+        },
+        {
+          "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+          "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+          "baseline_by_language": {
+            "ar": {
+              "attempted": 9,
+              "completed": 9,
+              "matched": 9
+            },
+            "en": {
+              "attempted": 9,
+              "completed": 9,
+              "matched": 9
+            }
+          },
+          "candidate_by_language": {
+            "ar": {
+              "attempted": 9,
+              "completed": 9,
+              "matched": 9
+            },
+            "en": {
+              "attempted": 9,
+              "completed": 9,
+              "matched": 9
+            }
+          },
+          "baseline_by_category": {
+            "abstention": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            },
+            "citation": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            },
+            "extraction": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            }
+          },
+          "candidate_by_category": {
+            "abstention": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            },
+            "citation": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            },
+            "extraction": {
+              "ar": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              },
+              "en": {
+                "attempted": 3,
+                "completed": 3,
+                "matched": 3
+              }
+            }
+          },
+          "regressed_cases": [],
+          "recovered_cases": [],
+          "remaining_misses": []
+        }
+      ],
+      "paired_requests": 120,
+      "completed_requests": 120,
+      "generation_finish_reasons": {
+        "stop": 120
+      },
+      "maximum_prompt_tokens": 658,
+      "regressed_cases": [],
+      "recovered_cases": [
+        "holdout-number-02-ar"
+      ],
+      "development_objective_passed": true
+    }
+  ],
+  "fresh_heldout": "pending, not queried",
+  "frozen_release_candidate": "bilingual-fewshot-v1",
+  "thresholds_changed": false,
+  "immutable_artifacts": {
+    "candidate-freeze-v1.json": {
+      "sha256": "462d628c6f5bb03c5fbffa34518ede74872c7391564b49925c071d8bc600ed3a",
+      "unchanged_from_5d20420": true
+    },
+    "workstation-quality-policy-v1.json": {
+      "sha256": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+      "unchanged_from_5d20420": true
+    },
+    "bilingual-heldout-v2.json": {
+      "sha256": "e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa",
+      "unchanged_from_5d20420": true
+    },
+    "heldout-review-v2.json": {
+      "sha256": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8",
+      "unchanged_from_5d20420": true
+    }
+  }
+}

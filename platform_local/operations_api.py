@@ -49,7 +49,10 @@ def mount_operations(
     target_success: float, target_p95_ms: int, demo: bool, code_revision: str,
     workloads: WorkloadLimiter | None, alerts: AlertOutbox | None,
     require_metrics: Callable[[Request], Awaitable[str]], canary_limits: CanaryPolicy, browser_sso: bool = False,
+    require_reader: Callable[[Request], Awaitable[str]] | None = None,
+    permission_resolver=None,
 ):
+    require_reader = require_reader or require_operator
     reviews = ReviewStore(storage.store)
     fleet = None if demo else GpuFleet.from_env()
     app.mount("/operations/assets", StaticFiles(directory=ASSETS), name="operations-assets")
@@ -74,8 +77,10 @@ def mount_operations(
 
     @app.get("/internal/operations/session")
     async def operator_session(request: Request):
-        await require_operator(request)
+        await require_reader(request)
         session = {"authenticated": True}
+        if permission_resolver:
+            session["permissions"] = await permission_resolver(request)
         if browser_sso and getattr(request.state, "browser_operator_token", None):
             session["browser_session"] = True
         return JSONResponse(session, headers={"Cache-Control": "no-store"})
@@ -112,12 +117,12 @@ def mount_operations(
 
     @app.get("/internal/operations/overview")
     async def overview(request: Request, minutes: Annotated[int, Query(ge=5, le=1440)] = 60):
-        await require_operator(request)
+        await require_reader(request)
         return await operational_snapshot(minutes)
 
     @app.get("/internal/operations/workstation-evidence")
     async def workstation_evidence(request: Request):
-        await require_operator(request)
+        await require_reader(request)
         if not WORKSTATION_ARCHIVE.is_file():
             raise HTTPException(404, "The workstation evidence archive is not included in this build.")
         return FileResponse(WORKSTATION_ARCHIVE, media_type="application/json", headers={"Cache-Control": "no-store"})
@@ -127,7 +132,7 @@ def mount_operations(
 
     @app.get("/internal/operations/workloads")
     async def workload_overview(request: Request, minutes: Annotated[int, Query(ge=5, le=1440)] = 60):
-        await require_operator(request)
+        await require_reader(request)
         telemetry = await asyncio.to_thread(storage.telemetry, minutes)
         return {
             "enabled": workloads is not None, "window_minutes": minutes,
@@ -144,13 +149,14 @@ def mount_operations(
         await require_metrics(request)
         overview, delivery = await asyncio.gather(operational_snapshot(5), delivery_summary())
         return Response(
-            encode_overview(overview, await asyncio.to_thread(workloads.summary) if workloads else [], delivery),
+            encode_overview(overview, await asyncio.to_thread(workloads.summary) if workloads else [], delivery)
+            + await asyncio.to_thread(storage.cumulative_metrics),
             headers={"Content-Type": "text/plain; version=0.0.4; charset=utf-8", "Cache-Control": "no-store"},
         )
 
     @app.get("/internal/operations/handover")
     async def handover(request: Request, minutes: Annotated[int, Query(ge=5, le=1440)] = 60):
-        await require_operator(request)
+        await require_reader(request)
         snapshot, alerts, actions, reports, review = await asyncio.gather(
             operational_snapshot(minutes), asyncio.to_thread(incidents.list, 10),
             asyncio.to_thread(storage.store.recent_history, 10),
@@ -194,7 +200,7 @@ def mount_operations(
                          "workload_admission_unavailable"] | None = None,
         request_id: Annotated[str | None, Query(pattern=r"^[0-9a-f]{32}$")] = None,
     ):
-        await require_operator(request)
+        await require_reader(request)
         rows = await asyncio.to_thread(
             storage.recent_requests, minutes=minutes, limit=limit, outcome=outcome, request_id=request_id,
         )
@@ -202,7 +208,7 @@ def mount_operations(
 
     @app.get("/internal/operations/incidents")
     async def list_incidents(request: Request):
-        await require_operator(request)
+        await require_reader(request)
         return await asyncio.to_thread(incidents.list)
 
     @app.post("/internal/operations/incidents/{incident_id}/acknowledge")
@@ -230,7 +236,7 @@ def mount_operations(
 
     @app.get("/internal/operations/production-review")
     async def production_review(request: Request):
-        await require_operator(request)
+        await require_reader(request)
         latest = await asyncio.to_thread(reviews.latest)
         return {"tracks": TRACKS, "deployed_git_revision": code_revision, "latest": latest,
                 "staging_checklist": staging_checklist(latest, code_revision), "demo": demo,
@@ -239,7 +245,7 @@ def mount_operations(
 
     @app.get("/internal/operations/production-review/handover")
     async def staging_handover(request: Request):
-        await require_operator(request)
+        await require_reader(request)
         latest = await asyncio.to_thread(reviews.latest)
         launch = launch_status(latest)
         return JSONResponse({
@@ -253,12 +259,12 @@ def mount_operations(
 
     @app.get("/internal/operations/production-review/history")
     async def review_history(request: Request, deployment: Deployment | None = None, git_revision: GitSHA | None = None):
-        await require_operator(request)
+        await require_reader(request)
         return {"reviews": await asyncio.to_thread(reviews.history, deployment, git_revision)}
 
     @app.get("/internal/operations/production-review/history/{review_id}")
     async def archived_review(request: Request, review_id: EvidenceHash):
-        await require_operator(request)
+        await require_reader(request)
         data = await asyncio.to_thread(reviews.by_id, review_id)
         if data is None:
             raise HTTPException(404, "readiness_review_not_found")
@@ -266,7 +272,7 @@ def mount_operations(
 
     @app.get("/internal/operations/gpu-fleet")
     async def gpu_fleet(request: Request):
-        await require_operator(request)
+        await require_reader(request)
         if not fleet:
             return {"state": "demo" if demo else "disconnected", "devices": []}
         return await fleet.read()
@@ -321,12 +327,12 @@ def mount_operations(
 
     @app.get("/internal/operations/benchmarks")
     async def benchmarks(request: Request, limit: Annotated[int, Query(ge=1, le=50)] = 20):
-        await require_operator(request)
+        await require_reader(request)
         return {"reports": await asyncio.to_thread(storage.benchmarks, limit)}
 
     @app.get("/internal/operations/benchmarks/{report_id}")
     async def benchmark_report(request: Request, report_id: str):
-        await require_operator(request)
+        await require_reader(request)
         report = await asyncio.to_thread(storage.benchmark, report_id)
         if report is None:
             raise HTTPException(404, "benchmark_not_found")

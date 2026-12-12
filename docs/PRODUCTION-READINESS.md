@@ -1,12 +1,32 @@
 # Production readiness workflow
 
+The [dedicated PostgreSQL rollback audit-fault fixture](POSTGRES-ROLLBACK-AUDIT-FAULT.md) adds a separate new loopback CI database, guarded target/empty-schema checks and the actual adapter exception/reopen/retry sequence. Generic full-suite jobs skip this integration; the dedicated CI step must execute it separately. No local database or runtime behavior changes, real-model rollback or service-recovery acceptance follow.
+
+The [rollback audit-write fault control](ROLLBACK-AUDIT-ATOMICITY.md) verifies that a rejected rollback event preserves active/previous revisions, approval, live canary, generation and history across reopening. Removing the owned synthetic fault permits exactly one persisted rollback to the intended previous revision; stale retries remain blocked. Existing behavior passes without runtime changes. This is disposable SQLite evidence, not PostgreSQL fault injection or service recovery.
+
+The [12 December connection-failure analysis](KUBERNETES-CONNECTION-FAILURE-2026-12-12.md) retains a CPU Kubernetes run with 85/86 completed requests and 42/43 correct pairs. One Arabic TCP connection timed out; route/Pod snapshots stayed unchanged and the checkpoint remained complete. The unchanged continuity assertion correctly failed. No timeout repair, language-specific cause, real-model result or staging acceptance is established.
+
+**Current acceptance: blocked; this is a future evidence workflow, not a production-ready claim.** The latest instrumented startup at `bf1ec59` was [interrupted during a WSL restart](WORKSTATION-INTERRUPTION-2026-12-11.md); cause and cleanup are unconfirmed. The earlier `9cb5699` cache-allocation OOM remains unresolved. Further GPU startup needs workstation investigation; independent labels/final inference and private staging remain pending. Start with the [acceptance handoff](ACCEPTANCE-HANDOFF.md) for the retained compiler gates, frozen criteria and next dependencies.
+
+The generic console evidence format below is separate from the frozen workstation-quality decision. Its exposed smoke examples and illustrative decimal minimums cannot satisfy or override the independent held-out/count-based gates. Neither an imported console review nor a local quality allowance authorizes deployment; intended-deployment policy enforcement and acceptance remain open.
+
+The [read-only host investigation](WORKSTATION-INTERRUPTION-2026-12-11.md#host-event-follow-up) found near-exhausted Windows commit before the WSL interruption. GPU-free-memory checks cannot replace host-memory admission/abort and external durable monitoring. Current post-incident counter/pagefile observations are not a validated budget, historical configuration or permission to change shared workstation settings. The restart trigger remains unconfirmed.
+
+The [Windows journal observer](WINDOWS-HOST-MONITOR.md) now retains bounded observations and interrupted prefixes outside WSL. It does not enforce model admission/abort, capture VM/process attribution or demonstrate survival of another WSL restart. Model-safe host-memory budgeting, supervisor handshake/freshness and actual workload abort remain acceptance dependencies; passing its observation tests cannot close quality/staging gates.
+
+The later [freshness signal and CPU fixtures](WINDOWS-HOST-MONITOR.md#windows-freshness-fixtures--12-december) verify run/source/floor/age consistency, owned-observer-loss hold and a fixed disposable CPU abort. This narrows the foundation gap; continuous real-model supervisor ownership/abort and validated host policy are still not accepted. No model, quality or staging gate follows from a `current-within-observation-bound` result.
+
+The [timer cleanup controls](WINDOWS-HOST-MONITOR.md#owned-timer-cleanup-fixtures--12-december) add confirmed wait handling and preserve uncertain/failing/cancelled fixture outcomes. Their native successes and simulated failures remain CPU lifecycle evidence. Real-model process ownership, descendant/resource cleanup, budget and abort acceptance still require a separately scoped implementation and viable existing hardware.
+
+The [task-routing audit](BILINGUAL-ERROR-ANALYSIS.md#task-routing-cues-and-oracle-prefix-assumptions--12-december) adds no acceptance gate pass. Existing model scores assume an annotated task category; the trivial cue rule's perfect exposed matches and selected stress failures establish no natural-request accuracy. Document the real known-task caller contract or run a separately reviewed routing cycle before claiming end-to-end task routing. Preserve the current frozen candidate, held-out set and pending review.
+
 The Operations Console has three review tracks. **Real GPU serving** reviews hardware measurements, bilingual quality, and capacity. **Recovery and cost** reviews a timed recovery drill, a matched private and managed comparison, and attributable costs. **Staging controls** reviews identity, an isolated database restore, network isolation, alert delivery, and sign-off.
 
 An archived review is operator-submitted evidence for one deployment and Git revision. The compiler checks linked source measurements and records their SHA-256 digests. The console validates the report format and revision. It does not independently authenticate the original evidence or authorize production traffic. Keep source artifacts and their approved reviewers in the team's evidence repository.
 
 ## 1. Real NVIDIA and vLLM run
 
-Deploy the approved model on the GPU visible to `nvidia-smi` using the [GPU rehearsal guide](GPU-REHEARSAL.md). Record the actual Git SHA, model and runtime versions, device UUID, and workload limits. Use synthetic data. Agree latency, throughput and per-language quality thresholds before the run.
+For a later authorised existing environment, follow the [GPU rehearsal guide](GPU-REHEARSAL.md). Record the actual Git SHA, model and runtime versions, device UUID, and workload limits privately. Use approved synthetic data. Define workload/SLO targets before that run; preserve the already-agreed frozen workstation quality policy. These instructions do not authorise external deployment or resource provisioning.
 
 Create a private session report with sampled GPU metrics and a linked bilingual quality report:
 
@@ -15,6 +35,7 @@ python -m platform_local.session --gpu-uuid "$GPU_UUID" --origin "$GPU_GATEWAY" 
   --label private-gpu --revision "$GIT_REVISION" --model-revision "$MODEL_REVISION" \
   --runtime-revision "$RUNTIME_REVISION" --requests 40 --concurrency 2 --warmup 4 > private-session.json
 
+# Exposed smoke/regression format example only; not independent quality acceptance.
 CAPTURE_ID=$(python -c 'import json; print(json.load(open("private-session.json"))["capture_id"])')
 python -m rehearsal.evaluate --origin "$GPU_GATEWAY" --label private-gpu-quality \
   --revision "$GIT_REVISION" --environment operator-approved-endpoint \
@@ -22,7 +43,7 @@ python -m rehearsal.evaluate --origin "$GPU_GATEWAY" --label private-gpu-quality
   --max-output-tokens 16 --min-exact-match 0.9 > private-quality.json
 ```
 
-Use the pre-agreed quality threshold in place of the example `0.9`. Set `LOCAL_GATEWAY_TOKEN` through your credential mechanism for each approved endpoint. Keep it out of source and reports. A session needs at least one in-window GPU sample with memory and utilization values. Increase the allowed sample size or duration if the profile ends before a GPU reading is collected. See [session evidence capture](SESSION-EVIDENCE.md).
+Here `bilingual-holdout-v1` is already exposed, and `0.9` is an illustrative smoke-report option. Neither changes the frozen candidate's 8/9 challenge and 27/30 fresh-set criteria or its mandatory citation/abstention, completion, regression and review gates. Do not use this smoke command as the pending final evaluation. Set `LOCAL_GATEWAY_TOKEN` through the existing credential mechanism for an approved endpoint and keep it out of source/reports. A session needs an in-window GPU sample with memory/utilisation; adjust only the separately agreed serving sample plan if necessary. See [session capture](SESSION-EVIDENCE.md) and [final acceptance criteria](ACCEPTANCE-HANDOFF.md#next-local-acceptance-steps).
 
 ## 2. Recovery and attributable cost
 
@@ -68,7 +89,7 @@ Omit any entry while it is pending. The compiler records these items as **Attest
 
 Use measured files if available. Each input group can be omitted to leave its check pending. Set the pre-agreed capacity and recovery thresholds when compiling.
 
-Pass the application owner's task minimums as `--minimum-extraction`, `--minimum-citation`, or `--minimum-abstention`. Each configured decimal minimum applies to English and Arabic independently on both endpoints. The imported report shows the private endpoint's task scores and marks any failed language. Either endpoint failing the bilingual policy blocks the hosting and cost checks.
+For the generic review format, application task minimums use `--minimum-extraction`, `--minimum-citation`, or `--minimum-abstention`. Each decimal minimum applies to English and Arabic independently on both endpoints; either endpoint failing it blocks that format's hosting/cost checks. These options do not replace or alter the frozen workstation contract, and a review passing them is not independent held-out acceptance. The imported report displays task scores and failed languages.
 
 ```bash
 python -m rehearsal.production_review --revision "$GIT_REVISION" --deployment "$DEPLOYMENT_ID" \
@@ -80,3 +101,63 @@ python -m rehearsal.production_review --revision "$GIT_REVISION" --deployment "$
 ```
 
 Open **Operations Console → Production readiness → Reports and history → Import report**, and select `production-review.json`. In a managed workspace, authenticate as a release operator first. The console requires the evidence revision to match its deployed commit. Failed checks are retained. If a check fails its target, the compiler still emits the report and returns exit status 1. An invalid or mismatched input returns status 2. Benchmark and staging fixture reports cannot pass real GPU or staging checks.
+
+## Pending private staging acceptance
+
+Current local GPU readiness is also unresolved: [the latest unchanged-settings attempt failed during cache allocation](WORKSTATION-STARTUP-FAILURE-2026-12-11.md) before quality/load/restart measurements. Nominal free-memory checks did not predict successful startup. Resolve capacity/allocator feasibility under an approved existing environment and retain a matched comparison before treating earlier successful measurements as current acceptance.
+
+No private staging environment is available. Local work does not authorize resources, deployment, credential changes, shared-state migration or merging. Fresh held-out inference is explicitly pending. The historical `bilingual-holdout-v1` example above is exposed regression data, not final acceptance.
+
+Before a later staging run, provide approved existing configuration/access:
+
+| Prerequisite | Required information and access |
+| --- | --- |
+| Independent labels | Review all 30 pairs; record corrections/approval against exact v2 hash, reviewer, reference and time; commit approved manifest and keep candidate frozen |
+| Gateway | Private HTTPS origin, deployment ID, exact Git SHA/image digest, trusted CA and allowed source network/VPN |
+| Cluster and identities | Existing kubeconfig/context/namespace; bounded inspection/restart rights for specified rehearsal workers; separate workload, reader, validator, promoter and metrics identities through existing secret delivery |
+| Model workers | Signed catalog/independent verification key, pinned model/tokenizer/runtime manifests, TLS/upstream secrets and approved cache/PVC paths; capacity for stable+candidate or explicitly accepted sequential outage |
+| Shared state | Restricted PostgreSQL DSN with verify-full TLS, current schema, backup access, isolated restore target; never restore over live state |
+| Observability | GPU/request/session metrics, request/model-revision correlation, independent audit archive, retention, approved alert destination and on-call acknowledgement |
+| Failure plan | Agreed load, SLOs, RTO/RPO, exact gateway/worker targets, abort criteria, retained rollback revision and named operator |
+| Application/data | Approved synthetic/de-identified documents, independent bilingual labels, real application telemetry correlation, processing boundary and retention review |
+| Costs/acceptance | Approved matched managed comparator, same settings/load window, attributable receipts/currency/scope; application/platform/operations reviewers |
+
+After final local quality passes, integrate the frozen count policy into release enforcement. Demonstrate a real failing candidate blocked, eligible promotion only after all required gates pass, persistence through gateway replacement and rollback to the approved model/artifact revision. Separately time inference restart, gateway failover, isolated database restore and full service recovery. Keep CPU/Kubernetes fixtures labelled as rehearsals and archive failures/pending gates. No private cost advantage is established.
+
+## PostgreSQL restore verifier
+
+Use the [content/sequence restore runbook](POSTGRES-RESTORE-REHEARSAL.md) for the new bounded verifier and its disposable CI scope. Source/target quiescence, separate empty target, matching clients and authorized private service-file delivery remain prerequisites. CI fixture results cannot satisfy private staging, off-host retention or full service recovery acceptance.
+
+## Gateway process failure acceptance
+
+The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directed standby evidence with deterministic models and disposable state. It does not satisfy production ingress failover, database failover, GPU availability or full service recovery. Capture actual ingress health-check withdrawal, interrupted/non-retried requests, surviving routes and request/revision correlation in approved private staging separately. Held-out quality acceptance remains pending.
+
+## Final comparison provenance
+
+The [generated development label packet](BILINGUAL-DEVELOPMENT-LABEL-REVIEW.md) aids a later human review but records none. Blank reviewer fields and a matching generator check cannot close label, final-quality or staging gates. Actual reviewer identity/date/reference, exact dataset version and corrections remain separate requirements. No model or reviewed-data acceptance is added.
+
+The [unreviewed synthetic development pack](BILINGUAL-DEVELOPMENT-STRESS.md) adds structural coverage and shortcut checks, not independent evaluation or real-model evidence. Publishing/reviewing it cannot make it fresh acceptance data. It is outside current runner selectors and changes no frozen gate or current acceptance dependency.
+
+The [historical repeat audit](WORKSTATION-REPEAT-2026-12-11.md#offline-repeat-comparison--12-december) verifies captured dimensions and exact outputs only. Different source fingerprints and unrecorded original runtime packages remain explicit. Its diagnostic success supplies neither missing final-run provenance nor independent labels, intended-deployment enforcement or production acceptance. Frozen criteria and the pending final comparison remain unchanged.
+
+The final run remains pending actual independent review and explicit authorization to resume. The [acceptance handoff](ACCEPTANCE-HANDOFF.md) records the frozen criteria, planned request counts and current failed/pending gate ledger. The [final-run guide](FINAL-QUALITY-PROVENANCE.md) documents source/review binding, generation observations and strict completion gates. No original evidence is backfilled to obtain a pass.
+
+| Evidence/control | Demonstrated scope | Open acceptance |
+| --- | --- | --- |
+| [Latest startup failure](WORKSTATION-STARTUP-FAILURE-2026-12-11.md) | Clean `9cb5699` failed cache allocation; later query-only support/granularity metadata | Reliable existing-GPU startup, actual allocation parameters/state and complete new measurements |
+| [Earlier successful GPU repeat](WORKSTATION-REPEAT-2026-12-11.md) | Exposed outputs/load and controlled inference restart at `7c8e6c9` | Independent quality, sustained serving, current-revision readiness and full-service recovery |
+| [Source, prompt, model and review provenance](FINAL-QUALITY-PROVENANCE.md) | Software guards plus recorded manifests; independent review/final run still pending | Actual approved label review and complete final comparison; deployment enforcement |
+| [Progress](FINAL-QUALITY-PROVENANCE.md#completed-evaluation-progress-checkpoints) and [storage boundaries](FINAL-QUALITY-PROVENANCE.md#report-storage-parent-and-symlink-boundary) | Blocked progress, injected persistence/cancellation failures and temporary POSIX path controls | Host-loss/directory durability, path races and native Windows junction acceptance |
+| [Runtime ownership](OWNED-RUNTIME-LIFECYCLE.md) and [telemetry lifecycle](GPU-TELEMETRY-LIFECYCLE.md) | Mock/disposable-CPU cleanup and profile-boundary checks, separately scoped driver observations | Real driver-fault recovery, arbitrary-descendant/host-loss cleanup and staging RTO |
+| [Semaphore investigation](WORKER-SEMAPHORE-TRACE-2026-12-11.md) | One instrumented progress-bar-lock creation/automatic-unlink trace, zero inference | Why normal unregister was omitted; earlier warning identities and complete resource acceptance |
+| [Historical bundle audit](WORKSTATION-EVIDENCE-AUDIT.md) | Reproducible curated consistency ledger that remains blocked | Evidence/reviewer authenticity and new versioned capture after legitimate review/compiler changes |
+
+Pending review prevents even the final runner's pre-start checkpoint. A later authorised run must use a fresh private report destination in an existing external directory, save blocked progress and pass source/model/runtime checks before startup. Reusing an external filename can replace old evidence; the path guard does not reserve names. A failed later save may leave earlier progress, which is not final acceptance or a cleanup receipt. [Detailed persistence/path limits](FINAL-QUALITY-PROVENANCE.md).
+
+Stop/length finishes are reported without a new stop-only threshold. The frozen baseline/candidate prompts, quality counts and hardware/inference settings remain unchanged. A changed model/runtime/hardware configuration or development successor needs its own appropriate comparison/evaluation cycle; historical successful timings cannot certify the later failed startup.
+
+## Canary restart configuration
+
+[Readiness fault controls](READINESS-PROBE-FAILURES.md) now cover unexpected callbacks, truthy non-boolean values, a subsequent guarded rollout and cancellation. They remain disposable CPU/ASGI software evidence, with no new real-model probe, timed recovery, sustained SLO or private-staging acceptance. Frozen bilingual quality gates remain unchanged.
+
+The [startup consistency guard](CANARY-RESTART-CONSISTENCY.md) and disposable restart tests now cover missing persisted canary configuration, including expired rollouts. They do not demonstrate model startup, rolling upgrade, ingress continuity, full-service recovery or a real-model rollout. Intended-deployment policy enforcement and private staging acceptance remain pending; preserve the frozen independent-quality gates.

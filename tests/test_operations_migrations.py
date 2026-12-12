@@ -26,7 +26,7 @@ class OperationsMigrationTests(TestCase):
                     "SELECT version FROM operations_schema_migrations ORDER BY version"
                 )]
                 row = db.execute("SELECT * FROM inference_observations").fetchone()
-                self.assertEqual(versions, [1, 2, 3])
+                self.assertEqual(versions, [1, 2, 3, 4])
                 self.assertEqual((row["request_id"], row["duration_ms"]), ("legacy-request", 1.5))
                 self.assertIsNone(row["workload"])
                 self.assertIsNone(row["canary_generation"])

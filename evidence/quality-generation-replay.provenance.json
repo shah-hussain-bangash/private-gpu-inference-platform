@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "input": "evidence/quality-serving-recovery.json",
+  "input_sha256": "59f32a67aa64514fd5056af583512832f2cb96a81ca296e091dd1d69451fcd09",
+  "report_sha256": "1acb0c286b171caec69f65b41964d6cc2ce313c3505463073139b0d26ea946ea",
+  "review_manifest_sha256": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8",
+  "source_hash_scope": "LF-normalized source bytes",
+  "replay_exit_code": 1,
+  "scope": "Offline replay of retained exposed GPU synthetic outputs. No new inference or genuine held-out review; absent token/finish metadata remains absent.",
+  "source_lf_sha256": {
+    "rehearsal/quality_decision.py": "d4bf34ccf5e6ed036c1bee002e0ea325d032686e4cb2a492a3afb1a9264c99f5",
+    "rehearsal/generation_provenance.py": "266df5eae377f495a72e75a521ae137c118199021c82d932759b700e3934743d",
+    "rehearsal/workstation_runner.py": "fbdcc0433728ec41491b4846abd2591bc03d82e73f20613286dd819c5502bbe3",
+    "rehearsal/workstation_final.py": "e45bc654bd1bac4808064543da0f63aa69f115a95a3f3def52538c277007c763"
+  }
+}

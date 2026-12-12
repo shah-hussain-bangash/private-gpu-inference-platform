@@ -1,0 +1,14 @@
+{
+  "workflow_run_url": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47787329784",
+  "workflow_run_id": 47787329784,
+  "artifact_id": 16044572438,
+  "artifact_name": "postgres-restore-fixture-evidence",
+  "artifact_zip_sha256": "6b06ab755e38a8551726b00a14bf7a02c3bed50332914bd9700c958b646d49bb",
+  "downloaded_zip_checksum_verified": true,
+  "report_sha256": "45793ee2bdd0403c95c79986ac2f6785a016f1c1faa82e6737653fd00440e29b",
+  "pushed_head_revision": "b839203f70c387485354d750ab0a2c5e23049f7e",
+  "tested_pr_merge_revision": "164977a2789f04dc0243d9570bd117f179e5b302",
+  "provenance": "disposable-CI-PostgreSQL-synthetic-fixtures-no-GPU",
+  "database_dumps_or_credentials_uploaded": false,
+  "scope": "small same-host disposable PostgreSQL fixture; not private staging/full service recovery"
+}

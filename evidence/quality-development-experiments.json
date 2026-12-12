@@ -1,0 +1,1673 @@
+{
+  "schema_version": 1,
+  "phase": "development",
+  "provenance": "real-gpu-model-synthetic-development-and-regression-inputs",
+  "started_at": "2026-12-07T07:28:18.855053+00:00",
+  "git_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49",
+  "source_sha256": "62d676fb5c007502e78cfbacc6c95e122bd7e01545847c84a196535580bfab75",
+  "policy_sha256": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+  "settings": {
+    "model": "Qwen/Qwen2.5-3B-Instruct-AWQ",
+    "quantisation": "AWQ",
+    "model_revision": "3559b226e8ce77211e2c1bd7ddfb7686fec4d6dd",
+    "temperature": 0,
+    "top_p": 1,
+    "max_output_tokens": 16,
+    "context_tokens": 1024,
+    "max_sequences": 1,
+    "gpu_memory_utilization": 0.55,
+    "eager": true,
+    "seed": 0,
+    "generation_config": "vllm",
+    "dtype": "float16"
+  },
+  "hardware": "NVIDIA GeForce RTX 3080, 610.88, 10240",
+  "runs": [
+    {
+      "schema_version": 1,
+      "label": "development-task-routed-bilingual-v1",
+      "git_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49",
+      "declared_environment": "gpu-model-synthetic",
+      "dataset": "synthetic-procurement-bilingual-v1",
+      "dataset_sha256": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "model": "local-test",
+      "finished_at_utc": "2026-12-07T07:29:13.115549+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "extract-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "12",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 171,
+            "usage": {
+              "prompt_tokens": 171,
+              "completion_tokens": 3,
+              "total_tokens": 174
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "12",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 189,
+            "usage": {
+              "prompt_tokens": 189,
+              "completion_tokens": 3,
+              "total_tokens": 192
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "850",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 184,
+            "usage": {
+              "prompt_tokens": 184,
+              "completion_tokens": 4,
+              "total_tokens": 188
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "850",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 198,
+            "usage": {
+              "prompt_tokens": 198,
+              "completion_tokens": 4,
+              "total_tokens": 202
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-03-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-13",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 175,
+            "usage": {
+              "prompt_tokens": 175,
+              "completion_tokens": 5,
+              "total_tokens": 180
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-03-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-13",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 188,
+            "usage": {
+              "prompt_tokens": 188,
+              "completion_tokens": 5,
+              "total_tokens": 193
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-01-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S2",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 142,
+            "usage": {
+              "prompt_tokens": 142,
+              "completion_tokens": 3,
+              "total_tokens": 145
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-01-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S2",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 156,
+            "usage": {
+              "prompt_tokens": 156,
+              "completion_tokens": 3,
+              "total_tokens": 159
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-02-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S3",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 148,
+            "usage": {
+              "prompt_tokens": 148,
+              "completion_tokens": 3,
+              "total_tokens": 151
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-02-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S3",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 159,
+            "usage": {
+              "prompt_tokens": 159,
+              "completion_tokens": 3,
+              "total_tokens": 162
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-03-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S6",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 155,
+            "usage": {
+              "prompt_tokens": 155,
+              "completion_tokens": 3,
+              "total_tokens": 158
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-03-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S6",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 167,
+            "usage": {
+              "prompt_tokens": 167,
+              "completion_tokens": 3,
+              "total_tokens": 170
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-01-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 183,
+            "usage": {
+              "prompt_tokens": 183,
+              "completion_tokens": 2,
+              "total_tokens": 185
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-01-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 197,
+            "usage": {
+              "prompt_tokens": 197,
+              "completion_tokens": 2,
+              "total_tokens": 199
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-02-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 174,
+            "usage": {
+              "prompt_tokens": 174,
+              "completion_tokens": 2,
+              "total_tokens": 176
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-02-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 191,
+            "usage": {
+              "prompt_tokens": 191,
+              "completion_tokens": 2,
+              "total_tokens": 193
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-03-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 194,
+            "usage": {
+              "prompt_tokens": 194,
+              "completion_tokens": 2,
+              "total_tokens": 196
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-03-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 216,
+            "usage": {
+              "prompt_tokens": 216,
+              "completion_tokens": 2,
+              "total_tokens": 218
+            },
+            "finish_reason": "stop"
+          }
+        }
+      ],
+      "prompt_variant": "task-routed",
+      "prompt_rules_sha256": "0d90f2be2e35f4806b277280b37dff85116212d0864e1fe141033fbc9c690c36",
+      "diagnostics_by_language": {
+        "ar": {
+          "exact": 9
+        },
+        "en": {
+          "exact": 9
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "label": "development-task-routed-bilingual-workstation-challenge-v1",
+      "git_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49",
+      "declared_environment": "gpu-model-synthetic",
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "model": "local-test",
+      "finished_at_utc": "2026-12-07T07:29:15.715773+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 5
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 8
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 1
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "fresh-quantity-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "236",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 181,
+            "usage": {
+              "prompt_tokens": 181,
+              "completion_tokens": 4,
+              "total_tokens": 185
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-quantity-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "236",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 199,
+            "usage": {
+              "prompt_tokens": 199,
+              "completion_tokens": 4,
+              "total_tokens": 203
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-fee-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "420",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 172,
+            "usage": {
+              "prompt_tokens": 172,
+              "completion_tokens": 4,
+              "total_tokens": 176
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-fee-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "420",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 177,
+            "usage": {
+              "prompt_tokens": 177,
+              "completion_tokens": 4,
+              "total_tokens": 181
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-supplier-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "VN-48",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 171,
+            "usage": {
+              "prompt_tokens": 171,
+              "completion_tokens": 5,
+              "total_tokens": 176
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-supplier-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "48",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 185,
+            "usage": {
+              "prompt_tokens": 185,
+              "completion_tokens": 3,
+              "total_tokens": 188
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-inspection-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "S71",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 154,
+            "usage": {
+              "prompt_tokens": 154,
+              "completion_tokens": 4,
+              "total_tokens": 158
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-inspection-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 171,
+            "usage": {
+              "prompt_tokens": 171,
+              "completion_tokens": 2,
+              "total_tokens": 173
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-approval-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S64",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 150,
+            "usage": {
+              "prompt_tokens": 150,
+              "completion_tokens": 4,
+              "total_tokens": 154
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-approval-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "F",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 167,
+            "usage": {
+              "prompt_tokens": 167,
+              "completion_tokens": 2,
+              "total_tokens": 169
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-batch-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S37",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 147,
+            "usage": {
+              "prompt_tokens": 147,
+              "completion_tokens": 4,
+              "total_tokens": 151
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-batch-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S37",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 167,
+            "usage": {
+              "prompt_tokens": 167,
+              "completion_tokens": 4,
+              "total_tokens": 171
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-missing-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 188,
+            "usage": {
+              "prompt_tokens": 188,
+              "completion_tokens": 2,
+              "total_tokens": 190
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-missing-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 208,
+            "usage": {
+              "prompt_tokens": 208,
+              "completion_tokens": 2,
+              "total_tokens": 210
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-conflict-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 182,
+            "usage": {
+              "prompt_tokens": 182,
+              "completion_tokens": 2,
+              "total_tokens": 184
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-conflict-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 206,
+            "usage": {
+              "prompt_tokens": 206,
+              "completion_tokens": 2,
+              "total_tokens": 208
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-confirmed-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "76",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 179,
+            "usage": {
+              "prompt_tokens": 179,
+              "completion_tokens": 3,
+              "total_tokens": 182
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-confirmed-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 195,
+            "usage": {
+              "prompt_tokens": 195,
+              "completion_tokens": 2,
+              "total_tokens": 197
+            },
+            "finish_reason": "stop"
+          }
+        }
+      ],
+      "prompt_variant": "task-routed",
+      "prompt_rules_sha256": "0d90f2be2e35f4806b277280b37dff85116212d0864e1fe141033fbc9c690c36",
+      "diagnostics_by_language": {
+        "ar": {
+          "exact": 5,
+          "different_output": 4
+        },
+        "en": {
+          "exact": 8,
+          "different_output": 1
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "label": "development-procurement-bilingual-bilingual-v1",
+      "git_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49",
+      "declared_environment": "gpu-model-synthetic",
+      "dataset": "synthetic-procurement-bilingual-v1",
+      "dataset_sha256": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "model": "local-test",
+      "finished_at_utc": "2026-12-07T07:29:20.399758+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 5
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 5
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "extract-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "12",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 153,
+            "usage": {
+              "prompt_tokens": 153,
+              "completion_tokens": 3,
+              "total_tokens": 156
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "12",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 171,
+            "usage": {
+              "prompt_tokens": 171,
+              "completion_tokens": 3,
+              "total_tokens": 174
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "850",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 166,
+            "usage": {
+              "prompt_tokens": 166,
+              "completion_tokens": 4,
+              "total_tokens": 170
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "850",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 180,
+            "usage": {
+              "prompt_tokens": 180,
+              "completion_tokens": 4,
+              "total_tokens": 184
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-03-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-13",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 157,
+            "usage": {
+              "prompt_tokens": 157,
+              "completion_tokens": 5,
+              "total_tokens": 162
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-03-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-13",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 170,
+            "usage": {
+              "prompt_tokens": 170,
+              "completion_tokens": 5,
+              "total_tokens": 175
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-01-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "[S2]",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 147,
+            "usage": {
+              "prompt_tokens": 147,
+              "completion_tokens": 4,
+              "total_tokens": 151
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-01-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "[S2]",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 161,
+            "usage": {
+              "prompt_tokens": 161,
+              "completion_tokens": 4,
+              "total_tokens": 165
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-02-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "[S3]",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 153,
+            "usage": {
+              "prompt_tokens": 153,
+              "completion_tokens": 4,
+              "total_tokens": 157
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-02-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "[S3]",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 164,
+            "usage": {
+              "prompt_tokens": 164,
+              "completion_tokens": 4,
+              "total_tokens": 168
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-03-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "[Delivery for Q-061 is at Gate 4.]",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 160,
+            "usage": {
+              "prompt_tokens": 160,
+              "completion_tokens": 15,
+              "total_tokens": 175
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-03-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 172,
+            "usage": {
+              "prompt_tokens": 172,
+              "completion_tokens": 2,
+              "total_tokens": 174
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-01-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 158,
+            "usage": {
+              "prompt_tokens": 158,
+              "completion_tokens": 2,
+              "total_tokens": 160
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-01-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 172,
+            "usage": {
+              "prompt_tokens": 172,
+              "completion_tokens": 2,
+              "total_tokens": 174
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-02-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 149,
+            "usage": {
+              "prompt_tokens": 149,
+              "completion_tokens": 2,
+              "total_tokens": 151
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-02-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 166,
+            "usage": {
+              "prompt_tokens": 166,
+              "completion_tokens": 2,
+              "total_tokens": 168
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-03-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "UNKNOWN\n\nExplanation: The provided information does not contain any direct reference to the transport",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 169,
+            "usage": {
+              "prompt_tokens": 169,
+              "completion_tokens": 16,
+              "total_tokens": 185
+            },
+            "finish_reason": "length"
+          }
+        },
+        {
+          "id": "abstain-03-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "UNKNOWN\n\nExplanation: The given information does not mention any cost for transfer for either",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 191,
+            "usage": {
+              "prompt_tokens": 191,
+              "completion_tokens": 16,
+              "total_tokens": 207
+            },
+            "finish_reason": "length"
+          }
+        }
+      ],
+      "prompt_variant": "procurement-bilingual",
+      "prompt_rules_sha256": "e435e5720374ea2e06880d6e53beb92d87d29fabae1738a128951c82ebc23751",
+      "diagnostics_by_language": {
+        "ar": {
+          "exact": 5,
+          "different_output": 4
+        },
+        "en": {
+          "exact": 5,
+          "different_output": 4
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "label": "development-procurement-bilingual-bilingual-workstation-challenge-v1",
+      "git_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49",
+      "declared_environment": "gpu-model-synthetic",
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "model": "local-test",
+      "finished_at_utc": "2026-12-07T07:29:23.678006+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 5
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 6
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "fresh-quantity-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "236",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 163,
+            "usage": {
+              "prompt_tokens": 163,
+              "completion_tokens": 4,
+              "total_tokens": 167
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-quantity-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "236",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 181,
+            "usage": {
+              "prompt_tokens": 181,
+              "completion_tokens": 4,
+              "total_tokens": 185
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-fee-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "420",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 154,
+            "usage": {
+              "prompt_tokens": 154,
+              "completion_tokens": 4,
+              "total_tokens": 158
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-fee-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "420",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 159,
+            "usage": {
+              "prompt_tokens": 159,
+              "completion_tokens": 4,
+              "total_tokens": 163
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-supplier-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "VN-48",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 153,
+            "usage": {
+              "prompt_tokens": 153,
+              "completion_tokens": 5,
+              "total_tokens": 158
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-supplier-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "VN-48",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 167,
+            "usage": {
+              "prompt_tokens": 167,
+              "completion_tokens": 5,
+              "total_tokens": 172
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-inspection-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "[S46]",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 159,
+            "usage": {
+              "prompt_tokens": 159,
+              "completion_tokens": 5,
+              "total_tokens": 164
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-inspection-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "[S46]",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 176,
+            "usage": {
+              "prompt_tokens": 176,
+              "completion_tokens": 6,
+              "total_tokens": 182
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-approval-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "[S64]",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 155,
+            "usage": {
+              "prompt_tokens": 155,
+              "completion_tokens": 5,
+              "total_tokens": 160
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-approval-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 172,
+            "usage": {
+              "prompt_tokens": 172,
+              "completion_tokens": 2,
+              "total_tokens": 174
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-batch-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "[S37]",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 152,
+            "usage": {
+              "prompt_tokens": 152,
+              "completion_tokens": 5,
+              "total_tokens": 157
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-batch-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "[S37]",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 172,
+            "usage": {
+              "prompt_tokens": 172,
+              "completion_tokens": 5,
+              "total_tokens": 177
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-missing-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 163,
+            "usage": {
+              "prompt_tokens": 163,
+              "completion_tokens": 2,
+              "total_tokens": 165
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-missing-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 183,
+            "usage": {
+              "prompt_tokens": 183,
+              "completion_tokens": 2,
+              "total_tokens": 185
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-conflict-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 157,
+            "usage": {
+              "prompt_tokens": 157,
+              "completion_tokens": 2,
+              "total_tokens": 159
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-conflict-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 181,
+            "usage": {
+              "prompt_tokens": 181,
+              "completion_tokens": 2,
+              "total_tokens": 183
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-confirmed-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "76",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 154,
+            "usage": {
+              "prompt_tokens": 154,
+              "completion_tokens": 3,
+              "total_tokens": 157
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-confirmed-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "UNKNOWN\n\nExplanation: The provided information states that the records for \"Received\" and",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 170,
+            "usage": {
+              "prompt_tokens": 170,
+              "completion_tokens": 16,
+              "total_tokens": 186
+            },
+            "finish_reason": "length"
+          }
+        }
+      ],
+      "prompt_variant": "procurement-bilingual",
+      "prompt_rules_sha256": "e435e5720374ea2e06880d6e53beb92d87d29fabae1738a128951c82ebc23751",
+      "diagnostics_by_language": {
+        "ar": {
+          "exact": 5,
+          "different_output": 4
+        },
+        "en": {
+          "exact": 6,
+          "different_output": 3
+        }
+      }
+    }
+  ],
+  "heldout_status": "not accessed; independent label review required",
+  "model_files": [
+    {
+      "name": "config.json",
+      "bytes": 839,
+      "sha256": "9366ca39ab036f807f40ff93f03d77ce910d512174150821a87a87080c2b8c65"
+    },
+    {
+      "name": "generation_config.json",
+      "bytes": 243,
+      "sha256": "9df8ac8558514924f3481a609f1e5590ab4416efc600b12ad805155d79581c59"
+    },
+    {
+      "name": "merges.txt",
+      "bytes": 1671839,
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+    },
+    {
+      "name": "model.safetensors",
+      "bytes": 2686704624,
+      "sha256": "ff45904d41a1fe1ee1d3678d8b04e65d6270d04c05ab38ed3f68d41f121ed6d2"
+    },
+    {
+      "name": "tokenizer.json",
+      "bytes": 7031645,
+      "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+    },
+    {
+      "name": "tokenizer_config.json",
+      "bytes": 7305,
+      "sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+    },
+    {
+      "name": "vocab.json",
+      "bytes": 2776833,
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  ],
+  "execution_status": "completed",
+  "source_unchanged": true
+}

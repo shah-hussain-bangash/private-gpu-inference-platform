@@ -1,0 +1,166 @@
+# Evidence and release-gate index
+
+The [dedicated PostgreSQL rollback audit-fault fixture](POSTGRES-ROLLBACK-AUDIT-FAULT.md) adds a separate new loopback CI database, guarded target/empty-schema checks and the actual adapter exception/reopen/retry sequence. Generic full-suite jobs skip this integration; the dedicated CI step must execute it separately. No local database or runtime behavior changes, real-model rollback or service-recovery acceptance follow.
+
+The [rollback audit-write fault control](ROLLBACK-AUDIT-ATOMICITY.md) verifies that a rejected rollback event preserves active/previous revisions, approval, live canary, generation and history across reopening. Removing the owned synthetic fault permits exactly one persisted rollback to the intended previous revision; stale retries remain blocked. Existing behavior passes without runtime changes. This is disposable SQLite evidence, not PostgreSQL fault injection or service recovery.
+
+The [12 December connection-failure analysis](KUBERNETES-CONNECTION-FAILURE-2026-12-12.md) retains a CPU Kubernetes run with 85/86 completed requests and 42/43 correct pairs. One Arabic TCP connection timed out; route/Pod snapshots stayed unchanged and the checkpoint remained complete. The unchanged continuity assertion correctly failed. No timeout repair, language-specific cause, real-model result or staging acceptance is established.
+
+This portfolio demonstrates a private-inference gateway and the engineering controls around it. **Overall quality release is blocked; production acceptance is not established.** Final held-out label review and inference remain pending at the owner's request. No private staging environment is available. Passing CI or deterministic fixtures cannot close those gates.
+
+The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in the latest retained failed-startup decision, unchanged candidate criteria and existing-environment/access dependencies. Generic console smoke reports and their illustrative minimums cannot replace the frozen independent-quality process.
+
+The [engineering case study](ENGINEERING-CASE-STUDY.md) is a narrative guide to the existing measured findings and open gates. It adds no new experiment or acceptance result.
+
+## What was measured
+
+A [generated development review packet](BILINGUAL-DEVELOPMENT-LABEL-REVIEW.md) makes the 18 synthetic pairs inspectable with separate author keys and blank reviewer fields. [Hash-bound rendering/escaping checks](../evidence/development-review-provenance-2026-12-12.json) confirm text generation and unchanged source data only. No actual owner/independent review, model score or approval was recorded.
+
+The [separate development stress pack](BILINGUAL-DEVELOPMENT-STRESS.md) contains 18 assistant-authored synthetic pairs, balanced annotated citation positions and required/answerable abstention controls. [Structural/shortcut report](../evidence/development-stress-coverage-2026-12-12.json) and [provenance](../evidence/development-stress-provenance-2026-12-12.json) record 180 deterministic predictions and zero model calls. Labels lack owner/independent review; this adds no model score or acceptance gate.
+
+The [offline repeat comparison](WORKSTATION-REPEAT-2026-12-11.md#offline-repeat-comparison--12-december) separately checks recorded metadata and outputs: 13 settings, seven model/tokenizer fingerprints and 120/120 retained positions match, while Git/source differences and missing historical runtime dimensions stay explicit. [Report](../evidence/quality-repeat-comparison-2026-12-12.json) and [source/replay ledger](../evidence/quality-repeat-provenance-2026-12-12.json) add no new model call, independent sample or performance/cost claim.
+
+The [readiness callback controls](READINESS-PROBE-FAILURES.md) reproduce a guard-terminating exception and a truthy non-boolean canary probe, then verify unready stops, subsequent-rollout supervision and cancellation. Five targeted controls and 445-test local regression are software/ASGI evidence; no model or recovery latency was measured. [Source/failure/preservation ledger](../evidence/readiness-guard-failures-2026-12-12.json).
+
+The [joint English–Arabic replay](BILINGUAL-ERROR-ANALYSIS.md#joint-englisharabic-correctness--12-december) shows why the old holdout's unchanged 10/12 jointly correct pairs still hide one recovered citation and one regressed abstention. Challenge joint correctness is baseline 5/9 versus frozen candidate 9/9. [Report](../evidence/bilingual-pair-analysis-2026-12-12.json) and [provenance](../evidence/bilingual-pair-provenance-2026-12-12.json) re-aggregate existing outputs only: 30 annotated pairs, zero new model requests, no semantic adjudication or new gate.
+
+The [canary restart consistency fix](CANARY-RESTART-CONSISTENCY.md) rejects configuration missing a persisted live/expired candidate. Four disposable SQLite controls retain two pre-fix failures, matching reopen and explicit-stop removal behavior; rejected initialization leaves state/history/inventory unchanged. This is software restart consistency, not measured service recovery. [Source/evidence ledger](../evidence/canary-restart-consistency-2026-12-12.json).
+
+The [dataset input validation fix](BILINGUAL-ERROR-ANALYSIS.md#strict-dataset-decoding-before-scoring--12-december) retains synthetic pre-fix failures, six passing controls and 430-test regression. [Source/replay ledger](../evidence/dataset-json-boundary-2026-12-12.json) verifies unchanged exposed scoring, 62 historical artifacts and four frozen inputs. This is parser evidence, not new inference, independent labels or a passing release gate.
+
+The [task-routing audit](BILINGUAL-ERROR-ANALYSIS.md#task-routing-cues-and-oracle-prefix-assumptions--12-december) retains 30/30 exposed cue/category matches per language and 3/8 on author-defined stress cases. These static diagnostics are not model scores or deployment prevalence. [Report](../evidence/routing-cue-analysis-2026-12-12.json) and [provenance](../evidence/routing-cue-provenance-2026-12-12.json) bind the current evaluator shape, exposed data and unchanged prompt rules; zero model requests were made.
+
+The [CPU-owner lifecycle cases](WINDOWS-HOST-MONITOR.md#owned-timer-cleanup-fixtures--12-december) confirmed native Windows wait handling for a guarded active timer and an already-exited timer. Eleven fake-handle controls separately test cleanup failures/interruption and prevent uncertain cleanup from being labelled complete. Local regression ran 416 tests with one dependency skip. No real-model abort or service-recovery acceptance follows from these CPU fixtures.
+
+The [v2 freshness signal](WINDOWS-HOST-MONITOR.md#windows-freshness-fixtures--12-december) held after the owned observer exited despite still-fresh bytes, and a separate alive observer held under a synthetic short age bound. A separate coordinator aborted only its fixed CPU timer. Twenty-seven monitor/guard controls and 405-test regression are separate from these native Windows/CPU fixtures. No model budget, GPU startup, service recovery or staging acceptance was established.
+
+The [Windows memory journal](WINDOWS-HOST-MONITOR.md) retained 20 native observations, reported an intentionally high synthetic floor and preserved three samples after terminating only its newly owned observer. Twelve CPU/fake-native tests and 390-test local regression are separate. These are monitor evidence, not a WSL-restart, model-budget, inference or service-recovery acceptance result.
+
+The [host-event follow-up](WORKSTATION-INTERRUPTION-2026-12-11.md#host-event-follow-up) retained sanitised Windows event fields and three later memory-counter points. Event 2004 shows 99.79% commit usage and 254.168 MiB remaining; no restart mechanism, leak or model-attributable footprint is established. Six CPU controls and the native OS records are separate. No model workload or setting changed.
+
+The latest [instrumented startup interruption](WORKSTATION-INTERRUPTION-2026-12-11.md) captured one successful granule, then lost harness finalization during an unexplained WSL restart. A separate torch allocation warning is retained without causal attribution. The existing CPU dashboard was manually restored using its unchanged checkout/database; four release tables matched. No RTO, readiness, quality or recovery acceptance was established. Further GPU startup is pending workstation investigation.
+
+The [conditional profile follow-up](CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md#conditional-profile-follow-up) queried RDMA/FABRIC attributes, both false, then created/released one 2 MiB granule. The selected no-export profile matched the prior zero-flag control; no RDMA-on hardware path or model pressure was tested. Eight CPU controls are separate. The OOM and release block remain unresolved.
+
+The [one-granule allocation control](CUDA-GRANULE-DIAGNOSTIC-2026-12-11.md) succeeded once at 2 MiB and released the handle, with no mapping or model. Six CPU controls are separate. This narrows basic native API behavior; it does not reproduce cache pressure, explain the model-startup OOM or change the blocked release.
+
+The [paired diagnostic JSON checks](BILINGUAL-ERROR-ANALYSIS.md#strict-json-at-the-diagnostic-boundary) reject ambiguous/non-finite input and sanitise read errors while retaining the existing exposed bilingual analysis. These are synthetic/parser checks; they add no model quality or release acceptance.
+
+The [report storage-parent tests](FINAL-QUALITY-PROVENANCE.md#report-storage-parent-and-symlink-boundary) reproduce and fix four shared/final checker subcases involving in-checkout file symlinks. Safe external-storage controls remain valid. These are native temporary POSIX filesystem checks, not model, Windows junction or independent security acceptance.
+
+The [query-only CUDA capability probe](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#query-only-cuda-capability-observation) reports current VMM support and 2 MiB granularity for a specified profile. One real query and four CPU fake-driver controls are recorded separately. It performs no allocation or startup retry and leaves the earlier OOM/release block unresolved.
+
+The [final progress-retention tests](FINAL-QUALITY-PROVENANCE.md#completed-evaluation-progress-checkpoints) show completed variant/corpus runs saved before later work, blocked intermediate evidence and correct stopping/cancellation on persistence failures. Four pre-fix mock failures remain recorded. No final held-out, model, load or recovery measurement occurred.
+
+The [quality JSON boundary checks](FINAL-QUALITY-PROVENANCE.md#strict-json-at-direct-quality-cli-boundaries) reproduce permissive duplicate/non-finite decoding and private-path error output, then reject/sanitise those inputs in both direct quality CLIs. Valid failing controls remain blocked. This is synthetic parser/software evidence, not a new model score or demonstrated promotion bypass.
+
+The [exposed-data shortcut check](BILINGUAL-ERROR-ANALYSIS.md#prompt-only-shortcuts-on-exposed-data--11-december) measures five prompt-only rules across 60 exposed case IDs. Always-abstain passes all required abstentions but fails all answerable controls; first-source selection earns partial citation credit. These 300 deterministic predictions are zero new model requests and establish no independent acceptance.
+
+The [offline startup-path inspection](WORKSTATION-STARTUP-FAILURE-2026-12-11.md#offline-allocation-path-inspection) compares the retained traceback with post-event source hashes. It locates the reported error at the installed built-in allocation retry, with explicit identity/causality limits. No new GPU or model measurement was made.
+
+**Earlier complete startup-failure report:** [source `9cb5699` failed during cache allocation before readiness](WORKSTATION-STARTUP-FAILURE-2026-12-11.md), despite nominal headroom. Zero new quality/load/restart results; raw failure, pre/postflight and blocked decision are retained. The later interruption is separate. Successful results below remain historical, not current-revision readiness acceptance.
+
+The [profile-boundary failure ledger](GPU-TELEMETRY-LIFECYCLE.md#profile-boundary-failure-handling) is separate mocked evidence for stopping later work and preserving error/cancellation causes. It adds no model quality, GPU snapshot, load or recovery measurements and leaves release blocked.
+
+The [telemetry helper lifecycle ledger](GPU-TELEMETRY-LIFECYCLE.md) separates mock/CPU cleanup tests, retained failed implementation work and one read-only shared-device point snapshot. The snapshot is not attributable model memory or a load-window peak, and no new inference or service recovery was exercised.
+
+The [GPU inventory smoke result](SERVING-SOURCE-PREFLIGHT.md#post-start-gpu-discovery) is a separate read-only metadata observation: one valid physical device, no UUID retained and zero model requests. Its bounded-helper/owned-worker failure tests are CPU/mock evidence. It does not add GPU serving, quality, memory or recovery measurements.
+
+For one-command offline verification, run `python -m rehearsal.workstation_audit`; see the [audit guide](WORKSTATION-EVIDENCE-AUDIT.md). Expected exit 1 means verified/blocked, not release approval. CI retains its compact ledger alongside the original evidence; no model calls or fresh quality samples are added.
+
+The [completion/finalization consistency check](FINAL-QUALITY-PROVENANCE.md#completion-and-finalization-consistency) has a [versioned offline replay](../evidence/execution-envelope-replay-2026-12-11.json). The dated GPU report's execution gate now fails for missing final-envelope fields; every other gate and the overall block are unchanged. Original measurements and original decisions remain preserved. This is a stricter metadata check, not new quality or recovery evidence.
+
+The [held-out copy safeguard](FINAL-QUALITY-PROVENANCE.md#held-out-dataset-copies-and-review-identity) has separate [synthetic regression evidence](../evidence/heldout-dataset-identity-2026-12-11.json): retained pre-fix mocked-request failures and post-fix software checks. It adds no model quality, serving or recovery measurement; final held-out review/inference remains pending.
+
+The [11 December real-GPU repeat](WORKSTATION-REPEAT-2026-12-11.md) measured source `7c8e6c993227b6029a39aabfe42b0c3336c26254`; its 120 exposed quality outputs exactly match the original run. New serving/restart observations remain separate from December 7 timings and CPU/Kubernetes fixtures. Repeating the same cases adds no independent quality examples. Overall release is still blocked.
+
+| Evidence class | Observation | Original source and limits |
+| --- | --- | --- |
+| Real-model GPU repeat, 11 December — quality | 120/120 completed; baseline challenge EN 8/9, AR 5/9; frozen candidate 9/9 each. All output strings/flags match December 7; unsafe old Arabic abstention regression remains. | [New raw report](../evidence/workstation-serving-2026-12-11.json), [paired diagnostic](../evidence/workstation-quality-errors-2026-12-11.json), [provenance](../evidence/workstation-provenance-2026-12-11.json). Same exposed 30 pairs, not fresh held-out review or acceptance. |
+| Real-model GPU repeat, 11 December — load | 120/120 measured requests plus 12 warmups; candidate p95 169.612/301.288 ms and throughput 7.900/8.457 requests/s at concurrency 1/2. | [Profile table and limits](WORKSTATION-REPEAT-2026-12-11.md#serving-observations). Fixed-order short workload on a shared workstation; no cross-date optimization, production SLO or cost claim. |
+| Real-model GPU repeat, 11 December — worker restart | Exact inference returned after 27.9569/25.0660 s, gateway alive, both local ≤60 s objectives met. Peak sampled load memory 8,958 MiB. | [Recovery/cleanup scope](WORKSTATION-REPEAT-2026-12-11.md#recovery-cleanup-and-preserved-service), [postflight](../evidence/workstation-postflight-2026-12-11.json). Three semaphore warnings unresolved; not gateway/database/full-service recovery or proof of all-resource cleanup. |
+| Real-model GPU, synthetic quality | Task-routed baseline challenge EN 8/9, AR 5/9; frozen `bilingual-fewshot-v1` EN 9/9, AR 9/9. Old exposed holdout EN 11/12→12/12, AR 10/12→10/12, hiding a new unsafe Arabic abstention regression. | [Raw workstation suite](../evidence/quality-serving-recovery.json), source `8355e6889fd921fc8b55f594fbed9f34e282b1b4`. Qwen2.5-3B-Instruct-AWQ, pinned weights, vLLM 0.34.0, RTX 3080 10 GiB. Small exposed sets with evaluator-supplied task categories; not independent document acceptance. |
+| Real-model GPU, synthetic load | Four profiles completed 120/120 requests. Candidate completion p95 276.600/481.136 ms and throughput 5.478/7.189 requests/s at concurrency 1/2. Baseline p95 208.261/317.680 ms. | Same workstation suite/settings. Repeated known questions; distinct from its 120 quality-evaluation requests. Longer candidate prompts incurred a performance cost. No production SLO or cost advantage is demonstrated. |
+| Owned inference-process restart | Successful inference returned after 25.6624/26.1293 s from observed unready; temporary gateway stayed alive. Sampled device peak 8,227 MiB. | Same workstation suite. Device memory includes other applications. Not gateway, database or full-service recovery. |
+| Caller-directed gateway standby, CPU fixtures | SQLite and PostgreSQL each completed 26/28 application attempts, retaining the deliberately failed probe and interrupted stream. First exact standby: 0.0233 s locally / 0.0634 s in PostgreSQL CI. | [Gateway report and limits](GATEWAY-CRASH-REHEARSAL.md), [PostgreSQL aggregate](../evidence/gateway-fault-postgres-ci-2026-12-07.json) and [provenance](../evidence/gateway-fault-postgres-ci-2026-12-07.provenance.json). CI source `b266fb1`, merge `527acc17613e223586c072095fd014825ceda69b`. Known warm peer explicitly selected; no ingress failover or zero-downtime claim. These two environments are not a matched timing comparison. |
+| Disposable PostgreSQL restore, CPU fixtures | 12 tables, four sequences and 11 rows verified; restore 0.1387 s, total verifier 1.0528 s. Corruption/refusal controls passed. | [Restore report](../evidence/postgres-restore-ci-2026-12-07.json), [provenance](../evidence/postgres-restore-ci-2026-12-07.provenance.json) and [limits](POSTGRES-RESTORE-REHEARSAL.md). CI source `b839203`, merge `164977a2789f04dc0243d9570bd117f179e5b302`. Tiny same-host fixture; not off-host/PITR, database failover or full-service recovery. |
+| Kubernetes protocol fixtures and offline audits | Retained run 48501783652 has 24/24 request joins in each of stable/candidate/rollback and allow/block/allow decisions. Separate isolated window: 92/92 requests, full checkpoint agreement. | [Permanent synthetic archive](../evidence/kubernetes-replacement-capture-48501783652.zip), [replay](../evidence/replacement-audit-48501783652.json), [provenance](../evidence/replacement-audit-48501783652.provenance.json). Measured source `ef92311`, merge `56250141cd88549768cd383416b2ae2c5f0596e6`. Known fixtures; isolated probes repeat two cases, not 46 independent quality samples or GPU inference. |
+| Software controls | Frozen-review validation, captured-review binding, generation fencing, cancellation/error revocation, atomic report retention and blocked pre-start checkpoint. | [Final-run controls](FINAL-QUALITY-PROVENANCE.md), [release startup fencing](REVALIDATION-START.md), [cancellation](VALIDATION-CANCELLATION.md), [error revocation](VALIDATION-ERROR-REVOCATION.md). Mocked runtimes, temporary files and disposable databases validate behavior; they do not supply model-quality or private-staging evidence. |
+
+## Release decision and open gates
+
+The [semaphore-warning follow-up](SEMAPHORE-WARNING-2026-12-11.md) is a separate real CPU-child counterexample plus read-only installed-source/namespace inspection. One warning occurred with automatic disappearance of the known fixture name and zero visible entries before/after. The actual vLLM cause and original resource identities remain unknown; all original GPU warnings and release blocks stay retained.
+
+The [new repeat decision](../evidence/workstation-quality-decision-2026-12-11.json) is also exit **1 / block**. [Its complete gate ledger](WORKSTATION-REPEAT-2026-12-11.md#release-ledger) distinguishes actual matching pre/postflight model/runtime observations from missing final-run envelope fields in this serving report. No sidecar or review is backfilled to force acceptance. Older snapshots below stay unchanged.
+
+The [post-kill confirmation checks](OWNED-RUNTIME-LIFECYCLE.md#confirming-exit-after-escalation) add three mock cases for 30/10-second await bounds, unconfirmed-exit retention and group-disappearance races, plus a second real disposable CPU child that ignores TERM and exits by KILL. Fixture-only short waits exercise escalation; they are not inference-recovery timing or production RTO evidence.
+
+The [cancelled-creation adoption check](OWNED-RUNTIME-LIFECYCLE.md#cancellation-before-handle-delivery) adds four mock cases and one separate real disposable CPU-child cleanup fixture to the earlier lifecycle tests. It verifies adoption when a handle eventually returns; it adds no GPU/inference-recovery result and does not close failed/non-returning factory or enterprise acceptance dependencies.
+
+The [serving failure-retention tests](SERVING-SOURCE-PREFLIGHT.md#retaining-serving-failures-and-partial-results) first reproduced masked startup errors, then verify atomic progress and primary/nested cleanup failure records. Pipeline metrics/timings are fabricated fixtures, not new serving/recovery evidence. Original scores and releases remain unchanged.
+
+The [serving source-preflight reproduction](SERVING-SOURCE-PREFLIGHT.md) demonstrates wrong-launch-directory attribution using disposable Git and mocked startup. It adds no fresh serving/recovery evidence or claim of error in original GPU reports.
+
+The [owned-runtime lifecycle reproduction](OWNED-RUNTIME-LIFECYCLE.md) demonstrates duplicate-start handle replacement with mocks and verifies refusal/log preservation afterward. No real process leak is claimed in archived GPU runs, and no new recovery timing is added.
+
+The [development failure-retention reproduction](DEVELOPMENT-PLAN-PREFLIGHT.md#retaining-failed-development-attempts) uses injected startup/cleanup/save failures with no model. It first showed masked errors and now retains separate phases and atomic checkpoints; shared final-writer checks remain required. Archived GPU scores and decisions are unchanged.
+
+The [development attribution reproduction](DEVELOPMENT-PLAN-PREFLIGHT.md#development-source-attribution) demonstrates a launch-directory defect with disposable Git repositories and mocked inference, then verifies the fix. No archived GPU report is rewritten or claimed to have exhibited that defect.
+
+The [development plan preflight](DEVELOPMENT-PLAN-PREFLIGHT.md) rejects invalid/repeated or fresh-corpus selections before metadata or model startup, using mocked checks only. It adds no quality measurement or final-run approval.
+
+The [source checkout binding](FINAL-QUALITY-PROVENANCE.md#source-checkout-binding) uses disposable Git and mocked-runner checks, not fresh model measurements. Existing historical replay snapshots are unchanged.
+
+The current offline compiler replay of the original workstation suite returns exit **1 / block**. The [baseline-prompt replay](../evidence/quality-baseline-prompt-replay.json) and [checksums](../evidence/quality-baseline-prompt-replay.provenance.json) show current baseline agreement but missing explicit startup-reference capture. The [generation replay](../evidence/quality-generation-replay.json), [review-binding replay](../evidence/quality-review-binding-replay.json) and [original decision](../evidence/quality-release-decision.json) remain historical snapshots of their compilers. None is a fresh held-out run.
+
+| Gate or acceptance boundary | Finding |
+| --- | --- |
+| Exposed challenge, frozen candidate | Pass: 9/9 each language, required citations/abstentions correct, no challenge regressions. Exposed regression evidence only. |
+| Fresh held-out v2 | Pending independent review and final inference; never substitute exposed development successors. Exact corpus SHA-256 `e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa`. |
+| Captured approved review | Pending/failed in archived replay: actual checked-in review remains pending; no historic approval is invented. |
+| Comparison baseline prompt identity | Current `task-routed` digest matches all three original reports. Archived replay lacks the new explicit startup-reference capture, so this gate fails without inventing a past capture. No prompt drift is observed. |
+| Baseline artifact and runtime before/after provenance | Failed on archived replay because required observations were not recorded. This is missing evidence, not a newly observed weight or hardware mismatch. |
+| Per-request generation observations | Failed on archived replay: 36 required challenge rows have no captured settings/usage/finish metadata and two required held-out runs are missing. Unobserved telemetry is not an observed token-budget violation; no old data is backfilled. |
+| Inference settings / original source-integrity assertion / original execution completion | Pass in archived replay. These describe that original exposed-data run, not completion of the final held-out comparison. |
+| Fixture block, promotion, persistence and rollback | Demonstrated within disposable CPU/model aliases and shared-state fixtures. Intended-deployment enforcement and real-model canary/rollback remain pending. |
+| Full service recovery / enterprise acceptance | Pending: ingress, node/zone/database availability, representative/off-host restore, sustained workload SLOs and named application/platform/operations acceptance. |
+| Private-versus-managed cost | Not established. A matched workload, attributable charges and explicit assumptions are required. |
+
+The frozen quality criteria remain challenge ≥8/9 per language with every citation/abstention correct and no challenge regressions; fresh held-out ≥27/30 per language with all 10 citations and 10 abstentions correct. Every baseline/candidate request must complete. No threshold was lowered.
+
+[Frozen policy](../evaluation/workstation-quality-policy-v1.json) · [Candidate freeze](../evaluation/candidate-freeze-v1.json) · [Actual pending review manifest](../evaluation/heldout-review-v2.json).
+
+## Retained failures matter
+
+- The frozen candidate's old Arabic holdout total stays 10/12 while citation matches improve 3/4→4/4 and required abstentions regress 2/2→1/2. [Paired error categories and coverage weaknesses](BILINGUAL-ERROR-ANALYSIS.md).
+- `procurement-bilingual` and `bilingual-fields-v3-dev` were unsuccessful. Later exposed-data successors do not replace the frozen v1 contract. [Abstention experiment](ARABIC-ABSTENTION-DEVELOPMENT-2026-12-07.md) and [quantity experiments](ARABIC-QUANTITY-DEVELOPMENT-2026-12-07.md).
+- Early Kubernetes runs timed out in English and Arabic; another failed before the isolated audit. Later passing runs do not prove repair. The retained English evaluator diagnostic is a caller TCP `ConnectTimeout` at about 5,005 ms; missing removed-Pod traces do not prove non-receipt. [Original failures](CI-CONTINUITY-FAILURE-2026-12-07.md), [corrected diagnosis, capture gaps and stricter failed historical audit](KUBERNETES-CORRELATION.md).
+
+## Reproduce without a model or cluster
+
+Use the project's installed Python environment and a fresh extraction directory. This archive is now in Git, independent of temporary Actions retention. Its 108 entries total 4,007,718 uncompressed bytes; SHA-256 is the original verified CI ZIP digest. The collection contains synthetic reports, Pod identity and filtered events, not a private deployment trace.
+
+```bash
+(
+set -e
+python -c "from pathlib import Path; from hashlib import sha256; p=Path('evidence/kubernetes-replacement-capture-48501783652.zip'); h=sha256(p.read_bytes()).hexdigest(); print(h); raise SystemExit(h != '6d656310aa1a97fbfb04efbe43a8b51f53fa7cb75ffbcbac4e707464fed55158')"
+python -m zipfile -e evidence/kubernetes-replacement-capture-48501783652.zip /tmp/private-inference-evidence-48501783652
+python -m rehearsal.replacement_audit /tmp/private-inference-evidence-48501783652
+python -m rehearsal.correlation_audit /tmp/private-inference-evidence-48501783652
+)
+```
+
+Both audits should exit 0. They verify consistency and checksums, not authenticity or independent acceptance. Separately:
+
+```bash
+python -m rehearsal.quality_decision evidence/quality-serving-recovery.json
+# Expected exit 1 / block; this replays existing synthetic outputs, not inference.
+```
+
+Do not run the future-only final-model command until actual label review and explicit authorization to resume. [Environment/access prerequisites for staging](PRODUCTION-READINESS.md#pending-private-staging-acceptance).
+
+## Software verification is revision-specific
+
+A dated implementation snapshot is source `dd5d3f7c3b4349858f4fd7171d89c0b737b10c47`, PR merge `b79f3a57d424644559bdf900891a6ac89fd4f367`: 242 local tests ran, 241 passed, one isolated-PostgreSQL test skipped. Its [engineering](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/48516351413), [PostgreSQL](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/48516351487) and [CPU Kubernetes](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/48516351433) workflows passed. This is a historical snapshot, not the latest implementation count, a live badge or a production-readiness claim. The [draft PR](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19) tracks subsequent implementation/head checks; [verification history](LOCAL-VERIFICATION.md) keeps earlier counts tied to their revisions. The dashboard screenshot in the README is historical synthetic UI evidence.
+
+The later [instrumented owned-GPU trace](WORKER-SEMAPHORE-TRACE-2026-12-11.md) correlates one warning with the model-loading `tqdm` lock and observes its tracker unlink returning with the name absent. The executor lock unregisters separately. This narrows the creation/cleanup path for one new run, without reconstructing the original warning identities or explaining omitted finalization. Zero inference requests; quality/release findings unchanged.

@@ -1,0 +1,71 @@
+# Preserve exact dataset/policy bytes used by evidence SHA-256 links across platforms.
+/evaluation/*.json -text
+# Preserve the raw baseline evidence digest used by the final comparison.
+/evidence/quality-serving-recovery.json -text
+# Preserve the verified failed CI caller trace bytes.
+/evidence/kubernetes-caller-timeout-47818759130.json -text
+/evidence/kubernetes-caller-timeout-47819984989.json -text
+# Edited rehearsal scripts execute directly under Linux/WSL.
+/rehearsal/kind_network.sh text eol=lf
+/rehearsal/collect_correlation.sh text eol=lf
+/evidence/kubernetes-correlation-47824258397.zip -text
+/evidence/kubernetes-correlation-47827571178.zip -text
+/evidence/kubernetes-correlation-48955351280.zip -text
+/evidence/kubernetes-correlation-48955351280.audit.json -text
+/evidence/kubernetes-correlation-48955351280.provenance.json -text
+/evidence/rollback-audit-atomicity-2026-12-12.json -text
+/evidence/kubernetes-pre-isolation-failure-48499308922.zip -text
+/evidence/replacement-audit-48501783652.json -text
+/rehearsal/replacement_audit.py text eol=lf
+/evidence/quality-review-binding-replay.json -text
+/evidence/kubernetes-replacement-capture-48501783652.zip -text
+/evidence/quality-generation-replay.json -text
+/evidence/quality-baseline-prompt-replay.json -text
+/evidence/workstation-*-2026-12-11.json -text
+/evidence/semaphore-warning-*-2026-12-11.json -text
+/evidence/semaphore-warning-replay-2026-12-11.py text eol=lf
+/evidence/worker-semaphore-*-2026-12-11.json -text
+/evidence/worker-semaphore-probe-2026-12-11/*.py -text
+/evidence/heldout-dataset-identity-2026-12-11.json -text
+/evidence/execution-envelope-replay-2026-12-11.json -text
+/evidence/gpu-inventory-readonly-2026-12-11.json -text
+/evidence/gpu-query-*-2026-12-11.json -text
+/evidence/gpu-query-failed-loop-guard-2026-12-11.patch text eol=lf
+/evidence/telemetry-profile-boundaries-2026-12-11.json -text
+/evidence/workstation-attempt-02-*-2026-12-11.json -text
+/evidence/workstation-attempt-02-harness-2026-12-11.py -text
+/evidence/startup-allocation-inspection*-2026-12-11.json -text
+/evidence/exposed-shortcut-*-2026-12-11.json -text
+/evidence/quality-json-boundary-2026-12-11.json -text
+/evidence/final-progress-checkpoints-2026-12-11.json -text
+/evidence/cuda-capability-*-2026-12-11.json -text
+/evidence/cuda-capability-probe-2026-12-11/*.py -text
+/evidence/report-symlink-boundary-2026-12-11.json -text
+/evidence/quality-error-json-boundary-2026-12-11.json -text
+/evidence/cuda-allocation-*-2026-12-11.json -text
+/evidence/cuda-allocation-probe-2026-12-11/*.py -text
+/evidence/cuda-profile-*-2026-12-11.json -text
+/evidence/cuda-profile-probe-2026-12-11/*.py -text
+/evidence/model-allocation-*-2026-12-11.json -text
+/evidence/model-allocation-trace-03-2026-12-11/* -text
+/evidence/host-incident-*-2026-12-11.json -text
+/evidence/host-incident-tools-2026-12-11/* -text
+/evidence/windows-host-monitor-*-2026-12-11.json -text
+/evidence/windows-host-monitor-*-2026-12-11.jsonl -text
+/evidence/windows-host-monitor-harness-2026-12-11.py -text
+/evidence/host-guard-*-2026-12-12.json -text
+/evidence/host-guard-*-2026-12-12.jsonl -text
+/evidence/host-guard-harness-2026-12-12.py -text
+/evidence/owned-cpu-*-2026-12-12.json -text
+/evidence/owned-cpu-*-2026-12-12.jsonl -text
+/evidence/owned-cpu-harness-2026-12-12.py -text
+/evidence/routing-cue-*-2026-12-12.json -text
+/evidence/dataset-json-boundary-2026-12-12.json -text
+/evidence/canary-restart-consistency-2026-12-12.json -text
+/evidence/bilingual-pair-*-2026-12-12.json -text
+/evidence/readiness-guard-failures-2026-12-12.json -text
+/evidence/quality-repeat-*-2026-12-12.json -text
+/evaluation/development/bilingual-stress-v1.json -text
+/evidence/development-stress-*-2026-12-12.json -text
+/docs/BILINGUAL-DEVELOPMENT-LABEL-REVIEW.md -text
+/evidence/development-review-provenance-2026-12-12.json -text

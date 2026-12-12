@@ -1,0 +1,446 @@
+{
+  "user_wslconfig_present": false,
+  "query_status": [
+    {
+      "query": "system-window",
+      "status": "read",
+      "event_count": 21
+    },
+    {
+      "query": "application-window",
+      "status": "read",
+      "event_count": 15
+    },
+    {
+      "query": "host-reboot-display-markers",
+      "error_id": "NoMatchingEventsFound",
+      "error_type": "Exception",
+      "status": "no-matching-events"
+    },
+    {
+      "query": "wsl-legacy-operational",
+      "error_id": "NoMatchingLogsFound",
+      "error_type": "Exception",
+      "status": "log-unavailable"
+    },
+    {
+      "query": "hyperv-compute-admin",
+      "error_id": "NoMatchingEventsFound",
+      "error_type": "Exception",
+      "status": "no-matching-events"
+    },
+    {
+      "query": "hyperv-worker-admin",
+      "error_id": "NoMatchingEventsFound",
+      "error_type": "Exception",
+      "status": "no-matching-events"
+    }
+  ],
+  "exhaustion_events": [
+    {
+      "raw_xml_sha256": "1d84cbb19b99c21b87c3e9206e96afe6baa5720457b7410d5d52ab85f282df9f",
+      "listed_processes": [
+        {
+          "commit_charge_bytes": 27882360832,
+          "name": "vmmemWSL"
+        },
+        {
+          "commit_charge_bytes": 6591361024,
+          "name": "node.exe"
+        },
+        {
+          "commit_charge_bytes": 2408759296,
+          "name": "svchost.exe"
+        },
+        {
+          "commit_charge_bytes": 1783296000,
+          "name": "ChatGPT.exe"
+        },
+        {
+          "commit_charge_bytes": 1737256960,
+          "name": "pythonw.exe"
+        }
+      ],
+      "event_at_utc": "2026-12-11T12:24:26.7763104Z",
+      "exhaustion_notification_at_utc": "2026-12-11T12:24:09.5306624Z",
+      "system": {
+        "PagedPoolUsage": 1768964096,
+        "SystemCommitCharge": 126693232640,
+        "SystemCommitLimit": 126959747072,
+        "Processes": 847,
+        "PhysicalMemoryUsage": 57210486784,
+        "NonPagedPoolUsage": 2043604992,
+        "ProcessCommitCharge": 108278919168,
+        "PhysicalMemorySize": 68556427264
+      }
+    }
+  ],
+  "raw_private_xml": [
+    {
+      "sha256": "7c71ee706f6156b14dc3556d0a3990d8399606b27864f3ace923b883dfb1debe",
+      "label": "event-1",
+      "bytes": 693
+    },
+    {
+      "sha256": "5a3820627705fd8aee1f8aa4b1b3a994a1b7137ce98821caa784856484ba43af",
+      "label": "event-2",
+      "bytes": 928
+    },
+    {
+      "sha256": "f4770e3f07d85a0537afbdd2a1db6e20547ed4fce88762cb3fcd708cdc94ace5",
+      "label": "event-3",
+      "bytes": 928
+    },
+    {
+      "sha256": "a618940c5a970bbf6141b0fbdb9786c8c151a314594dda7f99757abda5fdf1d5",
+      "label": "event-4",
+      "bytes": 905
+    },
+    {
+      "sha256": "859198ba0402bf95fb0fc03644674a9fa88fef759b32dc30c75bf092f1c6d609",
+      "label": "event-5",
+      "bytes": 823
+    },
+    {
+      "sha256": "a5455742eabc8c7eda6c438ad8f782c6d256f4c372482dcd23ecc904474b8568",
+      "label": "event-6",
+      "bytes": 928
+    },
+    {
+      "sha256": "3192f32c80be490358eafed7b9a8ef1374997548824a7214c2b6df659bab9ea4",
+      "label": "event-7",
+      "bytes": 905
+    },
+    {
+      "sha256": "c86a4b70242470715ec21d516233237ab72a5ac33e55daa38fbdbf758e5f8cb7",
+      "label": "event-8",
+      "bytes": 824
+    },
+    {
+      "sha256": "e6580f5a11a6ce4fa7866696d1127ad11c6adc09f108b7d431fcbc4740075898",
+      "label": "event-9",
+      "bytes": 1224
+    },
+    {
+      "sha256": "44c816437eea86b9f3ab991c64297c844da410a9228b12de9602e9b4d5fff7c1",
+      "label": "event-10",
+      "bytes": 933
+    },
+    {
+      "sha256": "453c5bb6b81255daa90946a618e3be55f3d7eb12fbc7b827d57f72bed0e0df5c",
+      "label": "event-11",
+      "bytes": 976
+    },
+    {
+      "sha256": "7ddbaeceb9eacb8d1613173f00257a921da3eeaf54f0969e191a612baaabf6e1",
+      "label": "event-12",
+      "bytes": 1042
+    },
+    {
+      "sha256": "adf7ceceb101e40945921d4c8039caf04c0153f63963c3dd5dba9cbeaf28c60e",
+      "label": "event-13",
+      "bytes": 823
+    },
+    {
+      "sha256": "ff1d8f84da3ed48d77db27bbfd0281658c76c89a31a8a11793dcc3124ee9f086",
+      "label": "event-14",
+      "bytes": 1041
+    },
+    {
+      "sha256": "10bad2876e1172ad859b0f02f871c7740da91a80b1f722a11856ae46e596c27d",
+      "label": "event-15",
+      "bytes": 1041
+    },
+    {
+      "sha256": "1d954c81646443f010b822fa796b94951b4551943580f0ba409faa05c04ecd8c",
+      "label": "event-16",
+      "bytes": 934
+    },
+    {
+      "sha256": "0d06c1f4f014bee91446d7887c2eeaa5c8d3eabd584d5eba48a5b733439eec32",
+      "label": "event-17",
+      "bytes": 831
+    },
+    {
+      "sha256": "8fb9cf13f4d640433b51a25888c0bd0c5fe19328ae057faa460e128044eeccb4",
+      "label": "event-18",
+      "bytes": 768
+    },
+    {
+      "sha256": "1d84cbb19b99c21b87c3e9206e96afe6baa5720457b7410d5d52ab85f282df9f",
+      "label": "event-19",
+      "bytes": 3141
+    },
+    {
+      "sha256": "f407cbd249b69c2cac20da5fa030830cb24da45986b45235c0f77a2958ce19aa",
+      "label": "event-20",
+      "bytes": 728
+    },
+    {
+      "sha256": "6b43a7f6f02cfc38181fd9f3bb9d1e911052a488ea396b14746cd060b13328ad",
+      "label": "event-21",
+      "bytes": 762
+    },
+    {
+      "sha256": "ad3b1bc2324fef6cad6b79ba14e604bbf39a161c27b62cf744e4fd9858c49444",
+      "label": "event-22",
+      "bytes": 698
+    },
+    {
+      "sha256": "227dabff3a1f0acad06f88c9e80f4fd72302955c9140247eb8e2867c6ffe6434",
+      "label": "event-23",
+      "bytes": 698
+    },
+    {
+      "sha256": "8079c2b892ea57479e5d873e897792f68291afa9a2c65476c09d055b6701ffde",
+      "label": "event-24",
+      "bytes": 698
+    },
+    {
+      "sha256": "81f08430f1141a1405386a36d98413268cd7a0a01b0edd916e0d04c4906890c5",
+      "label": "event-25",
+      "bytes": 698
+    },
+    {
+      "sha256": "994d2b77e2706f0b832fbd565af53c9aabbd4db50be4d001f1a9995950a33b0a",
+      "label": "event-26",
+      "bytes": 698
+    },
+    {
+      "sha256": "d8ec6d01946eff34de55caa2236caefc76b1da77804b39ae80e18e3f60b4b4d6",
+      "label": "event-27",
+      "bytes": 698
+    },
+    {
+      "sha256": "6a53940aaa069577c3d0568aad8093364bdeb7f92345e0ded4f412cbe1020d34",
+      "label": "event-28",
+      "bytes": 698
+    },
+    {
+      "sha256": "1e20bcbb2b170c020d22a225bbcd41697ef1bdad78053f1e6cab9ced8764bf64",
+      "label": "event-29",
+      "bytes": 586
+    },
+    {
+      "sha256": "292d613bdeccad0c493093e87dacff0802a4008ec731fc4217f622ba400937b6",
+      "label": "event-30",
+      "bytes": 2425
+    },
+    {
+      "sha256": "9711185c558fa05ed4fbd9bb2f12f53f530d8ff944a55bcb9806ef355b243ab1",
+      "label": "event-31",
+      "bytes": 1295
+    },
+    {
+      "sha256": "719d0c88dfc4dc0692d1556428331205a90941196e9ceb0f48b01b00732d7331",
+      "label": "event-32",
+      "bytes": 698
+    },
+    {
+      "sha256": "5bbc9b5aba85705c6e09e77b9d230a08be13dbc395c4a3c8dbae56374ef7f468",
+      "label": "event-33",
+      "bytes": 698
+    },
+    {
+      "sha256": "2f95cab9fd099b82b8fbc85a9818b5975d95c49cc04ec0046821a64de71036ab",
+      "label": "event-34",
+      "bytes": 698
+    },
+    {
+      "sha256": "6def20b2556a78db451f8947cfd3a32e2712fc3447229197ce14ac1d1845cbd1",
+      "label": "event-35",
+      "bytes": 698
+    },
+    {
+      "sha256": "57ef5a2805e16eff01ef817f0bd3d54e2dd76308d20f88092e2a5f1f933141e0",
+      "label": "event-36",
+      "bytes": 698
+    }
+  ],
+  "scope": "read-only retrospective host-event collection and three current memory-counter points; no GPU workload",
+  "collected_at_utc": "2026-12-11T12:44:15.2598914Z",
+  "collector_sha256": "3d5cc52eca14ca1572fef53943c0dd632d74292af88850336bf4b875a420c8a7",
+  "current_cim": [
+    {
+      "class": "Win32_ComputerSystem",
+      "status": "read",
+      "automatic_managed_pagefile": false,
+      "total_physical_bytes": 68556427264
+    },
+    {
+      "class": "Win32_PageFileUsage",
+      "status": "read",
+      "pagefiles": [
+        {
+          "current_usage_mib": 1537,
+          "allocated_mib": 51545,
+          "peak_usage_mib": 3658
+        }
+      ]
+    }
+  ],
+  "current_counters": {
+    "samples": [
+      {
+        "available bytes": 12044660736,
+        "commit limit": 122606034944,
+        "committed bytes": 107712860160,
+        "at_utc": "2026-12-11T12:44:13.1098387Z"
+      },
+      {
+        "available bytes": 12096872448,
+        "commit limit": 122606034944,
+        "committed bytes": 107754323968,
+        "at_utc": "2026-12-11T12:44:14.1268571Z"
+      },
+      {
+        "available bytes": 12126584832,
+        "commit limit": 122606034944,
+        "committed bytes": 107718283264,
+        "at_utc": "2026-12-11T12:44:15.1344907Z"
+      }
+    ],
+    "status": "read"
+  },
+  "restart_commands": false,
+  "new_gpu_workload": false,
+  "timeline": [
+    {
+      "event_id": 2004,
+      "provider": "Microsoft-Windows-Resource-Exhaustion-Detector",
+      "raw_xml_sha256": "1d84cbb19b99c21b87c3e9206e96afe6baa5720457b7410d5d52ab85f282df9f",
+      "at_utc": "2026-12-11T12:24:26.7763104Z"
+    },
+    {
+      "event_id": 26,
+      "provider": "Application Popup",
+      "raw_xml_sha256": "8fb9cf13f4d640433b51a25888c0bd0c5fe19328ae057faa460e128044eeccb4",
+      "classification": "pwsh-application-error",
+      "at_utc": "2026-12-11T12:24:27.1358452Z"
+    },
+    {
+      "event_id": 1000,
+      "provider": "Application Error",
+      "raw_xml_sha256": "9711185c558fa05ed4fbd9bb2f12f53f530d8ff944a55bcb9806ef355b243ab1",
+      "classification": "dwm-application-error",
+      "at_utc": "2026-12-11T12:24:27.3986719Z"
+    },
+    {
+      "event_id": 234,
+      "provider": "Microsoft-Windows-Hyper-V-VmSwitch",
+      "raw_xml_sha256": "0d06c1f4f014bee91446d7887c2eeaa5c8d3eabd584d5eba48a5b733439eec32",
+      "at_utc": "2026-12-11T12:24:32.7612635Z"
+    },
+    {
+      "event_id": 233,
+      "provider": "Microsoft-Windows-Hyper-V-VmSwitch",
+      "raw_xml_sha256": "1d954c81646443f010b822fa796b94951b4551943580f0ba409faa05c04ecd8c",
+      "at_utc": "2026-12-11T12:24:32.7614507Z"
+    },
+    {
+      "event_id": 69,
+      "provider": "Microsoft-Windows-Hyper-V-VmSwitch",
+      "raw_xml_sha256": "10bad2876e1172ad859b0f02f871c7740da91a80b1f722a11856ae46e596c27d",
+      "at_utc": "2026-12-11T12:24:35.0590825Z"
+    },
+    {
+      "event_id": 71,
+      "provider": "Microsoft-Windows-Hyper-V-VmSwitch",
+      "raw_xml_sha256": "ff1d8f84da3ed48d77db27bbfd0281658c76c89a31a8a11793dcc3124ee9f086",
+      "at_utc": "2026-12-11T12:24:35.0591733Z"
+    },
+    {
+      "at_utc": "2026-12-11T12:24:35.9167045Z",
+      "classification": "desktop-window-manager-exit",
+      "provider": "Dwminit",
+      "raw_xml_sha256": "1e20bcbb2b170c020d22a225bbcd41697ef1bdad78053f1e6cab9ced8764bf64",
+      "exit_code": "0xc00001ad",
+      "event_id": 0
+    },
+    {
+      "event_id": 292,
+      "provider": "Microsoft-Windows-Hyper-V-VmSwitch",
+      "raw_xml_sha256": "adf7ceceb101e40945921d4c8039caf04c0153f63963c3dd5dba9cbeaf28c60e",
+      "at_utc": "2026-12-11T12:24:36.7177484Z"
+    },
+    {
+      "event_id": 67,
+      "provider": "Microsoft-Windows-Hyper-V-VmSwitch",
+      "raw_xml_sha256": "7ddbaeceb9eacb8d1613173f00257a921da3eeaf54f0969e191a612baaabf6e1",
+      "at_utc": "2026-12-11T12:24:36.7186882Z"
+    },
+    {
+      "event_id": 291,
+      "provider": "Microsoft-Windows-Hyper-V-VmSwitch",
+      "raw_xml_sha256": "453c5bb6b81255daa90946a618e3be55f3d7eb12fbc7b827d57f72bed0e0df5c",
+      "at_utc": "2026-12-11T12:24:36.7300238Z"
+    },
+    {
+      "event_id": 233,
+      "provider": "Microsoft-Windows-Hyper-V-VmSwitch",
+      "raw_xml_sha256": "44c816437eea86b9f3ab991c64297c844da410a9228b12de9602e9b4d5fff7c1",
+      "at_utc": "2026-12-11T12:24:36.7300259Z"
+    },
+    {
+      "event_id": 232,
+      "provider": "Microsoft-Windows-Hyper-V-VmSwitch",
+      "raw_xml_sha256": "e6580f5a11a6ce4fa7866696d1127ad11c6adc09f108b7d431fcbc4740075898",
+      "at_utc": "2026-12-11T12:24:36.7350440Z"
+    },
+    {
+      "event_id": 102,
+      "provider": "Microsoft-Windows-Hyper-V-VmSwitch",
+      "raw_xml_sha256": "c86a4b70242470715ec21d516233237ab72a5ac33e55daa38fbdbf758e5f8cb7",
+      "at_utc": "2026-12-11T12:24:36.7367471Z"
+    },
+    {
+      "event_id": 291,
+      "provider": "Microsoft-Windows-Hyper-V-VmSwitch",
+      "raw_xml_sha256": "3192f32c80be490358eafed7b9a8ef1374997548824a7214c2b6df659bab9ea4",
+      "at_utc": "2026-12-11T12:24:36.7448528Z"
+    },
+    {
+      "event_id": 291,
+      "provider": "Microsoft-Windows-Hyper-V-VmSwitch",
+      "raw_xml_sha256": "a5455742eabc8c7eda6c438ad8f782c6d256f4c372482dcd23ecc904474b8568",
+      "at_utc": "2026-12-11T12:24:36.7451282Z"
+    },
+    {
+      "event_id": 102,
+      "provider": "Microsoft-Windows-Hyper-V-VmSwitch",
+      "raw_xml_sha256": "859198ba0402bf95fb0fc03644674a9fa88fef759b32dc30c75bf092f1c6d609",
+      "at_utc": "2026-12-11T12:24:37.0251278Z"
+    },
+    {
+      "event_id": 291,
+      "provider": "Microsoft-Windows-Hyper-V-VmSwitch",
+      "raw_xml_sha256": "a618940c5a970bbf6141b0fbdb9786c8c151a314594dda7f99757abda5fdf1d5",
+      "at_utc": "2026-12-11T12:24:37.0296807Z"
+    },
+    {
+      "event_id": 291,
+      "provider": "Microsoft-Windows-Hyper-V-VmSwitch",
+      "raw_xml_sha256": "f4770e3f07d85a0537afbdd2a1db6e20547ed4fce88762cb3fcd708cdc94ace5",
+      "at_utc": "2026-12-11T12:24:37.0299465Z"
+    },
+    {
+      "event_id": 291,
+      "provider": "Microsoft-Windows-Hyper-V-VmSwitch",
+      "raw_xml_sha256": "5a3820627705fd8aee1f8aa4b1b3a994a1b7137ce98821caa784856484ba43af",
+      "at_utc": "2026-12-11T12:24:45.8538109Z"
+    }
+  ],
+  "event_window": {
+    "start_utc": "2026-12-11T12:22:00.0000000+00:00",
+    "end_utc": "2026-12-11T12:28:00.0000000+00:00"
+  },
+  "configuration_changes": false,
+  "limits": [
+    "Raw event XML remains private; no computer/SID/GUID/PID/paths are published.",
+    "No matching records in a bounded query are not proof that an event did not happen.",
+    "Current counters/pagefile state are post-incident observations, not historical settings or capacity reservation.",
+    "Process commit figures cover whole processes/shared WSL VM, not model-attributable allocation or a leak diagnosis.",
+    "These observations cannot prove the WSL restart mechanism or the earlier GPU cache OOM root cause."
+  ],
+  "schema_version": 1
+}

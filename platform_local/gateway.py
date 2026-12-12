@@ -7,13 +7,13 @@ from collections import Counter
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import aclosing
 from dataclasses import dataclass
-from time import perf_counter
+from time import perf_counter, time
 from typing import Literal
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, PrivateAttr, ValidationError
 
 from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter
 
@@ -33,10 +33,15 @@ class Message(BaseModel):
 class GenerationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    model: Literal["local-test"]
+    model: str = Field(min_length=1, max_length=63, pattern=r"^[a-z0-9][a-z0-9-]*$")
     messages: list[Message] = Field(min_length=1, max_length=8)
-    max_tokens: int = Field(default=32, ge=1, le=128)
+    max_tokens: int = Field(default=32, ge=1, le=128, validation_alias=AliasChoices("max_tokens", "max_completion_tokens"))
     stream: bool = False
+    temperature: float = Field(default=0, ge=0, le=2)
+    top_p: float = Field(default=1, gt=0, le=1)
+    stream_options: dict[Literal["include_usage"], bool] | None = None
+    _usage: dict[str, int] | None = PrivateAttr(default=None)
+    _finish_reason: str = PrivateAttr(default="stop")
 
 
 Backend = Callable[[GenerationRequest], AsyncIterator[str]]
@@ -62,6 +67,7 @@ class Observation:
     first_delta_ms: float | None
     workload: str | None = None
     canary_generation: int | None = None
+    usage: dict[str, int] | None = None
 
 
 @dataclass(frozen=True)
@@ -141,6 +147,10 @@ def create_app(
     route_request: Callable[[str], Awaitable[tuple[Revision, int | None]]] | None = None,
     observe: Callable[[Observation], Awaitable[None]] | None = None,
     workloads: WorkloadLimiter | None = None,
+    public_model: str = "local-test",
+    model_routes: dict[str, Revision] | None = None,
+    context_limits: dict[str, int] | None = None,
+    output_limits: dict[str, int] | None = None,
 ) -> FastAPI:
     secret = token if token is not None else os.environ.get("LOCAL_GATEWAY_TOKEN", "")
     if not secret and authenticate is None:
@@ -158,7 +168,14 @@ def create_app(
     release_state = LocalRelease(stable)
     app = FastAPI(title="Private Inference Local Gateway", docs_url=None, redoc_url=None, openapi_url=None)
     active = 0
+    tokenizing = 0
     outcomes: Counter[str] = Counter()
+    from platform_local.service_metrics import ServiceMetrics
+    service_metrics = ServiceMetrics()
+    app.state.service_metrics = service_metrics
+    model_routes = dict(model_routes or {})
+    context_limits = dict(context_limits or {})
+    output_limits = dict(output_limits or {})
 
     def record(request_id: str, outcome: str) -> None:
         outcomes[outcome] += 1
@@ -170,7 +187,8 @@ def create_app(
         if status == 429:
             headers["Retry-After"] = str(retry_after)
         return JSONResponse(
-            {"error": {"category": category, "request_id": request_id}},
+            {"error": {"category": category, "request_id": request_id, "message": category,
+                       "code": category, "type": "server_error" if status >= 500 else "invalid_request_error"}},
             status_code=status,
             headers=headers,
         )
@@ -254,9 +272,36 @@ def create_app(
             )
             return release_state.snapshot()
 
+    @app.get("/v1/models")
+    async def models(request: Request):
+        if not await is_application(request):
+            return error(uuid4().hex, 401, "unauthorized")
+        if workloads:
+            await workloads.refresh()
+        workload = workloads.get(getattr(request.state, "workload_subject", None)) if workloads else None
+        if workloads and workload is None:
+            return error(uuid4().hex, 403, "workload_not_enrolled")
+        names = sorted({public_model, *model_routes})
+        if workload and workload.policy.allowed_models is not None:
+            names = [name for name in names if name in workload.policy.allowed_models]
+        return {"object": "list", "data": [
+            {"id": name, "object": "model", "created": 0, "owned_by": "private-platform"}
+            for name in names
+        ]}
+
+    @app.get("/v1/models/{model_id}")
+    async def model(request: Request, model_id: str):
+        catalog = await models(request)
+        if isinstance(catalog, JSONResponse):
+            return catalog
+        for item in catalog["data"]:
+            if item["id"] == model_id:
+                return item
+        return error(uuid4().hex, 404, "model_not_found")
+
     @app.post("/v1/chat/completions")
     async def generate(request: Request):
-        nonlocal active
+        nonlocal active, tokenizing
         request_id = uuid4().hex
         start = perf_counter()
         if not await is_application(request):
@@ -270,20 +315,33 @@ def create_app(
         except TimeoutError:
             return error(request_id, 408, "body_timeout")
 
+        if workloads:
+            await workloads.refresh()
+        legacy_requested = generation.model == "local-test"
+        if legacy_requested:
+            generation.model = public_model
         workload = workloads.get(getattr(request.state, "workload_subject", None)) if workloads is not None else None
         if workloads is not None and workload is None:
             return error(request_id, 403, "workload_not_enrolled")
 
+        if generation.model != public_model and generation.model not in model_routes:
+            return error(request_id, 404, "model_not_found")
+        if workload and workload.policy.allowed_models is not None and generation.model not in workload.policy.allowed_models:
+            return error(request_id, 403, "model_not_allowed")
+        standard = request.headers.get("X-Inference-Protocol") == "openai" or not legacy_requested
+        created = int(time())
+        completion_id = "chatcmpl-" + request_id
         first_delta_ms = None
         canary_generation = None
         workload_name = workload.policy.name if workload else None
 
         async def report(category: str, revision_name: str | None) -> None:
+            service_metrics.observe(category, (perf_counter() - start) * 1000, first_delta_ms, generation._usage)
             if observe is not None:
                 try:
                     await observe(Observation(
                         request_id, revision_name, category, generation.stream,
-                        (perf_counter() - start) * 1000, first_delta_ms, workload_name, canary_generation,
+                        (perf_counter() - start) * 1000, first_delta_ms, workload_name, canary_generation, generation._usage,
                     ))
                 except Exception:
                     LOG.warning("inference telemetry write failed", exc_info=False)
@@ -293,20 +351,49 @@ def create_app(
             return error(request_id, 422, "workload_output_limit_exceeded")
 
         try:
-            if route_request:
+            if generation.model in model_routes:
+                revision = model_routes[generation.model]
+            elif route_request:
                 revision, canary_generation = await route_request(request_id)
             else:
                 revision = await select_revision() if select_revision is not None else release_state.active
         except Exception:
             await report("release_unavailable", None)
             return error(request_id, 503, "release_unavailable")
+        reserved_tokens = 0
+        completed = False
+        if generation.max_tokens > output_limits.get(generation.model, 128):
+            await report("model_output_limit_exceeded", revision.name)
+            return error(request_id, 422, "model_output_limit_exceeded")
+        if generation.model in context_limits or (workload and (workload.policy.tokens_per_minute is not None or workload.policy.tokens_per_day is not None)):
+            if active + tokenizing >= max_concurrent:
+                await report("capacity_exceeded", revision.name)
+                return error(request_id, 429, "capacity_exceeded")
+            tokenizing += 1
+            try:
+                prompt_tokens = await asyncio.wait_for(revision.backend.count_prompt_tokens(generation), timeout_seconds)
+                if type(prompt_tokens) is not int or prompt_tokens < 0:
+                    raise ValueError("Invalid prompt token count.")
+            except Exception:
+                await report("tokenizer_unavailable", revision.name)
+                return error(request_id, 503, "tokenizer_unavailable")
+            finally:
+                tokenizing -= 1
+            reserved_tokens = prompt_tokens + generation.max_tokens
+            if reserved_tokens > context_limits.get(generation.model, 2**31):
+                await report("context_length_exceeded", revision.name)
+                return error(request_id, 422, "context_length_exceeded")
         if active >= max_concurrent:
             await report("capacity_exceeded", revision.name)
             return error(request_id, 429, "capacity_exceeded")
         active += 1
         if workload:
             try:
-                rejected, retry_after = await workloads.admit(workload, request_id)
+                rejected, retry_after = await workloads.admit(
+                    workload, request_id, reserved_tokens=reserved_tokens if (
+                        workload.policy.tokens_per_minute is not None or workload.policy.tokens_per_day is not None
+                    ) else 0,
+                )
             except asyncio.CancelledError:
                 active -= 1
                 raise
@@ -325,12 +412,15 @@ def create_app(
             active -= 1
             if workload:
                 try:
-                    await asyncio.shield(workloads.complete(workload, request_id))
+                    await asyncio.shield(workloads.complete(
+                        workload, request_id,
+                        actual_tokens=generation._usage["total_tokens"] if completed and generation._usage else None,
+                    ))
                 except Exception:
                     LOG.warning("workload lease release failed; lease will expire", exc_info=False)
 
         async def events():
-            nonlocal first_delta_ms
+            nonlocal first_delta_ms, completed
             loop = asyncio.get_running_loop()
             deadline = loop.time() + timeout_seconds
             terminal = "cancelled"
@@ -353,6 +443,7 @@ def create_app(
                         first_delta_ms = (perf_counter() - start) * 1000
                     yield "delta", delta
                 terminal = "completed"
+                completed = True
             except TimeoutError:
                 terminal = "generation_timeout"
             except Exception:
@@ -368,15 +459,40 @@ def create_app(
                     await report(terminal, revision.name)
             yield terminal, None
 
+        def chunk(delta, finish=None, *, usage_only=False):
+            event = {"id": completion_id, "object": "chat.completion.chunk", "created": created,
+                     "model": generation.model, "choices": [] if usage_only else [
+                         {"index": 0, "delta": delta, "finish_reason": finish}
+                     ]}
+            if generation.stream_options and generation.stream_options.get("include_usage"):
+                event["usage"] = generation._usage if usage_only else None
+            return "data: " + json.dumps(event, ensure_ascii=False) + "\n\n"
+
         if generation.stream:
             async def stream():
                 iterator = events()
                 try:
+                    if standard:
+                        yield chunk({"role": "assistant"})
                     async for kind, delta in iterator:
-                        event = {"request_id": request_id, "type": kind}
-                        if delta is not None:
-                            event["delta"] = delta
-                        yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+                        if standard:
+                            if delta is not None:
+                                yield chunk({"content": delta})
+                            elif kind == "completed":
+                                yield chunk({}, generation._finish_reason)
+                                if generation.stream_options and generation.stream_options.get("include_usage"):
+                                    yield chunk({}, usage_only=True)
+                                yield "data: [DONE]\n\n"
+                            else:
+                                yield "data: " + json.dumps({"error": {
+                                    "message": kind, "type": "server_error", "code": kind,
+                                    "request_id": request_id,
+                                }}) + "\n\n"
+                        else:
+                            event = {"request_id": request_id, "type": kind}
+                            if delta is not None:
+                                event["delta"] = delta
+                            yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
                 finally:
                     await iterator.aclose()
 
@@ -399,9 +515,13 @@ def create_app(
                 status_code=status,
                 headers=response_headers,
             )
-        return JSONResponse(
-            {"request_id": request_id, "model": generation.model, "result": "".join(deltas)},
-            headers=response_headers,
-        )
+        result = "".join(deltas)
+        body = {"request_id": request_id, "model": generation.model, "result": result}
+        if standard:
+            body = {"id": completion_id, "object": "chat.completion", "created": created,
+                    "model": generation.model, "choices": [{"index": 0,
+                    "message": {"role": "assistant", "content": result},
+                    "finish_reason": generation._finish_reason}], "usage": generation._usage}
+        return JSONResponse(body, headers=response_headers)
 
     return app

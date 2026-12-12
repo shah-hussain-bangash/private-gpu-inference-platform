@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "scope": "two direct quality CLI report readers; synthetic/parser evidence only",
+  "pre_fix_revision": "3470e972ad907adef651a2f222f27a4d636834a0",
+  "source_test_lf_sha256": {
+    "rehearsal/evidence_json.py": "1f0766ea2e8b060078486578488f707a848498483d227e4706f8a17ac2ff2856",
+    "rehearsal/quality_decision.py": "f6b4fbdda00c00b5c000464c046a55cd2232fa76359afc8ec0ba645cc75bb5b9",
+    "rehearsal/release_gate.py": "659ce8bdac89ac23c86bfcf9adc26c8d3c59c8d688549ce7855e38df95877b65",
+    "tests/test_evidence_json.py": "1039fcfe9bc5a5d6b6500c955601cab441421fe0469fcad0e6d94921e9b518d2",
+    "tests/test_quality_json_cli.py": "53bb9844033c4f876f3aa831557eecf2e6cb2f3ed1f0bc030fec8bee6a8288a2"
+  },
+  "pre_fix_findings": {
+    "command": "python -m unittest discover -s tests -p test_quality_json_cli.py -v",
+    "tests": 3,
+    "failures": 14,
+    "errors": 0,
+    "seconds": 25.619,
+    "malformed_variants_each_cli": [
+      "duplicate_gate_field",
+      "duplicate_nested_field",
+      "NaN",
+      "Infinity",
+      "-Infinity",
+      "1e999"
+    ],
+    "malformed_inputs": {
+      "cases": 12,
+      "observed_exit_code": 1,
+      "expected_exit_code": 2,
+      "observed_decision": "block; invalid input was processed rather than rejected"
+    },
+    "private_path_error_assertions": 2,
+    "valid_blocked_controls": "both already blocked",
+    "promotion_bypass_demonstrated": false
+  },
+  "initial_fixture_failure": {
+    "tests": 3,
+    "errors": 3,
+    "cause": "No failing development run existed for initial selection.",
+    "correction": "Use an exposed failing challenge trace in a disposable protocol fixture."
+  },
+  "post_fix_targeted": {
+    "decoder": {
+      "command": "python -m unittest discover -s tests -p test_evidence_json.py -v",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 0.001
+    },
+    "cli": {
+      "command": "python -m unittest discover -s tests -p test_quality_json_cli.py -v",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 21.915
+    }
+  },
+  "full_local_regression": {
+    "command": "python -m unittest discover -s tests -v",
+    "tests": 367,
+    "passed": 366,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 138.677,
+    "skip_reason": "Requires isolated PostgreSQL service.",
+    "private_log_sha256": "f8afaac2919648e3140c7033a3060a0267562c8b8591754c7b9dc1811bc242ee"
+  },
+  "lint": "Existing project E9,F63,F7,F82 gate passed.",
+  "archived_cli_replays": [
+    {
+      "input": "evidence/workstation-attempt-02-report-2026-12-11.json",
+      "sha256": "a6ab67be10b57588305c3836661b5fc311fa16c42636575813b8752ccbeea824",
+      "cli_exit_code": 1,
+      "decision": "block",
+      "prior_semantic_decision": "identical"
+    },
+    {
+      "input": "evidence/workstation-serving-2026-12-11.json",
+      "sha256": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c",
+      "cli_exit_code": 1,
+      "decision": "block",
+      "prior_semantic_decision": "identical"
+    }
+  ],
+  "historical_audit": "verified consistency; release block",
+  "frozen_inputs_sha256": {
+    "workstation-quality-policy-v1.json": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+    "candidate-freeze-v1.json": "462d628c6f5bb03c5fbffa34518ede74872c7391564b49925c071d8bc600ed3a",
+    "bilingual-heldout-v2.json": "e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa",
+    "heldout-review-v2.json": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8"
+  },
+  "prior_failed_artifacts_sha256": {
+    "evidence/workstation-attempt-02-report-2026-12-11.json": "a6ab67be10b57588305c3836661b5fc311fa16c42636575813b8752ccbeea824",
+    "evidence/workstation-attempt-02-preflight-2026-12-11.json": "34206a8adfe5a292134671713285c86af0720bed290de3ec6ecf65651383819b",
+    "evidence/workstation-attempt-02-postflight-2026-12-11.json": "86392c2461069d19bad62c58382de044f8e0ef57293074c772752e3c03d8d54c",
+    "evidence/workstation-attempt-02-harness-2026-12-11.json": "9dfa04d23439c9c625636826f8278949a14f4ac87d7e36a3005eb08cd564d733",
+    "evidence/workstation-attempt-02-decision-2026-12-11.json": "6e1a9e2132d29a2d85f341ecdf940999feb564be4b52d61f4d95e8974decede9",
+    "evidence/workstation-attempt-02-verification-2026-12-11.json": "c7f301ca86c4099dd450f98d6174ce22b3ad017db832128e662c690c9d5d422e",
+    "evidence/workstation-attempt-02-harness-2026-12-11.py": "28a889b5bfeaa82b4e5ca3a925ab908be22878efa625ae5b0330a8f323ce1956"
+  },
+  "prior_success_artifacts_sha256": {
+    "evidence/workstation-harness-2026-12-11.json": "0e77291b7906ed101615c826795e0c5679398b753cfe00b338c954e8704a96ac",
+    "evidence/workstation-postflight-2026-12-11.json": "7f543b388a60f7221dd4fd2913a47186b1883cd81f4ed1289fa0c7f749bf5de1",
+    "evidence/workstation-preflight-2026-12-11.json": "b0ee6a4ef72ac84526e7994abe7507645e870ca8a04339ca6c15e58e0ddd90c7",
+    "evidence/workstation-quality-decision-2026-12-11.json": "3e7fc1eaef5369b3ab0081d61c2c901429375575a781af7511d3eaeb0714a539",
+    "evidence/workstation-quality-errors-2026-12-11.json": "b0aa45025d91ff05431aa86f467af7c2241d70c76c6904cb5d50036dc79739ed",
+    "evidence/workstation-serving-2026-12-11.json": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c",
+    "evidence/workstation-verification-2026-12-11.json": "332a96d764c067549eb6b5df3dc7ae90bb96c6a72e990108ff30e95cdadcb984"
+  },
+  "new_model_requests": 0,
+  "new_load_profiles": 0,
+  "new_recovery_trials": 0,
+  "heldout_review": "pending; unchanged",
+  "release_decision": "block; unchanged",
+  "ci": "Publication revision, CI outcomes and tested merge revision are recorded in draft PR #19.",
+  "limits": [
+    "Strict decoding and hashes establish consistency, not evidence/reviewer authenticity.",
+    "In-memory decision/assess callers cannot recover duplicate keys discarded by an upstream decoder.",
+    "Internal contract readers, other diagnostic CLIs and live gateway parsing are unchanged.",
+    "No file-size/resource limit, new model result or independent acceptance is established."
+  ]
+}

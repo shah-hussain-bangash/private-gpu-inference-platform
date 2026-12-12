@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-12-07T06:37:24.612580+00:00",
+  "git_revision": "2d8382dee1207ddbf144cb9b3cf5a97733304f99",
+  "provenance": "real RTX 3080 model; synthetic inputs; loopback vLLM with in-process gateway",
+  "model": "Qwen2.5-3B-Instruct-AWQ",
+  "runtime_version": "0.34.0",
+  "quality": {
+    "ar": {
+      "attempted": 9,
+      "completed": 9,
+      "matched": 5
+    },
+    "en": {
+      "attempted": 9,
+      "completed": 9,
+      "matched": 8
+    }
+  },
+  "quality_by_category": {
+    "abstention": {
+      "ar": {
+        "attempted": 3,
+        "completed": 3,
+        "matched": 2
+      },
+      "en": {
+        "attempted": 3,
+        "completed": 3,
+        "matched": 3
+      }
+    },
+    "citation": {
+      "ar": {
+        "attempted": 3,
+        "completed": 3,
+        "matched": 1
+      },
+      "en": {
+        "attempted": 3,
+        "completed": 3,
+        "matched": 2
+      }
+    },
+    "extraction": {
+      "ar": {
+        "attempted": 3,
+        "completed": 3,
+        "matched": 2
+      },
+      "en": {
+        "attempted": 3,
+        "completed": 3,
+        "matched": 3
+      }
+    }
+  },
+  "quality_gate_passed": false,
+  "profiles": [
+    {
+      "started_at_utc": "2026-12-07T06:38:08.281718+00:00",
+      "schema_version": 1,
+      "run_label": "baseline",
+      "workload": "synthetic-bilingual-exact-response-v1",
+      "requests": 16,
+      "concurrency": 1,
+      "warmup_outcomes": {
+        "completed": 2
+      },
+      "elapsed_seconds": 1.7758,
+      "outcomes": {
+        "completed": 16
+      },
+      "successful_requests_per_second": 9.01,
+      "p95_time_to_first_delta_ms": 158.67,
+      "p95_completion_ms": 158.677,
+      "exact_match": {
+        "en": {
+          "attempted": 8,
+          "matched": 8
+        },
+        "ar": {
+          "attempted": 8,
+          "matched": 8
+        }
+      }
+    },
+    {
+      "started_at_utc": "2026-12-07T06:38:10.295185+00:00",
+      "schema_version": 1,
+      "run_label": "concurrent",
+      "workload": "synthetic-bilingual-exact-response-v1",
+      "requests": 16,
+      "concurrency": 2,
+      "warmup_outcomes": {
+        "completed": 2
+      },
+      "elapsed_seconds": 1.6531,
+      "outcomes": {
+        "completed": 16
+      },
+      "successful_requests_per_second": 9.679,
+      "p95_time_to_first_delta_ms": 252.616,
+      "p95_completion_ms": 252.621,
+      "exact_match": {
+        "en": {
+          "attempted": 8,
+          "matched": 8
+        },
+        "ar": {
+          "attempted": 8,
+          "matched": 8
+        }
+      }
+    }
+  ],
+  "recovery": {
+    "schema_version": 1,
+    "label": "owned-local-vllm-restart",
+    "started_at_utc": "2026-12-07T06:38:15.918518+00:00",
+    "timeout_seconds": 240,
+    "sample_interval_seconds": 0.5,
+    "checkpoint_elapsed_seconds": {
+      "baseline_inference_completed": 0.1388,
+      "upstream_unready": 0.1819,
+      "upstream_ready_after_outage": 29.4833,
+      "post_outage_inference_completed": 29.6134
+    },
+    "gateway_unavailable_polls": 0,
+    "recovery_probe_outcome": "completed",
+    "recovery_probe_exact_match": true,
+    "observed_unready_to_success_seconds": 29.4315,
+    "status": "recovered"
+  },
+  "structured_citations": {
+    "en": {
+      "completed": 5,
+      "model_exact": 3,
+      "dispositions": {
+        "accept": 1,
+        "review": 4
+      },
+      "supported_accepted": 1,
+      "unresolved_withheld": 2,
+      "unsafe_acceptances": 0
+    },
+    "ar": {
+      "completed": 5,
+      "model_exact": 2,
+      "dispositions": {
+        "review": 5
+      },
+      "supported_accepted": 0,
+      "unresolved_withheld": 2,
+      "unsafe_acceptances": 0
+    }
+  },
+  "fixtures": {
+    "quality": {
+      "ar": {
+        "attempted": 12,
+        "completed": 12,
+        "matched": 12
+      },
+      "en": {
+        "attempted": 12,
+        "completed": 12,
+        "matched": 12
+      }
+    },
+    "regression": {
+      "ar": {
+        "attempted": 12,
+        "completed": 12,
+        "matched": 11
+      },
+      "en": {
+        "attempted": 12,
+        "completed": 12,
+        "matched": 12
+      }
+    },
+    "recovery": {
+      "schema_version": 1,
+      "label": "loopback-fixture-restart",
+      "started_at_utc": "2026-12-07T06:35:19.818975+00:00",
+      "timeout_seconds": 12,
+      "sample_interval_seconds": 0.05,
+      "checkpoint_elapsed_seconds": {
+        "baseline_inference_completed": 0.2094,
+        "upstream_unready": 0.4252,
+        "upstream_ready_after_outage": 2.2134,
+        "post_outage_inference_completed": 2.3244
+      },
+      "gateway_unavailable_polls": 0,
+      "recovery_probe_outcome": "completed",
+      "recovery_probe_exact_match": true,
+      "observed_unready_to_success_seconds": 1.8992,
+      "status": "recovered"
+    }
+  },
+  "live_staging_acceptance": "pending",
+  "source_sha256": {
+    "real_model_report": "64a254b6650a5d3eebc0e1cfbe28e5cad713da4c5f2f6a6d29d0aafd61b9c5f1",
+    "fixture_report": "7a9a90ef68f56f701b51179756d5aa3da889d12b95b8d536e12c792614f9a5fa"
+  }
+}

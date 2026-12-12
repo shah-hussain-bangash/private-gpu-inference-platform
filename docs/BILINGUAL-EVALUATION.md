@@ -1,5 +1,7 @@
 # Bilingual model evaluation
 
+Current local update: [7 December quality, release and recovery evidence](QUALITY-EXPERIMENT-2026-12-07.md). Fresh held-out review/run and private staging remain pending. Historical results below retain their original revisions and scope.
+
 The [frozen synthetic procurement corpus](../evaluation/bilingual-v1.json) contains **18 cases**, with nine matched English–Arabic pairs. The three categories test extracting a specific field, identifying the source that supports a claim, and returning `UNKNOWN` for missing or conflicting evidence. These are small, auditable scenarios. The sample does not establish performance on scanned documents, open-ended answers or a production workload.
 
 ## Score reviewed quotation citations offline
@@ -132,3 +134,13 @@ The hosted CPU rehearsal replays the recorded 1.5B constrained result with an il
 Use `--minimum-extraction`, `--minimum-citation`, or `--minimum-abstention` to require a task-specific exact-match rate in each language. The gate calculates task totals from the frozen case outcomes. If a report includes task summaries, they must agree with those totals. The decision shows task results for both languages and uses a null threshold for any task without a configured minimum.
 
 The current CPU rehearsal uses an illustrative 55% overall minimum and a 60% extraction minimum. The retained 1.5B run clears the overall minimum in both languages, but Arabic extraction scores 2/4, so the task gate blocks it. Agree the task minimums with the application owner before evaluating a staging candidate.
+
+## Workstation evidence consistency
+
+The [held-out dataset identity guard](FINAL-QUALITY-PROVENANCE.md#held-out-dataset-copies-and-review-identity) requires review for byte-identical copies as well as the canonical corpus path. Changed bytes retaining that dataset identity fail before requests; the review digest must match the loaded bytes. Synthetic alias tests add no fresh quality results or label approval.
+
+The [offline consistency checks](QUALITY-EVIDENCE-INTEGRITY.md) re-score retained synthetic answers and reject duplicate dataset/prompt runs. This prevents contradictory flags or silently overwritten failures from becoming local quality evidence. Original measurements and frozen review/policy remain unchanged. This does not authenticate reports or integrate the workstation policy into deployment enforcement.
+
+## Paired bilingual error diagnostic
+
+The [offline exposed-error analysis](BILINGUAL-ERROR-ANALYSIS.md) separates required abstentions from answerable controls and records per-language recoveries/regressions. It reproduces the old Arabic 10/12 total hiding a citation recovery and a required-abstention regression. Strict trace validation is shared with the existing quality comparison; no thresholds or release authorization change. Fresh held-out analysis is unsupported.

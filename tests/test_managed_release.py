@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -52,6 +53,45 @@ class ReleaseStoreTests(unittest.TestCase):
         with self.assertRaisesRegex(ReleaseConflict, "candidate_requires_validation"):
             self.promote()
         self.assertEqual(self.store.status()["generation"], 1)
+
+    def test_revalidation_start_revokes_atomically_and_survives_reopen(self):
+        self.approve()
+        before = self.store.status()
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("CREATE TRIGGER refuse_start BEFORE INSERT ON release_events "
+                       "WHEN NEW.action = 'validate_start' BEGIN SELECT RAISE(ABORT, 'audit failed'); END")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.store.begin_validation(1, actor='validator', revision='candidate')
+        self.assertEqual(self.store.status(), before)
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute('DROP TRIGGER refuse_start')
+        started = self.store.begin_validation(1, actor='validator', revision='candidate')
+        self.assertEqual(started['generation'], 2)
+        reopened = ReleaseStore(self.path, 'stable', self.revisions)
+        self.assertIsNone(reopened.status()['approval'])
+        self.assertEqual([row['action'] for row in reopened.history(0, 10)], ['validate','validate_start'])
+
+    def test_first_validation_does_not_add_an_extra_generation(self):
+        started = self.store.begin_validation(0, actor='validator', revision='candidate')
+        self.assertEqual(started['generation'], 0)
+        self.assertEqual(self.store.history(0, 10), [])
+
+    def test_revalidation_start_and_promotion_have_only_one_winner(self):
+        self.approve()
+        def attempt(action):
+            try:
+                if action == 'start':
+                    self.store.begin_validation(1, actor='validator', revision='candidate')
+                else:
+                    self.promote()
+                return action
+            except ReleaseConflict:
+                return 'conflict'
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(attempt, ('start','promote')))
+        self.assertEqual(results.count('conflict'), 1)
+        self.assertEqual(self.store.status()['generation'], 2)
+        self.assertEqual(len(self.store.history(0, 10)), 2)
 
     def test_policy_change_requires_revalidation(self):
         self.approve()

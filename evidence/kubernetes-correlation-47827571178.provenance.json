@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "source_revision": "ff822b57669e21390dad7d82aa15a1228a45a39a",
+  "merge_revision": "b5acfb16939d5c61a0b6a2e9fdb290c3e954f638",
+  "run_id": 47827571178,
+  "job_id": 146657744619,
+  "artifact_id": 16063687231,
+  "artifact_zip_sha256": "c83731fa9fb7d7ce4da617dfcd630a0538a3cb13ffe89b4119669f8ad55c11b4",
+  "downloaded_digest_verified": true,
+  "conclusion": "success",
+  "scope": "Disposable CPU Kubernetes protocol fixture; no GPU, private staging or production acceptance.",
+  "sample_pairs": 47,
+  "correct_pairs": 47,
+  "completed_requests": 94,
+  "unique_probe_ids": 94,
+  "each_probe_matches_exactly_one_gateway_and_upstream_receipt": true,
+  "gateway_request_id_matches": 94,
+  "checkpoint_completed_requests": 94,
+  "checkpoint_final_type": "finished",
+  "checkpoint_write_errors": 0,
+  "rejected_trace_rows": 0,
+  "client_request_latency_ms": {
+    "method": "nearest rank; completion minus start, completed requests only",
+    "p50": 37.2,
+    "p95": 105.4,
+    "max": 156.5
+  },
+  "configured_caller_timeout_seconds": 1,
+  "post_isolation_stable_evaluation": {
+    "en": {
+      "attempted": 12,
+      "completed": 12,
+      "matched": 12
+    },
+    "ar": {
+      "attempted": 12,
+      "completed": 12,
+      "matched": 12
+    },
+    "gate": "allow"
+  },
+  "deliberate_candidate_gate": "block",
+  "terminal_stream_cleanup": {
+    "exception_class": "GeneratorExit",
+    "count": 94,
+    "interpretation": "Intentional terminal-SSE close; these requests completed. Transport failed event names alone are not inference failures."
+  },
+  "limitations": [
+    "Original timeout root cause remains unproven; instrumentation can affect timing.",
+    "47 repeated pairs cover two known synthetic case IDs, not 47 independent quality samples.",
+    "No independent final held-out inference or review was performed.",
+    "Latency is single-host CPU fixture caller observation, not real-model performance."
+  ]
+}

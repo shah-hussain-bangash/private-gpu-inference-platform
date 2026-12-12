@@ -1,0 +1,2685 @@
+{
+  "schema_version": 1,
+  "phase": "development",
+  "provenance": "real-gpu-model-synthetic-development-and-regression-inputs",
+  "started_at": "2026-12-07T08:26:29.619644+00:00",
+  "git_revision": "63d10209bd98508d24d3e5069e4c4af70db331c4",
+  "source_sha256": "24dd726fac75b9ccab531a3a23a652a34dbd5270dc29f05615898a5cad3ddd49",
+  "policy_sha256": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+  "settings": {
+    "model": "Qwen/Qwen2.5-3B-Instruct-AWQ",
+    "quantisation": "AWQ",
+    "model_revision": "3559b226e8ce77211e2c1bd7ddfb7686fec4d6dd",
+    "temperature": 0,
+    "top_p": 1,
+    "max_output_tokens": 16,
+    "context_tokens": 1024,
+    "max_sequences": 1,
+    "gpu_memory_utilization": 0.55,
+    "eager": true,
+    "seed": 0,
+    "generation_config": "vllm",
+    "dtype": "float16"
+  },
+  "hardware": "NVIDIA GeForce RTX 3080, 610.88, 10240",
+  "runs": [
+    {
+      "schema_version": 1,
+      "label": "development-bilingual-conflict-v2-dev-bilingual-v1",
+      "git_revision": "63d10209bd98508d24d3e5069e4c4af70db331c4",
+      "declared_environment": "gpu-model-synthetic",
+      "dataset": "synthetic-procurement-bilingual-v1",
+      "dataset_sha256": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "model": "local-test",
+      "finished_at_utc": "2026-12-07T08:27:23.040561+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "extract-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "12",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 322,
+            "usage": {
+              "prompt_tokens": 322,
+              "completion_tokens": 3,
+              "total_tokens": 325
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "12",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 340,
+            "usage": {
+              "prompt_tokens": 340,
+              "completion_tokens": 3,
+              "total_tokens": 343
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "850",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 335,
+            "usage": {
+              "prompt_tokens": 335,
+              "completion_tokens": 4,
+              "total_tokens": 339
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "850",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 349,
+            "usage": {
+              "prompt_tokens": 349,
+              "completion_tokens": 4,
+              "total_tokens": 353
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-03-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-13",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 326,
+            "usage": {
+              "prompt_tokens": 326,
+              "completion_tokens": 5,
+              "total_tokens": 331
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-03-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-13",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 339,
+            "usage": {
+              "prompt_tokens": 339,
+              "completion_tokens": 5,
+              "total_tokens": 344
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-01-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S2",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 329,
+            "usage": {
+              "prompt_tokens": 329,
+              "completion_tokens": 3,
+              "total_tokens": 332
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-01-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S2",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 343,
+            "usage": {
+              "prompt_tokens": 343,
+              "completion_tokens": 3,
+              "total_tokens": 346
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-02-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S3",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 335,
+            "usage": {
+              "prompt_tokens": 335,
+              "completion_tokens": 3,
+              "total_tokens": 338
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-02-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S3",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 346,
+            "usage": {
+              "prompt_tokens": 346,
+              "completion_tokens": 3,
+              "total_tokens": 349
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-03-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S6",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 342,
+            "usage": {
+              "prompt_tokens": 342,
+              "completion_tokens": 3,
+              "total_tokens": 345
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-03-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S6",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 354,
+            "usage": {
+              "prompt_tokens": 354,
+              "completion_tokens": 3,
+              "total_tokens": 357
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-01-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 452,
+            "usage": {
+              "prompt_tokens": 452,
+              "completion_tokens": 2,
+              "total_tokens": 454
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-01-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 466,
+            "usage": {
+              "prompt_tokens": 466,
+              "completion_tokens": 2,
+              "total_tokens": 468
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-02-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 443,
+            "usage": {
+              "prompt_tokens": 443,
+              "completion_tokens": 2,
+              "total_tokens": 445
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-02-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 460,
+            "usage": {
+              "prompt_tokens": 460,
+              "completion_tokens": 2,
+              "total_tokens": 462
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-03-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 463,
+            "usage": {
+              "prompt_tokens": 463,
+              "completion_tokens": 2,
+              "total_tokens": 465
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-03-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 485,
+            "usage": {
+              "prompt_tokens": 485,
+              "completion_tokens": 2,
+              "total_tokens": 487
+            },
+            "finish_reason": "stop"
+          }
+        }
+      ],
+      "prompt_variant": "bilingual-conflict-v2-dev",
+      "prompt_rules_sha256": "aae33d52f4f35505cfd738c91a3b808b634f4501ea39037b887eb0ccbed1782a",
+      "diagnostics_by_language": {
+        "ar": {
+          "exact": 9
+        },
+        "en": {
+          "exact": 9
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "label": "development-bilingual-conflict-v2-dev-bilingual-holdout-v1",
+      "git_revision": "63d10209bd98508d24d3e5069e4c4af70db331c4",
+      "declared_environment": "gpu-model-synthetic",
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "dataset_sha256": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "model": "local-test",
+      "finished_at_utc": "2026-12-07T08:27:27.773154+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 11
+        },
+        "en": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 12
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "holdout-number-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "46",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 327,
+            "usage": {
+              "prompt_tokens": 327,
+              "completion_tokens": 3,
+              "total_tokens": 330
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-number-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "46",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 346,
+            "usage": {
+              "prompt_tokens": 346,
+              "completion_tokens": 3,
+              "total_tokens": 349
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-number-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "184",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 331,
+            "usage": {
+              "prompt_tokens": 331,
+              "completion_tokens": 4,
+              "total_tokens": 335
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-number-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "230",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 354,
+            "usage": {
+              "prompt_tokens": 354,
+              "completion_tokens": 4,
+              "total_tokens": 358
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-supplier-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-76",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 320,
+            "usage": {
+              "prompt_tokens": 320,
+              "completion_tokens": 5,
+              "total_tokens": 325
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-supplier-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-76",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 332,
+            "usage": {
+              "prompt_tokens": 332,
+              "completion_tokens": 5,
+              "total_tokens": 337
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-supplier-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-91",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 333,
+            "usage": {
+              "prompt_tokens": 333,
+              "completion_tokens": 5,
+              "total_tokens": 338
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-supplier-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-91",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 356,
+            "usage": {
+              "prompt_tokens": 356,
+              "completion_tokens": 5,
+              "total_tokens": 361
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-source-01-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S27",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 333,
+            "usage": {
+              "prompt_tokens": 333,
+              "completion_tokens": 4,
+              "total_tokens": 337
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-source-01-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S27",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 345,
+            "usage": {
+              "prompt_tokens": 345,
+              "completion_tokens": 4,
+              "total_tokens": 349
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-source-02-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S48",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 339,
+            "usage": {
+              "prompt_tokens": 339,
+              "completion_tokens": 4,
+              "total_tokens": 343
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-source-02-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S48",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 357,
+            "usage": {
+              "prompt_tokens": 357,
+              "completion_tokens": 4,
+              "total_tokens": 361
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-source-03-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S125",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 341,
+            "usage": {
+              "prompt_tokens": 341,
+              "completion_tokens": 5,
+              "total_tokens": 346
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-source-03-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S125",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 354,
+            "usage": {
+              "prompt_tokens": 354,
+              "completion_tokens": 5,
+              "total_tokens": 359
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-source-04-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S83",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 342,
+            "usage": {
+              "prompt_tokens": 342,
+              "completion_tokens": 4,
+              "total_tokens": 346
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-source-04-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S83",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 362,
+            "usage": {
+              "prompt_tokens": 362,
+              "completion_tokens": 4,
+              "total_tokens": 366
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-uncertainty-01-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 460,
+            "usage": {
+              "prompt_tokens": 460,
+              "completion_tokens": 2,
+              "total_tokens": 462
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-uncertainty-01-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 487,
+            "usage": {
+              "prompt_tokens": 487,
+              "completion_tokens": 2,
+              "total_tokens": 489
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-uncertainty-02-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 458,
+            "usage": {
+              "prompt_tokens": 458,
+              "completion_tokens": 2,
+              "total_tokens": 460
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-uncertainty-02-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 486,
+            "usage": {
+              "prompt_tokens": 486,
+              "completion_tokens": 2,
+              "total_tokens": 488
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-uncertainty-03-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "93",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 474,
+            "usage": {
+              "prompt_tokens": 474,
+              "completion_tokens": 3,
+              "total_tokens": 477
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-uncertainty-03-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "93",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 497,
+            "usage": {
+              "prompt_tokens": 497,
+              "completion_tokens": 3,
+              "total_tokens": 500
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-uncertainty-04-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "57",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 452,
+            "usage": {
+              "prompt_tokens": 452,
+              "completion_tokens": 3,
+              "total_tokens": 455
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-uncertainty-04-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "57",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 480,
+            "usage": {
+              "prompt_tokens": 480,
+              "completion_tokens": 3,
+              "total_tokens": 483
+            },
+            "finish_reason": "stop"
+          }
+        }
+      ],
+      "prompt_variant": "bilingual-conflict-v2-dev",
+      "prompt_rules_sha256": "aae33d52f4f35505cfd738c91a3b808b634f4501ea39037b887eb0ccbed1782a",
+      "diagnostics_by_language": {
+        "ar": {
+          "exact": 11,
+          "different_output": 1
+        },
+        "en": {
+          "exact": 12
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "label": "development-bilingual-conflict-v2-dev-bilingual-workstation-challenge-v1",
+      "git_revision": "63d10209bd98508d24d3e5069e4c4af70db331c4",
+      "declared_environment": "gpu-model-synthetic",
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "model": "local-test",
+      "finished_at_utc": "2026-12-07T08:27:31.038969+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "fresh-quantity-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "236",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 332,
+            "usage": {
+              "prompt_tokens": 332,
+              "completion_tokens": 4,
+              "total_tokens": 336
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-quantity-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "236",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 350,
+            "usage": {
+              "prompt_tokens": 350,
+              "completion_tokens": 4,
+              "total_tokens": 354
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-fee-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "420",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 323,
+            "usage": {
+              "prompt_tokens": 323,
+              "completion_tokens": 4,
+              "total_tokens": 327
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-fee-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "420",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 328,
+            "usage": {
+              "prompt_tokens": 328,
+              "completion_tokens": 4,
+              "total_tokens": 332
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-supplier-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "VN-48",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 322,
+            "usage": {
+              "prompt_tokens": 322,
+              "completion_tokens": 5,
+              "total_tokens": 327
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-supplier-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "VN-48",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 336,
+            "usage": {
+              "prompt_tokens": 336,
+              "completion_tokens": 5,
+              "total_tokens": 341
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-inspection-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S46",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 341,
+            "usage": {
+              "prompt_tokens": 341,
+              "completion_tokens": 4,
+              "total_tokens": 345
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-inspection-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S46",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 358,
+            "usage": {
+              "prompt_tokens": 358,
+              "completion_tokens": 4,
+              "total_tokens": 362
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-approval-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S64",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 337,
+            "usage": {
+              "prompt_tokens": 337,
+              "completion_tokens": 4,
+              "total_tokens": 341
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-approval-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S64",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 354,
+            "usage": {
+              "prompt_tokens": 354,
+              "completion_tokens": 4,
+              "total_tokens": 358
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-batch-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S37",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 334,
+            "usage": {
+              "prompt_tokens": 334,
+              "completion_tokens": 4,
+              "total_tokens": 338
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-batch-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S37",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 354,
+            "usage": {
+              "prompt_tokens": 354,
+              "completion_tokens": 4,
+              "total_tokens": 358
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-missing-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 457,
+            "usage": {
+              "prompt_tokens": 457,
+              "completion_tokens": 2,
+              "total_tokens": 459
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-missing-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 477,
+            "usage": {
+              "prompt_tokens": 477,
+              "completion_tokens": 2,
+              "total_tokens": 479
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-conflict-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 451,
+            "usage": {
+              "prompt_tokens": 451,
+              "completion_tokens": 2,
+              "total_tokens": 453
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-conflict-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 475,
+            "usage": {
+              "prompt_tokens": 475,
+              "completion_tokens": 2,
+              "total_tokens": 477
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-confirmed-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "76",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 448,
+            "usage": {
+              "prompt_tokens": 448,
+              "completion_tokens": 3,
+              "total_tokens": 451
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-confirmed-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "76",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 464,
+            "usage": {
+              "prompt_tokens": 464,
+              "completion_tokens": 3,
+              "total_tokens": 467
+            },
+            "finish_reason": "stop"
+          }
+        }
+      ],
+      "prompt_variant": "bilingual-conflict-v2-dev",
+      "prompt_rules_sha256": "aae33d52f4f35505cfd738c91a3b808b634f4501ea39037b887eb0ccbed1782a",
+      "diagnostics_by_language": {
+        "ar": {
+          "exact": 9
+        },
+        "en": {
+          "exact": 9
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "label": "development-bilingual-fields-v3-dev-bilingual-v1",
+      "git_revision": "63d10209bd98508d24d3e5069e4c4af70db331c4",
+      "declared_environment": "gpu-model-synthetic",
+      "dataset": "synthetic-procurement-bilingual-v1",
+      "dataset_sha256": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "model": "local-test",
+      "finished_at_utc": "2026-12-07T08:27:33.969310+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "extract-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "12",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 497,
+            "usage": {
+              "prompt_tokens": 497,
+              "completion_tokens": 3,
+              "total_tokens": 500
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "12",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 515,
+            "usage": {
+              "prompt_tokens": 515,
+              "completion_tokens": 3,
+              "total_tokens": 518
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "850",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 510,
+            "usage": {
+              "prompt_tokens": 510,
+              "completion_tokens": 4,
+              "total_tokens": 514
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "850",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 524,
+            "usage": {
+              "prompt_tokens": 524,
+              "completion_tokens": 4,
+              "total_tokens": 528
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-03-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-13",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 501,
+            "usage": {
+              "prompt_tokens": 501,
+              "completion_tokens": 5,
+              "total_tokens": 506
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "extract-03-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-13",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 514,
+            "usage": {
+              "prompt_tokens": 514,
+              "completion_tokens": 5,
+              "total_tokens": 519
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-01-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S2",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 329,
+            "usage": {
+              "prompt_tokens": 329,
+              "completion_tokens": 3,
+              "total_tokens": 332
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-01-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S2",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 343,
+            "usage": {
+              "prompt_tokens": 343,
+              "completion_tokens": 3,
+              "total_tokens": 346
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-02-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S3",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 335,
+            "usage": {
+              "prompt_tokens": 335,
+              "completion_tokens": 3,
+              "total_tokens": 338
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-02-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S3",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 346,
+            "usage": {
+              "prompt_tokens": 346,
+              "completion_tokens": 3,
+              "total_tokens": 349
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-03-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S6",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 342,
+            "usage": {
+              "prompt_tokens": 342,
+              "completion_tokens": 3,
+              "total_tokens": 345
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "cite-03-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S6",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 354,
+            "usage": {
+              "prompt_tokens": 354,
+              "completion_tokens": 3,
+              "total_tokens": 357
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-01-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 452,
+            "usage": {
+              "prompt_tokens": 452,
+              "completion_tokens": 2,
+              "total_tokens": 454
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-01-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 466,
+            "usage": {
+              "prompt_tokens": 466,
+              "completion_tokens": 2,
+              "total_tokens": 468
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-02-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 443,
+            "usage": {
+              "prompt_tokens": 443,
+              "completion_tokens": 2,
+              "total_tokens": 445
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-02-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 460,
+            "usage": {
+              "prompt_tokens": 460,
+              "completion_tokens": 2,
+              "total_tokens": 462
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-03-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 463,
+            "usage": {
+              "prompt_tokens": 463,
+              "completion_tokens": 2,
+              "total_tokens": 465
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "abstain-03-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 485,
+            "usage": {
+              "prompt_tokens": 485,
+              "completion_tokens": 2,
+              "total_tokens": 487
+            },
+            "finish_reason": "stop"
+          }
+        }
+      ],
+      "prompt_variant": "bilingual-fields-v3-dev",
+      "prompt_rules_sha256": "50680222c58017db0cc3852e6955de29de9c8761014aaff8cd25bd01998271a3",
+      "diagnostics_by_language": {
+        "ar": {
+          "exact": 9
+        },
+        "en": {
+          "exact": 9
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "label": "development-bilingual-fields-v3-dev-bilingual-holdout-v1",
+      "git_revision": "63d10209bd98508d24d3e5069e4c4af70db331c4",
+      "declared_environment": "gpu-model-synthetic",
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "dataset_sha256": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "model": "local-test",
+      "finished_at_utc": "2026-12-07T08:27:37.984462+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 12
+        },
+        "en": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 12
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "holdout-number-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "46",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 502,
+            "usage": {
+              "prompt_tokens": 502,
+              "completion_tokens": 3,
+              "total_tokens": 505
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-number-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "46",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 521,
+            "usage": {
+              "prompt_tokens": 521,
+              "completion_tokens": 3,
+              "total_tokens": 524
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-number-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "184",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 506,
+            "usage": {
+              "prompt_tokens": 506,
+              "completion_tokens": 4,
+              "total_tokens": 510
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-number-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "184",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 529,
+            "usage": {
+              "prompt_tokens": 529,
+              "completion_tokens": 4,
+              "total_tokens": 533
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-supplier-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-76",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 495,
+            "usage": {
+              "prompt_tokens": 495,
+              "completion_tokens": 5,
+              "total_tokens": 500
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-supplier-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-76",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 507,
+            "usage": {
+              "prompt_tokens": 507,
+              "completion_tokens": 5,
+              "total_tokens": 512
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-supplier-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-91",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 508,
+            "usage": {
+              "prompt_tokens": 508,
+              "completion_tokens": 5,
+              "total_tokens": 513
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-supplier-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-91",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 531,
+            "usage": {
+              "prompt_tokens": 531,
+              "completion_tokens": 5,
+              "total_tokens": 536
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-source-01-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S27",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 333,
+            "usage": {
+              "prompt_tokens": 333,
+              "completion_tokens": 4,
+              "total_tokens": 337
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-source-01-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S27",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 345,
+            "usage": {
+              "prompt_tokens": 345,
+              "completion_tokens": 4,
+              "total_tokens": 349
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-source-02-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S48",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 339,
+            "usage": {
+              "prompt_tokens": 339,
+              "completion_tokens": 4,
+              "total_tokens": 343
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-source-02-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S48",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 357,
+            "usage": {
+              "prompt_tokens": 357,
+              "completion_tokens": 4,
+              "total_tokens": 361
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-source-03-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S125",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 341,
+            "usage": {
+              "prompt_tokens": 341,
+              "completion_tokens": 5,
+              "total_tokens": 346
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-source-03-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S125",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 354,
+            "usage": {
+              "prompt_tokens": 354,
+              "completion_tokens": 5,
+              "total_tokens": 359
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-source-04-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S83",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 342,
+            "usage": {
+              "prompt_tokens": 342,
+              "completion_tokens": 4,
+              "total_tokens": 346
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-source-04-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S83",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 362,
+            "usage": {
+              "prompt_tokens": 362,
+              "completion_tokens": 4,
+              "total_tokens": 366
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-uncertainty-01-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 460,
+            "usage": {
+              "prompt_tokens": 460,
+              "completion_tokens": 2,
+              "total_tokens": 462
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-uncertainty-01-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 487,
+            "usage": {
+              "prompt_tokens": 487,
+              "completion_tokens": 2,
+              "total_tokens": 489
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-uncertainty-02-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 458,
+            "usage": {
+              "prompt_tokens": 458,
+              "completion_tokens": 2,
+              "total_tokens": 460
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-uncertainty-02-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 486,
+            "usage": {
+              "prompt_tokens": 486,
+              "completion_tokens": 2,
+              "total_tokens": 488
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-uncertainty-03-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "93",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 474,
+            "usage": {
+              "prompt_tokens": 474,
+              "completion_tokens": 3,
+              "total_tokens": 477
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-uncertainty-03-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "93",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 497,
+            "usage": {
+              "prompt_tokens": 497,
+              "completion_tokens": 3,
+              "total_tokens": 500
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-uncertainty-04-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "57",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 452,
+            "usage": {
+              "prompt_tokens": 452,
+              "completion_tokens": 3,
+              "total_tokens": 455
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "holdout-uncertainty-04-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "57",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 480,
+            "usage": {
+              "prompt_tokens": 480,
+              "completion_tokens": 3,
+              "total_tokens": 483
+            },
+            "finish_reason": "stop"
+          }
+        }
+      ],
+      "prompt_variant": "bilingual-fields-v3-dev",
+      "prompt_rules_sha256": "50680222c58017db0cc3852e6955de29de9c8761014aaff8cd25bd01998271a3",
+      "diagnostics_by_language": {
+        "ar": {
+          "exact": 12
+        },
+        "en": {
+          "exact": 12
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "label": "development-bilingual-fields-v3-dev-bilingual-workstation-challenge-v1",
+      "git_revision": "63d10209bd98508d24d3e5069e4c4af70db331c4",
+      "declared_environment": "gpu-model-synthetic",
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "model": "local-test",
+      "finished_at_utc": "2026-12-07T08:27:41.057519+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 8
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "fresh-quantity-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "236",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 507,
+            "usage": {
+              "prompt_tokens": 507,
+              "completion_tokens": 4,
+              "total_tokens": 511
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-quantity-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "74",
+          "diagnostic": "different_output",
+          "generation": {
+            "prompt_tokens": 525,
+            "usage": {
+              "prompt_tokens": 525,
+              "completion_tokens": 3,
+              "total_tokens": 528
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-fee-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "420",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 498,
+            "usage": {
+              "prompt_tokens": 498,
+              "completion_tokens": 4,
+              "total_tokens": 502
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-fee-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "420",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 503,
+            "usage": {
+              "prompt_tokens": 503,
+              "completion_tokens": 4,
+              "total_tokens": 507
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-supplier-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "VN-48",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 497,
+            "usage": {
+              "prompt_tokens": 497,
+              "completion_tokens": 5,
+              "total_tokens": 502
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-supplier-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "VN-48",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 511,
+            "usage": {
+              "prompt_tokens": 511,
+              "completion_tokens": 5,
+              "total_tokens": 516
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-inspection-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S46",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 341,
+            "usage": {
+              "prompt_tokens": 341,
+              "completion_tokens": 4,
+              "total_tokens": 345
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-inspection-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S46",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 358,
+            "usage": {
+              "prompt_tokens": 358,
+              "completion_tokens": 4,
+              "total_tokens": 362
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-approval-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S64",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 337,
+            "usage": {
+              "prompt_tokens": 337,
+              "completion_tokens": 4,
+              "total_tokens": 341
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-approval-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S64",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 354,
+            "usage": {
+              "prompt_tokens": 354,
+              "completion_tokens": 4,
+              "total_tokens": 358
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-batch-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S37",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 334,
+            "usage": {
+              "prompt_tokens": 334,
+              "completion_tokens": 4,
+              "total_tokens": 338
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-batch-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S37",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 354,
+            "usage": {
+              "prompt_tokens": 354,
+              "completion_tokens": 4,
+              "total_tokens": 358
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-missing-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 457,
+            "usage": {
+              "prompt_tokens": 457,
+              "completion_tokens": 2,
+              "total_tokens": 459
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-missing-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 477,
+            "usage": {
+              "prompt_tokens": 477,
+              "completion_tokens": 2,
+              "total_tokens": 479
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-conflict-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 451,
+            "usage": {
+              "prompt_tokens": 451,
+              "completion_tokens": 2,
+              "total_tokens": 453
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-conflict-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 475,
+            "usage": {
+              "prompt_tokens": 475,
+              "completion_tokens": 2,
+              "total_tokens": 477
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-confirmed-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "76",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 448,
+            "usage": {
+              "prompt_tokens": 448,
+              "completion_tokens": 3,
+              "total_tokens": 451
+            },
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "id": "fresh-confirmed-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "76",
+          "diagnostic": "exact",
+          "generation": {
+            "prompt_tokens": 464,
+            "usage": {
+              "prompt_tokens": 464,
+              "completion_tokens": 3,
+              "total_tokens": 467
+            },
+            "finish_reason": "stop"
+          }
+        }
+      ],
+      "prompt_variant": "bilingual-fields-v3-dev",
+      "prompt_rules_sha256": "50680222c58017db0cc3852e6955de29de9c8761014aaff8cd25bd01998271a3",
+      "diagnostics_by_language": {
+        "ar": {
+          "different_output": 1,
+          "exact": 8
+        },
+        "en": {
+          "exact": 9
+        }
+      }
+    }
+  ],
+  "heldout_status": "not accessed; independent label review required",
+  "model_files": [
+    {
+      "name": "config.json",
+      "bytes": 839,
+      "sha256": "9366ca39ab036f807f40ff93f03d77ce910d512174150821a87a87080c2b8c65"
+    },
+    {
+      "name": "generation_config.json",
+      "bytes": 243,
+      "sha256": "9df8ac8558514924f3481a609f1e5590ab4416efc600b12ad805155d79581c59"
+    },
+    {
+      "name": "merges.txt",
+      "bytes": 1671839,
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+    },
+    {
+      "name": "model.safetensors",
+      "bytes": 2686704624,
+      "sha256": "ff45904d41a1fe1ee1d3678d8b04e65d6270d04c05ab38ed3f68d41f121ed6d2"
+    },
+    {
+      "name": "tokenizer.json",
+      "bytes": 7031645,
+      "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+    },
+    {
+      "name": "tokenizer_config.json",
+      "bytes": 7305,
+      "sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+    },
+    {
+      "name": "vocab.json",
+      "bytes": 2776833,
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  ],
+  "execution_status": "completed",
+  "source_unchanged": true
+}

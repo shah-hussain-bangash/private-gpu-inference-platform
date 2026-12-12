@@ -12,6 +12,9 @@ from platform_local.benchmark import FIXTURES
 
 
 app = FastAPI()
+if os.environ.get('REHEARSAL_CORRELATION') == '1':
+    from rehearsal.trace_gateway import CorrelationMiddleware
+    app.add_middleware(CorrelationMiddleware, component='upstream')
 HOLD_PROMPT = "Fixture: hold stream until release"
 HOLD_MARKER = Path(os.environ.get("FIXTURE_HOLD_MARKER", "/tmp/kind-resume-stream"))
 HOLD_ORIGIN = os.environ.get("FIXTURE_HOLD_ORIGIN")
@@ -27,6 +30,14 @@ if dataset := os.environ.get("FIXTURE_DATASET"):
 @app.get("/health")
 async def health():
     return {"status": "fixture-ready"}
+
+
+@app.get("/v1/models")
+async def models():
+    # These aliases identify deterministic test services, never a real loaded model.
+    aliases = os.environ.get("FIXTURE_MODELS", "fixture,synthetic-fixture,private-rehearsal").split(",")
+    return {"object": "list", "data": [{"id": alias, "object": "model", "owned_by": "synthetic-fixture"}
+                                       for alias in aliases]}
 
 
 def frame(delta, reason=None):

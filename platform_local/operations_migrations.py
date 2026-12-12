@@ -44,10 +44,18 @@ def add_canary_measurements(db, columns):
     """)
 
 
+def add_cumulative_metrics(db, columns):
+    db.execute("""CREATE TABLE IF NOT EXISTS service_metric_totals (
+        metric TEXT NOT NULL, label TEXT NOT NULL, value DOUBLE PRECISION NOT NULL,
+        PRIMARY KEY(metric, label)
+    )""")
+
+
 MIGRATIONS = (
     (1, create_operations_tables),
     (2, add_workload_attribution),
     (3, add_canary_measurements),
+    (4, add_cumulative_metrics),
 )
 
 
