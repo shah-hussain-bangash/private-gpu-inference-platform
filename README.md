@@ -100,7 +100,7 @@ Expected exit **1** means verified consistency with release blocked; exit **2** 
 
 The exposed-data [abstention](docs/ARABIC-ABSTENTION-DEVELOPMENT-2026-12-07.md) and [quantity experiments](docs/ARABIC-QUANTITY-DEVELOPMENT-2026-12-07.md) retain a failed v3 tradeoff and a v4 result of 60/60 exposed cases. These tuned successors do not replace the frozen candidate or establish independent quality. Their serving performance and fresh held-out acceptance remain unmeasured.
 
-A separate [synthetic stress pack](docs/BILINGUAL-DEVELOPMENT-STRESS.md) adds 18 author-labelled bilingual development pairs with answerable controls and balanced citation positions. Labels are unreviewed; no model comparison ran, and the frozen acceptance corpus is unchanged.
+A separate [synthetic stress pack](docs/BILINGUAL-DEVELOPMENT-STRESS.md) adds 18 author-labelled bilingual development pairs with answerable controls and balanced citation positions. Labels are unreviewed; no model comparison ran, and the frozen acceptance corpus is unchanged. [Development label packet](docs/BILINGUAL-DEVELOPMENT-LABEL-REVIEW.md).
 
 ## Further software and fixture evidence
 

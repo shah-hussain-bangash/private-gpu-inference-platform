@@ -38,6 +38,8 @@ The [recorded-repeat audit](WORKSTATION-REPEAT-2026-12-11.md#offline-repeat-comp
 
 The [separate synthetic development pack](BILINGUAL-DEVELOPMENT-STRESS.md) adds 18 author-labelled pairs and coverage/shortcut checks. Its labels have no owner/independent review recorded, no model comparison ran and it is not in current execution selectors. It cannot substitute for the pending untouched evaluation, change the candidate freeze or close an acceptance gate.
 
+The [development label packet](BILINGUAL-DEVELOPMENT-LABEL-REVIEW.md) is ready for human inspection at its exact dataset hash. All reviewer fields remain blank; author-key collapse and generation checks do not constitute review or approval. It is separate from the original 30-pair held-out review, which stays pending.
+
 ## Next local acceptance steps
 
 | Dependency | Evidence/action needed | Boundary |

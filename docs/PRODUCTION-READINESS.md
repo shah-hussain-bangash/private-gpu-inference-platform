@@ -128,6 +128,8 @@ The [new local/CI crash rehearsal](GATEWAY-CRASH-REHEARSAL.md) is caller-directe
 
 ## Final comparison provenance
 
+The [generated development label packet](BILINGUAL-DEVELOPMENT-LABEL-REVIEW.md) aids a later human review but records none. Blank reviewer fields and a matching generator check cannot close label, final-quality or staging gates. Actual reviewer identity/date/reference, exact dataset version and corrections remain separate requirements. No model or reviewed-data acceptance is added.
+
 The [unreviewed synthetic development pack](BILINGUAL-DEVELOPMENT-STRESS.md) adds structural coverage and shortcut checks, not independent evaluation or real-model evidence. Publishing/reviewing it cannot make it fresh acceptance data. It is outside current runner selectors and changes no frozen gate or current acceptance dependency.
 
 The [historical repeat audit](WORKSTATION-REPEAT-2026-12-11.md#offline-repeat-comparison--12-december) verifies captured dimensions and exact outputs only. Different source fingerprints and unrecorded original runtime packages remain explicit. Its diagnostic success supplies neither missing final-run provenance nor independent labels, intended-deployment enforcement or production acceptance. Frozen criteria and the pending final comparison remain unchanged.

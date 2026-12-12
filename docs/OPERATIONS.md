@@ -94,6 +94,8 @@ For enrolled workload quotas, a dedicated metrics identity, and durable notifica
 
 ## Bounded local workstation run
 
+Use `python -m rehearsal.development_review --check` to compare the [generated development packet](BILINGUAL-DEVELOPMENT-LABEL-REVIEW.md) with its current source. Exit 0 means matching unreviewed text, 1 means text drift, 2 means invalid/unreadable input. Keep real reviewer feedback in a separate versioned record; a generation check does not judge that feedback or approve labels. The original held-out run remains pending.
+
 The [development stress pack](BILINGUAL-DEVELOPMENT-STRESS.md) supports offline coverage checks only at present: `python -m rehearsal.development_coverage`. Review its author-labelled prompts/answers/rationales and version legitimate corrections before later model use. A later trial needs its own development plan and viable supervised hardware; existing GPU startup/final held-out dependencies remain open.
 
 Follow [the measured runbook](QUALITY-EXPERIMENT-2026-12-07.md#reproduce) in a committed isolated checkout. Confirm free GPU memory without stopping other applications. Use cached approved weights, separate temporary loopback processes/tokens and output/cache outside source. WSL Unix IPC paths must be short: sockets use `/tmp`; long workspace paths exceeded the limit during development. Never restart an existing gateway/model using these commands.

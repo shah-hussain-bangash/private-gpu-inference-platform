@@ -31,6 +31,17 @@ The dataset's authored Windows CRLF bytes are preserved with `-text`; a default 
 
 ## Review and later development
 
+[Open the checksum-bound development label packet](BILINGUAL-DEVELOPMENT-LABEL-REVIEW.md). It shows all 18 English/Arabic pairs, blank reviewer fields and collapsed author keys. The key is already public; collapsing it is a reading convenience, not enforced blinding. Record answers, equivalence/support concerns, proposed corrections, reviewer identity/date/reference and the exact dataset SHA in a separate review record. Generation does not mark any label reviewed.
+
+```bash
+python -m rehearsal.development_review --check
+python -m rehearsal.development_review
+python -m unittest discover -s tests -p test_development_review.py -v
+```
+
+Default output is Markdown on stdout; use a fresh review copy when saving feedback. `--check` compares the checked-in generated text: exit 0 means current unreviewed text, exit 1 means text differs, and exit 2 means inputs/artifact cannot be verified. A text difference is not a judgment of reviewer feedback or label correctness. The command neither edits the dataset nor records approval. [Generator/data hashes and checks](../evidence/development-review-provenance-2026-12-12.json) retain the original data version and pending review state.
+
+
 Review every pair for English–Arabic equivalence, factual support, requested field, ambiguity, expected output and rationale. Fix incorrect labels/prompts before model use. Structural counts describe v1 author intent: legitimate corrections need a reviewed version and corresponding coverage updates, **never relabelling to make the counts pass**.
 
 The pack is not registered in the current serving/final/development-runner selectors. Later use needs a separate reviewed development plan, viable supervised existing hardware and recorded baseline/candidate/settings/source. A two-variant comparison would plan 36 requests per variant / 72 scored requests; **none ran here**. Those would still be exposed development examples. Current evaluation supplies task metadata, so natural-request routing requires its own contract/evaluation.

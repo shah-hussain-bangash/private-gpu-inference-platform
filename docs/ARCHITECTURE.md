@@ -97,6 +97,8 @@ References · [vLLM serving](https://docs.vllm.ai/en/latest/serving/online_servi
 
 ## Frozen bilingual comparison boundary
 
+The [development label packet](BILINGUAL-DEVELOPMENT-LABEL-REVIEW.md) is a read-only generated document tied to captured dataset bytes. It displays reviewer blanks and separates the public author key; it has no review-submission endpoint, inference path or release-state writer. Text equality is separate from semantic review and approval.
+
 The [synthetic development pack](BILINGUAL-DEVELOPMENT-STRESS.md) lives in a separate development directory and is absent from current execution selectors. Its offline checker reuses dataset validation/prompt-only rules, not serving or final-run dispatch. Author rationales stay outside prompt strings; no release/candidate binding changes.
 
 The [workstation policy](../evaluation/workstation-quality-policy-v1.json) adds count-based language floors, complete citation/abstention checks and baseline-correct challenge regression checks. Candidate freeze precedes the fresh corpus; exact-dataset independent review is required before final inference. Old holdout/challenge are exposed regression sets. Prompt selection receives category metadata from the evaluator; production task classification is not validated.
