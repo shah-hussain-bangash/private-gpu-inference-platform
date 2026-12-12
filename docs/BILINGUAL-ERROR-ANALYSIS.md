@@ -117,6 +117,22 @@ The [retained report](../evidence/routing-cue-analysis-2026-12-12.json) and [pro
 
 For future application acceptance, either document how the real caller knows the task category, or separately review/evaluate routing on natural and ambiguous requests. Do not alter the agreed pending held-out set or retarget its labels to this cue rule. Independent routing semantics, historical payload attestation and causal model impact remain unmeasured. The unsafe Arabic old-holdout abstention regression remains intact and overall release stays blocked.
 
+## Strict dataset decoding before scoring — 12 December
+
+The shared `load_dataset` boundary previously used permissive JSON decoding: duplicate decoded keys selected the last value, and non-finite values could remain in otherwise ignored metadata. Malformed root/case shapes also escaped through inconsistent exception types. A raw-byte checksum alone does not establish one unambiguous JSON interpretation. Frozen-file digests and label-review gates were already separate controls; this finding is not evidence that a retained corpus was corrupt or that those gates were bypassed.
+
+Dataset loading now reuses the existing strict decoder, rejecting duplicate keys (including escaped aliases), NaN/infinities and float overflow at any depth. Explicit structure checks require an object, nonempty dataset name, nonempty case list and string ID/language/category/prompt/answer fields. Existing coverage, unique-ID and matching English–Arabic category/answer checks remain. JSON/schema failures stop before scoring or model requests. Valid strings are not trimmed or normalised; the hash remains over original bytes. Finite extension metadata remains allowed. This is not label correctness, dataset authentication or a file-size/depth resource guarantee.
+
+```bash
+python -m unittest discover -s tests -p test_dataset_boundary.py -v
+python -m unittest discover -s tests -v
+ruff check --target-version py311 --select E9,F63,F7,F82 platform_local rehearsal deploy tests
+```
+
+Six synthetic tests cover duplicate decoded keys, non-finite nested metadata, invalid shapes, valid byte/string preservation, intact-pair enforcement and early request refusal. The pre-fix run retained 12 subtest failures/14 errors across six methods; after the change all six pass. Full local regression ran 430 tests in 190.678 s (429 passed, one isolated-PostgreSQL skip); project lint passed. [Verification and exact source hashes](../evidence/dataset-json-boundary-2026-12-12.json) retain 62 prior artifacts/four frozen inputs and exact historical paired-error replay. The old routing report remains a historical snapshot: only current evaluator source hash/selector line change; its counts, prompt rules and all other fields reproduce unchanged. Windows worktree/Git source hashes are listed separately.
+
+No corpus, prompt rule, quality threshold, pending independent review or serving behavior changed. No new model-quality, load, recovery or cost measurement occurred; overall release remains blocked. The fresh held-out run remains pending.
+
 ## Retained CI continuity failure
 
 The [Kubernetes caller timeout report](CI-CONTINUITY-FAILURE-2026-12-07.md) retains the failed CPU run after the offline error-analysis change: 81/82 requests completed and 40/41 pairs were correct, with one English client timeout and unchanged stable route/Pod. Root cause remains unresolved. A repeat retains the original timeout and continuity assertion; a green result cannot erase this observed failure.

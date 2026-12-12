@@ -6,6 +6,8 @@ The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in th
 
 ## What was measured
 
+The [dataset input validation fix](BILINGUAL-ERROR-ANALYSIS.md#strict-dataset-decoding-before-scoring--12-december) retains synthetic pre-fix failures, six passing controls and 430-test regression. [Source/replay ledger](../evidence/dataset-json-boundary-2026-12-12.json) verifies unchanged exposed scoring, 62 historical artifacts and four frozen inputs. This is parser evidence, not new inference, independent labels or a passing release gate.
+
 The [task-routing audit](BILINGUAL-ERROR-ANALYSIS.md#task-routing-cues-and-oracle-prefix-assumptions--12-december) retains 30/30 exposed cue/category matches per language and 3/8 on author-defined stress cases. These static diagnostics are not model scores or deployment prevalence. [Report](../evidence/routing-cue-analysis-2026-12-12.json) and [provenance](../evidence/routing-cue-provenance-2026-12-12.json) bind the current evaluator shape, exposed data and unchanged prompt rules; zero model requests were made.
 
 The [CPU-owner lifecycle cases](WINDOWS-HOST-MONITOR.md#owned-timer-cleanup-fixtures--12-december) confirmed native Windows wait handling for a guarded active timer and an already-exited timer. Eleven fake-handle controls separately test cleanup failures/interruption and prevent uncertain cleanup from being labelled complete. Local regression ran 416 tests with one dependency skip. No real-model abort or service-recovery acceptance follows from these CPU fixtures.

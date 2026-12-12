@@ -1,5 +1,7 @@
 # System and data architecture
 
+The [shared evaluation dataset boundary](BILINGUAL-ERROR-ANALYSIS.md#strict-dataset-decoding-before-scoring--12-december) now applies the existing strict JSON decoder before structural/pair validation. All consumers of `load_dataset` reject ambiguous or non-finite JSON; valid prompts/answers and byte hashing are unchanged. This is an input-validation change, with no serving route, prompt selection or release-policy change.
+
 The [offline routing diagnostic](BILINGUAL-ERROR-ANALYSIS.md#task-routing-cues-and-oracle-prefix-assumptions--12-december) inspects the current evaluator's annotated-category prefix selection. A prompt-only cue detector matches exposed annotations, but deliberately selected ambiguous fixtures expose its limits. It neither replaces the evaluator nor creates a serving router. A known-task caller contract or separate reviewed routing evaluation is still required; static prefix identity is not answer quality.
 
 The [fixed CPU owner](WINDOWS-HOST-MONITOR.md#owned-timer-cleanup-fixtures--12-december) is separate from guard assessment and serving. It creates only its bounded isolated Python timer, accepts no PID/general command, retains uncertain ownership and requires explicit wait returns before clearing its handle/log. Its trusted coordinator result compiler preserves failure/cancellation and refuses completed status on uncertain cleanup. It is not a model supervisor or external-attestation compiler.
