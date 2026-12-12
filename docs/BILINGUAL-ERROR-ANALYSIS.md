@@ -94,6 +94,27 @@ python -m unittest discover -s tests -p test_quality_shortcuts.py -v
 
 The CLI has no dataset/path selector: it loads only the fixed three exposed filenames and checks their declared identities and cross-corpus case-ID uniqueness. Exit 0 means diagnostic completion, even for shortcut matches; invalid input exits 2 with a sanitised message. This is a workflow guard, not a security boundary against code/data replacement. Six synthetic/exposed-data tests cover predictor inputs, missing tokens, strict matching, answerable controls, fixed inventory/held-out identity refusal, private-error exclusion and gold-label changes that cannot alter predictions. [Exact source/test hashes and verification](../evidence/exposed-shortcut-provenance-2026-12-11.json) bind this report to its implementation. No quality/serving/recovery measurement, threshold change, independent label approval or promotion occurred.
 
+## Task-routing cues and oracle-prefix assumptions — 12 December
+
+`rehearsal.quality_routing` is an offline audit of the fixed three exposed corpora. The current evaluator constructs each request using `prefixes[case['category']] + case['prompt']`: the annotation selects instructions before any model call. A category is task metadata, not the expected answer. A known-task application workflow may legitimately supply it; this audit does not invalidate the retained conditional model comparison or claim answer leakage.
+
+The diagnostic cue detector sees **only raw prompt text**. It selects citation for literal English `source ID` or Arabic `رمز المصدر`/`رمز مصدر`, otherwise abstention for literal `UNKNOWN`, otherwise extraction. These hand-chosen rules are diagnostic, not a production router. Task annotations are consulted afterwards for category/prefix matching; expected answer strings are never used by the detector or this scorer.
+
+The cues match all **30/30 English and 30/30 Arabic** exposed category annotations and select the identical prefix to oracle routing for both frozen variants. Therefore running those same exposed templates through this cue detector would not test different instruction selection; a repeated model run would not add independent routing evidence. No model request was made.
+
+Sixteen author-defined stress/control fixtures (eight English–Arabic pairs) deliberately separate task instructions from quoted cue words, omit stock output cues, or combine cues. Three pairs are positive controls and five target known failure modes. The detector matches **3/8 per language**. These are selected diagnostic cases with author-defined task intent, no independent review and no model answer labels. They estimate neither real routing prevalence nor English/Arabic model accuracy.
+
+Baseline `task-routed` has two distinct instruction prefixes because extraction/abstention share one; frozen `bilingual-fewshot-v1` has three. In the stress fixtures, baseline prefix identity matches oracle selection on 5/8 per language while the frozen candidate's prefix identity matches on 3/8. **These are instruction-identity counts, not baseline/candidate quality scores.** Across 120 symbolic alternate-category choices on the exposed cases, 40 wrong baseline categories retain the same prefix; every wrong candidate category changes it. This is current prefix structure, not a measured causal answer effect or evidence that either variant is more robust under real routing errors.
+
+```bash
+python -m rehearsal.quality_routing
+python -m unittest discover -s tests -p test_quality_routing.py -v
+```
+
+The CLI has no dataset/path selector, loads no fresh held-out corpus/review, makes no model/network request, and changes no serving/evaluation/release path. Output omits raw prompts/answer values while retaining declared synthetic case IDs and hashes; it is not an anonymizer. AST recognition records the current direct prefix-selection shape/source hash, not runtime tracing or historical wire-payload authentication. Exit 0 means diagnostic completion even with stress mismatches; invalid inputs exit 2 with sanitised stderr and no diagnostic JSON. Existing frozen prompts, labels, thresholds, pending review and model scores remain unchanged.
+
+For future application acceptance, either document how the real caller knows the task category, or separately review/evaluate routing on natural and ambiguous requests. Do not alter the agreed pending held-out set or retarget its labels to this cue rule. Independent routing semantics, historical payload attestation and causal model impact remain unmeasured. The unsafe Arabic old-holdout abstention regression remains intact and overall release stays blocked.
+
 ## Retained CI continuity failure
 
 The [Kubernetes caller timeout report](CI-CONTINUITY-FAILURE-2026-12-07.md) retains the failed CPU run after the offline error-analysis change: 81/82 requests completed and 40/41 pairs were correct, with one English client timeout and unchanged stable route/Pod. Root cause remains unresolved. A repeat retains the original timeout and continuity assertion; a green result cannot erase this observed failure.
