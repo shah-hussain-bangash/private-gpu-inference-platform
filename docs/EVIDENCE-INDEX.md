@@ -1,5 +1,7 @@
 # Evidence and release-gate index
 
+The [12 December connection-failure analysis](KUBERNETES-CONNECTION-FAILURE-2026-12-12.md) retains a CPU Kubernetes run with 85/86 completed requests and 42/43 correct pairs. One Arabic TCP connection timed out; route/Pod snapshots stayed unchanged and the checkpoint remained complete. The unchanged continuity assertion correctly failed. No timeout repair, language-specific cause, real-model result or staging acceptance is established.
+
 This portfolio demonstrates a private-inference gateway and the engineering controls around it. **Overall quality release is blocked; production acceptance is not established.** Final held-out label review and inference remain pending at the owner's request. No private staging environment is available. Passing CI or deterministic fixtures cannot close those gates.
 
 The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in the latest retained failed-startup decision, unchanged candidate criteria and existing-environment/access dependencies. Generic console smoke reports and their illustrative minimums cannot replace the frozen independent-quality process.

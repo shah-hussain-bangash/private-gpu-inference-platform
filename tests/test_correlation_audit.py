@@ -95,6 +95,41 @@ class AuditTests(unittest.TestCase):
         self.assertEqual([key for key,value in result['checks'].items() if not value],['checkpoint_requests_match'])
 
 
+    def test_archived_connection_timeout_remains_failed_with_complete_checkpoint(self):
+        archive = Path(__file__).resolve().parents[1]/'evidence/kubernetes-correlation-48955351280.zip'
+        with zipfile.ZipFile(archive) as zipped:
+            for name in zipped.namelist():
+                if name == 'isolated-stable-observations.json' or name.startswith('isolated-correlation/') and name.endswith(('.json','.jsonl')):
+                    target = self.root/name
+                    self.assertTrue(target.resolve().is_relative_to(self.root.resolve()))
+                    target.parent.mkdir(parents=True,exist_ok=True)
+                    target.write_bytes(zipped.read(name))
+        (self.root/'isolated-correlation/trace-owned.json').unlink()
+        result = audit(self.root)
+        self.assertFalse(result['passed'])
+        self.assertEqual(result['requests'],86)
+        self.assertEqual(result['unique_probe_ids'],86)
+        self.assertEqual(result['computed_summary'],dict(sample_pairs=43,incomplete_pairs=1,
+            incorrect_pairs=0,correct_pairs=42,request_outcomes={'completed':85,'client_timeout':1}))
+        self.assertEqual(result['gateway_ids_and_outcomes_matched'],85)
+        self.assertEqual(result['rejected_trace_rows'],0)
+        self.assertEqual({key for key,value in result['checks'].items() if not value},{
+            'all_requests_complete_and_correct','stable_success_response_metadata',
+            'one_gateway_receipt_per_request','one_upstream_receipt_per_request',
+            'gateway_response_ids_and_outcomes_match'})
+        caller = json.loads((self.root/'isolated-stable-observations.json').read_text())
+        failed = [row for pair in caller['samples'] for row in pair['requests'] if row['outcome'] != 'completed']
+        self.assertEqual(len(failed),1)
+        self.assertEqual(failed[0]['language'],'ar')
+        self.assertNotIn('request_id',failed[0]['diagnostic'])
+        events = failed[0]['diagnostic']['events']
+        self.assertEqual([event['event'] for event in events],[
+            'connection.connect_tcp.started','connection.connect_tcp.failed','caller.failure'])
+        self.assertEqual(events[1]['exception_type'],'ConnectTimeout')
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(main([str(self.root)]),1)
+
+
 class SnapshotTests(unittest.IsolatedAsyncioTestCase):
     async def test_late_generator_cleanup_cannot_mutate_returned_diagnostic(self):
         callbacks = []

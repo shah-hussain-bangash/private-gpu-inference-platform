@@ -1,5 +1,7 @@
 # Security and operations
 
+The [12 December connection-failure analysis](KUBERNETES-CONNECTION-FAILURE-2026-12-12.md) retains a CPU Kubernetes run with 85/86 completed requests and 42/43 correct pairs. One Arabic TCP connection timed out; route/Pod snapshots stayed unchanged and the checkpoint remained complete. The unchanged continuity assertion correctly failed. No timeout repair, language-specific cause, real-model result or staging acceptance is established.
+
 The [dataset boundary checks](BILINGUAL-ERROR-ANALYSIS.md#strict-dataset-decoding-before-scoring--12-december) reject ambiguous/non-finite JSON and invalid field shapes before evaluation requests. Preserve the rejected input and correct its author/exporter; do not silently choose duplicate values or replace non-finite metadata. Valid byte hashes and literal answer strings remain unchanged. Run the six synthetic controls with `python -m unittest discover -s tests -p test_dataset_boundary.py -v`; they are not model or held-out acceptance.
 
 Use `python -m rehearsal.quality_routing` for the [fixed exposed task-routing diagnostic](BILINGUAL-ERROR-ANALYSIS.md#task-routing-cues-and-oracle-prefix-assumptions--12-december). Exit 0 means analysis completed, including the retained 3/8 selected stress matches per language; invalid inputs exit 2 without result JSON. No model/network call, fresh held-out input or release-state mutation occurs. Do not use cue matches as promotion evidence or tune the pending corpus to them.
