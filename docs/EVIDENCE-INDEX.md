@@ -6,6 +6,8 @@ The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in th
 
 ## What was measured
 
+The [task-routing audit](BILINGUAL-ERROR-ANALYSIS.md#task-routing-cues-and-oracle-prefix-assumptions--12-december) retains 30/30 exposed cue/category matches per language and 3/8 on author-defined stress cases. These static diagnostics are not model scores or deployment prevalence. [Report](../evidence/routing-cue-analysis-2026-12-12.json) and [provenance](../evidence/routing-cue-provenance-2026-12-12.json) bind the current evaluator shape, exposed data and unchanged prompt rules; zero model requests were made.
+
 The [CPU-owner lifecycle cases](WINDOWS-HOST-MONITOR.md#owned-timer-cleanup-fixtures--12-december) confirmed native Windows wait handling for a guarded active timer and an already-exited timer. Eleven fake-handle controls separately test cleanup failures/interruption and prevent uncertain cleanup from being labelled complete. Local regression ran 416 tests with one dependency skip. No real-model abort or service-recovery acceptance follows from these CPU fixtures.
 
 The [v2 freshness signal](WINDOWS-HOST-MONITOR.md#windows-freshness-fixtures--12-december) held after the owned observer exited despite still-fresh bytes, and a separate alive observer held under a synthetic short age bound. A separate coordinator aborted only its fixed CPU timer. Twenty-seven monitor/guard controls and 405-test regression are separate from these native Windows/CPU fixtures. No model budget, GPU startup, service recovery or staging acceptance was established.

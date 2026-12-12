@@ -26,6 +26,8 @@ Overall compiler result: **exit 1 / block**, with two passed recorded checks and
 
 The last successful exposed challenge remains source `7c8e6c9`: baseline EN 8/9, AR 5/9; frozen candidate 9/9 each. Old-holdout Arabic stays 10/12 while required abstentions regress 2/2 → 1/2. These tuned synthetic results are historical regression evidence, not independent acceptance. [Paired errors and shortcut weaknesses](BILINGUAL-ERROR-ANALYSIS.md).
 
+The [routing audit](BILINGUAL-ERROR-ANALYSIS.md#task-routing-cues-and-oracle-prefix-assumptions--12-december) shows that exposed task cues reproduce annotated prefix selection, while selected ambiguous fixtures defeat that cue rule. This is not a model rerun or causal ablation. Future application acceptance must document legitimate caller-selected tasks or separately review real request routing; do not retarget the frozen pending held-out evaluation.
+
 ## Next local acceptance steps
 
 | Dependency | Evidence/action needed | Boundary |
