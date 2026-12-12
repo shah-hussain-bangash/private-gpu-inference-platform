@@ -13,6 +13,7 @@
 /evidence/kubernetes-correlation-48955351280.zip -text
 /evidence/kubernetes-correlation-48955351280.audit.json -text
 /evidence/kubernetes-correlation-48955351280.provenance.json -text
+/evidence/rollback-audit-atomicity-2026-12-12.json -text
 /evidence/kubernetes-pre-isolation-failure-48499308922.zip -text
 /evidence/replacement-audit-48501783652.json -text
 /rehearsal/replacement_audit.py text eol=lf

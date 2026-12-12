@@ -1,5 +1,7 @@
 # Production readiness workflow
 
+The [rollback audit-write fault control](ROLLBACK-AUDIT-ATOMICITY.md) verifies that a rejected rollback event preserves active/previous revisions, approval, live canary, generation and history across reopening. Removing the owned synthetic fault permits exactly one persisted rollback to the intended previous revision; stale retries remain blocked. Existing behavior passes without runtime changes. This is disposable SQLite evidence, not PostgreSQL fault injection or service recovery.
+
 The [12 December connection-failure analysis](KUBERNETES-CONNECTION-FAILURE-2026-12-12.md) retains a CPU Kubernetes run with 85/86 completed requests and 42/43 correct pairs. One Arabic TCP connection timed out; route/Pod snapshots stayed unchanged and the checkpoint remained complete. The unchanged continuity assertion correctly failed. No timeout repair, language-specific cause, real-model result or staging acceptance is established.
 
 **Current acceptance: blocked; this is a future evidence workflow, not a production-ready claim.** The latest instrumented startup at `bf1ec59` was [interrupted during a WSL restart](WORKSTATION-INTERRUPTION-2026-12-11.md); cause and cleanup are unconfirmed. The earlier `9cb5699` cache-allocation OOM remains unresolved. Further GPU startup needs workstation investigation; independent labels/final inference and private staging remain pending. Start with the [acceptance handoff](ACCEPTANCE-HANDOFF.md) for the retained compiler gates, frozen criteria and next dependencies.

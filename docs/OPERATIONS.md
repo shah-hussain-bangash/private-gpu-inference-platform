@@ -1,5 +1,7 @@
 # Security and operations
 
+The [rollback audit-write fault control](ROLLBACK-AUDIT-ATOMICITY.md) verifies that a rejected rollback event preserves active/previous revisions, approval, live canary, generation and history across reopening. Removing the owned synthetic fault permits exactly one persisted rollback to the intended previous revision; stale retries remain blocked. Existing behavior passes without runtime changes. This is disposable SQLite evidence, not PostgreSQL fault injection or service recovery.
+
 The [12 December connection-failure analysis](KUBERNETES-CONNECTION-FAILURE-2026-12-12.md) retains a CPU Kubernetes run with 85/86 completed requests and 42/43 correct pairs. One Arabic TCP connection timed out; route/Pod snapshots stayed unchanged and the checkpoint remained complete. The unchanged continuity assertion correctly failed. No timeout repair, language-specific cause, real-model result or staging acceptance is established.
 
 The [dataset boundary checks](BILINGUAL-ERROR-ANALYSIS.md#strict-dataset-decoding-before-scoring--12-december) reject ambiguous/non-finite JSON and invalid field shapes before evaluation requests. Preserve the rejected input and correct its author/exporter; do not silently choose duplicate values or replace non-finite metadata. Valid byte hashes and literal answer strings remain unchanged. Run the six synthetic controls with `python -m unittest discover -s tests -p test_dataset_boundary.py -v`; they are not model or held-out acceptance.
