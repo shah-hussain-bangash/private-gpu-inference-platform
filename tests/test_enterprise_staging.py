@@ -1,6 +1,7 @@
 import asyncio
 from base64 import b64encode
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from decimal import Decimal
 import json
 from importlib.util import find_spec
@@ -16,6 +17,7 @@ from deploy.enterprise_stage import render
 from platform_local.catalog_signature import verify_catalog
 from platform_local.managed_gateway import build_managed_gateway
 from platform_local.release_store import ReleaseStore
+from platform_local.shared_state import PostgresReleaseStore
 from platform_local.workloads import SharedWorkloadLimiter, WorkloadPolicy
 from rehearsal.evaluate import DATASETS, load_dataset
 from rehearsal.operations_demo import FixtureRevision
@@ -217,6 +219,17 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             split = await peer.post("/internal/releases/canary", json={"revision": "candidate", "percent": 5},
                                     headers={**ops, "X-Release-Generation": "1"})
             split.raise_for_status()
+            # A restarted replica must retain the persisted canary's backend configuration.
+            store = first.state.release_store
+            saved = await asyncio.to_thread(store.status)
+            reduced = {name: value for name, value in store.revisions.items() if name != "candidate"}
+            with self.assertRaisesRegex(ValueError, "Keep the canary revision configured"):
+                await asyncio.to_thread(PostgresReleaseStore, dsn, "stable", {**reduced, "restart-unused": "fixture"})
+            self.assertEqual(await asyncio.to_thread(store.status), saved)
+            with closing(store.connect()) as db:
+                self.assertIsNone(db.execute("SELECT name FROM revisions WHERE name = ?", ("restart-unused",)).fetchone())
+            reopened = await asyncio.to_thread(PostgresReleaseStore, dsn, "stable", store.revisions)
+            self.assertEqual(await asyncio.to_thread(reopened.status), saved)
             with patch("platform_local.managed_gateway.canary_bucket", return_value=0):
                 for worker in (client, peer, client, peer, client):
                     routed = await worker.post("/v1/chat/completions", json=WIRE, headers=headers("nawa"))

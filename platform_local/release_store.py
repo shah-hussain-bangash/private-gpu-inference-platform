@@ -67,6 +67,8 @@ class ReleaseStore:
         state = self.read(db)
         if any(name is not None and name not in self.revisions for name in (state["active"], state["previous"])):
             raise ValueError("Keep the active and rollback revisions configured.")
+        if state["canary"] and state["canary"]["revision"] not in self.revisions:
+            raise ValueError("Keep the canary revision configured until the rollout is stopped.")
 
     def connect(self):
         db = sqlite3.connect(self.path, timeout=2)
