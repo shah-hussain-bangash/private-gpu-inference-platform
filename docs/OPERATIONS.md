@@ -177,3 +177,7 @@ The [baseline prompt guard](FINAL-QUALITY-PROVENANCE.md#comparison-baseline-prom
 Use the [evidence index](EVIDENCE-INDEX.md) for scope-labelled measurements and release gates. Its permanent synthetic archive and offline checksum/replay commands work without a cluster, model or expiring Actions artifact. Historical runbooks and older test counts retain their original revisions; use PR #19 for later head checks. None of these replays authorizes the pending final held-out run or private deployment.
 
 The [owned-worker trace](WORKER-SEMAPHORE-TRACE-2026-12-11.md) identifies the model-loading progress-bar lock in one instrumented warning and observes successful tracker unlink. Keep warnings and raw logs; do not manually delete resources, suppress warnings or change shutdown signals on this evidence. The temporary hook is for newly owned diagnostic children only and must not be attached to existing services. Normal-finalizer/unregister cause and exhaustive cleanup remain open.
+
+## Canary restart configuration
+
+If startup reports a [missing persisted canary](CANARY-RESTART-CONSISTENCY.md), restore its original configuration/fingerprint, then use the existing authenticated, generation-checked canary-stop workflow. Confirm canary absence before removing a candidate that is neither active nor required for rollback. An expired persisted rollout also requires that transition. Do not edit shared release tables to bypass the check; no running service/state was changed by these disposable tests.

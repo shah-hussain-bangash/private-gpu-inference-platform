@@ -6,6 +6,8 @@ The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in th
 
 ## What was measured
 
+The [canary restart consistency fix](CANARY-RESTART-CONSISTENCY.md) rejects configuration missing a persisted live/expired candidate. Four disposable SQLite controls retain two pre-fix failures, matching reopen and explicit-stop removal behavior; rejected initialization leaves state/history/inventory unchanged. This is software restart consistency, not measured service recovery. [Source/evidence ledger](../evidence/canary-restart-consistency-2026-12-12.json).
+
 The [dataset input validation fix](BILINGUAL-ERROR-ANALYSIS.md#strict-dataset-decoding-before-scoring--12-december) retains synthetic pre-fix failures, six passing controls and 430-test regression. [Source/replay ledger](../evidence/dataset-json-boundary-2026-12-12.json) verifies unchanged exposed scoring, 62 historical artifacts and four frozen inputs. This is parser evidence, not new inference, independent labels or a passing release gate.
 
 The [task-routing audit](BILINGUAL-ERROR-ANALYSIS.md#task-routing-cues-and-oracle-prefix-assumptions--12-december) retains 30/30 exposed cue/category matches per language and 3/8 on author-defined stress cases. These static diagnostics are not model scores or deployment prevalence. [Report](../evidence/routing-cue-analysis-2026-12-12.json) and [provenance](../evidence/routing-cue-provenance-2026-12-12.json) bind the current evaluator shape, exposed data and unchanged prompt rules; zero model requests were made.

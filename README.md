@@ -104,7 +104,7 @@ The exposed-data [abstention](docs/ARABIC-ABSTENTION-DEVELOPMENT-2026-12-07.md) 
 
 | Boundary | Evidence and scope |
 | --- | --- |
-| Release controls | [Review binding, generation fencing, failed-run retention and checkpoints](docs/FINAL-QUALITY-PROVENANCE.md); synthetic eligible/failing promotion, persisted state and rollback, with real-model staging pending |
+| Release controls | [Review binding, generation fencing, failed-run retention and checkpoints](docs/FINAL-QUALITY-PROVENANCE.md); synthetic eligible/failing promotion, persisted state, rollback and [canary restart consistency](docs/CANARY-RESTART-CONSISTENCY.md), with real-model staging pending |
 | Gateway fault | [26/28 application attempts completed](docs/GATEWAY-CRASH-REHEARSAL.md); two deliberate losses retained, caller-selected warm peer |
 | Database restore | [12 tables / four sequences / 11 rows verified](docs/POSTGRES-RESTORE-REHEARSAL.md); tiny same-host PostgreSQL fixture |
 | Kubernetes | [Permanent archive, retained failures and offline replay](docs/EVIDENCE-INDEX.md#reproduce-without-a-model-or-cluster); protocol fixtures, not GPU/staging acceptance |

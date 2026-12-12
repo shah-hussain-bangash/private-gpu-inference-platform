@@ -143,3 +143,7 @@ The final run remains pending actual independent review and explicit authorizati
 Pending review prevents even the final runner's pre-start checkpoint. A later authorised run must use a fresh private report destination in an existing external directory, save blocked progress and pass source/model/runtime checks before startup. Reusing an external filename can replace old evidence; the path guard does not reserve names. A failed later save may leave earlier progress, which is not final acceptance or a cleanup receipt. [Detailed persistence/path limits](FINAL-QUALITY-PROVENANCE.md).
 
 Stop/length finishes are reported without a new stop-only threshold. The frozen baseline/candidate prompts, quality counts and hardware/inference settings remain unchanged. A changed model/runtime/hardware configuration or development successor needs its own appropriate comparison/evaluation cycle; historical successful timings cannot certify the later failed startup.
+
+## Canary restart configuration
+
+The [startup consistency guard](CANARY-RESTART-CONSISTENCY.md) and disposable restart tests now cover missing persisted canary configuration, including expired rollouts. They do not demonstrate model startup, rolling upgrade, ingress continuity, full-service recovery or a real-model rollout. Intended-deployment policy enforcement and private staging acceptance remain pending; preserve the frozen independent-quality gates.

@@ -28,6 +28,8 @@ The last successful exposed challenge remains source `7c8e6c9`: baseline EN 8/9,
 
 The [routing audit](BILINGUAL-ERROR-ANALYSIS.md#task-routing-cues-and-oracle-prefix-assumptions--12-december) shows that exposed task cues reproduce annotated prefix selection, while selected ambiguous fixtures defeat that cue rule. This is not a model rerun or causal ablation. Future application acceptance must document legitimate caller-selected tasks or separately review real request routing; do not retarget the frozen pending held-out evaluation.
 
+The [canary restart guard](CANARY-RESTART-CONSISTENCY.md) now refuses missing persisted candidates without silently changing rollout state. Disposable software checks preserve generation, approval and audit history; real-model canary/rollback and service-recovery acceptance remain pending.
+
 ## Next local acceptance steps
 
 | Dependency | Evidence/action needed | Boundary |
