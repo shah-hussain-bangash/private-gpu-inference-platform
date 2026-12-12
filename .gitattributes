@@ -58,3 +58,4 @@
 /evidence/routing-cue-*-2026-12-12.json -text
 /evidence/dataset-json-boundary-2026-12-12.json -text
 /evidence/canary-restart-consistency-2026-12-12.json -text
+/evidence/bilingual-pair-*-2026-12-12.json -text

@@ -17,6 +17,34 @@ The regressed case is `holdout-uncertainty-02-ar`. The retained extraction error
 
 On the exposed challenge, English recovers one case (8/9 to 9/9), and Arabic recovers four (5/9 to 9/9), with no lost baseline-correct cases. Arabic baseline errors include a strict identifier-value mismatch, a supported citation withheld as `UNKNOWN`, a citation contract violation and an answerable abstention control withheld. No new result changes these counts.
 
+## Joint English–Arabic correctness — 12 December
+
+The [pair-level report](../evidence/bilingual-pair-analysis-2026-12-12.json) re-aggregates the same original exposed traces: **30 annotated bilingual pairs / 60 case IDs / 120 retained requests**, with zero new model requests. It counts a pair as jointly correct only when both language cases strictly match their labels. This is an additional descriptive view, not a new quality gate, model experiment or independent sample.
+
+| Exposed corpus | Variant | Pairs | Both correct | EN only correct | AR only correct | Neither correct |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Development | Baseline | 9 | 9 | 0 | 0 | 0 |
+| Development | Frozen candidate | 9 | 9 | 0 | 0 | 0 |
+| Old holdout | Baseline | 12 | 10 | 1 | 0 | 1 |
+| Old holdout | Frozen candidate | 12 | 10 | 2 | 0 | 0 |
+| Challenge | Baseline | 9 | 5 | 3 | 0 | 1 |
+| Challenge | Frozen candidate | 9 | 9 | 0 | 0 | 0 |
+
+The old-holdout joint total stays **10/12**, yet `holdout-source-04` changes from neither language correct to both correct, while `holdout-uncertainty-02` changes from both correct to English only. The latter is the same unsafe required-abstention regression already retained above. Nine pairs stay jointly correct; `holdout-number-02` remains English only. Thus even an unchanged bilingual joint total conceals a recovered citation and a regressed abstention. The challenge recovers four joint pairs with no joint regressions; this does not turn exposed-data success into independent acceptance.
+
+All requests in the measured source completed. The diagnostic also retains both-request completion counts and incomplete-pair counts; a synthetic test alters an archived copy to simulate one incomplete request and verifies that its pair remains in the denominator. That is a test fixture, not an observed new serving failure. `Neither correct` is not an independently adjudicated semantic cause and can include incomplete requests for other valid inputs.
+
+```bash
+python -m rehearsal.quality_pairs evidence/quality-serving-recovery.json
+python -m unittest discover -s tests -p test_quality_pairs.py -v
+```
+
+The CLI first applies the existing strict trace/provenance/tally validation, accepts only exposed corpus identities, then pairs IDs by their validated language suffixes. JSON duplicate keys/non-finite values are rejected; invalid post-argument inputs exit 2 with no result JSON and sanitised errors. Valid analysis exits 0 even when regressions exist; it grants no release authority. Output omits prompt/output text and free-form suite provenance, but retains declared synthetic IDs and hashes. It is not an anonymizer or evidence authentication boundary.
+
+Six local tests pass in 8.395 s, covering exact joint transitions, ordering, invalid traces/fresh-identity refusal, incomplete-request denominators, fixed exposed reads/no clients and CLI decoding/error privacy. Existing project lint passed. The full local suite was not rerun for this isolated new module; full publication CI/tested merge revision is recorded in draft PR #19. [Source/test/validator hashes and exact CLI replay](../evidence/bilingual-pair-provenance-2026-12-12.json) preserve 64 earlier artifacts/four frozen inputs and exact original error analysis.
+
+Pairing follows annotated ID/category/answer equivalence, not independently reviewed English–Arabic semantic equivalence. No significance, population accuracy, production-quality or fresh held-out claim follows. Frozen prompts, thresholds, corpus, candidate and pending review are unchanged; overall release remains blocked.
+
 ## Coverage and limits
 
 The development corpus's abstention group has three required `UNKNOWN` cases per language and **zero answerable controls**. A system that always abstains could pass that group. The challenge adds one answerable abstention control per language; the old holdout has two per language. These small groups should remain visible alongside required abstentions, rather than reporting their combined score alone. Independent review of future acceptance labels must assess ambiguity, language equivalence and coverage before the pending final run.

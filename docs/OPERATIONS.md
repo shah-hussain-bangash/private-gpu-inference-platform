@@ -148,6 +148,8 @@ The [cross-replica startup fix](REVALIDATION-START.md) clears any earlier approv
 
 ## Paired bilingual error diagnostic
 
+Run `python -m rehearsal.quality_pairs evidence/quality-serving-recovery.json` for the [joint bilingual view](BILINGUAL-ERROR-ANALYSIS.md#joint-englisharabic-correctness--12-december). Read pair transitions and incomplete-pair denominators alongside per-language results: unchanged joint totals can hide regressions. Exit 0 means descriptive completion, not a passing quality gate. Fresh held-out review/inference remain pending.
+
 The [offline exposed-error analysis](BILINGUAL-ERROR-ANALYSIS.md) separates required abstentions from answerable controls and records per-language recoveries/regressions. It reproduces the old Arabic 10/12 total hiding a citation recovery and a required-abstention regression. Strict trace validation is shared with the existing quality comparison; no thresholds or release authorization change. Fresh held-out analysis is unsupported.
 
 ## Retained CI continuity failure

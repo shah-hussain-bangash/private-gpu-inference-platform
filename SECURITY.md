@@ -110,6 +110,8 @@ The [cross-replica startup fix](docs/REVALIDATION-START.md) clears any earlier a
 
 ## Paired bilingual error diagnostic
 
+The [joint bilingual diagnostic](docs/BILINGUAL-ERROR-ANALYSIS.md#joint-englisharabic-correctness--12-december) applies existing exposed trace validation and strict JSON decoding before aggregation. It excludes raw prompts/outputs and free-form provenance from its output, but preserves declared synthetic IDs/hashes. Fixed inventory checks are workflow guards against accidental fresh-data selection, not authentication or protection against a modified checkout. No release authority or independent label approval is granted.
+
 The [offline exposed-error analysis](docs/BILINGUAL-ERROR-ANALYSIS.md) separates required abstentions from answerable controls and records per-language recoveries/regressions. It reproduces the old Arabic 10/12 total hiding a citation recovery and a required-abstention regression. Strict trace validation is shared with the existing quality comparison; no thresholds or release authorization change. Fresh held-out analysis is unsupported.
 
 ## Correlated Kubernetes fixture diagnostics

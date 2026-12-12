@@ -30,6 +30,8 @@ The [routing audit](BILINGUAL-ERROR-ANALYSIS.md#task-routing-cues-and-oracle-pre
 
 The [canary restart guard](CANARY-RESTART-CONSISTENCY.md) now refuses missing persisted candidates without silently changing rollout state. Disposable software checks preserve generation, approval and audit history; real-model canary/rollback and service-recovery acceptance remain pending.
 
+The [joint bilingual replay](BILINGUAL-ERROR-ANALYSIS.md#joint-englisharabic-correctness--12-december) additionally exposes a recovered citation/regressed abstention behind the old holdout's unchanged 10/12 jointly correct pairs. It reuses existing outputs and annotated pair IDs; independent translation review, final held-out inference and the frozen criteria remain unchanged.
+
 ## Next local acceptance steps
 
 | Dependency | Evidence/action needed | Boundary |

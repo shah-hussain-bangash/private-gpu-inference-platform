@@ -6,6 +6,8 @@ The [acceptance handoff](ACCEPTANCE-HANDOFF.md) brings together every gate in th
 
 ## What was measured
 
+The [joint English–Arabic replay](BILINGUAL-ERROR-ANALYSIS.md#joint-englisharabic-correctness--12-december) shows why the old holdout's unchanged 10/12 jointly correct pairs still hide one recovered citation and one regressed abstention. Challenge joint correctness is baseline 5/9 versus frozen candidate 9/9. [Report](../evidence/bilingual-pair-analysis-2026-12-12.json) and [provenance](../evidence/bilingual-pair-provenance-2026-12-12.json) re-aggregate existing outputs only: 30 annotated pairs, zero new model requests, no semantic adjudication or new gate.
+
 The [canary restart consistency fix](CANARY-RESTART-CONSISTENCY.md) rejects configuration missing a persisted live/expired candidate. Four disposable SQLite controls retain two pre-fix failures, matching reopen and explicit-stop removal behavior; rejected initialization leaves state/history/inventory unchanged. This is software restart consistency, not measured service recovery. [Source/evidence ledger](../evidence/canary-restart-consistency-2026-12-12.json).
 
 The [dataset input validation fix](BILINGUAL-ERROR-ANALYSIS.md#strict-dataset-decoding-before-scoring--12-december) retains synthetic pre-fix failures, six passing controls and 430-test regression. [Source/replay ledger](../evidence/dataset-json-boundary-2026-12-12.json) verifies unchanged exposed scoring, 62 historical artifacts and four frozen inputs. This is parser evidence, not new inference, independent labels or a passing release gate.
