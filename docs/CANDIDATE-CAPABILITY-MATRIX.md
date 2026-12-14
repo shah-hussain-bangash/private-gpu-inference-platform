@@ -16,7 +16,7 @@ PR #12 reported measured source `c5500af4faec2a1ae1a6e9d3375aab42795e6213`. Its 
 
 ## Claims and evidence
 
-Code claims below refer to inspected #19 source `e162f10141aaba2508cb35b6203294c65dc3b4f4`; measured-source identities are specified separately. New publication hashes are recorded in PR #19.
+Code claims below refer to inspected #19 source `e162f10141aaba2508cb35b6203294c65dc3b4f4`; measured-source identities are specified separately. New publication hashes are recorded in PR #19. Later containment work is separately bound by the source hashes in its foundation ledger.
 
 | Capability | Evidence / exact measured source | Scope and status |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ Code claims below refer to inspected #19 source `e162f10141aaba2508cb35b6203294c
 
 | Priority | Deliverable | Required proof / dependency |
 | --- | --- | --- |
-| P0 | Owned model containment and supervision | New-child containment before model exec; relevant descendants, external fresh host signal, explicit abort, outside-WSL journal, wait/empty-scope receipts and refusal of uncertain overlap. Existing timer/process-group checks do not supply this. |
+| P0 | Owned model containment and supervision | [New primitive and tested limits](WORKLOAD-CONTAINMENT.md) implement containment/claim mechanics; external host watchdog/bridge and native acceptance remain pending. New-child containment before model exec; relevant descendants, external fresh host signal, explicit abort, outside-WSL journal, wait/empty-scope receipts and refusal of uncertain overlap. Existing timer/process-group checks do not supply this. |
 | P0 | Startup feasibility | [Current read-only points](../evidence/workstation-feasibility-points-2026-12-14.json) show nominal GPU headroom and cgroup v2, but no writable delegation or validated host/model budget. Present a bounded experiment after implementation; no automatic startup or workstation intervention. |
 | P0 | Independent bilingual review | Exact existing 30-pair packet for a qualified reviewer; actual approval/corrections and versioned trail. Continue unrelated engineering; do not consume or retarget the held-out corpus. |
 | P1 | Authorized known-task caller contract | Make application-selected task semantics/permissions explicit; test unsupported/ambiguous/mixed-language inputs and safe clarification. Inferred routing would need a separate reviewed cycle. |

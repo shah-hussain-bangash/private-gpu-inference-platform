@@ -1,5 +1,11 @@
 # Verification evidence and revision history
 
+## Workload containment foundation — 14 December 2026
+
+The [owned workload containment primitive](WORKLOAD-CONTAINMENT.md) adds paused new-child handshakes, scoped process cleanup, outside-checkout persistent claims and wait/empty-scope receipts. Twenty tests separate simulated cgroup files from two native CPU handshakes; the native read-only WSL delegation check refused startup before any write. External host watchdog/bridge, actual delegated containment and real-model supervision remain pending. [Bounded experiment proposal](BOUNDED-STARTUP-EXPERIMENT.md); no execution authorization follows.
+
+Twenty targeted tests passed in 0.325 s (18 simulated scope/handle controls, two native CPU handshake cases with fake membership files). Earlier 12/19-test intermediate runs also passed. These do not test native kernel containment, model descendants or a host-memory budget. Read-only native preflight refused the current scope with ValueError and created no files/cgroup/workload. New primitive is separate from unchanged OwnedVllm/model runners. Source hashes, 83 prior artifacts/four frozen inputs and unchanged development data are recorded in the linked foundation ledger. Project lint/publication CI and tested revision are recorded in draft PR #19; no GPU or held-out run occurred.
+
 ## Candidate reconciliation — 14 December 2026
 
 The [candidate capability matrix and prioritized gaps](CANDIDATE-CAPABILITY-MATRIX.md) reconcile main/PRs #3/#4/#12/#19 at exact revisions, retain PR #12's failed prompt experiment and distinguish current read-only capacity points from startup acceptance. No older branch was merged and the frozen candidate/quality inputs remain unchanged.
