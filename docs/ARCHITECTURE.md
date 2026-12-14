@@ -1,5 +1,7 @@
 # System and data architecture
 
+[Per-response stream state](UPSTREAM-STREAM-CONTRACT.md) now validates frames before exposing their text, enforces a single completion/finish and one aggregate usage, and commits metadata only after valid [DONE]. Optional missing identity metadata stays compatible; reported values are checked, not attested. Buffered and streaming error semantics remain distinct.
+
 [Process-owned approval scope](PROCESS-OWNED-APPROVALS.md) adds an optional in-memory instance/creator-process check before existing candidate evidence replay and stamps only existing approval JSON. Saved pending state survives construction but cannot imply current ownership; normal audited revocation still runs. No shared schema was migrated, and the mode rejects shared PostgreSQL.
 
 [Single-store evidence journal](LOCAL-EVIDENCE-FENCE.md) adds optional cross-process hold persistence without a primary/shared schema migration. Candidate replay reads a monotonic ceiling; journal identity is policy-bound. Dual-write failure remains process-local, and shared PostgreSQL mode is refused. Equivalent timeout/canary policy values are normalized across JSON reload.

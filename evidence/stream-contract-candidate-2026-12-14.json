@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "scope": "Synthetic HTTP-mocked upstream stream contract; not model/language/performance acceptance",
+  "comparison_parent_git_revision": "09a3c8e6daf241f04d14d1f712c26e828d70d7e2",
+  "phase": "candidate",
+  "source_sha256": {
+    "platform_local/vllm_backend.py": "d5d952569f37c94a6c34ffb0e2ec61f3f55b082d33804ac88318cf6086316564",
+    "platform_local/vllm_stream.py": "ae789f4b28d9083707e3bd3c73a5c9eabb758aca4fe496eb03bb6b884b01c1bc"
+  },
+  "cases": [
+    {
+      "case": "post_finish_text",
+      "fixture_sha256": "50d6600741a8810be751b421f178c5aa96cbf62aeb54c461f9f21c82a4067e32",
+      "completed": false,
+      "error_type": "ValueError",
+      "emitted_chunks": 1,
+      "emitted_utf8_bytes": 5,
+      "forbidden_delta_forwarded": false,
+      "text_sha256": "a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e",
+      "retained_usage": null
+    },
+    {
+      "case": "wrong_model",
+      "fixture_sha256": "8f45f51a53937278cfb3b1b888f3ce312b49c929fe2b2820f0ecf693994315bc",
+      "completed": false,
+      "error_type": "ValueError",
+      "emitted_chunks": 0,
+      "emitted_utf8_bytes": 0,
+      "forbidden_delta_forwarded": false,
+      "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained_usage": null
+    },
+    {
+      "case": "changed_completion_id",
+      "fixture_sha256": "16fe5305cb3a5d3a99431e0916892ed4812a10106748338cbb65e3a5ef0a8181",
+      "completed": false,
+      "error_type": "ValueError",
+      "emitted_chunks": 1,
+      "emitted_utf8_bytes": 5,
+      "forbidden_delta_forwarded": false,
+      "text_sha256": "a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e",
+      "retained_usage": null
+    },
+    {
+      "case": "conflicting_usage",
+      "fixture_sha256": "56e0b09da51abc17b61573ab37c284c7cbc8193352c7077189c95a58dfd21c1d",
+      "completed": false,
+      "error_type": "ValueError",
+      "emitted_chunks": 1,
+      "emitted_utf8_bytes": 5,
+      "forbidden_delta_forwarded": null,
+      "text_sha256": "a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e",
+      "retained_usage": null
+    }
+  ]
+}

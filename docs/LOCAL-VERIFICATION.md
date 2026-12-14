@@ -1,5 +1,7 @@
 # Verification evidence and revision history
 
+[Stream-contract observations](UPSTREAM-STREAM-CONTRACT.md#comparable-adapter-observations--14-december-2026): four malformed regressions failed before the fix; identical-byte comparison now rejects all four. Expanded 18/1.332 s and related 91/74.160 s passed without skips, with lint/types passing. Native HTTP uses synthetic responses; no real-model quality/performance/recovery result follows.
+
 [Process approval checks](PROCESS-OWNED-APPROVALS.md#observed-checks--14-december-2026): final 14/24.033 s plus 57 related/84.936 s, no skips, required lint/types passed. Four fresh Python/ASGI probes and one owned fork verify ownership boundaries, dual-write refusal and post-repair revalidation. Legacy inference is label-copying; no real-model/performance/recovery acceptance was measured.
 
 [Evidence-fence observations](LOCAL-EVIDENCE-FENCE.md#observed-local-evidence--14-december-2026): 14 tests/27.248 s plus 43 related/54.490 s, no skips, required lint/types passed. Five new Python/ASGI probes verify matching identities and conditional hold persistence, and explicitly retain the dual-write failure. No real-model or full recovery measurements were run.

@@ -11,6 +11,7 @@ import httpx
 
 from platform_local.gateway import GenerationRequest, create_app
 from platform_local.worker_manifest import GenerationProfile
+from platform_local.vllm_stream import VllmStream
 
 
 EVENT_LINE_LIMIT = 65_536
@@ -126,6 +127,7 @@ class VllmBackend:
             return count
 
     async def __call__(self, request: GenerationRequest) -> AsyncIterator[str]:
+        request._usage = None
         if self.generation_profile is not None:
             self.generation_profile.check_request(request)
         payload = {
@@ -141,37 +143,17 @@ class VllmBackend:
             payload["seed"] = self.generation_profile.seed
         if self.grammar is not None:
             payload["grammar"] = self.grammar
-        finished = False
+        state = VllmStream(self.model)
         async with self.client() as client, client.stream("POST", "/v1/chat/completions", json=payload) as response:
             response.raise_for_status()
             self.check_worker_identity(response)
             async for event in event_data(response):
-                if event == "[DONE]":
-                    if not finished:
-                        raise ValueError("Upstream completed without a supported finish reason.")
+                done, content = state.consume(event)
+                if done:
+                    state.commit(request)
                     return
-                message = json.loads(event)
-                if "error" in message:
-                    raise ValueError("Upstream generation failed.")
-                if usage := message.get("usage"):
-                    keys = ("prompt_tokens", "completion_tokens", "total_tokens")
-                    if any(type(usage.get(key)) is not int or usage[key] < 0 for key in keys):
-                        raise ValueError("Invalid upstream usage.")
-                    if usage["total_tokens"] != usage["prompt_tokens"] + usage["completion_tokens"]:
-                        raise ValueError("Inconsistent upstream usage.")
-                    request._usage = {key: usage[key] for key in keys}
-                for choice in message["choices"]:
-                    if choice["index"] != 0:
-                        raise ValueError("Unexpected upstream choice.")
-                    content = choice["delta"].get("content")
-                    if content is not None:
-                        if not isinstance(content, str):
-                            raise ValueError("Unexpected upstream content.")
-                        if content:
-                            yield content
-                    if choice.get("finish_reason") in {"stop", "length"}:
-                        request._finish_reason = choice["finish_reason"]
-                        finished = True
+                if content:
+                    yield content
         raise ValueError("Upstream event stream ended early.")
 
 

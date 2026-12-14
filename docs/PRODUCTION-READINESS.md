@@ -1,5 +1,7 @@
 # Production readiness workflow
 
+[Stream completion controls](UPSTREAM-STREAM-CONTRACT.md) have source-bound before/after malformed-fixture evidence and synthetic native HTTP checks. Real vLLM/runtime compatibility, valid provider usage, loaded identity and model quality remain required. A well-formed stream does not accept bilingual answers or close staging/recovery gates.
+
 [Opt-in process-owned approval](PROCESS-OWNED-APPROVALS.md) blocks pending candidate reuse under the demonstrated dual-write failure in local fixtures. It trades restart convenience for fresh validation; persistent/default mode still has the old gap. This is not shared/distributed, real-model, full recovery or intended-staging acceptance.
 
 [Optional local fence](LOCAL-EVIDENCE-FENCE.md) passed conditional primary-audit-failure/fresh-process controls, but the dual-persistence negative control resumed a fixture candidate after reconstruction. Unconditional restart protection and shared/distributed fencing remain **not accepted**. Fresh process state checks do not establish model/ingress/full-service recovery or production readiness.

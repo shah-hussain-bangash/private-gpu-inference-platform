@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "head": "09a3c8e6daf241f04d14d1f712c26e828d70d7e2",
+  "tested_merge": "6decb170c6c29922aee7823b3ac8ba53ac6536fd",
+  "pull_request": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19",
+  "runs": [
+    {
+      "id": 49288694922,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 160,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49288694922/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49288694922/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 49288695500,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 140,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49288695500/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49288695500/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 49288694858,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 208,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49288694858/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49288694858/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "engineering": {
+    "job": 151650111491,
+    "tests": [
+      "Ran 678 tests in 50.548s"
+    ],
+    "skips": [
+      "2026-12-14T12:43:31.2869105Z OK (skipped=3)"
+    ],
+    "merge": "6decb170c6c29922aee7823b3ac8ba53ac6536fd",
+    "coverage": [
+      "2026-12-14T12:43:32.4794699Z TOTAL                                        10307   2283   3050    468    76%"
+    ]
+  },
+  "enterprise": {
+    "job": 151650110310,
+    "tests": [
+      "Ran 678 tests in 44.168s",
+      "Ran 2 tests in 0.273s",
+      "Ran 2 tests in 0.234s"
+    ],
+    "skips": [
+      "2026-12-14T12:43:20.6697112Z OK (skipped=3)"
+    ],
+    "merge": "6decb170c6c29922aee7823b3ac8ba53ac6536fd",
+    "coverage": []
+  },
+  "cpu": {
+    "job": 151650110372,
+    "tests": [
+      "Ran 678 tests in 43.653s"
+    ],
+    "skips": [
+      "2026-12-14T12:43:07.1566163Z OK (skipped=6)"
+    ],
+    "merge": "6decb170c6c29922aee7823b3ac8ba53ac6536fd",
+    "network": [
+      "2026-12-14T12:45:25.4804727Z     \"correct_pairs\": 45,",
+      "2026-12-14T12:47:04.7956995Z   \"correct_pairs\": 166,"
+    ]
+  },
+  "process_scope_dual_write_candidate_reuse": "blocked; zero candidate generations/readiness after reconstruction",
+  "persistent_default_dual_write_candidate_reuse": "still unprotected; original negative control retained",
+  "tradeoff": "Fresh validation required after every gateway reconstruction, including healthy reconstruction",
+  "shared_or_multi_instance": "unsupported; shared DSN refused before connection",
+  "overall_release": "blocked",
+  "independent_review": "pending 0/30",
+  "final_heldout": "pending per owner",
+  "draft": true,
+  "merged": false,
+  "scope": "Retained prior process-approval software/fixture CI; not new execution or real-model acceptance"
+}

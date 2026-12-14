@@ -143,3 +143,8 @@
 /tests/test_process_approval.py text eol=lf
 /evidence/process-approval-*-2026-12-14.json -text
 /evidence/local-evidence-fence-ci-49284694697.json -text
+
+/platform_local/vllm_stream.py text eol=lf
+/tests/test_vllm_stream_contract.py text eol=lf
+/evidence/stream-contract-*-2026-12-14.json -text
+/evidence/process-approval-ci-49288695500.json -text

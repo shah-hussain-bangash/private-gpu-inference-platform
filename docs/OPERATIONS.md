@@ -1,5 +1,7 @@
 # Security and operations
 
+[Upstream stream contract and reproduction](UPSTREAM-STREAM-CONTRACT.md#reproduce): validate actual worker framing/served alias and one aggregate usage before rollout. Repeated/continuous non-null usage now fails the text-completion contract. Treat partial SSE followed by error as failed, even if HTTP headers were 200. No timeout, retry, generation setting or existing service was changed.
+
 [Process approval procedure](PROCESS-OWNED-APPROVALS.md#reproduce-and-configure-later) intentionally requires fresh approval after every gateway reconstruction. Use one active local instance, rebuild through the process factory, and review owner-only pause fields separately from desired canary state. Do not enable behind load-balanced/preloaded workers or bypass ownership to resume. No live catalog was changed.
 
 [Local fence configuration and recovery limits](LOCAL-EVIDENCE-FENCE.md#reproduce-and-configure-later): explicitly initialize a new private journal and bind its actual SQLite state path only for an authorized future configuration. Never reset/move journals to bypass holds. Missing journals block new startup; fresh validation after primary repair may advance eligibility. Both-write failure remains a restart gap; no existing deployment was changed.

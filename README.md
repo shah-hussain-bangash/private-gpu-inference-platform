@@ -10,7 +10,7 @@ Private document inference needs reliable answers as well as a healthy endpoint.
 | --- | --- |
 | Quality decisions | [Frozen admission](docs/FROZEN-RELEASE-ADMISSION.md) blocks the actual pending review; positive checker fixtures do not accept a final model. |
 | Release consistency | [Approval freshness](docs/RELEASE-EVIDENCE-BINDING.md), [local hold journal](docs/LOCAL-EVIDENCE-FENCE.md) and [optional process-owned approvals](docs/PROCESS-OWNED-APPROVALS.md); reconstruction requires fresh approval in the new scope, while persistent mode retains its restart gap. |
-| Worker contracts | [Response identity checks](docs/WORKER-IDENTITY-CONSISTENCY.md) and [offline manifests/profiles](docs/OFFLINE-WORKER-MANIFEST.md); live loaded-worker identity remains pending. |
+| Worker contracts | [Response identity](docs/WORKER-IDENTITY-CONSISTENCY.md), [offline manifests/profiles](docs/OFFLINE-WORKER-MANIFEST.md) and [stream completion checks](docs/UPSTREAM-STREAM-CONTRACT.md); real-worker compatibility/loaded identity remain pending. |
 | Application integration | [Known-task API](docs/KNOWN-TASK-CONTRACT.md) and [synthetic document journey](docs/SYNTHETIC-DOCUMENT-JOURNEY.md); real task quality, source/IAM and human acceptance remain pending. |
 | Runtime supervision | [CPU watchdog bridge](docs/EXTERNAL-WATCHDOG-BRIDGE.md) and [descendant scenario](docs/CPU-DESCENDANT-SCENARIO.md); delegated containment and model-specific acceptance remain pending. |
 | Network diagnosis | [Namespace counters and traces](docs/NETWORK-COUNTER-DIAGNOSTICS.md); the archived TCP failure remains unresolved. |

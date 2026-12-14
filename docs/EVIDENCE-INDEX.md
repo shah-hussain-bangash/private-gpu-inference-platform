@@ -1,5 +1,7 @@
 # Evidence and release-gate index
 
+[Upstream stream contract/commands](UPSTREAM-STREAM-CONTRACT.md) · [original adapter observations](../evidence/stream-contract-baseline-2026-12-14.json) · [corrected observations](../evidence/stream-contract-candidate-2026-12-14.json) · [source/test/preservation ledger](../evidence/stream-contract-provenance-2026-12-14.json). This is protocol evidence, not bilingual model scoring. [Previous process-approval CI](../evidence/process-approval-ci-49288695500.json) retains its original revision identity.
+
 [Process-owned approval contract/commands](PROCESS-OWNED-APPROVALS.md) · [exact local process/fork observations](../evidence/process-approval-observations-2026-12-14.json) · [source/test/preservation ledger](../evidence/process-approval-provenance-2026-12-14.json). The opt-in scope blocks the retained dual-write candidate-reuse case; persistent/default behavior is unchanged. [Previous local-fence CI](../evidence/local-evidence-fence-ci-49284694697.json) keeps its original source identity.
 
 [Local evidence-fence contract/commands](LOCAL-EVIDENCE-FENCE.md) · [exact fresh-process outcomes](../evidence/local-evidence-fence-processes-2026-12-14.json) · [source/test/preservation ledger](../evidence/local-evidence-fence-provenance-2026-12-14.json). Conditional hold works; simultaneous write failure remains unprotected. [Prior network workflow](../evidence/network-counter-workflows-49279911350.json) and [counter inputs/replay](../evidence/network-counter-ci-49279911439.json) are retained with original source identities.

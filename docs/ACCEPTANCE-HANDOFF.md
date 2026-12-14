@@ -1,5 +1,7 @@
 # Acceptance handoff
 
+[Upstream stream correctness](UPSTREAM-STREAM-CONTRACT.md) now has a comparable four-case pre-fix/post-fix protocol record: malformed streams no longer become completed answers. Earlier valid streaming deltas can remain visible before failure. This does not resume final inference or establish real-worker/model/staging acceptance.
+
 [Optional process-owned approvals](PROCESS-OWNED-APPROVALS.md) now have fresh-process dual-write refusal evidence with matching policy/evidence identities. This requires new approval after reconstruction; it is not transparent canary resumption or a change to the default deployment. No held-out inference or live environment was resumed.
 
 [Optional local evidence fencing](LOCAL-EVIDENCE-FENCE.md) now has primary-audit-failure and fresh-process evidence with matching policy identities. Both-write failure remains a demonstrated restart gap. This was not enabled on the running console and does not resume held-out inference or accept staging.
