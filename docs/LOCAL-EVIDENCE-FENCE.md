@@ -1,5 +1,7 @@
 # Local evidence hold across gateway reconstruction
 
+A subsequent [process-owned approval policy](PROCESS-OWNED-APPROVALS.md) offers an opt-in tradeoff: a reconstructed gateway must issue fresh validation before candidate use. That mode blocks candidate resumption despite both failed writes in local tests. The persistent-scope journal behavior and negative controls below remain unchanged; shared/distributed acceptance is still open.
+
 An audit-write failure previously left a stale-evidence hold only in the gateway's memory. Restoring evidence bytes and reconstructing that gateway could reuse the original approval. An optional independent SQLite journal now commits a blocked-generation ceiling before attempting primary revocation. A new process checks that ceiling before replaying approval. **Protection requires a successful journal commit. Simultaneous failure of both writes remains unprotected across restart**, as a retained negative control demonstrates.
 
 ## Contract and limits

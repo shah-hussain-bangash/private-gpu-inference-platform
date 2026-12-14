@@ -1,5 +1,7 @@
 # Acceptance handoff
 
+[Optional process-owned approvals](PROCESS-OWNED-APPROVALS.md) now have fresh-process dual-write refusal evidence with matching policy/evidence identities. This requires new approval after reconstruction; it is not transparent canary resumption or a change to the default deployment. No held-out inference or live environment was resumed.
+
 [Optional local evidence fencing](LOCAL-EVIDENCE-FENCE.md) now has primary-audit-failure and fresh-process evidence with matching policy identities. Both-write failure remains a demonstrated restart gap. This was not enabled on the running console and does not resume held-out inference or accept staging.
 
 Latest executable identity work adds an [offline staged-artifact manifest and enforced request profile](OFFLINE-WORKER-MANIFEST.md). It does not attest live loaded state or resume the pending held-out run. Exact source/test/preservation evidence is linked there; remote CI lives in draft PR #19.

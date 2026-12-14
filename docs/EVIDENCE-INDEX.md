@@ -1,5 +1,7 @@
 # Evidence and release-gate index
 
+[Process-owned approval contract/commands](PROCESS-OWNED-APPROVALS.md) · [exact local process/fork observations](../evidence/process-approval-observations-2026-12-14.json) · [source/test/preservation ledger](../evidence/process-approval-provenance-2026-12-14.json). The opt-in scope blocks the retained dual-write candidate-reuse case; persistent/default behavior is unchanged. [Previous local-fence CI](../evidence/local-evidence-fence-ci-49284694697.json) keeps its original source identity.
+
 [Local evidence-fence contract/commands](LOCAL-EVIDENCE-FENCE.md) · [exact fresh-process outcomes](../evidence/local-evidence-fence-processes-2026-12-14.json) · [source/test/preservation ledger](../evidence/local-evidence-fence-provenance-2026-12-14.json). Conditional hold works; simultaneous write failure remains unprotected. [Prior network workflow](../evidence/network-counter-workflows-49279911350.json) and [counter inputs/replay](../evidence/network-counter-ci-49279911439.json) are retained with original source identities.
 
 [Network counter procedure and limits](NETWORK-COUNTER-DIAGNOSTICS.md) · [sanitized local sample](../evidence/network-counter-local-2026-12-14.json) · [source/test/preservation ledger](../evidence/network-counter-provenance-2026-12-14.json) · [retained previous manifest CI](../evidence/offline-worker-manifest-ci-49276232967.json). This adds diagnostic evidence; it does not repair the archived TCP failure or establish model/staging recovery.

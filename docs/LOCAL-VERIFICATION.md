@@ -1,5 +1,7 @@
 # Verification evidence and revision history
 
+[Process approval checks](PROCESS-OWNED-APPROVALS.md#observed-checks--14-december-2026): final 14/24.033 s plus 57 related/84.936 s, no skips, required lint/types passed. Four fresh Python/ASGI probes and one owned fork verify ownership boundaries, dual-write refusal and post-repair revalidation. Legacy inference is label-copying; no real-model/performance/recovery acceptance was measured.
+
 [Evidence-fence observations](LOCAL-EVIDENCE-FENCE.md#observed-local-evidence--14-december-2026): 14 tests/27.248 s plus 43 related/54.490 s, no skips, required lint/types passed. Five new Python/ASGI probes verify matching identities and conditional hold persistence, and explicitly retain the dual-write failure. No real-model or full recovery measurements were run.
 
 [Network-counter verification](NETWORK-COUNTER-DIAGNOSTICS.md#local-evidence--14-december-2026): final 48 checks / 5.310 s / no skips, required lint/types and shell syntax passed. One retained owned loopback connection provides native read-only counter evidence, separate from executable-stub collector tests and future real Kind integration. The ledger retains the failed development fixture and 100 prior artifacts.

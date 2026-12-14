@@ -31,6 +31,7 @@ from platform_local.platform_auth import IdentityUnavailable, IntrospectionIdent
 from platform_local.release_store import ReleaseConflict, ReleaseStore
 from platform_local.release_evidence import EvaluationBinding, PROMPT_VARIANT, VALIDATION_MODEL, ReleaseEvidenceChanged
 from platform_local.evidence_fence import EvidenceFenceRef, LocalEvidenceFence
+from platform_local.process_approval import ProcessApproval, ProcessApprovalError
 from platform_local.frozen_admission import FrozenAdmission, FrozenAdmissionError, FrozenRequirement
 from platform_local.shared_state import PostgresReleaseStore, SharedStateUnavailable
 from platform_local.vllm_backend import VllmBackend, validated_origin
@@ -102,6 +103,7 @@ class PlatformConfig(BaseModel):
     worker_identity: dict[Name, Digest] = Field(default_factory=dict, max_length=16)
     worker_manifests: dict[Name, WorkerManifestRef] = Field(default_factory=dict, max_length=16)
     evidence_fence: EvidenceFenceRef | None = None
+    approval_scope: Literal["persistent-evidence", "gateway-process"] = "persistent-evidence"
 
     @model_validator(mode="after")
     def check_catalog(self):
@@ -188,6 +190,9 @@ def build_managed_gateway(
     document_review_cases: list[dict] | None = None,
 ):
     config = config.model_copy(deep=True)  # Serving/checks must use the same captured caller configuration.
+    process_approval = ProcessApproval(config.approval_scope == "gateway-process")
+    if process_approval.enabled and shared_dsn:
+        raise ValueError("Gateway-process approval supports local SQLite, not shared state.")
     fence = None
     if config.evidence_fence is not None:
         if shared_dsn:
@@ -237,6 +242,8 @@ def build_managed_gateway(
         policy_inputs["worker_manifests"] = {name: manifest.identity() for name, manifest in manifests.items()}
     if fence is not None:
         policy_inputs["evidence_fence"] = fence.policy_binding()
+    if process_approval.enabled:
+        policy_inputs["approval_scope"] = "gateway-process-v1"
     policy = fingerprint(policy_inputs)
     fingerprints = {
         spec.name: fingerprint(spec.model_dump(exclude={"upstream_token_env"})) for spec in config.revisions
@@ -423,6 +430,10 @@ def build_managed_gateway(
     if browser_identity:
         browser_identity.mount(app)
 
+    @app.exception_handler(ProcessApprovalError)
+    async def process_owner_error(_request, error):
+        return JSONResponse({"error": {"category": str(error)}}, status_code=503)
+
     @app.exception_handler(ReleaseConflict)
     async def conflict(_request, error):
         return JSONResponse({"error": {"category": str(error)}}, status_code=409)
@@ -437,8 +448,14 @@ def build_managed_gateway(
     @app.get("/internal/releases")
     async def status(request: Request):
         await reader(request)
+        state = await asyncio.to_thread(store.status)
+        ownership = {}
+        if process_approval.enabled:
+            matches = process_approval.owns(state["approval"])
+            ownership = dict(approval_scope="gateway-process", approval_owner_matches=matches,
+                             candidate_routing_paused_by_owner=bool(state["canary"] and not matches))
         return {
-            **await asyncio.to_thread(store.status),
+            **state, **ownership,
             "configured_revisions": sorted(revisions),
             "policy": policy,
             "release_quality_mode": config.release_quality_mode,
@@ -498,6 +515,7 @@ def build_managed_gateway(
         ]}
 
     def replay_approval(state,name):
+        process_approval.assert_approval(state["approval"])
         if fence is not None:
             fence.assert_allowed(state["generation"])
         if state['generation']<=evidence_hold_generation:
@@ -520,6 +538,8 @@ def build_managed_gateway(
         if not state['approval'] and not state['canary']:
             if frozen_admission is not None:
                 raise ReleaseConflict('candidate_requires_frozen_validation')
+            if process_approval.enabled:
+                raise ReleaseConflict('candidate_requires_current_gateway_validation')
             return True  # The store still refuses promotion without approval.
         try:
             await asyncio.to_thread(replay_approval,state,name)
@@ -548,7 +568,7 @@ def build_managed_gateway(
         if frozen_admission is not None:
             for key in ('dataset','dataset_sha256','minimum_by_language'):detail.pop(key,None)
             detail['validation_mode']='frozen-workstation-v1'
-        return detail
+        return process_approval.stamp(detail)
 
     async def release_body(request: Request, model: type[CandidateSelection]) -> CandidateSelection:
         raw = bytearray()
@@ -611,6 +631,7 @@ def build_managed_gateway(
             raise HTTPException(429, "validation_in_progress", headers={"Retry-After": "1"})
         async with validation_lock:
             if action == "validate":
+                process_approval.assert_process()
                 if state["canary"]:
                     raise ReleaseConflict("stop_canary_before_validation")
                 prepared = await asyncio.to_thread(store.begin_validation, generation, actor=subject, revision=name)

@@ -138,3 +138,8 @@
 /evidence/local-evidence-fence-*-2026-12-14.json -text
 /evidence/network-counter-ci-49279911439.json -text
 /evidence/network-counter-workflows-49279911350.json -text
+
+/platform_local/process_approval.py text eol=lf
+/tests/test_process_approval.py text eol=lf
+/evidence/process-approval-*-2026-12-14.json -text
+/evidence/local-evidence-fence-ci-49284694697.json -text

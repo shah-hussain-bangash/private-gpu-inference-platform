@@ -1,5 +1,7 @@
 # System and data architecture
 
+[Process-owned approval scope](PROCESS-OWNED-APPROVALS.md) adds an optional in-memory instance/creator-process check before existing candidate evidence replay and stamps only existing approval JSON. Saved pending state survives construction but cannot imply current ownership; normal audited revocation still runs. No shared schema was migrated, and the mode rejects shared PostgreSQL.
+
 [Single-store evidence journal](LOCAL-EVIDENCE-FENCE.md) adds optional cross-process hold persistence without a primary/shared schema migration. Candidate replay reads a monotonic ceiling; journal identity is policy-bound. Dual-write failure remains process-local, and shared PostgreSQL mode is refused. Equivalent timeout/canary policy values are normalized across JSON reload.
 
 [Disposable network counter capture](NETWORK-COUNTER-DIAGNOSTICS.md) complements existing caller/gateway/upstream traces with caller/Pod/node namespace aggregates. Before/after comparisons refuse namespace changes, resets and reversed clocks; they do not attribute request failures or change production serving.

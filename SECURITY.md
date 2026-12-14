@@ -1,5 +1,7 @@
 # Security policy
 
+[Optional process-owned approvals](docs/PROCESS-OWNED-APPROVALS.md) require candidate validation by the current gateway instance and creator process. The new scope blocks foreign saved approvals despite failed revocation writes, while the persistent default retains its documented gap. Context metadata is not authentication or runtime attestation; shared/multi-instance coordination remains unaccepted.
+
 [Optional local evidence fence](docs/LOCAL-EVIDENCE-FENCE.md) binds a separately provisioned SQLite journal identity to release policy and commits observed blocked generations before primary revocation. This protects fresh local gateway processes only when the journal write succeeds. Dual persistence failure and shared/multi-host protection remain unaccepted; no live setting or credential changed.
 
 [Read-only network diagnostics](docs/NETWORK-COUNTER-DIAGNOSTICS.md) require the disposable Kind context/loopback endpoint and node ownership label. Only allowlisted aggregate counters and a hashed namespace identity are exported; raw identities, endpoints, payloads and credentials are excluded. Missing evidence remains explicit and does not waive release gates.
