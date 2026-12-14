@@ -176,13 +176,27 @@ class ReleaseStore:
             self.expect_generation(state, expected)
             if state["canary"]:
                 raise ReleaseConflict("stop_canary_before_validation")
-            state["approval"] = detail if detail["passed"] else None
+            state["approval"] = detail if detail.get("passed") is True else None
             return self.save(db, state, action="validate", actor=actor, revision=detail["revision"], detail=detail)
+
+    def invalidate_evidence(self, expected: int, *, actor: str) -> dict:
+        """Atomically revoke observed stale approval/canary, preserving active/previous."""
+        with self.write() as db:
+            state = self.read(db)
+            self.expect_generation(state, expected)
+            approval, canary = state['approval'], state['canary']
+            if not approval and not canary:
+                return state
+            revision = approval['revision'] if approval else canary['revision']
+            self.clear_canary(db, state)
+            state['approval'] = None
+            return self.save(db, state, action='evidence_invalidated', actor=actor, revision=revision,
+                             detail={'reason':'release_evidence_changed'})
 
     def require_approval(self, state, revision, policy, ttl, now):
         approval = state["approval"]
         if (
-            not approval or approval["revision"] != revision or approval["policy"] != policy
+            not approval or approval.get('passed') is not True or approval["revision"] != revision or approval["policy"] != policy
             or approval["fingerprint"] != self.revisions[revision]
             or not 0 <= now - approval["checked_at"] <= ttl
         ):

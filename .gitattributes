@@ -104,3 +104,9 @@
 /rehearsal/document_journey_demo.py text eol=lf
 /tests/test_document_journey.py text eol=lf
 /evidence/document-journey-*-2026-12-14.json -text
+/platform_local/release_evidence.py text eol=lf
+/platform_local/release_store.py text eol=lf
+/tests/test_release_evidence.py text eol=lf
+/evidence/release-evidence-*-2026-12-14.json -text
+/rehearsal/release_evidence_demo.py text eol=lf
+/tests/test_postgres_release_evidence.py text eol=lf

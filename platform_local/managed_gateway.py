@@ -29,6 +29,7 @@ from platform_local.operations_api import mount_operations
 from platform_local.operations_store import OperationsStore
 from platform_local.platform_auth import IdentityUnavailable, IntrospectionIdentity, LocalIdentity, RoleChecker
 from platform_local.release_store import ReleaseConflict, ReleaseStore
+from platform_local.release_evidence import EvaluationBinding, PROMPT_VARIANT, VALIDATION_MODEL, ReleaseEvidenceChanged
 from platform_local.shared_state import PostgresReleaseStore, SharedStateUnavailable
 from platform_local.vllm_backend import VllmBackend, validated_origin
 from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter, WorkloadPolicy
@@ -170,6 +171,7 @@ def build_managed_gateway(
     browser_sso: BrowserSSOSettings | None = None,
     document_review_cases: list[dict] | None = None,
 ):
+    config = config.model_copy(deep=True)  # Serving/checks must use the same captured caller configuration.
     if config.separate_operator_roles:
         if isinstance(identity, LocalIdentity):
             raise ValueError("Separate operator roles require organization-issued scoped identities.")
@@ -177,6 +179,7 @@ def build_managed_gateway(
             raise ValueError("Configure operations, validation and promotion scopes before enabling separate roles.")
     dataset_path = DATASETS[config.dataset]
     dataset, dataset_digest, _ = load_dataset(dataset_path)
+    evaluation_binding = EvaluationBinding(dataset_path,dataset_digest)
     minima = {"en": parse_threshold(config.minimum_en), "ar": parse_threshold(config.minimum_ar)}
     policy_inputs = {
         "code": config.code_revision, "dataset": dataset_digest,
@@ -184,6 +187,7 @@ def build_managed_gateway(
         "max_output_tokens": config.max_output_tokens, "request_timeout": config.request_timeout_seconds,
         "public_model": config.public_model, "context_window_tokens": config.context_window_tokens,
         "independent_promotion": config.independent_promotion,
+        "evaluation_binding": evaluation_binding.pinned,
     }
     if config.canary.max_percent:
         policy_inputs["canary"] = config.canary.model_dump()
@@ -208,6 +212,7 @@ def build_managed_gateway(
     alerts = AlertOutbox.from_env(store) if not demo_workspace else None
     incidents = IncidentStore(operations, alerts)
     validation_lock = asyncio.Lock()
+    evidence_hold_generation = -1  # Failed audit persistence must not revive an observed stale generation locally.
     workloads = None
     if config.workloads:
         workloads = (SharedWorkloadLimiter(config.workloads, store, config.request_timeout_seconds) if shared_dsn
@@ -267,6 +272,8 @@ def build_managed_gateway(
     async def route_request(request_id: str) -> tuple[Revision, int | None]:
         state = await asyncio.to_thread(store.status)
         canary = state["canary"]
+        if canary and not await evidence_current(state,canary['revision'],routing=True):
+            return revisions[state['active']], None
         if (
             canary and canary["policy"] == policy and canary["expires_at"] > time()
             and canary["revision"] in revisions and canary_bucket(request_id) < canary["percent"]
@@ -298,8 +305,10 @@ def build_managed_gateway(
                 snapshot = await asyncio.to_thread(store.canary_status, config.canary)
                 canary = snapshot["release"]["canary"]
                 reason = None
-                if canary and canary["policy"] == policy:
-                    if canary["expires_at"] <= time():
+                if canary:
+                    if not await evidence_current(snapshot['release'],canary['revision'],routing=True):
+                        pass  # Keep the normal guard polling delay after revocation or persistence failure.
+                    elif canary["expires_at"] <= time():
                         reason = "window_expired"
                     elif snapshot["evidence"]["degraded"]:
                         reason = "quality_gate_failed"
@@ -402,6 +411,7 @@ def build_managed_gateway(
         return {"events": events}
 
     async def validate(name: str) -> dict:
+        await asyncio.to_thread(evaluation_binding.assert_current)
         backend = revisions[name].backend
         gate_token = "internal-asgi-transport"
         candidate = create_app(
@@ -416,19 +426,51 @@ def build_managed_gateway(
                 report = await evaluate(
                     client, label=f"release-{name}", revision=config.code_revision,
                     environment="operator-approved-endpoint", max_output_tokens=config.max_output_tokens,
-                    dataset_path=dataset_path,
+                    dataset_path=dataset_path, prompt_variant=PROMPT_VARIANT, model=VALIDATION_MODEL,
                 )
         if report["dataset_sha256"] != dataset_digest:
             raise RuntimeError("Frozen evaluation dataset changed while the gateway was running.")
+        captured = await asyncio.to_thread(evaluation_binding.capture,report,fingerprints[name])
         decision = assess(
             report, dataset_path=dataset_path, revision=config.code_revision,
             environment="operator-approved-endpoint", max_output_tokens=config.max_output_tokens,
             minima=minima, category_minima=category_minima,
         )
         return {"passed": decision["decision"] == "allow", "scores": report["by_language"],
+                "quality_evidence": captured,
                 "scores_by_category": decision["by_category"], "failed_cases": [
             row["id"] for row in report["cases"] if not row["exact_match"]
         ]}
+
+    def replay_approval(state,name):
+        if state['generation']<=evidence_hold_generation:
+            raise ReleaseEvidenceChanged('This process observed an unconfirmed stale generation.')
+        approval=state['approval']
+        if (not approval or approval.get('policy')!=policy or approval.get('revision')!=name
+                or approval.get('fingerprint')!=fingerprints[name]):
+            raise ReleaseEvidenceChanged('Approval no longer matches release policy.')
+        report=evaluation_binding.report(approval,fingerprints[name])
+        result=assess(report,dataset_path=dataset_path,revision=config.code_revision,
+            environment='operator-approved-endpoint',max_output_tokens=config.max_output_tokens,
+            minima=minima,category_minima=category_minima)
+        if result['decision']!='allow':raise ReleaseEvidenceChanged('Retained evaluation does not pass.')
+
+    async def evidence_current(state,name,*,routing=False):
+        nonlocal evidence_hold_generation
+        if not state['approval'] and not state['canary']:
+            return True  # The store still refuses promotion without approval.
+        try:
+            await asyncio.to_thread(replay_approval,state,name)
+            return True
+        except (ValueError,KeyError,TypeError,OSError,AttributeError):
+            evidence_hold_generation=max(evidence_hold_generation,state['generation'])
+            try:
+                await asyncio.to_thread(store.invalidate_evidence,state['generation'],actor='system:release-evidence')
+            except Exception as error:
+                LOG.warning('Release evidence revocation could not be persisted (%s)',type(error).__name__)
+                if not routing:raise
+            if not routing:raise ReleaseConflict('release_evidence_changed') from None
+            return False  # Never route to a stale candidate, even after failed audit persistence.
 
     def validation_detail(name, subject, result):
         return {
@@ -459,6 +501,9 @@ def build_managed_gateway(
             raise HTTPException(409, "canary_disabled")
         if selection.revision not in revisions:
             raise HTTPException(404, "unknown_revision")
+        state = await asyncio.to_thread(store.status)
+        store.expect_generation(state,generation)
+        await evidence_current(state,selection.revision)
         if config.independent_promotion:
             state = await asyncio.to_thread(store.status)
             approval = state.get("approval") or {}
@@ -466,6 +511,7 @@ def build_managed_gateway(
                 raise HTTPException(403, "independent_promoter_required")
         if not await healthy(selection.revision):
             raise HTTPException(503, "target_unready")
+        await evidence_current(state,selection.revision)
         return await asyncio.to_thread(
             store.set_canary, generation, actor=subject, revision=selection.revision,
             percent=selection.percent, policy=policy, ttl=config.approval_ttl_seconds, limits=config.canary,
@@ -530,8 +576,10 @@ def build_managed_gateway(
                 approval = state.get("approval") or {}
                 if not approval.get("validated_by") or approval["validated_by"] == subject:
                     raise HTTPException(403, "independent_promoter_required")
+            if action == 'promote':await evidence_current(state,name)
             if not await healthy(name):
                 raise HTTPException(503, "target_unready")
+            if action == 'promote':await evidence_current(state,name)
             return await asyncio.to_thread(
                 store.switch, generation, action=action, actor=subject, revision=name, policy=policy,
                 ttl=config.approval_ttl_seconds, limits=config.canary,

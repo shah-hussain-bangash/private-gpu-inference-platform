@@ -1,5 +1,7 @@
 # Evidence and release-gate index
 
+[Release evidence binding, circuit and commands](RELEASE-EVIDENCE-BINDING.md), [observed synthetic API trace](../evidence/release-evidence-native-2026-12-14.json) and [source/test/preservation ledger](../evidence/release-evidence-provenance-2026-12-14.json). Stale legacy approval is blocked; fresh validation/promotion and explicit rollback are synthetic control results, not frozen-model or production acceptance. Dedicated PostgreSQL transaction results and skips are tracked in draft PR #19.
+
 [Synthetic document journey and commands](SYNTHETIC-DOCUMENT-JOURNEY.md), [opaque English/Arabic request traces](../evidence/document-journey-trace-2026-12-14.json) and [source/test/preservation ledger](../evidence/document-journey-provenance-2026-12-14.json). One fixture case per language, two in-process gateway calls, simulated separate reviewers; zero actual human/model acceptance. Private SQLite files remain outside Git.
 
 [Explicit known-task API and limitations](KNOWN-TASK-CONTRACT.md); [source/test/preservation evidence](../evidence/known-task-contract-2026-12-14.json). Synthetic application selection, authorization, clarification and pipeline checks are separate from model-quality and independent acceptance. No new real-model serving/recovery result follows.

@@ -1,5 +1,7 @@
 # System and data architecture
 
+The [managed release evidence guard](RELEASE-EVIDENCE-BINDING.md) pins actual legacy evaluation inputs/sources, retains a report binding and replays it before candidate use. Observed drift atomically revokes approval/canary without changing active/previous revisions; rollback stays available. A process-local hold covers failed revocation persistence only within that process. This does not bridge the frozen workstation final contract or attest live worker identity.
+
 The [synthetic document journey](SYNTHETIC-DOCUMENT-JOURNEY.md) is a separate opt-in app/database, with an injected role identity and task-gateway/receipt adapter. It pins document/access/workflow/task/revision identity, joins completed gateway observations, checks exact structured support and commits review/audit atomically. Nothing is automatically mounted into the existing service. Trusted in-process policy/identity and fixture labels are not intended-environment acceptance.
 
 The [explicit task contract](KNOWN-TASK-CONTRACT.md) compiles authenticated application-selected extraction/cited-answer requests into the existing serving pipeline. Task/workload/model checks precede inference; tokenizer accounting includes the compiled instructions. Task source digest and permissions join task-enabled release-policy identity. This is a separate unaccepted prompt contract; durable document/task correlation and source ACL checks remain pending.

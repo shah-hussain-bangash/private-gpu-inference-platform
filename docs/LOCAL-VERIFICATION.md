@@ -1,5 +1,9 @@
 # Verification evidence and revision history
 
+## Managed release evidence binding — 14 December 2026
+
+[Guard/circuit evidence](RELEASE-EVIDENCE-BINDING.md): final 16/16 in 45.682 s, release-store 10/10 in 0.020 s; PostgreSQL target guard passed with one native integration skip locally. Lint/mypy passed. Initial invalid fixture setup and the observed failed-audit/source-restoration regression are retained separately; the latter is covered by a process-local hold with explicit durability limits. An actual ASGI fixture blocked stale promotion twice, then permitted fresh validation/promotion and rollback to stable at generation five. Full committed-source CI and the separate dedicated PostgreSQL transaction command are tracked in draft PR #19. No frozen final/model/staging acceptance follows.
+
 ## Synthetic document journey — 14 December 2026
 
 [Workflow checks](SYNTHETIC-DOCUMENT-JOURNEY.md): 24/24 in 2.615 s; existing task API 18/18 in 1.405 s and operations 16/16 in 15.293 s, no skips. Required lint/mypy passed. One English and one Arabic ASGI fixture completed gateway-receipt/span joins and simulated review; fresh read-only checks found two gateway observations, two version-2 records, six audit events and both SQLite integrity checks OK. The initial 20-case run had one fixture-override ordering failure, retained separately. These are synthetic control checks, not model/actual human/staging acceptance. Publication CI/tested merge are tracked in draft PR #19.

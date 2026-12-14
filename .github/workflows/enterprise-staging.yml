@@ -67,6 +67,24 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      - name: Verify evidence revocation in a new dedicated PostgreSQL database
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker exec -u postgres inference-postgres createdb gpuops_evidence_fault
+          export GPUOPS_DISPOSABLE_POSTGRES_EVIDENCE_FIXTURE=1
+          export PLATFORM_TEST_POSTGRES_EVIDENCE_DSN="postgresql://postgres:fixture-only@localhost:55432/gpuops_evidence_fault?sslmode=verify-full&sslrootcert=$RUNNER_TEMP/inference-postgres/server.crt"
+          python -m unittest discover -s tests -p test_postgres_release_evidence.py -v \
+            | tee "$RUNNER_TEMP/postgres-evidence-revocation-fixture.jsonl"
+      - name: Retain aggregate PostgreSQL evidence revocation results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: postgres-evidence-revocation-fixture
+          path: ${{ runner.temp }}/postgres-evidence-revocation-fixture.jsonl
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Prepare isolated restore fixture databases and matching PostgreSQL clients
         shell: bash
         run: |

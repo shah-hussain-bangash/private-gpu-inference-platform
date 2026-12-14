@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "mode": "synthetic-legacy-release-evidence-circuit",
+  "steps": [
+    {
+      "action": "validate",
+      "status": 200,
+      "generation": 1,
+      "active": "stable",
+      "approval_present": true,
+      "canary_present": false
+    },
+    {
+      "action": "promote",
+      "status": 409,
+      "generation": 2,
+      "active": "stable",
+      "approval_present": false,
+      "canary_present": false
+    },
+    {
+      "action": "promote",
+      "status": 409,
+      "generation": 2,
+      "active": "stable",
+      "approval_present": false,
+      "canary_present": false
+    },
+    {
+      "action": "validate",
+      "status": 200,
+      "generation": 3,
+      "active": "stable",
+      "approval_present": true,
+      "canary_present": false
+    },
+    {
+      "action": "promote",
+      "status": 200,
+      "generation": 4,
+      "active": "candidate",
+      "approval_present": false,
+      "canary_present": false
+    },
+    {
+      "action": "rollback",
+      "status": 200,
+      "generation": 5,
+      "active": "stable",
+      "approval_present": false,
+      "canary_present": false
+    }
+  ],
+  "events": [
+    {
+      "action": "validate",
+      "generation": 1
+    },
+    {
+      "action": "evidence_invalidated",
+      "generation": 2
+    },
+    {
+      "action": "validate",
+      "generation": 3
+    },
+    {
+      "action": "promote",
+      "generation": 4
+    },
+    {
+      "action": "rollback",
+      "generation": 5
+    }
+  ],
+  "prompt_variant": "baseline",
+  "dataset_sha256": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+  "report_sha256": "7ceb9be6e30c9d2ac0dccb54ee4101209e2d02979a97ad364be52a0e96b78275",
+  "source_lf_sha256": {
+    "rehearsal/evaluate.py": "ad2a41678c335a01820b98b29d2a67a7a725af347c95015fefc89c8d8eb2d863",
+    "rehearsal/release_gate.py": "659ce8bdac89ac23c86bfcf9adc26c8d3c59c8d688549ce7855e38df95877b65",
+    "platform_local/benchmark.py": "46ff397d24993eb880be659ea19ced1eb568fd26ddeb88a6089ce695528652c7",
+    "platform_local/gateway.py": "54e2c7104985406a918babffd8a4f9bfdadc8f9c7c6486da28d5b53a78018278",
+    "platform_local/vllm_backend.py": "8583b6b5626220a7820663698d0aa59633e463a6f4106adf77ec242f1e5212a9",
+    "platform_local/managed_gateway.py": "d947f8b1c59f1390275d5aefb9194c0f75b943a2407330edf21b771b34036905",
+    "platform_local/release_evidence.py": "934500124eb0b5f40ca6cb76f26799179acd61b650bb044dd72e894bfce23c38",
+    "platform_local/task_contract.py": "6e15248aea2bd2d1eb4fa7d46e2e05937c6fc1dda4b2686c35e6e3a114114621",
+    "platform_local/release_store.py": "5dd113eb32a1cdd2bce2f449c03e4da4977562c7a809718ea39c52b08a973ccb",
+    "platform_local/shared_state.py": "68a2305d70a20bab3939f68984cf1b400d45429a5904f555ff00aaa5d74f8218"
+  },
+  "declared_config_revision_is_synthetic": true,
+  "real_model_requests": 0,
+  "frozen_final_evaluation": false,
+  "production_acceptance": false,
+  "overall_release": "block"
+}
