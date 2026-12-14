@@ -33,6 +33,7 @@ from platform_local.release_evidence import EvaluationBinding, PROMPT_VARIANT, V
 from platform_local.frozen_admission import FrozenAdmission, FrozenAdmissionError, FrozenRequirement
 from platform_local.shared_state import PostgresReleaseStore, SharedStateUnavailable
 from platform_local.vllm_backend import VllmBackend, validated_origin
+from platform_local.worker_manifest import WorkerManifestRef
 from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter, WorkloadPolicy
 from platform_local.task_contract import CONTRACT_DIGEST, CONTRACT_VERSION
 from rehearsal.evaluate import DATASETS, evaluate, load_dataset, parse_threshold
@@ -98,6 +99,7 @@ class PlatformConfig(BaseModel):
     release_quality_mode: Literal['legacy-rehearsal','frozen-workstation-v1'] = 'legacy-rehearsal'
     frozen_quality: dict[Name,FrozenRequirement] = Field(default_factory=dict,max_length=16)
     worker_identity: dict[Name, Digest] = Field(default_factory=dict, max_length=16)
+    worker_manifests: dict[Name, WorkerManifestRef] = Field(default_factory=dict, max_length=16)
 
     @model_validator(mode="after")
     def check_catalog(self):
@@ -110,6 +112,8 @@ class PlatformConfig(BaseModel):
         if any(parse_threshold(value) <= 0 for value in self.category_minima.values()):
             raise ValueError("Set positive minimum accuracy for each configured task.")
         WorkloadLimiter(self.workloads)
+        if set(self.worker_manifests) - set(self.worker_identity):
+            raise ValueError("Every worker manifest requires a configured identity pin.")
         if set(self.worker_identity) - names:
             raise ValueError("Worker identity pins must name configured serving revisions.")
         if set(self.frozen_quality)-names:
@@ -215,6 +219,15 @@ def build_managed_gateway(
                        for row in sorted(config.workloads,key=lambda item:item.name)])
     if config.worker_identity:
         policy_inputs["worker_identity"] = dict(config.worker_identity)
+    manifests = {}
+    for spec in config.revisions:
+        if spec.name in config.worker_manifests:
+            manifest = config.worker_manifests[spec.name].load(config.worker_identity[spec.name])
+            manifest.check_catalog(spec, context_window_tokens=config.context_window_tokens,
+                                   max_output_tokens=config.max_output_tokens)
+            manifests[spec.name] = manifest
+    if manifests:
+        policy_inputs["worker_manifests"] = {name: manifest.identity() for name, manifest in manifests.items()}
     policy = fingerprint(policy_inputs)
     fingerprints = {
         spec.name: fingerprint(spec.model_dump(exclude={"upstream_token_env"})) for spec in config.revisions
@@ -227,6 +240,8 @@ def build_managed_gateway(
         if sum(item.backend is backend for item in revisions.values()) != 1:
             raise ValueError("A pinned worker backend cannot be shared between revisions.")
         backend.expected_worker_identity = expected
+        if name in manifests:
+            backend.generation_profile = manifests[name].generation
     store = (PostgresReleaseStore(shared_dsn, config.initial_revision, fingerprints) if shared_dsn
              else ReleaseStore(state_path, config.initial_revision, fingerprints))
     if browser_sso and demo_workspace:

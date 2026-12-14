@@ -1,5 +1,7 @@
 # System and data architecture
 
+[Offline worker-manifest bridge](OFFLINE-WORKER-MANIFEST.md) reuses staged-model hashing, adds strict prompt/profile/image metadata, and binds optional private manifest references to catalog pins before backend/database construction. Manifest profiles enforce request bounds and seed in the vLLM adapter; actual loaded-state/header issuance remains unimplemented.
+
 [Worker declaration consumer](WORKER-IDENTITY-CONSISTENCY.md) adds optional per-revision response-header pins at the vLLM adapter, checked on readiness/catalog/tokenization/generation. Pins enter release policy without changing stored revision fingerprints. It verifies declared consistency only; no verified manifest producer or loaded-weight/prompt/profile attestation is claimed.
 
 The [frozen workstation admission mode](FROZEN-RELEASE-ADMISSION.md) replays pinned reviewed final evidence before candidate release, without starting inference or falling back to legacy evaluation. Its receipt binds suite/review/contract/source and declared serving identity. Current real review is pending, so admission is blocked. Live worker/prompt attestation, initial-state acceptance and production operations remain separate dependencies; legacy stays the compatibility default.

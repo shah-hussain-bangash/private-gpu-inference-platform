@@ -1,5 +1,7 @@
 # Security policy
 
+[Offline manifest verification](docs/OFFLINE-WORKER-MANIFEST.md) rejects ambiguous metadata, changed staged artifacts and catalog/profile mismatches. Pins still require trusted configuration and immutable staging; a self-reported header does not attest loaded state. Prompt hashes do not prove prompt application. No image/model was fetched or launched.
+
 [Optional worker declaration pinning](docs/WORKER-IDENTITY-CONSISTENCY.md) checks exact response identity before accepting metadata or generation bytes, with pins bound to release policy. This is self-reported consistency; trusted TLS/catalog and actual loaded-artifact/profile verification remain required. A dishonest proxy can repeat the pin. Existing services/configuration were not changed.
 
 [Frozen admission](docs/FROZEN-RELEASE-ADMISSION.md) pins the agreed contract, approved review bytes, private suite, evaluated revision and declared model/runtime/serving mapping, replaying all required gates before candidate use. Release bodies cannot change modes or submit evidence paths. Review/suite JSON rejects ambiguity; missing approval blocks candidate probes. This is an opt-in evidence boundary under trusted runtime/catalog/storage, not live worker attestation or a durable cross-replica hold after failed audit persistence.

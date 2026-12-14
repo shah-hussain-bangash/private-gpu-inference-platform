@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from platform_local.gateway import GenerationRequest, create_app
+from platform_local.worker_manifest import GenerationProfile
 
 
 EVENT_LINE_LIMIT = 65_536
@@ -56,10 +57,12 @@ class VllmBackend:
     def __init__(
         self, origin: str, model: str, token: str | None = None, *, grammar: str | None = None, transport=None, ca_bundle: str | None = None,
         expected_worker_identity: str | None = None,
+        generation_profile: GenerationProfile | None = None,
     ):
         if expected_worker_identity is not None and not WORKER_IDENTITY_PATTERN.fullmatch(expected_worker_identity):
             raise ValueError("Worker identity must be a lowercase SHA-256 pin.")
         self.expected_worker_identity = expected_worker_identity
+        self.generation_profile = generation_profile
         self.origin = validated_origin(origin)
         self.model = model.strip()
         if not self.model:
@@ -110,6 +113,8 @@ class VllmBackend:
             return False
 
     async def count_prompt_tokens(self, request: GenerationRequest) -> int:
+        if self.generation_profile is not None:
+            self.generation_profile.check_request(request)
         async with self.client() as client:
             result = await self.json_response(client, "POST", "/tokenize", json={
                 "model": self.model, "messages": [message.model_dump() for message in request.messages],
@@ -121,6 +126,8 @@ class VllmBackend:
             return count
 
     async def __call__(self, request: GenerationRequest) -> AsyncIterator[str]:
+        if self.generation_profile is not None:
+            self.generation_profile.check_request(request)
         payload = {
             "model": self.model,
             "messages": [message.model_dump() for message in request.messages],
@@ -130,6 +137,8 @@ class VllmBackend:
             "stream_options": {"include_usage": True},
             "stream": True,
         }
+        if self.generation_profile is not None:
+            payload["seed"] = self.generation_profile.seed
         if self.grammar is not None:
             payload["grammar"] = self.grammar
         finished = False

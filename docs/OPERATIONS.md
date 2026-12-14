@@ -1,5 +1,7 @@
 # Security and operations
 
+[Offline manifest workflow](OFFLINE-WORKER-MANIFEST.md#reproduce-without-model-startup) uses an immutable staging copy and existing reviewed model/image references, then an authorized private catalog reference. Capture identity from the CLI stderr; do not copy synthetic pins or assume prompt/runtime execution was verified. A captured manifest changes only on approved gateway reconstruction; no existing settings or services were changed.
+
 [Worker identity configuration and checks](WORKER-IDENTITY-CONSISTENCY.md) are opt-in per revision. Use an actual reviewed manifest digest, cover every required active/candidate/rollback target and verify its producer against loaded artifacts/profile before intended deployment. Missing or changed declarations refuse responses; no automatic active rollback or acceptance follows. No live catalog or credential was edited.
 
 [Frozen admission](FROZEN-RELEASE-ADMISSION.md) requires an explicit mode and per-candidate report/review/serving mapping. Missing requirements/review/suite block validation, promotion and canary without evaluation. The managed factory can require this mode via PLATFORM_REQUIRE_FROZEN_ADMISSION=1; no existing environment/catalog was changed. Use only actual reviewed evidence in a later authorized configuration. Rollback remains available; successful revocation persists, but failed audit persistence still requires reconciliation before restart/replica reuse.

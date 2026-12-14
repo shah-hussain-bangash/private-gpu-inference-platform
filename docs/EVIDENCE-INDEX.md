@@ -1,5 +1,7 @@
 # Evidence and release-gate index
 
+[Offline worker manifest, profile enforcement and commands](OFFLINE-WORKER-MANIFEST.md) · [source/test and preservation ledger](../evidence/offline-worker-manifest-2026-12-14.json) · [retained previous response-identity CI](../evidence/worker-identity-ci-49273092888.json). Staged byte verification and request-setting refusal are separate from actual loaded-worker attestation and bilingual acceptance.
+
 [Worker declaration consistency and commands](WORKER-IDENTITY-CONSISTENCY.md) · [synthetic local results and preservation ledger](../evidence/worker-identity-consistency-2026-12-14.json). Response pins cover readiness, tokenization and generation, and changed pins revoke protocol approval. This is not loaded-artifact attestation or new real-model quality/recovery evidence.
 
 [Frozen evidence admission and commands](FROZEN-RELEASE-ADMISSION.md), [actual pending-review/missing-requirement refusals](../evidence/frozen-admission-refusal-2026-12-14.json), [source/test/preservation ledger](../evidence/frozen-admission-provenance-2026-12-14.json), and [retained previous PostgreSQL revocation aggregate](../evidence/postgres-evidence-revocation-49260390952.json). Positive admission tests are checker protocol stubs; no actual review, final inference or production acceptance is claimed.

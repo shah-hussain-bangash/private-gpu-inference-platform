@@ -119,3 +119,9 @@
 /platform_local/vllm_backend.py text eol=lf
 /tests/test_worker_identity.py text eol=lf
 /evidence/worker-identity-consistency-2026-12-14.json -text
+
+/platform_local/worker_manifest.py text eol=lf
+/rehearsal/worker_manifest.py text eol=lf
+/tests/test_worker_manifest.py text eol=lf
+/evidence/offline-worker-manifest-2026-12-14.json -text
+/evidence/worker-identity-ci-49273092888.json -text

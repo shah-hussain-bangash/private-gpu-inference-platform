@@ -1,5 +1,7 @@
 # Production readiness workflow
 
+[Offline manifests and request-profile enforcement](OFFLINE-WORKER-MANIFEST.md) now have synthetic file/CLI/gateway evidence. Honest live manifest issuance, loaded artifacts/runtime/template/profile, image provenance and intended-deployment acceptance remain open. This does not authorize final inference or close the GPU feasibility, quality, real-model recovery or staging gates.
+
 [Per-response worker declaration checks](WORKER-IDENTITY-CONSISTENCY.md) now have local synthetic TCP and refusal evidence. Verified manifest issuance tied to actual loaded artifacts/runtime/prompt/settings, trusted intended-deployment routing, real-model canary/rollback and staging remain acceptance dependencies. Header equality alone cannot establish those milestones.
 
 The [frozen evidence admission bridge](FROZEN-RELEASE-ADMISSION.md) is implemented and refusal-tested against the real pending manifest. No eligible real final suite or independent review has passed it. Protected mode is opt-in with a deployment factory guard; default legacy approval is still not frozen acceptance. Actual weights/runtime/prompt identity, approved initial serving state, real-model release/recovery and private staging remain unestablished.

@@ -1,5 +1,7 @@
 # Private GPU Inference & Reliability Platform
 
+[Offline worker manifests](docs/OFFLINE-WORKER-MANIFEST.md) verify staged artifact bytes and bind catalog/model/runtime declarations to enforced request settings. Synthetic checks pass; actual loaded-worker identity and quality acceptance remain pending.
+
 [Worker declaration checks](docs/WORKER-IDENTITY-CONSISTENCY.md) optionally pin identity on each upstream response, including generation. Synthetic HTTP checks pass; verified live artifacts/runtime/prompt identity remains pending.
 
 Private document inference needs reliable answers as well as a healthy endpoint. I built an authenticated gateway, English–Arabic quality evaluation, durable release controls and an operations console to make both measurable.

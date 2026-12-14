@@ -1,5 +1,7 @@
 # Worker declaration consistency
 
+The subsequent [offline manifest producer and catalog/profile bridge](OFFLINE-WORKER-MANIFEST.md) now generates reproducible declarations from staged artifact checks and enforces configured request settings. Live manifest issuance tied to an actual loaded worker remains pending; the original evidence below retains its earlier revision/scope.
+
 The vLLM adapter previously checked `/health` and `/v1/models` for the configured alias. Two different workers can advertise the same alias. The new optional pin requires exactly one `X-Worker-Identity: sha256:<64 lowercase hex>` response header, with an exact value, on health, model catalog, tokenization and generation responses. Generation checks its own response before reading/yielding answer bytes; an earlier passing readiness check cannot authorize a different declaration later.
 
 This is **self-reported consistency**, not authenticated loaded-weight/runtime/prompt attestation. A worker or proxy that falsely repeats the expected pin still passes. No raw vLLM endpoint currently implements a verified manifest producer in this project. Actual loaded artifacts, generation profile, prompt application and live intended-deployment acceptance remain pending.

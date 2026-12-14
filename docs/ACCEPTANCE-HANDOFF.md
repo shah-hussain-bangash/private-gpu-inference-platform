@@ -1,5 +1,7 @@
 # Acceptance handoff
 
+Latest executable identity work adds an [offline staged-artifact manifest and enforced request profile](OFFLINE-WORKER-MANIFEST.md). It does not attest live loaded state or resume the pending held-out run. Exact source/test/preservation evidence is linked there; remote CI lives in draft PR #19.
+
 The [candidate capability matrix and prioritized gaps](CANDIDATE-CAPABILITY-MATRIX.md) reconcile main/PRs #3/#4/#12/#19 at exact revisions, retain PR #12's failed prompt experiment and distinguish current read-only capacity points from startup acceptance. No older branch was merged and the frozen candidate/quality inputs remain unchanged.
 
 **Status checked on 14 December 2026: local portfolio demonstration; release blocked.** Independent label review/final inference remain pending at the owner's request, and no private staging environment is available. This handoff changes no label, threshold, candidate, credential or deployment. [Evidence map](EVIDENCE-INDEX.md) · [Detailed staging prerequisites](PRODUCTION-READINESS.md#pending-private-staging-acceptance).
