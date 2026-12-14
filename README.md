@@ -1,32 +1,19 @@
 # Private GPU Inference & Reliability Platform
 
-[Network counter diagnostics](docs/NETWORK-COUNTER-DIAGNOSTICS.md) add bounded namespace-aware evidence to the disposable rehearsal. The retained connection timeout remains unresolved; counter deltas are not request attribution.
+Private document inference needs reliable answers as well as a healthy endpoint. I built an authenticated gateway, English–Arabic evaluation, durable release controls and an operations console to make both measurable.
 
-[Offline worker manifests](docs/OFFLINE-WORKER-MANIFEST.md) verify staged artifact bytes and bind catalog/model/runtime declarations to enforced request settings. Synthetic checks pass; actual loaded-worker identity and quality acceptance remain pending.
+**Status: local portfolio demonstration; quality release blocked.** The frozen candidate passes the exposed challenge but retains an unsafe Arabic abstention regression elsewhere. Independent review/fresh held-out inference remain pending at the owner's request; private staging and enterprise acceptance are unproven.
 
-[Worker declaration checks](docs/WORKER-IDENTITY-CONSISTENCY.md) optionally pin identity on each upstream response, including generation. Synthetic HTTP checks pass; verified live artifacts/runtime/prompt identity remains pending.
+[Evidence and release gates](docs/EVIDENCE-INDEX.md) · [Acceptance handoff](docs/ACCEPTANCE-HANDOFF.md) · [Capability matrix](docs/CANDIDATE-CAPABILITY-MATRIX.md) · [Engineering case study](docs/ENGINEERING-CASE-STUDY.md) · [Local console](http://127.0.0.1:8000/ops/operations/)
 
-Private document inference needs reliable answers as well as a healthy endpoint. I built an authenticated gateway, English–Arabic quality evaluation, durable release controls and an operations console to make both measurable.
-
-**Status: local portfolio demonstration; quality release blocked.** The frozen candidate passes the exposed challenge but retains an unsafe Arabic abstention regression elsewhere. Independent label review/fresh held-out inference remain pending at the owner's request; private staging and enterprise acceptance are unproven.
-
-[Evidence and release gates](docs/EVIDENCE-INDEX.md) · [Acceptance handoff](docs/ACCEPTANCE-HANDOFF.md) · [Local console](http://127.0.0.1:8000/ops/operations/)
-
-[Frozen evidence admission](docs/FROZEN-RELEASE-ADMISSION.md) connects reviewed final evidence to candidate release in an explicit mode. The real pending review blocks admission; no final inference was run.
-
-[Managed approval freshness](docs/RELEASE-EVIDENCE-BINDING.md) blocks stale legacy evaluation evidence and records audited revocation. Frozen final/model release acceptance remains pending.
-
-[Synthetic document journey](docs/SYNTHETIC-DOCUMENT-JOURNEY.md) links document permissions, persisted gateway receipts, exact citation spans and simulated review. Real model and human acceptance remain pending.
-
-[Explicit caller task API](docs/KNOWN-TASK-CONTRACT.md) adds per-workload extraction/cited-answer permissions and safe missing-field clarification. Its prompt quality remains unaccepted; no inferred-routing score is claimed.
-
-[Fixed CPU descendant scenario](docs/CPU-DESCENDANT-SCENARIO.md) checks session changes and parent exit separately from scope cleanup. Native kernel abort acceptance remains pending.
-
-[CPU-only Windows watchdog and WSL helper](docs/EXTERNAL-WATCHDOG-BRIDGE.md) records fresh host observation, private helper lifecycle and a retained refused preflight; real-model supervision remains pending.
-
-[Candidate capability matrix and executable gap register](docs/CANDIDATE-CAPABILITY-MATRIX.md) records branch overlap, exact evidence identities and remaining acceptance work.
-
-[Engineering case study for interviews and technical review](docs/ENGINEERING-CASE-STUDY.md) explains the bilingual regression, serving tradeoff and release decision.
+| Implemented capability | Evidence and acceptance boundary |
+| --- | --- |
+| Quality decisions | [Frozen admission](docs/FROZEN-RELEASE-ADMISSION.md) blocks the actual pending review; positive checker fixtures do not accept a final model. |
+| Release consistency | [Approval freshness](docs/RELEASE-EVIDENCE-BINDING.md) and [optional local hold journal](docs/LOCAL-EVIDENCE-FENCE.md); simultaneous persistence failure remains a restart gap. |
+| Worker contracts | [Response identity checks](docs/WORKER-IDENTITY-CONSISTENCY.md) and [offline manifests/profiles](docs/OFFLINE-WORKER-MANIFEST.md); live loaded-worker identity remains pending. |
+| Application integration | [Known-task API](docs/KNOWN-TASK-CONTRACT.md) and [synthetic document journey](docs/SYNTHETIC-DOCUMENT-JOURNEY.md); real task quality, source/IAM and human acceptance remain pending. |
+| Runtime supervision | [CPU watchdog bridge](docs/EXTERNAL-WATCHDOG-BRIDGE.md) and [descendant scenario](docs/CPU-DESCENDANT-SCENARIO.md); delegated containment and model-specific acceptance remain pending. |
+| Network diagnosis | [Namespace counters and traces](docs/NETWORK-COUNTER-DIAGNOSTICS.md); the archived TCP failure remains unresolved. |
 
 ## My contribution
 

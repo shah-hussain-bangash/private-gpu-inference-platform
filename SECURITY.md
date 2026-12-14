@@ -1,5 +1,7 @@
 # Security policy
 
+[Optional local evidence fence](docs/LOCAL-EVIDENCE-FENCE.md) binds a separately provisioned SQLite journal identity to release policy and commits observed blocked generations before primary revocation. This protects fresh local gateway processes only when the journal write succeeds. Dual persistence failure and shared/multi-host protection remain unaccepted; no live setting or credential changed.
+
 [Read-only network diagnostics](docs/NETWORK-COUNTER-DIAGNOSTICS.md) require the disposable Kind context/loopback endpoint and node ownership label. Only allowlisted aggregate counters and a hashed namespace identity are exported; raw identities, endpoints, payloads and credentials are excluded. Missing evidence remains explicit and does not waive release gates.
 
 [Offline manifest verification](docs/OFFLINE-WORKER-MANIFEST.md) rejects ambiguous metadata, changed staged artifacts and catalog/profile mismatches. Pins still require trusted configuration and immutable staging; a self-reported header does not attest loaded state. Prompt hashes do not prove prompt application. No image/model was fetched or launched.

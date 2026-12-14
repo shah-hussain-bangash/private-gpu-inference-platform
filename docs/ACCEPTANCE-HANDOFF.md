@@ -1,5 +1,7 @@
 # Acceptance handoff
 
+[Optional local evidence fencing](LOCAL-EVIDENCE-FENCE.md) now has primary-audit-failure and fresh-process evidence with matching policy identities. Both-write failure remains a demonstrated restart gap. This was not enabled on the running console and does not resume held-out inference or accept staging.
+
 Latest executable identity work adds an [offline staged-artifact manifest and enforced request profile](OFFLINE-WORKER-MANIFEST.md). It does not attest live loaded state or resume the pending held-out run. Exact source/test/preservation evidence is linked there; remote CI lives in draft PR #19.
 
 The [candidate capability matrix and prioritized gaps](CANDIDATE-CAPABILITY-MATRIX.md) reconcile main/PRs #3/#4/#12/#19 at exact revisions, retain PR #12's failed prompt experiment and distinguish current read-only capacity points from startup acceptance. No older branch was merged and the frozen candidate/quality inputs remain unchanged.

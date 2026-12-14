@@ -1,5 +1,7 @@
 # System and data architecture
 
+[Single-store evidence journal](LOCAL-EVIDENCE-FENCE.md) adds optional cross-process hold persistence without a primary/shared schema migration. Candidate replay reads a monotonic ceiling; journal identity is policy-bound. Dual-write failure remains process-local, and shared PostgreSQL mode is refused. Equivalent timeout/canary policy values are normalized across JSON reload.
+
 [Disposable network counter capture](NETWORK-COUNTER-DIAGNOSTICS.md) complements existing caller/gateway/upstream traces with caller/Pod/node namespace aggregates. Before/after comparisons refuse namespace changes, resets and reversed clocks; they do not attribute request failures or change production serving.
 
 [Offline worker-manifest bridge](OFFLINE-WORKER-MANIFEST.md) reuses staged-model hashing, adds strict prompt/profile/image metadata, and binds optional private manifest references to catalog pins before backend/database construction. Manifest profiles enforce request bounds and seed in the vLLM adapter; actual loaded-state/header issuance remains unimplemented.

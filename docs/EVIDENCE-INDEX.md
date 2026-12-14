@@ -1,5 +1,7 @@
 # Evidence and release-gate index
 
+[Local evidence-fence contract/commands](LOCAL-EVIDENCE-FENCE.md) · [exact fresh-process outcomes](../evidence/local-evidence-fence-processes-2026-12-14.json) · [source/test/preservation ledger](../evidence/local-evidence-fence-provenance-2026-12-14.json). Conditional hold works; simultaneous write failure remains unprotected. [Prior network workflow](../evidence/network-counter-workflows-49279911350.json) and [counter inputs/replay](../evidence/network-counter-ci-49279911439.json) are retained with original source identities.
+
 [Network counter procedure and limits](NETWORK-COUNTER-DIAGNOSTICS.md) · [sanitized local sample](../evidence/network-counter-local-2026-12-14.json) · [source/test/preservation ledger](../evidence/network-counter-provenance-2026-12-14.json) · [retained previous manifest CI](../evidence/offline-worker-manifest-ci-49276232967.json). This adds diagnostic evidence; it does not repair the archived TCP failure or establish model/staging recovery.
 
 [Offline worker manifest, profile enforcement and commands](OFFLINE-WORKER-MANIFEST.md) · [source/test and preservation ledger](../evidence/offline-worker-manifest-2026-12-14.json) · [retained previous response-identity CI](../evidence/worker-identity-ci-49273092888.json). Staged byte verification and request-setting refusal are separate from actual loaded-worker attestation and bilingual acceptance.

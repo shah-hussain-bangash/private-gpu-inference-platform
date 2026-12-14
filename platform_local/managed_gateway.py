@@ -30,6 +30,7 @@ from platform_local.operations_store import OperationsStore
 from platform_local.platform_auth import IdentityUnavailable, IntrospectionIdentity, LocalIdentity, RoleChecker
 from platform_local.release_store import ReleaseConflict, ReleaseStore
 from platform_local.release_evidence import EvaluationBinding, PROMPT_VARIANT, VALIDATION_MODEL, ReleaseEvidenceChanged
+from platform_local.evidence_fence import EvidenceFenceRef, LocalEvidenceFence
 from platform_local.frozen_admission import FrozenAdmission, FrozenAdmissionError, FrozenRequirement
 from platform_local.shared_state import PostgresReleaseStore, SharedStateUnavailable
 from platform_local.vllm_backend import VllmBackend, validated_origin
@@ -100,6 +101,7 @@ class PlatformConfig(BaseModel):
     frozen_quality: dict[Name,FrozenRequirement] = Field(default_factory=dict,max_length=16)
     worker_identity: dict[Name, Digest] = Field(default_factory=dict, max_length=16)
     worker_manifests: dict[Name, WorkerManifestRef] = Field(default_factory=dict, max_length=16)
+    evidence_fence: EvidenceFenceRef | None = None
 
     @model_validator(mode="after")
     def check_catalog(self):
@@ -186,6 +188,11 @@ def build_managed_gateway(
     document_review_cases: list[dict] | None = None,
 ):
     config = config.model_copy(deep=True)  # Serving/checks must use the same captured caller configuration.
+    fence = None
+    if config.evidence_fence is not None:
+        if shared_dsn:
+            raise ValueError("Local evidence fencing supports only one SQLite release store, not shared state.")
+        fence = LocalEvidenceFence(config.evidence_fence.path, state_path)
     if config.separate_operator_roles:
         if isinstance(identity, LocalIdentity):
             raise ValueError("Separate operator roles require organization-issued scoped identities.")
@@ -202,14 +209,14 @@ def build_managed_gateway(
     policy_inputs = {
         "code": config.code_revision, "dataset": dataset_digest,
         "minimum_en": config.minimum_en, "minimum_ar": config.minimum_ar,
-        "max_output_tokens": config.max_output_tokens, "request_timeout": config.request_timeout_seconds,
+        "max_output_tokens": config.max_output_tokens, "request_timeout": float(config.request_timeout_seconds),
         "public_model": config.public_model, "context_window_tokens": config.context_window_tokens,
         "independent_promotion": config.independent_promotion,
         "evaluation_binding": evaluation_binding.pinned if evaluation_binding else None,
     }
     if frozen_admission is not None:policy_inputs['frozen_admission']=frozen_admission.policy_binding()
     if config.canary.max_percent:
-        policy_inputs["canary"] = config.canary.model_dump()
+        policy_inputs["canary"] = {**config.canary.model_dump(), "success_percent": float(config.canary.success_percent)}
     category_minima = dict(config.category_minima)
     if category_minima:
         policy_inputs["category_minima"] = category_minima
@@ -228,6 +235,8 @@ def build_managed_gateway(
             manifests[spec.name] = manifest
     if manifests:
         policy_inputs["worker_manifests"] = {name: manifest.identity() for name, manifest in manifests.items()}
+    if fence is not None:
+        policy_inputs["evidence_fence"] = fence.policy_binding()
     policy = fingerprint(policy_inputs)
     fingerprints = {
         spec.name: fingerprint(spec.model_dump(exclude={"upstream_token_env"})) for spec in config.revisions
@@ -489,6 +498,8 @@ def build_managed_gateway(
         ]}
 
     def replay_approval(state,name):
+        if fence is not None:
+            fence.assert_allowed(state["generation"])
         if state['generation']<=evidence_hold_generation:
             raise ReleaseEvidenceChanged('This process observed an unconfirmed stale generation.')
         approval=state['approval']
@@ -513,8 +524,13 @@ def build_managed_gateway(
         try:
             await asyncio.to_thread(replay_approval,state,name)
             return True
-        except (ValueError,KeyError,TypeError,OSError,AttributeError):
+        except (ValueError,KeyError,TypeError,OSError,AttributeError,sqlite3.Error):
             evidence_hold_generation=max(evidence_hold_generation,state['generation'])
+            if fence is not None:
+                try:
+                    await asyncio.to_thread(fence.block,state['generation'])
+                except (OSError,ValueError,sqlite3.Error) as error:
+                    LOG.warning('Independent evidence fence could not be persisted (%s)',type(error).__name__)
             try:
                 await asyncio.to_thread(store.invalidate_evidence,state['generation'],actor='system:release-evidence')
             except Exception as error:

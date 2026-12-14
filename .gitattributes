@@ -132,3 +132,9 @@
 /tests/test_network_counter_collector.py text eol=lf
 /evidence/network-counter-*-2026-12-14.json -text
 /evidence/offline-worker-manifest-ci-49276232967.json -text
+
+/platform_local/evidence_fence.py text eol=lf
+/tests/test_evidence_fence.py text eol=lf
+/evidence/local-evidence-fence-*-2026-12-14.json -text
+/evidence/network-counter-ci-49279911439.json -text
+/evidence/network-counter-workflows-49279911350.json -text

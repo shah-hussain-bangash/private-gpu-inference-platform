@@ -1,5 +1,7 @@
 # Security and operations
 
+[Local fence configuration and recovery limits](LOCAL-EVIDENCE-FENCE.md#reproduce-and-configure-later): explicitly initialize a new private journal and bind its actual SQLite state path only for an authorized future configuration. Never reset/move journals to bypass holds. Missing journals block new startup; fresh validation after primary repair may advance eligibility. Both-write failure remains a restart gap; no existing deployment was changed.
+
 [Network diagnostic procedure](NETWORK-COUNTER-DIAGNOSTICS.md#reproduce) captures only fixed read-only proc fields in the owned disposable admission rehearsal. Preserve before/after/final records with existing traces on failure and review missing/noncomparable statuses. Intentional denied probes share the counters, so increases do not establish the historical timeout cause. No existing service or policy was changed.
 
 [Offline manifest workflow](OFFLINE-WORKER-MANIFEST.md#reproduce-without-model-startup) uses an immutable staging copy and existing reviewed model/image references, then an authorized private catalog reference. Capture identity from the CLI stderr; do not copy synthetic pins or assume prompt/runtime execution was verified. A captured manifest changes only on approved gateway reconstruction; no existing settings or services were changed.

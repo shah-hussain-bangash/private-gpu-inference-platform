@@ -1,5 +1,7 @@
 # Verification evidence and revision history
 
+[Evidence-fence observations](LOCAL-EVIDENCE-FENCE.md#observed-local-evidence--14-december-2026): 14 tests/27.248 s plus 43 related/54.490 s, no skips, required lint/types passed. Five new Python/ASGI probes verify matching identities and conditional hold persistence, and explicitly retain the dual-write failure. No real-model or full recovery measurements were run.
+
 [Network-counter verification](NETWORK-COUNTER-DIAGNOSTICS.md#local-evidence--14-december-2026): final 48 checks / 5.310 s / no skips, required lint/types and shell syntax passed. One retained owned loopback connection provides native read-only counter evidence, separate from executable-stub collector tests and future real Kind integration. The ledger retains the failed development fixture and 100 prior artifacts.
 
 [Offline worker-manifest checks](OFFLINE-WORKER-MANIFEST.md#observed-checks--14-december-2026): final combined 67/67 in 61.157 s, no skips, plus required lint/type checks. New manifest tests use dummy staged files, subprocess CLI and HTTP mocks; no real model loads or new load/recovery measurements. The linked ledger pins executed bytes and 98 retained artifacts.

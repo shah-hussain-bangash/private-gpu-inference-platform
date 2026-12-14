@@ -1,5 +1,7 @@
 # Managed release evidence binding — 14 December 2026
 
+A subsequent [optional local evidence journal](LOCAL-EVIDENCE-FENCE.md) preserves a committed hold across fresh gateway processes when primary revocation fails. The unconfigured mode described below remains memory-only after failed persistence. Simultaneous journal/primary failure still loses the hold across reconstruction; shared/distributed recovery remains open.
+
 A separate [frozen workstation admission mode](FROZEN-RELEASE-ADMISSION.md) now connects the existing final checker to candidate admission with no inference or legacy fallback. This page describes the legacy mode. Real review/final evidence still remain pending; the new mode has only negative real-state and positive protocol-fixture evidence.
 
 The managed gateway now binds its **legacy dataset evaluation** to the actual prompt, model alias, verifier sources and retained report. It checks those inputs again before candidate use and persists observed invalidation. Previously the dataset digest was captured at startup and checked during validation; an artifact changed after approval was not rechecked before promotion/canary routing.

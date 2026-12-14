@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "head": "f64d8cf269cb77064d4d063ac04184a233b6437f",
+  "tested_merge": "9d072ec4c68d0a7b71d9316df6e021eccbd5428c",
+  "pull_request": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19",
+  "runs": [
+    {
+      "id": 49279911307,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 158,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49279911307/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49279911307/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 49279911350,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 138,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49279911350/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49279911350/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 49279911439,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 206,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49279911439/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49279911439/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "engineering": {
+    "job": 151619732335,
+    "tests": [
+      "Ran 650 tests in 61.896s"
+    ],
+    "skips": [
+      "2026-12-14T11:53:59.4216116Z OK (skipped=3)"
+    ],
+    "merge": "9d072ec4c68d0a7b71d9316df6e021eccbd5428c",
+    "coverage": [
+      "2026-12-14T11:54:01.1427392Z TOTAL                                        10140   2276   3004    466    76%"
+    ]
+  },
+  "enterprise": {
+    "job": 151619733101,
+    "tests": [
+      "Ran 650 tests in 39.564s",
+      "Ran 2 tests in 0.270s",
+      "Ran 2 tests in 0.237s"
+    ],
+    "skips": [
+      "2026-12-14T11:53:36.6588339Z OK (skipped=3)"
+    ],
+    "merge": "9d072ec4c68d0a7b71d9316df6e021eccbd5428c"
+  },
+  "cpu": {
+    "job": 151619732747,
+    "tests": [
+      "Ran 650 tests in 37.746s"
+    ],
+    "skips": [
+      "2026-12-14T11:53:23.6109781Z OK (skipped=6)"
+    ],
+    "merge": "9d072ec4c68d0a7b71d9316df6e021eccbd5428c",
+    "diagnosticLines": [
+      "2026-12-14T11:55:45.9236546Z {\"attribution\": \"not established\", \"historical_timeout_cause\": \"unresolved\", \"schema_version\": 1, \"scope\": \"Linux network-namespace aggregate diagnostics; not per-request attribution or recovery acceptance\", \"sources\": {\"caller\": {\"deltas\": {\"ListenDrops\": 0, \"ListenOverflows\": 0, \"SyncookiesFailed\": 0, \"SyncookiesRecv\": 0, \"SyncookiesSent\": 0, \"TCPBacklogDrop\": 0, \"TCPReqQFullDoCookies\": 0, \"TCPReqQFullDrop\": 0, \"TCPSynRetrans\": 0, \"TCPTimeouts\": 0}, \"missing\": [], \"status\": \"comparable\"}, \"gateway-private-inference-5d66cc7fc8-bgr4j\": {\"deltas\": {\"ListenDrops\": 0, \"ListenOverflows\": 0, \"SyncookiesFailed\": 0, \"SyncookiesRecv\": 0, \"SyncookiesSent\": 0, \"TCPBacklogDrop\": 0, \"TCPReqQFullDoCookies\": 0, \"TCPReqQFullDrop\": 0, \"TCPSynRetrans\": 0, \"TCPTimeouts\": 0}, \"missing\": [], \"status\": \"comparable\"}, \"node\": {\"deltas\": {\"ListenDrops\": 0, \"ListenOverflows\": 0, \"SyncookiesFailed\": 1, \"SyncookiesRecv\": 0, \"SyncookiesSent\": 0, \"TCPBacklogDrop\": 0, \"TCPReqQFullDoCookies\": 0, \"TCPReqQFullDrop\": 0, \"TCPSynRetrans\": 0, \"TCPTimeouts\": 0}, \"missing\": [], \"status\": \"comparable\"}}}"
+    ],
+    "network": [
+      "2026-12-14T11:55:46.6166284Z     \"correct_pairs\": 44,",
+      "2026-12-14T11:57:24.2171915Z   \"correct_pairs\": 173,"
+    ]
+  },
+  "overall_release": "blocked",
+  "historical_tcp_timeout": "unresolved",
+  "independent_review": "pending 0/30",
+  "final_heldout": "pending per owner",
+  "draft": true,
+  "merged": false,
+  "scope": "Retained previous network-diagnostic software/fixture workflow aggregates; not new execution"
+}
