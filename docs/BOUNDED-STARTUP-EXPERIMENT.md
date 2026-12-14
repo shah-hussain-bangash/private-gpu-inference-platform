@@ -11,7 +11,7 @@
 
 ## Phase A: accept the containment boundary without a model
 
-One 30-second maximum CPU trial in the new scope, with an explicit 128 MiB memory bound, zero swap and eight-process limit. A fixed fixture creates a child in a new session; verify inherited kernel membership, allow the direct parent to exit, then verify the scoped abort reaches the surviving owned child. Require the direct wait receipt, empty scope, removed scope, durable final record and cleared fixed claim. Exercise observer loss/staleness by stopping only the newly owned observer or withholding its heartbeat; do not create host-memory pressure or restart WSL. Any uncertain result ends the attempt and retains the claim. No model/GPU library or quality dataset is loaded.
+One 30-second maximum CPU trial in the new scope, with an explicit 128 MiB memory bound, zero swap and eight-task limit (threads count). A fixed fixture creates a child in a new session; verify inherited kernel membership, allow the direct parent to exit, then verify the scoped abort reaches the surviving owned child. Require the direct wait receipt, empty scope, removed scope, durable final record and cleared fixed claim. Exercise observer loss/staleness by stopping only the newly owned observer or withholding its heartbeat; do not create host-memory pressure or restart WSL. Any uncertain result ends the attempt and retains the claim. No model/GPU library or quality dataset is loaded.
 
 ## Phase B: one startup-only model attempt, conditional on A and budget approval
 
@@ -19,7 +19,7 @@ One 30-second maximum CPU trial in the new scope, with an explicit 128 MiB memor
 | --- | --- |
 | Model identity | Cached Qwen2.5-3B-Instruct-AWQ `3559b226e8ce77211e2c1bd7ddfb7686fec4d6dd`; verify model/config/tokenizer digests and pinned runtime bytes |
 | Inference profile | AWQ/float16, context 1,024, one sequence, eager, GPU fraction 0.55, seed 0; no threshold/prompt/corpus change |
-| Resource hypothesis | New experiment scope: 8 GiB memory, zero swap, 32 processes. Review before use; a limit/OOM is a retained failed attempt, not a reason to silently increase the bound |
+| Resource hypothesis | New experiment scope: 8 GiB memory, zero swap, `pids.max=32` tasks including threads. Review runtime thread requirements before use; a task-limit/OOM is a retained failed attempt under this contract, not proof the model cannot fit under every configuration or a reason to silently increase the bound |
 | Host protection hypothesis | External Windows sampling every 1 s; hold/abort if commit headroom below 16 GiB, physical availability below 8 GiB, observer unconfirmed, journal invalid, or query-start age exceeds 2.5 s. Floors require reviewed justification; point snapshots do not validate them |
 | Time | One startup window at most 90 s plus explicit handshake/cleanup budgets. OS call stalls remain possible and must produce an uncertain outcome rather than a successful receipt |
 | Endpoint | New loopback worker identity/port tied to the owned attempt; readiness must identify that new worker rather than an existing endpoint |
