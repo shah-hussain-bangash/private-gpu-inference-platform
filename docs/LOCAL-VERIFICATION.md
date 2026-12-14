@@ -1,5 +1,9 @@
 # Verification evidence and revision history
 
+## Acceptance checkpoint — 14 December 2026
+
+Rechecked inspected source `08acaca1c165a4091b536d02f404afa4cbd72b35`, clean working tree and draft/unmerged PR #19; the fetched discussion/review timeline was empty. The actual label manifest is still pending. `python -m rehearsal.workstation_audit` returned expected exit 1 with verified retained-bundle consistency, blocked release and pending held-out review. This replay covers the historical successful December 11 bundle; it is separate from the later failed-startup decision and adds no inference/approval. The [acceptance handoff](ACCEPTANCE-HANDOFF.md#current-verification-checkpoint) now distinguishes SQLite/PostgreSQL transaction fixtures, publication CI and the retained TCP failure from the remaining quality/GPU/staging dependencies. This increment changes documentation only; the local unit suite was not rerun. Current publication CI/tested revision are recorded in draft PR #19.
+
 ## PostgreSQL evidence retention — 14 December 2026
 
 The [PostgreSQL audit-fault observation](POSTGRES-ROLLBACK-AUDIT-FAULT.md#retained-observation--12-december-2026) is now retained as exact Git-tracked ZIP/JSONL bytes plus source/run provenance. The 12 December dedicated command passed two tests without skips on PostgreSQL 16.16 over TLS. Offline byte/aggregate replay adds no database run, real-model score, service-recovery measurement or acceptance result.

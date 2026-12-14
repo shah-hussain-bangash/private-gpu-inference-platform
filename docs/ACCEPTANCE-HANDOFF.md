@@ -1,6 +1,21 @@
 # Acceptance handoff
 
-**Status on 12 December 2026: local portfolio demonstration; release blocked.** Independent label review/final inference remain pending at the owner's request, and no private staging environment is available. This handoff changes no label, threshold, candidate, credential or deployment. [Evidence map](EVIDENCE-INDEX.md) · [Detailed staging prerequisites](PRODUCTION-READINESS.md#pending-private-staging-acceptance).
+**Status checked on 14 December 2026: local portfolio demonstration; release blocked.** Independent label review/final inference remain pending at the owner's request, and no private staging environment is available. This handoff changes no label, threshold, candidate, credential or deployment. [Evidence map](EVIDENCE-INDEX.md) · [Detailed staging prerequisites](PRODUCTION-READINESS.md#pending-private-staging-acceptance).
+
+## Current verification checkpoint
+
+At source `08acaca1c165a4091b536d02f404afa4cbd72b35`, draft PR #19 is unmerged, its discussion/review timeline contains no entries, and the actual label-review manifest remains pending. An empty GitHub timeline is not proof that no review exists elsewhere; no independent-label approval has been recorded for this evaluation.
+
+`python -m rehearsal.workstation_audit` was replayed without inference and returned expected exit **1**, `audit_status: verified`, `release_decision: block`, `heldout_review: pending`. It checks consistency of the retained successful December 11 bundle, including the exposed challenge; it does not represent a new GPU run or replace the separate failed-startup decision below. Its checksum/replay success cannot establish independent authenticity or acceptance.
+
+| Verified software/fixture evidence | Result and boundary |
+| --- | --- |
+| SQLite rollback audit-write fault | Wrong target refused; failed audit insertion preserves state/history across reopen; retry restores intended revision and stale retry is refused. [Scenario and command](ROLLBACK-AUDIT-ATOMICITY.md). In-process disposable SQLite evidence, not database/service recovery. |
+| PostgreSQL rollback audit-write fault | Dedicated December 12 CI command passed 2/2 tests without skips on PostgreSQL 16.16 over TLS. Real adapter error `SharedStateUnavailable` / SQLSTATE `P0001`; new connections observe unchanged state/history after fault, then one persisted rollback after retry. [Exact retained report, source hashes and offline replay](POSTGRES-ROLLBACK-AUDIT-FAULT.md#retained-observation--12-december-2026). Synthetic transaction evidence, not connection-loss, failover or real-model acceptance. |
+| Latest completed publication CI at inspected source | [Engineering](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49217848216), [enterprise](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49217848208) and [CPU](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49217848264) passed at merge checkout `324895a03319aaaf7f1380be3f527474efe17bf7`. Generic suites each ran 466 tests with dependency/dedicated-database skips; the separate PostgreSQL command passed 2/2 without skips. CI is software/fixture evidence, not independent quality or private-staging sign-off. |
+| Intermittent Kubernetes connection failure | Earlier 85/86 request / 42/43 pair observation remains failed and retained despite later green fixture runs. [Failure and limits](KUBERNETES-CONNECTION-FAILURE-2026-12-12.md). TCP failure cause remains unresolved. |
+
+The next **quality acceptance** step remains independent review of the existing held-out labels. Final inference additionally requires explicit authorization to resume, viable GPU capacity/ownership supervision and complete provenance. Existing PostgreSQL fixture success does not close those dependencies. Local documentation, static checks and additional synthetic controls cannot substitute for this evidence; do not start another model run or add interface features to imply progress through these gates.
 
 ## Recorded release decision
 
