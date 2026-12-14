@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "scope": "Native Windows observer and CPU-only WSL helper; expected root-scope preparation refusal",
+  "report": {
+    "schema_version": 1,
+    "scope": "CPU-only external watchdog/owned WSL helper; no model admission",
+    "run_id": "feed1308e6d867d7e1188b5a2659417e",
+    "execution_status": "failed",
+    "cleanup_status": "confirmed",
+    "workload_release_state": "not-requested",
+    "model_requests": 0,
+    "helper_error_type": "ValueError",
+    "error_type": "HostHold",
+    "failed_phase": "prepare",
+    "cleanups": {
+      "helper": {
+        "status": "confirmed",
+        "remote_scope_confirmed": true,
+        "helper_wait": true,
+        "failures": {}
+      },
+      "observer": {
+        "status": "confirmed",
+        "wait_receipt": true,
+        "failures": {}
+      }
+    },
+    "claim_retained": false,
+    "release_decision": "not evaluated",
+    "last_host_signal": {
+      "schema_version": 1,
+      "status": "current-within-observation-bound",
+      "reasons": [],
+      "checked_at_utc": "2026-12-14T07:41:21.682177+00:00",
+      "release_decision": "not evaluated",
+      "workload_authority": "none",
+      "journal_sha256": "59dfd94f9e7a963552f1b2086fb10c8514ef35dbee9df9635368ad6bcceaadfd",
+      "sample_count": 1,
+      "minimum_physical_mib": 1,
+      "latest_physical_available_bytes": 34947514368,
+      "latest_measurement_age_seconds": 0.237752
+    },
+    "helper_python_version": [
+      3,
+      14,
+      4
+    ],
+    "elapsed_seconds": 0.338171
+  },
+  "source_worktree_sha256": {
+    "rehearsal/windows_host_monitor.py": "1cb59e7884b5810a59c9b621ea26a3628f80d1721a5dbc048a6c020ff8724f36",
+    "rehearsal/host_monitor_guard.py": "3c88a7e1551801279c0b07af30e5cd539565620c2911029f34c7297fa3ba9c72",
+    "rehearsal/workload_watchdog.py": "b21c927a08ba01c8c33a31ecfd8a9d0cb6752c35c79b2a41f71b52cbf736ad0c",
+    "rehearsal/workload_bridge.py": "20f480489b09a1023f6d6db9ba7515da137b3811377fca152b53ed64384a6749",
+    "rehearsal/workload_helper.py": "881b125a96cc266a7aca94949349afa9cd85b124b3546dcfca9f6f82fc2262d8",
+    "rehearsal/cgroup_workload.py": "f41973f01636b79485d3511532423670a7c21e028d354fd867f7d7cacd38d03c",
+    "rehearsal/report_store.py": "8188e070bcd926eb25146004595890422e8c6cafe7869c50774377e511d62b45",
+    "rehearsal/evidence_json.py": "1f0766ea2e8b060078486578488f707a848498483d227e4706f8a17ac2ff2856"
+  },
+  "helper_bundle_sha256": "a5d091027e128ab85d6799fde0e3d77d3879696cd13603a33a767e4bb008a3c5",
+  "source_was_uncommitted": true,
+  "observer_summary": {
+    "schema_version": 1,
+    "journal_sha256": "59dfd94f9e7a963552f1b2086fb10c8514ef35dbee9df9635368ad6bcceaadfd",
+    "complete_records": 2,
+    "sample_count": 1,
+    "partial_tail": false,
+    "observation_status": "incomplete",
+    "terminal_outcome": null,
+    "minimum_observed_commit_headroom_bytes": 79172403200,
+    "release_decision": "not evaluated",
+    "workload_authority": "none"
+  },
+  "coordinator_events": [
+    "claim-retained",
+    "observer-current",
+    "helper-connected",
+    "cleanup-observed"
+  ],
+  "coordinator_sha256": "181244d56a83a6fe90a81d3eaea21d9a9e3f970f301a0100e390b819865d38c0",
+  "observer_sha256": "59dfd94f9e7a963552f1b2086fb10c8514ef35dbee9df9635368ad6bcceaadfd",
+  "stderr": {
+    "coordinator.jsonl.helper.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "observer.jsonl.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "minimum_headroom_mib": 1,
+  "minimum_physical_mib": 1,
+  "budget_scope": "CPU observation demonstration floors, not model-safe host admission",
+  "kernel_containment_exercised": false,
+  "model_started": false
+}

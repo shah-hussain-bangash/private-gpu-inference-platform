@@ -1,5 +1,7 @@
 # Windows host-memory journal
 
+The [CPU-only external watchdog bridge](EXTERNAL-WATCHDOG-BRIDGE.md) can now supply a preselected `--run-id` nonce to the native observer. Default standalone behavior still generates one. The guard's optional `minimum_physical_mib` checks physical availability in the same captured/hashed snapshot as commit/freshness; the default contract and retained historical journals stay unchanged. Neither feature grants model admission or authenticates a writer. Actual native bridge observation/refusal is recorded separately from earlier observer/timer trials.
+
 This standalone observer runs with native Windows x64 Python, outside WSL. It records host commit and physical-memory points to an exclusive, append-only JSONL file outside the checkout. Each record is flushed and `fsync` is requested before continuing. It launches or terminates no workload, changes no system setting, and cannot approve GPU startup or release. [Reason for the control](WORKSTATION-INTERRUPTION-2026-12-11.md#host-event-follow-up).
 
 ## Run a bounded observation

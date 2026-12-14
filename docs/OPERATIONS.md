@@ -1,5 +1,7 @@
 # Security and operations
 
+The [CPU-only external watchdog/WSL bridge](EXTERNAL-WATCHDOG-BRIDGE.md) adds a caller-pinned owned observer, same-snapshot physical/commit checks, bounded strict private RPC, cooperative helper lease and conservative cleanup/overlap receipts. The native cross-OS preflight remains **failed at preparation**, with confirmed cleanup and no workload release. No kernel/model supervision or startup acceptance is implied; the fixed descendant scenario and delegated trial remain pending.
+
 The [owned workload containment primitive](WORKLOAD-CONTAINMENT.md) adds paused new-child handshakes, scoped process cleanup, outside-checkout persistent claims and wait/empty-scope receipts. Twenty tests separate simulated cgroup files from two native CPU handshakes; the native read-only WSL delegation check refused startup before any write. External host watchdog/bridge, actual delegated containment and real-model supervision remain pending. [Bounded experiment proposal](BOUNDED-STARTUP-EXPERIMENT.md); no execution authorization follows.
 
 The [PostgreSQL audit-fault observation](POSTGRES-ROLLBACK-AUDIT-FAULT.md#retained-observation--12-december-2026) is now retained as exact Git-tracked ZIP/JSONL bytes plus source/run provenance. The 12 December dedicated command passed two tests without skips on PostgreSQL 16.16 over TLS. Offline byte/aggregate replay adds no database run, real-model score, service-recovery measurement or acceptance result.

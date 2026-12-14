@@ -73,9 +73,12 @@ def persist(stream,row):
 
 
 def observe(stream, *, samples,interval,minimum_headroom_mib,sampler=sample_windows,
-            sleep=time.sleep,write=persist):
+            sleep=time.sleep,write=persist,run_id=None):
     checked_config(samples,interval,minimum_headroom_mib)
-    run_id = secrets.token_hex(16)
+    if run_id is None:
+        run_id = secrets.token_hex(16)
+    if not isinstance(run_id,str) or not re.fullmatch('[0-9a-f]{32}',run_id):
+        raise ValueError('Invalid observer correlation identity.')
     def emit(event,**fields):
         write(stream,{'schema_version':2,'run_id':run_id,'event':event,
             'at_utc':datetime.now(timezone.utc).isoformat(),**fields})
@@ -211,6 +214,7 @@ def main(argv=None):
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--samples',type=int,default=20)
     parser.add_argument('--interval',type=float,default=1)
+    parser.add_argument('--run-id',help='Optional caller-pinned correlation nonce; not authentication.')
     parser.add_argument('--minimum-headroom-mib',type=int,required=True,
                         help='Explicit observation bound only; not a validated GPU admission budget.')
     args = parser.parse_args(argv)
@@ -219,7 +223,7 @@ def main(argv=None):
         destination = checked_output(args.output,SOURCE_ROOT)
         with destination.open('x',encoding='utf-8',newline='\n') as stream:
             code = observe(stream,samples=args.samples,interval=args.interval,
-                           minimum_headroom_mib=args.minimum_headroom_mib)
+                           minimum_headroom_mib=args.minimum_headroom_mib,run_id=args.run_id)
         print(json.dumps(inspect_journal(destination),allow_nan=False))
         return code
     except KeyboardInterrupt:

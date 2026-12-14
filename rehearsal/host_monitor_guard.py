@@ -9,7 +9,7 @@ from rehearsal.windows_host_monitor import read_journal, utc_time
 
 
 def assess(path, *, expected_run_id,expected_implementation_sha256,expected_floor_mib,
-           observer_alive,max_age_seconds,now=None):
+           observer_alive,max_age_seconds,now=None,minimum_physical_mib=None):
     """Caller supplies independently pinned identity/policy and owned-handle liveness."""
     if (not isinstance(expected_run_id,str) or not re.fullmatch('[0-9a-f]{32}',expected_run_id)
             or not isinstance(expected_implementation_sha256,str)
@@ -18,6 +18,9 @@ def assess(path, *, expected_run_id,expected_implementation_sha256,expected_floo
             or type(max_age_seconds) not in (int,float) or not math.isfinite(max_age_seconds)
             or not .1 <= max_age_seconds <= 60):
         raise ValueError('Invalid expected observation contract.')
+    if minimum_physical_mib is not None and (type(minimum_physical_mib) is not int
+                                            or not 1<=minimum_physical_mib<=1024**2):
+        raise ValueError('Invalid physical-memory observation contract.')
     now = datetime.now(timezone.utc) if now is None else now
     if not isinstance(now,datetime) or now.utcoffset() is None or now.utcoffset().total_seconds() != 0:
         raise ValueError('An aware UTC check time is required.')
@@ -52,6 +55,11 @@ def assess(path, *, expected_run_id,expected_implementation_sha256,expected_floo
         result['reasons'].append('no-complete-sample')
     elif header['schema_version'] == 2:
         latest = samples[-1]
+        if minimum_physical_mib is not None:
+            result['minimum_physical_mib'] = minimum_physical_mib
+            result['latest_physical_available_bytes'] = latest['memory']['physical_available_bytes']
+            if latest['memory']['physical_available_bytes'] < minimum_physical_mib*1024**2:
+                result['reasons'].append('physical-floor-breach')
         # Age the start of the query, not the later write time: a stalled query cannot look fresh.
         age = (now-utc_time(latest['measurement_started_at_utc'])).total_seconds()
         result['latest_measurement_age_seconds'] = age

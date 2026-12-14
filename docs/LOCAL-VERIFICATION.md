@@ -1,5 +1,11 @@
 # Verification evidence and revision history
 
+## External watchdog/owned helper — 14 December 2026
+
+The [CPU-only external watchdog/WSL bridge](EXTERNAL-WATCHDOG-BRIDGE.md) adds a caller-pinned owned observer, same-snapshot physical/commit checks, bounded strict private RPC, cooperative helper lease and conservative cleanup/overlap receipts. The native cross-OS preflight remains **failed at preparation**, with confirmed cleanup and no workload release. No kernel/model supervision or startup acceptance is implied; the fixed descendant scenario and delegated trial remain pending.
+
+Linux new tests: 32/32 in 2.105 s (six real private-pipe cases with no cgroup preparation; 26 pure/simulated cases). Windows: 32 ran in 0.281 s, 22 passed and ten Linux-only cases skipped. Existing host/guard 27/27 in 0.052 s and containment 20/20 in 0.313 s passed; lint passed. Native Windows/WSL run at 11:41 Dubai used exact uncommitted source bytes bound in provenance, refused the root scope before workload release, and confirmed helper/observer cleanup. Its 0.338171 s coordinator interval is not model latency/RTO. Observer prefix remains incomplete (one sample, no terminal); empty stderr digests and permitted aggregate journals are retained. Full publication CI and tested revision are recorded in draft PR #19. Frozen quality/review/held-out inputs and 84 prior artifacts remain unchanged.
+
 ## Workload containment foundation — 14 December 2026
 
 The [owned workload containment primitive](WORKLOAD-CONTAINMENT.md) adds paused new-child handshakes, scoped process cleanup, outside-checkout persistent claims and wait/empty-scope receipts. Twenty tests separate simulated cgroup files from two native CPU handshakes; the native read-only WSL delegation check refused startup before any write. External host watchdog/bridge, actual delegated containment and real-model supervision remain pending. [Bounded experiment proposal](BOUNDED-STARTUP-EXPERIMENT.md); no execution authorization follows.

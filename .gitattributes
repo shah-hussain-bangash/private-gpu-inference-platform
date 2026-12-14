@@ -23,6 +23,16 @@
 /rehearsal/cgroup_workload.py text eol=lf
 /tests/test_cgroup_workload.py text eol=lf
 /evidence/workload-containment-foundation-2026-12-14.json -text
+/rehearsal/workload_helper.py text eol=lf
+/rehearsal/workload_bridge.py text eol=lf
+/rehearsal/workload_watchdog.py text eol=lf
+/rehearsal/windows_host_monitor.py text eol=lf
+/rehearsal/host_monitor_guard.py text eol=lf
+/tests/test_workload_watchdog.py text eol=lf
+/evidence/watchdog-bridge-native-2026-12-14.json -text
+/evidence/watchdog-bridge-coordinator-2026-12-14.jsonl -text
+/evidence/watchdog-bridge-observer-2026-12-14.jsonl -text
+/evidence/watchdog-bridge-provenance-2026-12-14.json -text
 /evidence/kubernetes-pre-isolation-failure-48499308922.zip -text
 /evidence/replacement-audit-48501783652.json -text
 /rehearsal/replacement_audit.py text eol=lf
