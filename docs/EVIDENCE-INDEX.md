@@ -1,5 +1,7 @@
 # Evidence and release-gate index
 
+[Explicit known-task API and limitations](KNOWN-TASK-CONTRACT.md); [source/test/preservation evidence](../evidence/known-task-contract-2026-12-14.json). Synthetic application selection, authorization, clarification and pipeline checks are separate from model-quality and independent acceptance. No new real-model serving/recovery result follows.
+
 The [CPU-only external watchdog/WSL bridge](EXTERNAL-WATCHDOG-BRIDGE.md) adds a caller-pinned owned observer, same-snapshot physical/commit checks, bounded strict private RPC, cooperative helper lease and conservative cleanup/overlap receipts. The native cross-OS preflight remains **failed at preparation**, with confirmed cleanup and no workload release. The [fixed descendant scenario](CPU-DESCENDANT-SCENARIO.md) is now implemented and locally checked; actual delegated containment/abort and model startup acceptance remain pending.
 
 The [owned workload containment primitive](WORKLOAD-CONTAINMENT.md) adds paused new-child handshakes, scoped process cleanup, outside-checkout persistent claims and wait/empty-scope receipts. Twenty tests separate simulated cgroup files from two native CPU handshakes; the native read-only WSL delegation check refused startup before any write. External host watchdog/bridge, actual delegated containment and real-model supervision remain pending. [Bounded experiment proposal](BOUNDED-STARTUP-EXPERIMENT.md); no execution authorization follows.

@@ -12,6 +12,8 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from platform_local.task_contract import TaskName
+
 
 class WorkloadPolicy(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -22,6 +24,8 @@ class WorkloadPolicy(BaseModel):
     requests_per_minute: int = Field(ge=1, le=12000)
     max_output_tokens: int = Field(ge=1, le=128)
     allowed_models: list[Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]{0,62}$")]] | None = None
+    allowed_tasks: list[TaskName] = Field(default_factory=list,max_length=2)
+    require_task_contract: bool = Field(default=False,strict=True)
     tokens_per_minute: int | None = Field(default=None, ge=1)
     tokens_per_day: int | None = Field(default=None, ge=1)
 
@@ -82,7 +86,10 @@ class WorkloadLimiter:
             """)
 
     def base_digest(self, name):
-        return hashlib.sha256(self.base_policies[name].model_dump_json().encode()).hexdigest()
+        policy = self.base_policies[name]
+        # Default-deny task fields must not invalidate existing budget override receipts.
+        excluded = {'allowed_tasks','require_task_contract'} if not policy.allowed_tasks and not policy.require_task_contract else set()
+        return hashlib.sha256(policy.model_dump_json(exclude=excluded).encode()).hexdigest()
 
     def effective_policy(self, name, db):
         base = self.base_policies[name]

@@ -92,3 +92,10 @@
 /rehearsal/cpu_fixture.py text eol=lf
 /tests/test_cpu_descendant.py text eol=lf
 /evidence/cpu-descendant-scenario-2026-12-14.json -text
+/platform_local/task_contract.py text eol=lf
+/platform_local/gateway.py text eol=lf
+/platform_local/workloads.py text eol=lf
+/platform_local/managed_gateway.py text eol=lf
+/platform_local/multi_model.py text eol=lf
+/tests/test_task_contract.py text eol=lf
+/evidence/known-task-contract-2026-12-14.json -text

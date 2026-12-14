@@ -1,5 +1,9 @@
 # Verification evidence and revision history
 
+## Explicit application task contract — 14 December 2026
+
+[Task API evidence](KNOWN-TASK-CONTRACT.md) records 17/17 synthetic tests in 1.959 s; existing gateway 5/5 in 0.830 s, inference capabilities 14/14 in 13.058 s, and managed release 10/10 in 0.031 s passed without skips. Required lint and the two-file mypy check passed. The initial 15-test run had one fixture revision-name assertion failure; correction and later results are retained. Full local discovery passed 545 tests in 185.436 s (543 passed; two PostgreSQL fixture skips). Four production modules were then normalized from CRLF to LF only; contract/compiler/test bytes are unchanged and both raw/publication digests are retained. Publication CI and tested revisions are recorded in draft PR #19. No model quality, live endpoint, independent labels or private staging acceptance follows.
+
 ## Fixed CPU descendant scenario — 14 December 2026
 
 [Scenario report](CPU-DESCENDANT-SCENARIO.md): Linux descendant 4/4 (one real process tree), watchdog 38/38, existing containment 20/20; required lint passed. Windows descendant 3 passed/1 skipped and watchdog 28 passed/10 skipped. Native session/lifetime behavior is separate from simulated scope abort; real delegated containment remains pending. An initial fixture syntax failure is retained. Source/test digests and 88 preserved prior artifacts plus unchanged frozen inputs are in the [evidence record](../evidence/cpu-descendant-scenario-2026-12-14.json); publication CI is tracked in draft PR #19.

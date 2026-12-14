@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from platform_local.gateway import BODY_LIMIT, GenerationRequest
+from platform_local.task_contract import TaskCompletionRequest
 from platform_local.managed_gateway import Name, create_managed_app
 
 
@@ -104,7 +105,7 @@ class MultiModelGateway:
             self.root.mount(f"/models/{alias}", child)
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["path"] != "/v1/chat/completions" or scope["method"] != "POST":
+        if scope["type"] != "http" or scope["path"] not in ("/v1/chat/completions","/v1/tasks/completions") or scope["method"] != "POST":
             return await self.root(scope, receive, send)
         body = bytearray()
         try:
@@ -118,8 +119,10 @@ class MultiModelGateway:
                         return await JSONResponse({"error": {"code": "body_too_large"}}, status_code=413)(scope, receive, send)
                     if not message.get("more_body"):
                         break
-            generation = GenerationRequest.model_validate_json(body)
-        except (ValidationError, TimeoutError):
+            request_model = TaskCompletionRequest if scope['path']=='/v1/tasks/completions' else GenerationRequest
+            generation = (TaskCompletionRequest.from_wire(body) if request_model is TaskCompletionRequest
+                          else request_model.model_validate_json(body))
+        except (ValidationError, ValueError, TimeoutError):
             return await JSONResponse({"error": {"code": "invalid_request"}}, status_code=400)(scope, receive, send)
         child = self.deployments.get(generation.model)
         if child is None:

@@ -16,6 +16,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, PrivateAttr, ValidationError
 
 from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter
+from platform_local.task_contract import CLARIFICATIONS, CONTRACT_DIGEST, CONTRACT_VERSION, TaskCompletionRequest
 
 
 LOG = logging.getLogger("platform_local.gateway")
@@ -124,13 +125,13 @@ class AdmittedStream(StreamingResponse):
                 await self.release()
 
 
-async def read_generation(request: Request) -> GenerationRequest:
+async def read_generation(request: Request, request_model=GenerationRequest):
     body = bytearray()
     async for chunk in request.stream():
         if len(body) + len(chunk) > BODY_LIMIT:
             raise BodyTooLarge
         body.extend(chunk)
-    return GenerationRequest.model_validate_json(body)
+    return TaskCompletionRequest.from_wire(body) if request_model is TaskCompletionRequest else request_model.model_validate_json(body)
 
 
 def create_app(
@@ -181,14 +182,15 @@ def create_app(
         outcomes[outcome] += 1
         LOG.info("request_id=%s outcome=%s", request_id, outcome)
 
-    def error(request_id: str, status: int, category: str, *, retry_after: int = 1) -> JSONResponse:
+    def error(request_id: str, status: int, category: str, *, retry_after: int = 1, guidance=None) -> JSONResponse:
         record(request_id, category)
         headers = {"X-Request-ID": request_id}
         if status == 429:
             headers["Retry-After"] = str(retry_after)
         return JSONResponse(
             {"error": {"category": category, "request_id": request_id, "message": category,
-                       "code": category, "type": "server_error" if status >= 500 else "invalid_request_error"}},
+                       "code": category, "type": "server_error" if status >= 500 else "invalid_request_error",
+                       **(guidance or {})}},
             status_code=status,
             headers=headers,
         )
@@ -299,6 +301,7 @@ def create_app(
                 return item
         return error(uuid4().hex, 404, "model_not_found")
 
+    @app.post("/v1/tasks/completions")
     @app.post("/v1/chat/completions")
     async def generate(request: Request):
         nonlocal active, tokenizing
@@ -306,29 +309,48 @@ def create_app(
         start = perf_counter()
         if not await is_application(request):
             return error(request_id, 401, "unauthorized")
+        task_request = None
         try:
-            generation = await asyncio.wait_for(read_generation(request), timeout_seconds)
+            task_mode = request.url.path.endswith('/v1/tasks/completions')
+            incoming = await asyncio.wait_for(read_generation(request,TaskCompletionRequest if task_mode else GenerationRequest), timeout_seconds)
         except BodyTooLarge:
             return error(request_id, 413, "body_too_large")
-        except ValidationError:
+        except (ValidationError,ValueError):
             return error(request_id, 400, "invalid_request")
         except TimeoutError:
             return error(request_id, 408, "body_timeout")
 
         if workloads:
             await workloads.refresh()
-        legacy_requested = generation.model == "local-test"
-        if legacy_requested:
-            generation.model = public_model
         workload = workloads.get(getattr(request.state, "workload_subject", None)) if workloads is not None else None
         if workloads is not None and workload is None:
             return error(request_id, 403, "workload_not_enrolled")
-
+        if task_mode:
+            task_request = incoming
+            if workload is None or not workload.policy.allowed_tasks:
+                return error(request_id,403,'task_not_allowed')
+            clarification = task_request.clarification()
+            if clarification is not None:
+                guidance = None
+                if clarification in CLARIFICATIONS:
+                    en,ar = CLARIFICATIONS[clarification]
+                    guidance = dict(message_en=en,message_ar=ar,allowed_tasks=workload.policy.allowed_tasks)
+                return error(request_id,422,clarification,guidance=guidance)
+            if task_request.task not in workload.policy.allowed_tasks:
+                return error(request_id,403,'task_not_allowed')
+            generation = GenerationRequest.model_validate(task_request.generation_payload())
+        else:
+            generation = incoming
+            if workload and workload.policy.require_task_contract:
+                return error(request_id,403,'task_contract_required')
+        legacy_requested = generation.model == "local-test"
+        if legacy_requested:
+            generation.model = public_model
         if generation.model != public_model and generation.model not in model_routes:
             return error(request_id, 404, "model_not_found")
         if workload and workload.policy.allowed_models is not None and generation.model not in workload.policy.allowed_models:
             return error(request_id, 403, "model_not_allowed")
-        standard = request.headers.get("X-Inference-Protocol") == "openai" or not legacy_requested
+        standard = task_mode or request.headers.get("X-Inference-Protocol") == "openai" or not legacy_requested
         created = int(time())
         completion_id = "chatcmpl-" + request_id
         first_delta_ms = None
@@ -406,6 +428,11 @@ def create_app(
                 await report(rejected, revision.name)
                 return error(request_id, 429, rejected, retry_after=retry_after)
         response_headers = {"X-Request-ID": request_id, "X-Model-Revision": revision.name}
+        if task_request is not None:
+            response_headers.update({'X-Inference-Task':task_request.task,'X-Task-Contract':CONTRACT_VERSION,
+                                     'X-Task-Contract-SHA256':CONTRACT_DIGEST,
+                                     'X-Response-Language':task_request.response_language,
+                                     'X-Task-Quality-Status':'unaccepted'})
 
         async def release() -> None:
             nonlocal active

@@ -6,6 +6,8 @@ Private document inference needs reliable answers as well as a healthy endpoint.
 
 [Evidence and release gates](docs/EVIDENCE-INDEX.md) · [Acceptance handoff](docs/ACCEPTANCE-HANDOFF.md) · [Local console](http://127.0.0.1:8000/ops/operations/)
 
+[Explicit caller task API](docs/KNOWN-TASK-CONTRACT.md) adds per-workload extraction/cited-answer permissions and safe missing-field clarification. Its prompt quality remains unaccepted; no inferred-routing score is claimed.
+
 [Fixed CPU descendant scenario](docs/CPU-DESCENDANT-SCENARIO.md) checks session changes and parent exit separately from scope cleanup. Native kernel abort acceptance remains pending.
 
 [CPU-only Windows watchdog and WSL helper](docs/EXTERNAL-WATCHDOG-BRIDGE.md) records fresh host observation, private helper lifecycle and a retained refused preflight; real-model supervision remains pending.

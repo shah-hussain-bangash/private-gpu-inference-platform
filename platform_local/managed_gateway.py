@@ -32,6 +32,7 @@ from platform_local.release_store import ReleaseConflict, ReleaseStore
 from platform_local.shared_state import PostgresReleaseStore, SharedStateUnavailable
 from platform_local.vllm_backend import VllmBackend, validated_origin
 from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter, WorkloadPolicy
+from platform_local.task_contract import CONTRACT_DIGEST, CONTRACT_VERSION
 from rehearsal.evaluate import DATASETS, evaluate, load_dataset, parse_threshold
 from rehearsal.release_gate import assess
 
@@ -189,6 +190,10 @@ def build_managed_gateway(
     category_minima = dict(config.category_minima)
     if category_minima:
         policy_inputs["category_minima"] = category_minima
+    if any(row.allowed_tasks or row.require_task_contract for row in config.workloads):
+        policy_inputs['task_contract'] = dict(version=CONTRACT_VERSION,sha256=CONTRACT_DIGEST,
+            workloads=[dict(name=row.name,allowed_tasks=sorted(row.allowed_tasks),required=row.require_task_contract)
+                       for row in sorted(config.workloads,key=lambda item:item.name)])
     policy = fingerprint(policy_inputs)
     fingerprints = {
         spec.name: fingerprint(spec.model_dump(exclude={"upstream_token_env"})) for spec in config.revisions
