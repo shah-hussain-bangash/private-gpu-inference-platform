@@ -107,9 +107,13 @@ class CpuAttempt:
     commit_floor_mib:int
     physical_floor_mib:int
     max_age_seconds:float=2.5
+    task:str='cpu-timer-v1'
 
     def validate(self):
-        if (not re.fullmatch('[A-Za-z0-9_.-]{1,64}',self.distro)
+        if (not isinstance(self.task,str) or self.task not in ('cpu-timer-v1','cpu-descendant-v1')
+                or type(self.duration_seconds) is not int
+                or (self.task=='cpu-descendant-v1' and self.duration_seconds<2)
+                or not re.fullmatch('[A-Za-z0-9_.-]{1,64}',self.distro)
                 or not self.linux_python.startswith('/') or '\x00' in self.linux_python
                 or len(self.linux_python)>512 or not self.delegated_parent.startswith('/sys/fs/cgroup/')
                 or type(self.duration_seconds) is not int or not 1<=self.duration_seconds<=30
@@ -183,14 +187,15 @@ class CpuWatchdog:
         self.state='claimed'
         report=dict(schema_version=1,scope='CPU-only external watchdog/owned WSL helper; no model admission',
                     run_id=self.run_id,execution_status='failed',cleanup_status='unconfirmed',
-                    workload_release_state='not-requested',model_requests=0)
+                    workload_release_state='not-requested',model_requests=0,task=c.task,
+                    fixture_validation_status='failed',descendant_observed=False)
         original_cancel=None
         phase='claim'
         started=monotonic()
         try:
             self.claim.write(self.run_id.encode());self.claim.flush();os.fsync(self.claim.fileno())
             self.journal=checked_output(c.journal,ROOT).open('xb')
-            self._emit('claim-retained',cpu_only=True,commit_floor_mib=c.commit_floor_mib,
+            self._emit('claim-retained',cpu_only=True,task=c.task,commit_floor_mib=c.commit_floor_mib,
                        physical_floor_mib=c.physical_floor_mib,max_age_seconds=c.max_age_seconds,
                        duration_seconds=c.duration_seconds,memory_bytes=c.memory_bytes,pids=c.pids,
                        helper_bundle_sha256=bundle_digest(),
@@ -215,7 +220,7 @@ class CpuWatchdog:
             phase='helper-start'
             self._start_bridge()
             phase='prepare'
-            prepared=self.bridge.request('prepare',tick=self._host,task='cpu-timer-v1',
+            prepared=self.bridge.request('prepare',tick=self._host,task=c.task,
                 duration_seconds=c.duration_seconds,memory_bytes=c.memory_bytes,pids=c.pids,
                 parent=c.delegated_parent,claim=wsl_path(Path(str(c.journal)+'.linux.claim')),
                 journal=wsl_path(Path(str(c.journal)+'.linux.jsonl')))
@@ -242,11 +247,21 @@ class CpuWatchdog:
                 status=self.bridge.request('status',tick=self._host)
                 if status.get('ok') is not True:
                     raise HostHold('CPU helper status failed.')
+                if type(status.get('scope_populated')) is not bool:
+                    raise HostHold('CPU scope population unconfirmed.')
                 if status.get('child_exited') is True:
                     if type(status.get('child_returncode')) is not int or status['child_returncode']!=0:
                         raise HostHold('CPU workload did not exit successfully.')
-                    report['execution_status']='completed'
-                    break
+                    if c.task=='cpu-descendant-v1':
+                        if status.get('descendant_session_confirmed') is not True or not status['scope_populated']:
+                            raise HostHold('Parent exit did not prove a live session-changing descendant.')
+                        self._emit('descendant-observed',parent_exited=True,session_changed=True,scope_populated=True)
+                        report['descendant_observed']=True
+                        report['execution_status']='aborted-by-design'
+                        break  # Always use scoped cleanup; parent wait alone is insufficient.
+                    if not status['scope_populated']:
+                        report['execution_status']='completed'
+                        break
                 if monotonic()>=deadline:
                     raise TimeoutError('CPU fixture execution budget exhausted.')
                 sleep(.1)
@@ -284,8 +299,10 @@ class CpuWatchdog:
                 if isinstance(error,(KeyboardInterrupt,SystemExit)):
                     original_cancel=original_cancel or error
                     report['execution_status']='cancelled'
-            if report['execution_status']=='completed' and report['cleanup_status']!='confirmed':
+            if report['execution_status'] in ('completed','aborted-by-design') and report['cleanup_status']!='confirmed':
                 report['execution_status']='failed'
+            if report['execution_status'] in ('completed','aborted-by-design') and report['cleanup_status']=='confirmed':
+                report['fixture_validation_status']='passed'
             report['claim_retained']=Path(c.claim).exists()
             report['release_decision']='not evaluated'
             report['last_host_signal']=self.last_host_signal

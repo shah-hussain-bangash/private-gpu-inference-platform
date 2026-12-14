@@ -172,6 +172,20 @@ class OwnedCgroupWorkload:
         finally:
             self._lock.release()
 
+    def populated(self):
+        """Observe only this attempt's owned scope; parent exit is not scope exit."""
+        if not self.group_owned or self.state not in ('paused','release-uncertain','released'):
+            raise RuntimeError('No active owned scope to observe.')
+        with (self.group/'cgroup.events').open('rb') as events_file:
+            raw = events_file.read(4097)
+        if len(raw)>4096:
+            raise ValueError('Oversized cgroup events.')
+        rows = [line.split() for line in raw.decode('ascii').splitlines()]
+        events = dict(rows)
+        if len(events)!=len(rows) or events.get('populated') not in ('0','1'):
+            raise ValueError('Invalid cgroup population observation.')
+        return events['populated']=='1'
+
     def abort(self,wait_seconds=5):
         """Signal only new owned handle/scope; retain claim after any uncertain receipt."""
         bounded_wait(wait_seconds)

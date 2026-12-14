@@ -11,6 +11,7 @@ import sys
 from time import monotonic
 
 from rehearsal.cgroup_workload import OwnedCgroupWorkload
+from rehearsal.cpu_fixture import TASKS, command
 from rehearsal.evidence_json import strict_loads
 
 
@@ -18,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_LINE = 4096
 ERRORS = {'ValueError','OSError','FileNotFoundError','PermissionError','TimeoutError',
           'RuntimeError','FileExistsError','BrokenPipeError'}
-BUNDLE_FILES = ('rehearsal/workload_helper.py','rehearsal/cgroup_workload.py',
+BUNDLE_FILES = ('rehearsal/workload_helper.py','rehearsal/cgroup_workload.py','rehearsal/cpu_fixture.py',
                 'rehearsal/evidence_json.py','rehearsal/report_store.py')
 
 
@@ -40,6 +41,7 @@ class CpuSession:
         self.owner = None
         self.failed = False
         self.cleanup = None
+        self.task = None
 
     def clean(self):
         if self.cleanup and self.cleanup['status']=='confirmed':
@@ -64,15 +66,18 @@ class CpuSession:
             if op=='prepare':
                 if set(request)!=base|{'task','duration_seconds','memory_bytes','pids','parent','claim','journal'}:
                     raise ValueError('Unsupported preparation fields.')
-                if (request['task']!='cpu-timer-v1' or type(request['duration_seconds']) is not int
-                        or not 1<=request['duration_seconds']<=30 or self.owner is not None or self.failed):
-                    raise ValueError('Only one fixed bounded CPU timer is supported.')
+                task = request['task']
+                if (not isinstance(task,str) or task not in TASKS or type(request['duration_seconds']) is not int
+                        or not (2 if task=='cpu-descendant-v1' else 1)<=request['duration_seconds']<=30
+                        or self.owner is not None or self.failed):
+                    raise ValueError('Only one fixed bounded CPU fixture is supported.')
                 if (type(request['memory_bytes']) is not int or not 64*1024**2<=request['memory_bytes']<=2*1024**3
                         or type(request['pids']) is not int or not 2<=request['pids']<=32):
                     raise ValueError('Invalid CPU fixture limits.')
                 self.owner = OwnedCgroupWorkload(request['parent'],request['claim'],request['journal'])
-                command = [sys.executable,'-I','-S','-c',f'import time; time.sleep({request["duration_seconds"]})']
-                self.owner.prepare(command,memory_bytes=request['memory_bytes'],pids=request['pids'],handshake_seconds=2)
+                self.task = task
+                self.owner.prepare(command(task,request['duration_seconds'],self.owner.run_id),
+                                   memory_bytes=request['memory_bytes'],pids=request['pids'],handshake_seconds=2)
                 self.owner._emit('helper-bound',helper_run_id=self.run_id)
             else:
                 if set(request)!=base:
@@ -86,6 +91,16 @@ class CpuSession:
                 elif self.owner is not None:
                     result['child_exited'] = self.owner.process is not None and self.owner.process.poll() is not None
                     result['child_returncode'] = self.owner.process.returncode if result['child_exited'] else None
+                    result['scope_populated'] = self.owner.populated()
+                    if self.task=='cpu-descendant-v1' and result['child_exited'] and result['child_returncode']==0:
+                        with self.owner.log_path.open('rb') as log:
+                            raw = log.read(513)
+                        expected = dict(task=self.task,scope_run_id=self.owner.run_id,session_changed=True)
+                        receipt = strict_loads(raw) if len(raw)<=512 else None
+                        if (not isinstance(receipt,dict) or receipt!=expected
+                                or type(receipt.get('session_changed')) is not bool):
+                            raise ValueError('Unconfirmed descendant session receipt.')
+                        result['descendant_session_confirmed'] = True
             result['ok'] = True
         except Exception as error:
             self.failed = True

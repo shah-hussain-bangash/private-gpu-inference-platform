@@ -1,8 +1,12 @@
 # Verification evidence and revision history
 
+## Fixed CPU descendant scenario — 14 December 2026
+
+[Scenario report](CPU-DESCENDANT-SCENARIO.md): Linux descendant 4/4 (one real process tree), watchdog 38/38, existing containment 20/20; required lint passed. Windows descendant 3 passed/1 skipped and watchdog 28 passed/10 skipped. Native session/lifetime behavior is separate from simulated scope abort; real delegated containment remains pending. An initial fixture syntax failure is retained. Source/test digests and 88 preserved prior artifacts plus unchanged frozen inputs are in the [evidence record](../evidence/cpu-descendant-scenario-2026-12-14.json); publication CI is tracked in draft PR #19.
+
 ## External watchdog/owned helper — 14 December 2026
 
-The [CPU-only external watchdog/WSL bridge](EXTERNAL-WATCHDOG-BRIDGE.md) adds a caller-pinned owned observer, same-snapshot physical/commit checks, bounded strict private RPC, cooperative helper lease and conservative cleanup/overlap receipts. The native cross-OS preflight remains **failed at preparation**, with confirmed cleanup and no workload release. No kernel/model supervision or startup acceptance is implied; the fixed descendant scenario and delegated trial remain pending.
+The [CPU-only external watchdog/WSL bridge](EXTERNAL-WATCHDOG-BRIDGE.md) adds a caller-pinned owned observer, same-snapshot physical/commit checks, bounded strict private RPC, cooperative helper lease and conservative cleanup/overlap receipts. The native cross-OS preflight remains **failed at preparation**, with confirmed cleanup and no workload release. The [fixed descendant scenario](CPU-DESCENDANT-SCENARIO.md) is now implemented and locally checked; actual delegated containment/abort and model startup acceptance remain pending.
 
 Linux new tests: 32/32 in 2.105 s (six real private-pipe cases with no cgroup preparation; 26 pure/simulated cases). Windows: 32 ran in 0.281 s, 22 passed and ten Linux-only cases skipped. Existing host/guard 27/27 in 0.052 s and containment 20/20 in 0.313 s passed; lint passed. Native Windows/WSL run at 11:41 Dubai used exact uncommitted source bytes bound in provenance, refused the root scope before workload release, and confirmed helper/observer cleanup. Its 0.338171 s coordinator interval is not model latency/RTO. Observer prefix remains incomplete (one sample, no terminal); empty stderr digests and permitted aggregate journals are retained. Full publication CI and tested revision are recorded in draft PR #19. Frozen quality/review/held-out inputs and 84 prior artifacts remain unchanged.
 

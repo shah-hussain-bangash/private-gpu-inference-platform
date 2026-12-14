@@ -222,7 +222,7 @@ class CoordinatorTests(unittest.TestCase):
         if tick:
             tick()
         return {'ok':True,'state':'paused' if op=='prepare' else 'released','scope_run_id':'d'*32,
-                'child_exited':op=='status','child_returncode':0}
+                'child_exited':op=='status','child_returncode':0,'scope_populated':False}
 
     def execute(self):
         def start():
@@ -312,8 +312,74 @@ class CoordinatorTests(unittest.TestCase):
         self.bridge.request.side_effect=respond
         self.assertEqual(self.execute()['execution_status'],'failed')
 
+    def descendant(self,**status):
+        self.config=replace(self.config,task='cpu-descendant-v1',duration_seconds=3)
+        self.owner=watchdog.CpuWatchdog(self.config)
+        def respond(op,**fields):
+            result=self.respond(op,**fields)
+            if op=='status':
+                result.update(scope_populated=True,descendant_session_confirmed=True)
+                result.update(status)
+            return result
+        self.bridge.request.side_effect=respond
+
+    def test_descendant_observation_requires_scoped_abort_and_all_cleanup_receipts(self):
+        self.descendant()
+        result=self.execute()
+        self.assertEqual(result['execution_status'],'aborted-by-design')
+        self.assertEqual(result['fixture_validation_status'],'passed')
+        self.assertTrue(result['descendant_observed'])
+        self.assertEqual(self.bridge.request.call_args_list[0].kwargs['task'],'cpu-descendant-v1')
+        self.bridge.cleanup.assert_called_once()
+        self.assertFalse(result['claim_retained'])
+        events=[json.loads(line)['event'] for line in self.config.journal.read_text().splitlines()]
+        self.assertIn('descendant-observed',events)
+
+    def test_descendant_gone_before_observation_cannot_pass(self):
+        self.descendant(scope_populated=False)
+        result=self.execute()
+        self.assertEqual(result['execution_status'],'failed')
+        self.assertFalse(result['descendant_observed'])
+        self.assertEqual(result['fixture_validation_status'],'failed')
+
+    def test_descendant_parent_wait_without_empty_scope_receipt_retains_claim(self):
+        self.descendant()
+        self.bridge.cleanup.return_value={'status':'unconfirmed','helper_wait':True}
+        result=self.execute()
+        self.assertTrue(result['descendant_observed'])
+        self.assertEqual(result['execution_status'],'failed')
+        self.assertEqual(result['fixture_validation_status'],'failed')
+        self.assertTrue(result['claim_retained'])
+
+    def test_missing_session_or_population_receipt_cannot_pass(self):
+        self.descendant(descendant_session_confirmed=False)
+        self.assertEqual(self.execute()['fixture_validation_status'],'failed')
+
+    def test_timer_parent_exit_with_populated_scope_does_not_complete(self):
+        calls=0
+        def respond(op,**fields):
+            nonlocal calls
+            value=self.respond(op,**fields)
+            if op=='status':
+                calls+=1
+                value['scope_populated']=calls==1
+            return value
+        self.bridge.request.side_effect=respond
+        result=self.execute()
+        self.assertEqual(result['execution_status'],'completed')
+        self.assertEqual(calls,2)
+
+    def test_unknown_population_is_failure_even_with_successful_parent(self):
+        def respond(op,**fields):
+            value=self.respond(op,**fields)
+            value['scope_populated']=1
+            return value
+        self.bridge.request.side_effect=respond
+        self.assertEqual(self.execute()['execution_status'],'failed')
+
     def test_contract_paths_limits_and_physical_budget_are_explicit(self):
         for change in ({'duration_seconds':True},{'memory_bytes':3*1024**3},{'pids':True},
+                       {'task':'model'},{'task':[]},{'task':'cpu-descendant-v1','duration_seconds':1},
                        {'physical_floor_mib':0},{'claim':Path('relative')},{'max_age_seconds':float('nan')},
                        {'observer_journal':self.config.journal}):
             with self.subTest(change=change),self.assertRaises(ValueError):

@@ -88,3 +88,7 @@
 /evidence/development-stress-*-2026-12-12.json -text
 /docs/BILINGUAL-DEVELOPMENT-LABEL-REVIEW.md -text
 /evidence/development-review-provenance-2026-12-12.json -text
+
+/rehearsal/cpu_fixture.py text eol=lf
+/tests/test_cpu_descendant.py text eol=lf
+/evidence/cpu-descendant-scenario-2026-12-14.json -text

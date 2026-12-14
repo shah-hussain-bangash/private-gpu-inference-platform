@@ -6,6 +6,8 @@ Private document inference needs reliable answers as well as a healthy endpoint.
 
 [Evidence and release gates](docs/EVIDENCE-INDEX.md) · [Acceptance handoff](docs/ACCEPTANCE-HANDOFF.md) · [Local console](http://127.0.0.1:8000/ops/operations/)
 
+[Fixed CPU descendant scenario](docs/CPU-DESCENDANT-SCENARIO.md) checks session changes and parent exit separately from scope cleanup. Native kernel abort acceptance remains pending.
+
 [CPU-only Windows watchdog and WSL helper](docs/EXTERNAL-WATCHDOG-BRIDGE.md) records fresh host observation, private helper lifecycle and a retained refused preflight; real-model supervision remains pending.
 
 [Candidate capability matrix and executable gap register](docs/CANDIDATE-CAPABILITY-MATRIX.md) records branch overlap, exact evidence identities and remaining acceptance work.
