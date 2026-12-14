@@ -1,5 +1,7 @@
 # System and data architecture
 
+[Disposable network counter capture](NETWORK-COUNTER-DIAGNOSTICS.md) complements existing caller/gateway/upstream traces with caller/Pod/node namespace aggregates. Before/after comparisons refuse namespace changes, resets and reversed clocks; they do not attribute request failures or change production serving.
+
 [Offline worker-manifest bridge](OFFLINE-WORKER-MANIFEST.md) reuses staged-model hashing, adds strict prompt/profile/image metadata, and binds optional private manifest references to catalog pins before backend/database construction. Manifest profiles enforce request bounds and seed in the vLLM adapter; actual loaded-state/header issuance remains unimplemented.
 
 [Worker declaration consumer](WORKER-IDENTITY-CONSISTENCY.md) adds optional per-revision response-header pins at the vLLM adapter, checked on readiness/catalog/tokenization/generation. Pins enter release policy without changing stored revision fingerprints. It verifies declared consistency only; no verified manifest producer or loaded-weight/prompt/profile attestation is claimed.

@@ -1,5 +1,7 @@
 # Private GPU Inference & Reliability Platform
 
+[Network counter diagnostics](docs/NETWORK-COUNTER-DIAGNOSTICS.md) add bounded namespace-aware evidence to the disposable rehearsal. The retained connection timeout remains unresolved; counter deltas are not request attribution.
+
 [Offline worker manifests](docs/OFFLINE-WORKER-MANIFEST.md) verify staged artifact bytes and bind catalog/model/runtime declarations to enforced request settings. Synthetic checks pass; actual loaded-worker identity and quality acceptance remain pending.
 
 [Worker declaration checks](docs/WORKER-IDENTITY-CONSISTENCY.md) optionally pin identity on each upstream response, including generation. Synthetic HTTP checks pass; verified live artifacts/runtime/prompt identity remains pending.

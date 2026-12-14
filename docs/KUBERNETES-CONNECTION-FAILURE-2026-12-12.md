@@ -1,5 +1,7 @@
 # Retained Kubernetes connection failure — 12 December 2026
 
+A subsequent [read-only counter diagnostic](NETWORK-COUNTER-DIAGNOSTICS.md) collects evidence in future disposable rehearsals. No counters were retained for this original incident, so the new checks do not establish its cause or change its failed result.
+
 The documentation-only case-study publication failed the unchanged CPU Kubernetes continuity check. This is a disposable protocol-fixture observation, separate from real-model GPU quality, private staging and full-service recovery. The failure remains valid; no timeout, retry, gate or serving code was changed and no unchanged-code rerun was requested to obtain a pass.
 
 ## Observed result

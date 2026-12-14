@@ -125,3 +125,10 @@
 /tests/test_worker_manifest.py text eol=lf
 /evidence/offline-worker-manifest-2026-12-14.json -text
 /evidence/worker-identity-ci-49273092888.json -text
+
+/rehearsal/network_counters.py text eol=lf
+/rehearsal/collect_network_counters.sh text eol=lf
+/tests/test_network_counters.py text eol=lf
+/tests/test_network_counter_collector.py text eol=lf
+/evidence/network-counter-*-2026-12-14.json -text
+/evidence/offline-worker-manifest-ci-49276232967.json -text

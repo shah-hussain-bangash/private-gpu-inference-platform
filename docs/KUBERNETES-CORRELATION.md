@@ -1,5 +1,7 @@
 # Correlating the disposable Kubernetes timeout
 
+A later [network-namespace counter collector](NETWORK-COUNTER-DIAGNOSTICS.md) adds allowlisted before/after/final diagnostics in the owned disposable admission cluster. Missing/reset/replaced namespaces are explicit, and no counter delta is attributed to an individual probe. Existing trace/continuity gates remain unchanged.
+
 The [12 December connection-failure analysis](KUBERNETES-CONNECTION-FAILURE-2026-12-12.md) retains a CPU Kubernetes run with 85/86 completed requests and 42/43 correct pairs. One Arabic TCP connection timed out; route/Pod snapshots stayed unchanged and the checkpoint remained complete. The unchanged continuity assertion correctly failed. No timeout repair, language-specific cause, real-model result or staging acceptance is established.
 
 The [retained first failure](CI-CONTINUITY-FAILURE-2026-12-07.md) and [unchanged-code repeat](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47819984989) each completed 81/82 requests and 40/41 bilingual pairs. The first timeout was English; the repeat was Arabic. The existing trace had no request IDs or transport stages sufficient to locate the delay. This follow-up adds diagnostic evidence, not a timeout fix or a lower acceptance threshold.

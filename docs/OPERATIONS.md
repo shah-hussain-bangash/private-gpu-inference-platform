@@ -1,5 +1,7 @@
 # Security and operations
 
+[Network diagnostic procedure](NETWORK-COUNTER-DIAGNOSTICS.md#reproduce) captures only fixed read-only proc fields in the owned disposable admission rehearsal. Preserve before/after/final records with existing traces on failure and review missing/noncomparable statuses. Intentional denied probes share the counters, so increases do not establish the historical timeout cause. No existing service or policy was changed.
+
 [Offline manifest workflow](OFFLINE-WORKER-MANIFEST.md#reproduce-without-model-startup) uses an immutable staging copy and existing reviewed model/image references, then an authorized private catalog reference. Capture identity from the CLI stderr; do not copy synthetic pins or assume prompt/runtime execution was verified. A captured manifest changes only on approved gateway reconstruction; no existing settings or services were changed.
 
 [Worker identity configuration and checks](WORKER-IDENTITY-CONSISTENCY.md) are opt-in per revision. Use an actual reviewed manifest digest, cover every required active/candidate/rollback target and verify its producer against loaded artifacts/profile before intended deployment. Missing or changed declarations refuse responses; no automatic active rollback or acceptance follows. No live catalog or credential was edited.

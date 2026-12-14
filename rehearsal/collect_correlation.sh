@@ -8,6 +8,7 @@ if [[ "$(kubectl config current-context)" != kind-inference-cpu-admission ]] ||
   exit 2
 fi
 mkdir -p "$destination"
+bash rehearsal/collect_network_counters.sh > "$destination/network-counters.jsonl" || true
 # These are generated synthetic phase/probe records, never credentials or payloads.
 for file in kind-isolated-phases.json kind-isolated-phases.progress.jsonl; do
   kubectl -n approved-client exec allowed -- cat "/tmp/$file" 2>/dev/null \

@@ -1,5 +1,7 @@
 # Security policy
 
+[Read-only network diagnostics](docs/NETWORK-COUNTER-DIAGNOSTICS.md) require the disposable Kind context/loopback endpoint and node ownership label. Only allowlisted aggregate counters and a hashed namespace identity are exported; raw identities, endpoints, payloads and credentials are excluded. Missing evidence remains explicit and does not waive release gates.
+
 [Offline manifest verification](docs/OFFLINE-WORKER-MANIFEST.md) rejects ambiguous metadata, changed staged artifacts and catalog/profile mismatches. Pins still require trusted configuration and immutable staging; a self-reported header does not attest loaded state. Prompt hashes do not prove prompt application. No image/model was fetched or launched.
 
 [Optional worker declaration pinning](docs/WORKER-IDENTITY-CONSISTENCY.md) checks exact response identity before accepting metadata or generation bytes, with pins bound to release policy. This is self-reported consistency; trusted TLS/catalog and actual loaded-artifact/profile verification remain required. A dishonest proxy can repeat the pin. Existing services/configuration were not changed.

@@ -371,6 +371,7 @@ print(json.dumps({"service_uid": service["metadata"]["uid"], "selector": service
 }
 
 snapshot_route private-inference stable-before
+bash rehearsal/collect_network_counters.sh > "$release_dir/network-counters-before.jsonl" || true
 mark_phase stable
 start_sampler isolated "$release_dir/isolated-stable-observations.json"
 mark_phase candidate_requested
@@ -394,6 +395,9 @@ snapshot_route private-inference stable-after
 observe_release isolated-stable
 test "$(read_decision isolated-stable)" = allow
 stop_sampler
+bash rehearsal/collect_network_counters.sh > "$release_dir/network-counters-after.jsonl" || true
+python -m rehearsal.network_counters compare "$release_dir/network-counters-before.jsonl" \
+  "$release_dir/network-counters-after.jsonl" | tee "$release_dir/network-counter-deltas.json" || true
 
 bash rehearsal/collect_correlation.sh "$release_dir/isolated-correlation" || echo "Correlation capture incomplete" >&2
 

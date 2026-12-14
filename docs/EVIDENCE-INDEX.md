@@ -1,5 +1,7 @@
 # Evidence and release-gate index
 
+[Network counter procedure and limits](NETWORK-COUNTER-DIAGNOSTICS.md) · [sanitized local sample](../evidence/network-counter-local-2026-12-14.json) · [source/test/preservation ledger](../evidence/network-counter-provenance-2026-12-14.json) · [retained previous manifest CI](../evidence/offline-worker-manifest-ci-49276232967.json). This adds diagnostic evidence; it does not repair the archived TCP failure or establish model/staging recovery.
+
 [Offline worker manifest, profile enforcement and commands](OFFLINE-WORKER-MANIFEST.md) · [source/test and preservation ledger](../evidence/offline-worker-manifest-2026-12-14.json) · [retained previous response-identity CI](../evidence/worker-identity-ci-49273092888.json). Staged byte verification and request-setting refusal are separate from actual loaded-worker attestation and bilingual acceptance.
 
 [Worker declaration consistency and commands](WORKER-IDENTITY-CONSISTENCY.md) · [synthetic local results and preservation ledger](../evidence/worker-identity-consistency-2026-12-14.json). Response pins cover readiness, tokenization and generation, and changed pins revoke protocol approval. This is not loaded-artifact attestation or new real-model quality/recovery evidence.

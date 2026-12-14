@@ -1,5 +1,7 @@
 # Production readiness workflow
 
+[Network counter diagnostics](NETWORK-COUNTER-DIAGNOSTICS.md) now support future fixture incident analysis. The retained TCP timeout remains unresolved; positive or zero namespace-counter deltas cannot close actual ingress, network availability or full recovery acceptance. Live staging/model gates remain pending.
+
 [Offline manifests and request-profile enforcement](OFFLINE-WORKER-MANIFEST.md) now have synthetic file/CLI/gateway evidence. Honest live manifest issuance, loaded artifacts/runtime/template/profile, image provenance and intended-deployment acceptance remain open. This does not authorize final inference or close the GPU feasibility, quality, real-model recovery or staging gates.
 
 [Per-response worker declaration checks](WORKER-IDENTITY-CONSISTENCY.md) now have local synthetic TCP and refusal evidence. Verified manifest issuance tied to actual loaded artifacts/runtime/prompt/settings, trusted intended-deployment routing, real-model canary/rollback and staging remain acceptance dependencies. Header equality alone cannot establish those milestones.

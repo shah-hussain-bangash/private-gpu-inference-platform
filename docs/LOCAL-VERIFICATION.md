@@ -1,5 +1,7 @@
 # Verification evidence and revision history
 
+[Network-counter verification](NETWORK-COUNTER-DIAGNOSTICS.md#local-evidence--14-december-2026): final 48 checks / 5.310 s / no skips, required lint/types and shell syntax passed. One retained owned loopback connection provides native read-only counter evidence, separate from executable-stub collector tests and future real Kind integration. The ledger retains the failed development fixture and 100 prior artifacts.
+
 [Offline worker-manifest checks](OFFLINE-WORKER-MANIFEST.md#observed-checks--14-december-2026): final combined 67/67 in 61.157 s, no skips, plus required lint/type checks. New manifest tests use dummy staged files, subprocess CLI and HTTP mocks; no real model loads or new load/recovery measurements. The linked ledger pins executed bytes and 98 retained artifacts.
 
 [Worker declaration verification](WORKER-IDENTITY-CONSISTENCY.md#reproduce): final 14/14 identity tests, 39/39 related regressions, no skips; required lint/type checks pass. One owned ephemeral HTTP worker returned synthetic responses. No GPU, final evaluation, load/recovery or independent acceptance was run; exact executed hashes are retained in the linked aggregate.
