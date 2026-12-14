@@ -1,5 +1,9 @@
 # Verification evidence and revision history
 
+## Frozen workstation admission — 14 December 2026
+
+[Admission checks](FROZEN-RELEASE-ADMISSION.md): 17/17 in 8.788 s, no skips; lint/mypy passed. Actual pending-review and missing-requirement scenarios returned validation 422, promotion/canary 409 with zero readiness/generation calls; existing stable state was preserved. Positive tests stub checker/review protocols and never approve the real manifest. Final refusal rehearsal exit 0/read-only database checks are recorded separately from the first full stdout trace and later truncated output capture. Required full committed-source CI/tested revision are in draft PR #19.
+
 ## Managed release evidence binding — 14 December 2026
 
 [Guard/circuit evidence](RELEASE-EVIDENCE-BINDING.md): final 16/16 in 45.682 s, release-store 10/10 in 0.020 s; PostgreSQL target guard passed with one native integration skip locally. Lint/mypy passed. Initial invalid fixture setup and the observed failed-audit/source-restoration regression are retained separately; the latter is covered by a process-local hold with explicit durability limits. An actual ASGI fixture blocked stale promotion twice, then permitted fresh validation/promotion and rollback to stable at generation five. Full committed-source CI and the separate dedicated PostgreSQL transaction command are tracked in draft PR #19. No frozen final/model/staging acceptance follows.

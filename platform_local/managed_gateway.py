@@ -30,6 +30,7 @@ from platform_local.operations_store import OperationsStore
 from platform_local.platform_auth import IdentityUnavailable, IntrospectionIdentity, LocalIdentity, RoleChecker
 from platform_local.release_store import ReleaseConflict, ReleaseStore
 from platform_local.release_evidence import EvaluationBinding, PROMPT_VARIANT, VALIDATION_MODEL, ReleaseEvidenceChanged
+from platform_local.frozen_admission import FrozenAdmission, FrozenAdmissionError, FrozenRequirement
 from platform_local.shared_state import PostgresReleaseStore, SharedStateUnavailable
 from platform_local.vllm_backend import VllmBackend, validated_origin
 from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter, WorkloadPolicy
@@ -94,6 +95,8 @@ class PlatformConfig(BaseModel):
     slo_p95_ms: int = Field(default=2000, ge=1, le=120000)
     monitoring_interval_seconds: float = Field(default=20, ge=2, le=300)
     canary: CanaryPolicy = Field(default_factory=CanaryPolicy)
+    release_quality_mode: Literal['legacy-rehearsal','frozen-workstation-v1'] = 'legacy-rehearsal'
+    frozen_quality: dict[Name,FrozenRequirement] = Field(default_factory=dict,max_length=16)
 
     @model_validator(mode="after")
     def check_catalog(self):
@@ -106,6 +109,10 @@ class PlatformConfig(BaseModel):
         if any(parse_threshold(value) <= 0 for value in self.category_minima.values()):
             raise ValueError("Set positive minimum accuracy for each configured task.")
         WorkloadLimiter(self.workloads)
+        if set(self.frozen_quality)-names:
+            raise ValueError('Frozen evidence requirements must name configured serving revisions.')
+        if self.frozen_quality and self.release_quality_mode!='frozen-workstation-v1':
+            raise ValueError('Frozen evidence cannot be configured in legacy rehearsal mode.')
         if any(row.max_inflight > self.max_concurrent for row in self.workloads):
             raise ValueError("Workload concurrency cannot exceed the gateway capacity.")
         return self
@@ -177,9 +184,13 @@ def build_managed_gateway(
             raise ValueError("Separate operator roles require organization-issued scoped identities.")
         if isinstance(identity, IntrospectionIdentity) and not {"operations", "validate", "promote"} <= identity.scopes.keys():
             raise ValueError("Configure operations, validation and promotion scopes before enabling separate roles.")
-    dataset_path = DATASETS[config.dataset]
-    dataset, dataset_digest, _ = load_dataset(dataset_path)
-    evaluation_binding = EvaluationBinding(dataset_path,dataset_digest)
+    dataset_path = DATASETS[config.dataset] if config.release_quality_mode=='legacy-rehearsal' else None
+    if dataset_path is not None:
+        dataset, dataset_digest, _ = load_dataset(dataset_path)
+        evaluation_binding = EvaluationBinding(dataset_path,dataset_digest)
+    else:
+        dataset=dataset_digest=evaluation_binding=None
+    frozen_admission = FrozenAdmission(config.frozen_quality) if config.release_quality_mode=='frozen-workstation-v1' else None
     minima = {"en": parse_threshold(config.minimum_en), "ar": parse_threshold(config.minimum_ar)}
     policy_inputs = {
         "code": config.code_revision, "dataset": dataset_digest,
@@ -187,8 +198,9 @@ def build_managed_gateway(
         "max_output_tokens": config.max_output_tokens, "request_timeout": config.request_timeout_seconds,
         "public_model": config.public_model, "context_window_tokens": config.context_window_tokens,
         "independent_promotion": config.independent_promotion,
-        "evaluation_binding": evaluation_binding.pinned,
+        "evaluation_binding": evaluation_binding.pinned if evaluation_binding else None,
     }
+    if frozen_admission is not None:policy_inputs['frozen_admission']=frozen_admission.policy_binding()
     if config.canary.max_percent:
         policy_inputs["canary"] = config.canary.model_dump()
     category_minima = dict(config.category_minima)
@@ -393,6 +405,7 @@ def build_managed_gateway(
             **await asyncio.to_thread(store.status),
             "configured_revisions": sorted(revisions),
             "policy": policy,
+            "release_quality_mode": config.release_quality_mode,
             "canary_max_percent": config.canary.max_percent,
         }
 
@@ -411,6 +424,12 @@ def build_managed_gateway(
         return {"events": events}
 
     async def validate(name: str) -> dict:
+        if frozen_admission is not None:
+            try:
+                evidence=await asyncio.to_thread(frozen_admission.admit,name,fingerprints[name])
+                return dict(passed=True,frozen_evidence=evidence,validation_mode='frozen-workstation-v1')
+            except FrozenAdmissionError as error:
+                return dict(passed=False,reason=error.code,validation_mode='frozen-workstation-v1')
         await asyncio.to_thread(evaluation_binding.assert_current)
         backend = revisions[name].backend
         gate_token = "internal-asgi-transport"
@@ -449,6 +468,9 @@ def build_managed_gateway(
         if (not approval or approval.get('policy')!=policy or approval.get('revision')!=name
                 or approval.get('fingerprint')!=fingerprints[name]):
             raise ReleaseEvidenceChanged('Approval no longer matches release policy.')
+        if frozen_admission is not None:
+            frozen_admission.replay(approval,name,fingerprints[name])
+            return
         report=evaluation_binding.report(approval,fingerprints[name])
         result=assess(report,dataset_path=dataset_path,revision=config.code_revision,
             environment='operator-approved-endpoint',max_output_tokens=config.max_output_tokens,
@@ -458,6 +480,8 @@ def build_managed_gateway(
     async def evidence_current(state,name,*,routing=False):
         nonlocal evidence_hold_generation
         if not state['approval'] and not state['canary']:
+            if frozen_admission is not None:
+                raise ReleaseConflict('candidate_requires_frozen_validation')
             return True  # The store still refuses promotion without approval.
         try:
             await asyncio.to_thread(replay_approval,state,name)
@@ -473,11 +497,15 @@ def build_managed_gateway(
             return False  # Never route to a stale candidate, even after failed audit persistence.
 
     def validation_detail(name, subject, result):
-        return {
+        detail = {
             **result, "validated_by": subject, "revision": name, "policy": policy, "fingerprint": fingerprints[name],
             "checked_at": int(time()), "dataset": dataset, "dataset_sha256": dataset_digest,
             "minimum_by_language": {lang: str(minimum) for lang, minimum in minima.items()},
         }
+        if frozen_admission is not None:
+            for key in ('dataset','dataset_sha256','minimum_by_language'):detail.pop(key,None)
+            detail['validation_mode']='frozen-workstation-v1'
+        return detail
 
     async def release_body(request: Request, model: type[CandidateSelection]) -> CandidateSelection:
         raw = bytearray()
@@ -597,6 +625,8 @@ def create_managed_app():
             raise ValueError("Set the catalog trust anchor and signature.")
         verify_catalog(raw_config, Path(trust_anchor), signature)
     config = PlatformConfig.model_validate_json(raw_config)
+    if os.environ.get('PLATFORM_REQUIRE_FROZEN_ADMISSION')=='1' and config.release_quality_mode!='frozen-workstation-v1':
+        raise ValueError('Frozen workstation admission is required by this deployment.')
     shared_dsn = os.environ.get("PLATFORM_POSTGRES_DSN")
     if os.environ.get("PLATFORM_REQUIRE_SHARED_STATE") == "1" and not shared_dsn:
         raise ValueError("Shared-state deployment requires PLATFORM_POSTGRES_DSN.")

@@ -110,3 +110,8 @@
 /evidence/release-evidence-*-2026-12-14.json -text
 /rehearsal/release_evidence_demo.py text eol=lf
 /tests/test_postgres_release_evidence.py text eol=lf
+/platform_local/frozen_admission.py text eol=lf
+/tests/test_frozen_admission.py text eol=lf
+/rehearsal/frozen_admission_demo.py text eol=lf
+/evidence/frozen-admission-*-2026-12-14.json -text
+/evidence/postgres-evidence-revocation-49260390952.json -text

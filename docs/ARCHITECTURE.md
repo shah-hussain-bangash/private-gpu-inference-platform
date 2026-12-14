@@ -1,5 +1,7 @@
 # System and data architecture
 
+The [frozen workstation admission mode](FROZEN-RELEASE-ADMISSION.md) replays pinned reviewed final evidence before candidate release, without starting inference or falling back to legacy evaluation. Its receipt binds suite/review/contract/source and declared serving identity. Current real review is pending, so admission is blocked. Live worker/prompt attestation, initial-state acceptance and production operations remain separate dependencies; legacy stays the compatibility default.
+
 The [managed release evidence guard](RELEASE-EVIDENCE-BINDING.md) pins actual legacy evaluation inputs/sources, retains a report binding and replays it before candidate use. Observed drift atomically revokes approval/canary without changing active/previous revisions; rollback stays available. A process-local hold covers failed revocation persistence only within that process. This does not bridge the frozen workstation final contract or attest live worker identity.
 
 The [synthetic document journey](SYNTHETIC-DOCUMENT-JOURNEY.md) is a separate opt-in app/database, with an injected role identity and task-gateway/receipt adapter. It pins document/access/workflow/task/revision identity, joins completed gateway observations, checks exact structured support and commits review/audit atomically. Nothing is automatically mounted into the existing service. Trusted in-process policy/identity and fixture labels are not intended-environment acceptance.

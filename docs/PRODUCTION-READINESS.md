@@ -1,5 +1,7 @@
 # Production readiness workflow
 
+The [frozen evidence admission bridge](FROZEN-RELEASE-ADMISSION.md) is implemented and refusal-tested against the real pending manifest. No eligible real final suite or independent review has passed it. Protected mode is opt-in with a deployment factory guard; default legacy approval is still not frozen acceptance. Actual weights/runtime/prompt identity, approved initial serving state, real-model release/recovery and private staging remain unestablished.
+
 [Managed legacy evidence binding](RELEASE-EVIDENCE-BINDING.md) now checks dataset/prompt/model/report/source consistency before candidate promotion and routing. It is not enforcement of frozen bilingual final acceptance, task/document quality, independently reviewed labels or verified runtime weights. Those actual release dependencies remain pending. Failed audit persistence has only a process-local hold; durable/shared uncertainty reconciliation and immutable intended-environment inputs remain required.
 
 The [synthetic document journey](SYNTHETIC-DOCUMENT-JOURNEY.md) now demonstrates document/request ACLs, gateway observation correlation, exact span checks and versioned review/audit faults. Actual identity/source ACL integration, approved representative documents, independent labels, real reviewers, task-model quality, secure retention/archival and live NAWA/staging remain unaccepted. Synthetic application accepted states are not independent, release or production approval.

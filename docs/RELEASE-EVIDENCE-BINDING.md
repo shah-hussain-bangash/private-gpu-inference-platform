@@ -1,5 +1,7 @@
 # Managed release evidence binding — 14 December 2026
 
+A separate [frozen workstation admission mode](FROZEN-RELEASE-ADMISSION.md) now connects the existing final checker to candidate admission with no inference or legacy fallback. This page describes the legacy mode. Real review/final evidence still remain pending; the new mode has only negative real-state and positive protocol-fixture evidence.
+
 The managed gateway now binds its **legacy dataset evaluation** to the actual prompt, model alias, verifier sources and retained report. It checks those inputs again before candidate use and persists observed invalidation. Previously the dataset digest was captured at startup and checked during validation; an artifact changed after approval was not rechecked before promotion/canary routing.
 
 **This is not the frozen workstation final gate.** Managed validation still uses its existing configured legacy dataset (`bilingual-v1` or exposed `bilingual-holdout-v1`) and `baseline` prompt. It does not evaluate frozen `bilingual-fewshot-v1`, import independent label approval or accept the new task/document workflow. The final held-out run remains pending. Overall production release remains blocked, regardless of a synthetic legacy approval.

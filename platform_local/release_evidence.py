@@ -14,7 +14,7 @@ VALIDATION_MODEL='local-test'
 SOURCE_FILES=('rehearsal/evaluate.py','rehearsal/release_gate.py','platform_local/benchmark.py',
               'platform_local/gateway.py','platform_local/vllm_backend.py','platform_local/managed_gateway.py',
               'platform_local/release_evidence.py','platform_local/task_contract.py',
-              'platform_local/release_store.py','platform_local/shared_state.py')
+              'platform_local/release_store.py','platform_local/shared_state.py','platform_local/frozen_admission.py')
 
 
 class ReleaseEvidenceChanged(ValueError):

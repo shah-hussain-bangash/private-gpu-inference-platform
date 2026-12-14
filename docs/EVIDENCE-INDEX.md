@@ -1,5 +1,7 @@
 # Evidence and release-gate index
 
+[Frozen evidence admission and commands](FROZEN-RELEASE-ADMISSION.md), [actual pending-review/missing-requirement refusals](../evidence/frozen-admission-refusal-2026-12-14.json), [source/test/preservation ledger](../evidence/frozen-admission-provenance-2026-12-14.json), and [retained previous PostgreSQL revocation aggregate](../evidence/postgres-evidence-revocation-49260390952.json). Positive admission tests are checker protocol stubs; no actual review, final inference or production acceptance is claimed.
+
 [Release evidence binding, circuit and commands](RELEASE-EVIDENCE-BINDING.md), [observed synthetic API trace](../evidence/release-evidence-native-2026-12-14.json) and [source/test/preservation ledger](../evidence/release-evidence-provenance-2026-12-14.json). Stale legacy approval is blocked; fresh validation/promotion and explicit rollback are synthetic control results, not frozen-model or production acceptance. Dedicated PostgreSQL transaction results and skips are tracked in draft PR #19.
 
 [Synthetic document journey and commands](SYNTHETIC-DOCUMENT-JOURNEY.md), [opaque English/Arabic request traces](../evidence/document-journey-trace-2026-12-14.json) and [source/test/preservation ledger](../evidence/document-journey-provenance-2026-12-14.json). One fixture case per language, two in-process gateway calls, simulated separate reviewers; zero actual human/model acceptance. Private SQLite files remain outside Git.

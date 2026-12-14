@@ -6,6 +6,8 @@ Private document inference needs reliable answers as well as a healthy endpoint.
 
 [Evidence and release gates](docs/EVIDENCE-INDEX.md) · [Acceptance handoff](docs/ACCEPTANCE-HANDOFF.md) · [Local console](http://127.0.0.1:8000/ops/operations/)
 
+[Frozen evidence admission](docs/FROZEN-RELEASE-ADMISSION.md) connects reviewed final evidence to candidate release in an explicit mode. The real pending review blocks admission; no final inference was run.
+
 [Managed approval freshness](docs/RELEASE-EVIDENCE-BINDING.md) blocks stale legacy evaluation evidence and records audited revocation. Frozen final/model release acceptance remains pending.
 
 [Synthetic document journey](docs/SYNTHETIC-DOCUMENT-JOURNEY.md) links document permissions, persisted gateway receipts, exact citation spans and simulated review. Real model and human acceptance remain pending.
