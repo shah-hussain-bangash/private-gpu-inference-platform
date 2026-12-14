@@ -17,6 +17,9 @@
 /evidence/postgres-rollback-audit-48959089498.zip -text
 /evidence/postgres-rollback-audit-48959089498.json -text
 /evidence/postgres-rollback-audit-48959089498.provenance.json -text
+/evidence/rtx3080-procurement-bilingual-paired-2026-12-05.json -text
+/evidence/candidate-reconciliation-2026-12-14.json -text
+/evidence/workstation-feasibility-points-2026-12-14.json -text
 /evidence/kubernetes-pre-isolation-failure-48499308922.zip -text
 /evidence/replacement-audit-48501783652.json -text
 /rehearsal/replacement_audit.py text eol=lf

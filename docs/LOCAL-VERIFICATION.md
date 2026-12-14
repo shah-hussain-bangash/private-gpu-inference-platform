@@ -1,5 +1,11 @@
 # Verification evidence and revision history
 
+## Candidate reconciliation — 14 December 2026
+
+The [candidate capability matrix and prioritized gaps](CANDIDATE-CAPABILITY-MATRIX.md) reconcile main/PRs #3/#4/#12/#19 at exact revisions, retain PR #12's failed prompt experiment and distinguish current read-only capacity points from startup acceptance. No older branch was merged and the frozen candidate/quality inputs remain unchanged.
+
+Fetched main and older PR heads without changing the working branch. Verified Git ancestry/ahead-behind counts, intrinsic changed-file inventories, per-file blob hashes, challenge JSON semantic equality and preserved exact frozen bytes. Read-only Windows memory/GPU and already-running WSL memory/cgroup observations show nominal headroom but no writable delegated cgroup; model-safe host budget and real supervision remain pending. No model was started or service/system setting changed. The newly retained PR #12 artifact is the original failed historical report, not a new score. Source/workflow/runtime/tests are unchanged; no local unit rerun for this evidence/documentation milestone. Publication CI/results are recorded in draft PR #19.
+
 ## Acceptance checkpoint — 14 December 2026
 
 Rechecked inspected source `08acaca1c165a4091b536d02f404afa4cbd72b35`, clean working tree and draft/unmerged PR #19; the fetched discussion/review timeline was empty. The actual label manifest is still pending. `python -m rehearsal.workstation_audit` returned expected exit 1 with verified retained-bundle consistency, blocked release and pending held-out review. This replay covers the historical successful December 11 bundle; it is separate from the later failed-startup decision and adds no inference/approval. The [acceptance handoff](ACCEPTANCE-HANDOFF.md#current-verification-checkpoint) now distinguishes SQLite/PostgreSQL transaction fixtures, publication CI and the retained TCP failure from the remaining quality/GPU/staging dependencies. This increment changes documentation only; the local unit suite was not rerun. Current publication CI/tested revision are recorded in draft PR #19.

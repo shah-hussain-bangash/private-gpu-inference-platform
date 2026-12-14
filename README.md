@@ -6,6 +6,8 @@ Private document inference needs reliable answers as well as a healthy endpoint.
 
 [Evidence and release gates](docs/EVIDENCE-INDEX.md) · [Acceptance handoff](docs/ACCEPTANCE-HANDOFF.md) · [Local console](http://127.0.0.1:8000/ops/operations/)
 
+[Candidate capability matrix and executable gap register](docs/CANDIDATE-CAPABILITY-MATRIX.md) records branch overlap, exact evidence identities and remaining acceptance work.
+
 [Engineering case study for interviews and technical review](docs/ENGINEERING-CASE-STUDY.md) explains the bilingual regression, serving tradeoff and release decision.
 
 ## My contribution

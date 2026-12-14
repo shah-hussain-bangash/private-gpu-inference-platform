@@ -1,0 +1,46 @@
+# Candidate and capability matrix
+
+Inspected candidate: **PR #19**, `quality/bilingual-evidence`, source `e162f10141aaba2508cb35b6203294c65dc3b4f4`. Main is `a6f175441ddb88dfa6e347464268d6a886499188`; it has zero commits absent from this candidate, which has 105 additional commits. Continue this candidate without merging or rebasing other work. **Overall release remains blocked.**
+
+## Branch reconciliation — 14 December 2026
+
+| PR / exact head | Findings | Candidate decision |
+| --- | --- | --- |
+| #3 `c145f1ebe37da2f8f8274fec49ba32453f67fdd0` | Five changed paths. Raw December 4 workstation evidence is byte-identical in #19. Challenge JSON is semantically equal but its exact bytes differ; evaluator/docs have evolved. Head is not an ancestor; #19/#3 have 124/6 exclusive commits. | Evidence/capability incorporated in evolved form; preserve #19's frozen bytes. Do not merge the old evaluator/dataset snapshot. |
+| #4 `a4189b0cd89b83eb351fc5fdd873f67c4e3d836b` | Based on #3; 17 intrinsic changed paths, all present in #19. Docker inputs/architecture image match; console route/UI/tests/screenshots have evolved. #19/#4 have 124/8 exclusive commits. | Existing console features retained; screenshots and older UI are superseded, not missing capabilities. No bulk cherry-pick. |
+| #12 `250a9aaf9d76f830f5e6c169f683d16b9d6d018b` | Four changed paths, overlapping evaluator/tests/workstation docs. Its failed experiment report was absent from #19. #19/#12 have 114/2 exclusive commits. | Retain the missing historical failure bytes, without registering or selecting its prompt. |
+
+The [reconciliation ledger](../evidence/candidate-reconciliation-2026-12-14.json) binds per-file Git-blob digests and semantic comparisons. Ancestry and file presence alone do not prove feature equivalence. PR #4's intrinsic comparison is against #3; its main-fork comparison also includes #3's five files.
+
+PR #12 reported measured source `c5500af4faec2a1ae1a6e9d3375aab42795e6213`. Its `procurement-bilingual` candidate scored **EN 5/9, AR 5/9, citations 0/3 each** versus task-routed EN 8/9, AR 5/9. Both missed the recorded challenge policy. The [original report](../evidence/rtx3080-procurement-bilingual-paired-2026-12-05.json) is historical reported evidence, not a new replay or accepted candidate. Later frozen `bilingual-fewshot-v1` is distinct; tuned v3/v4 successors are exposed development experiments, not replacements for its pending contract.
+
+## Claims and evidence
+
+Code claims below refer to inspected #19 source `e162f10141aaba2508cb35b6203294c65dc3b4f4`; measured-source identities are specified separately. New publication hashes are recorded in PR #19.
+
+| Capability | Evidence / exact measured source | Scope and status |
+| --- | --- | --- |
+| Gateway chat/models/authentication and release/operator controls | [Capability tests](../tests/test_inference_capabilities.py), [release tests](../tests/test_managed_release.py), [architecture](ARCHITECTURE.md) at inspected source | Software/fixture checks; intended private identity/network acceptance pending |
+| Bilingual real-GPU challenge | [December 11 run](WORKSTATION-REPEAT-2026-12-11.md), source `7c8e6c993227b6029a39aabfe42b0c3336c26254` | Historical baseline EN 8/9, AR 5/9 → frozen 9/9 each; old-holdout Arabic abstention regression retained |
+| Serving capacity and worker restart | Same exact measured source/report | 120 measured requests; short fixed-order profiles and two worker restarts; no sustained capacity, ingress or full-service acceptance |
+| Startup failure retention | [OOM report](WORKSTATION-STARTUP-FAILURE-2026-12-11.md), source `9cb5699a71d3696694af9143c0794c5740ec8231`; [later interruption](WORKSTATION-INTERRUPTION-2026-12-11.md) retains its own exact source | Failed/incomplete, not repaired; WSL restart cause and cleanup unresolved |
+| External host observer / CPU owner | [Source-pinned controls](WINDOWS-HOST-MONITOR.md) | Native Windows observation/CPU fixture evidence; continuous model/descendant supervision not accepted |
+| Atomic release rollback | [SQLite](ROLLBACK-AUDIT-ATOMICITY.md), [PostgreSQL](POSTGRES-ROLLBACK-AUDIT-FAULT.md), PostgreSQL source `11d8de1c6477e9a7087dd40d10e63426686ebbdc`, merge `57c8060d83a438cbae1acfd6ba9f37f970aaf977` | Synthetic transaction fault/reopen/retry; no real-model rollback or database failover |
+| Kubernetes fixture controls | [Retained connection failure](KUBERNETES-CONNECTION-FAILURE-2026-12-12.md), source `511cc5de1a86f81fc926668b55102ed34d35de90`, merge `fa64bb06293bb27885cc8af6d21f00417289465d` | Failed continuity remains retained; later green drills do not establish a fix |
+| Independent bilingual acceptance | [Pending manifest](../evaluation/heldout-review-v2.json), [frozen policy](../evaluation/workstation-quality-policy-v1.json) | Pending owner-independent review and explicit final-run resumption; no inference authorized |
+| NAWA / routing / staging / cost | [Pilot protocol](NAWA-PILOT-ACCEPTANCE.md), [staging prerequisites](PRODUCTION-READINESS.md#pending-private-staging-acceptance), [hosting comparison](HOSTING-COMPARISON.md) | Application and intended-environment acceptance pending; no verified private-cost advantage |
+
+## Prioritized executable gaps
+
+| Priority | Deliverable | Required proof / dependency |
+| --- | --- | --- |
+| P0 | Owned model containment and supervision | New-child containment before model exec; relevant descendants, external fresh host signal, explicit abort, outside-WSL journal, wait/empty-scope receipts and refusal of uncertain overlap. Existing timer/process-group checks do not supply this. |
+| P0 | Startup feasibility | [Current read-only points](../evidence/workstation-feasibility-points-2026-12-14.json) show nominal GPU headroom and cgroup v2, but no writable delegation or validated host/model budget. Present a bounded experiment after implementation; no automatic startup or workstation intervention. |
+| P0 | Independent bilingual review | Exact existing 30-pair packet for a qualified reviewer; actual approval/corrections and versioned trail. Continue unrelated engineering; do not consume or retarget the held-out corpus. |
+| P1 | Authorized known-task caller contract | Make application-selected task semantics/permissions explicit; test unsupported/ambiguous/mixed-language inputs and safe clarification. Inferred routing would need a separate reviewed cycle. |
+| P1 | Frozen release-policy enforcement | Bind model/prompt/dataset/runtime identities in actual release decisions; stale/changed evidence invalidates approval. Keep console illustrative gates distinct. |
+| P1 | NAWA document journey | Approved synthetic/de-identified documents, source/document and request/revision/citation/failure correlation, preserved document permissions and human review; separate application evaluation. |
+| P1 | Layered recovery diagnosis | Reproduce/locate TCP failures using new network evidence rather than attributing cause from missing logs; keep worker/gateway/ingress/database/off-host/full-service results separate. |
+| P2 | Staging / matched cost / operator truth | Existing approved environment and identities, named operators/targets/alerts; matched quality/workload/cost scope. Paid comparisons/deployment deferred; current/historical metrics and blocked reasons remain explicit. |
+
+The pinned model nominally budgets 5,632 MiB at fraction 0.55 on 10,240 MiB total; a point saw 7,925 MiB free. This arithmetic is **not startup feasibility acceptance**: the same profile previously failed cache allocation despite nominal headroom. Host commit, WSL availability and GPU figures were separate shared-machine points, not attributable peaks or reserved capacity. No model, CUDA allocation probe, WSL restart/reset, credential/system setting or existing service was changed during this inspection.
