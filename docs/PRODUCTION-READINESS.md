@@ -1,5 +1,7 @@
 # Production readiness workflow
 
+[Per-response worker declaration checks](WORKER-IDENTITY-CONSISTENCY.md) now have local synthetic TCP and refusal evidence. Verified manifest issuance tied to actual loaded artifacts/runtime/prompt/settings, trusted intended-deployment routing, real-model canary/rollback and staging remain acceptance dependencies. Header equality alone cannot establish those milestones.
+
 The [frozen evidence admission bridge](FROZEN-RELEASE-ADMISSION.md) is implemented and refusal-tested against the real pending manifest. No eligible real final suite or independent review has passed it. Protected mode is opt-in with a deployment factory guard; default legacy approval is still not frozen acceptance. Actual weights/runtime/prompt identity, approved initial serving state, real-model release/recovery and private staging remain unestablished.
 
 [Managed legacy evidence binding](RELEASE-EVIDENCE-BINDING.md) now checks dataset/prompt/model/report/source consistency before candidate promotion and routing. It is not enforcement of frozen bilingual final acceptance, task/document quality, independently reviewed labels or verified runtime weights. Those actual release dependencies remain pending. Failed audit persistence has only a process-local hold; durable/shared uncertainty reconciliation and immutable intended-environment inputs remain required.

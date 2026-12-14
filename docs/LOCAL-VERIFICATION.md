@@ -1,5 +1,7 @@
 # Verification evidence and revision history
 
+[Worker declaration verification](WORKER-IDENTITY-CONSISTENCY.md#reproduce): final 14/14 identity tests, 39/39 related regressions, no skips; required lint/type checks pass. One owned ephemeral HTTP worker returned synthetic responses. No GPU, final evaluation, load/recovery or independent acceptance was run; exact executed hashes are retained in the linked aggregate.
+
 ## Frozen workstation admission — 14 December 2026
 
 [Admission checks](FROZEN-RELEASE-ADMISSION.md): 17/17 in 8.788 s, no skips; lint/mypy passed. Actual pending-review and missing-requirement scenarios returned validation 422, promotion/canary 409 with zero readiness/generation calls; existing stable state was preserved. Positive tests stub checker/review protocols and never approve the real manifest. Final refusal rehearsal exit 0/read-only database checks are recorded separately from the first full stdout trace and later truncated output capture. Required full committed-source CI/tested revision are in draft PR #19.

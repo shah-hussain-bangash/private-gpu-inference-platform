@@ -115,3 +115,7 @@
 /rehearsal/frozen_admission_demo.py text eol=lf
 /evidence/frozen-admission-*-2026-12-14.json -text
 /evidence/postgres-evidence-revocation-49260390952.json -text
+
+/platform_local/vllm_backend.py text eol=lf
+/tests/test_worker_identity.py text eol=lf
+/evidence/worker-identity-consistency-2026-12-14.json -text

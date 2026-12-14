@@ -97,6 +97,7 @@ class PlatformConfig(BaseModel):
     canary: CanaryPolicy = Field(default_factory=CanaryPolicy)
     release_quality_mode: Literal['legacy-rehearsal','frozen-workstation-v1'] = 'legacy-rehearsal'
     frozen_quality: dict[Name,FrozenRequirement] = Field(default_factory=dict,max_length=16)
+    worker_identity: dict[Name, Digest] = Field(default_factory=dict, max_length=16)
 
     @model_validator(mode="after")
     def check_catalog(self):
@@ -109,6 +110,8 @@ class PlatformConfig(BaseModel):
         if any(parse_threshold(value) <= 0 for value in self.category_minima.values()):
             raise ValueError("Set positive minimum accuracy for each configured task.")
         WorkloadLimiter(self.workloads)
+        if set(self.worker_identity) - names:
+            raise ValueError("Worker identity pins must name configured serving revisions.")
         if set(self.frozen_quality)-names:
             raise ValueError('Frozen evidence requirements must name configured serving revisions.')
         if self.frozen_quality and self.release_quality_mode!='frozen-workstation-v1':
@@ -210,11 +213,20 @@ def build_managed_gateway(
         policy_inputs['task_contract'] = dict(version=CONTRACT_VERSION,sha256=CONTRACT_DIGEST,
             workloads=[dict(name=row.name,allowed_tasks=sorted(row.allowed_tasks),required=row.require_task_contract)
                        for row in sorted(config.workloads,key=lambda item:item.name)])
+    if config.worker_identity:
+        policy_inputs["worker_identity"] = dict(config.worker_identity)
     policy = fingerprint(policy_inputs)
     fingerprints = {
         spec.name: fingerprint(spec.model_dump(exclude={"upstream_token_env"})) for spec in config.revisions
     }
     revisions = {spec.name: Revision(spec.name, backend_factory(spec)) for spec in config.revisions}
+    for name, expected in config.worker_identity.items():
+        backend = revisions[name].backend
+        if type(backend) is not VllmBackend:
+            raise ValueError("Worker identity enforcement requires the vLLM HTTP backend.")
+        if sum(item.backend is backend for item in revisions.values()) != 1:
+            raise ValueError("A pinned worker backend cannot be shared between revisions.")
+        backend.expected_worker_identity = expected
     store = (PostgresReleaseStore(shared_dsn, config.initial_revision, fingerprints) if shared_dsn
              else ReleaseStore(state_path, config.initial_revision, fingerprints))
     if browser_sso and demo_workspace:

@@ -1,5 +1,7 @@
 # Private GPU Inference & Reliability Platform
 
+[Worker declaration checks](docs/WORKER-IDENTITY-CONSISTENCY.md) optionally pin identity on each upstream response, including generation. Synthetic HTTP checks pass; verified live artifacts/runtime/prompt identity remains pending.
+
 Private document inference needs reliable answers as well as a healthy endpoint. I built an authenticated gateway, English–Arabic quality evaluation, durable release controls and an operations console to make both measurable.
 
 **Status: local portfolio demonstration; quality release blocked.** The frozen candidate passes the exposed challenge but retains an unsafe Arabic abstention regression elsewhere. Independent label review/fresh held-out inference remain pending at the owner's request; private staging and enterprise acceptance are unproven.

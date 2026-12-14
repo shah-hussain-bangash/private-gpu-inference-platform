@@ -1,5 +1,7 @@
 # System and data architecture
 
+[Worker declaration consumer](WORKER-IDENTITY-CONSISTENCY.md) adds optional per-revision response-header pins at the vLLM adapter, checked on readiness/catalog/tokenization/generation. Pins enter release policy without changing stored revision fingerprints. It verifies declared consistency only; no verified manifest producer or loaded-weight/prompt/profile attestation is claimed.
+
 The [frozen workstation admission mode](FROZEN-RELEASE-ADMISSION.md) replays pinned reviewed final evidence before candidate release, without starting inference or falling back to legacy evaluation. Its receipt binds suite/review/contract/source and declared serving identity. Current real review is pending, so admission is blocked. Live worker/prompt attestation, initial-state acceptance and production operations remain separate dependencies; legacy stays the compatibility default.
 
 The [managed release evidence guard](RELEASE-EVIDENCE-BINDING.md) pins actual legacy evaluation inputs/sources, retains a report binding and replays it before candidate use. Observed drift atomically revokes approval/canary without changing active/previous revisions; rollback stays available. A process-local hold covers failed revocation persistence only within that process. This does not bridge the frozen workstation final contract or attest live worker identity.

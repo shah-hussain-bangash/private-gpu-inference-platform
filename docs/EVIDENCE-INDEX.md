@@ -1,5 +1,7 @@
 # Evidence and release-gate index
 
+[Worker declaration consistency and commands](WORKER-IDENTITY-CONSISTENCY.md) · [synthetic local results and preservation ledger](../evidence/worker-identity-consistency-2026-12-14.json). Response pins cover readiness, tokenization and generation, and changed pins revoke protocol approval. This is not loaded-artifact attestation or new real-model quality/recovery evidence.
+
 [Frozen evidence admission and commands](FROZEN-RELEASE-ADMISSION.md), [actual pending-review/missing-requirement refusals](../evidence/frozen-admission-refusal-2026-12-14.json), [source/test/preservation ledger](../evidence/frozen-admission-provenance-2026-12-14.json), and [retained previous PostgreSQL revocation aggregate](../evidence/postgres-evidence-revocation-49260390952.json). Positive admission tests are checker protocol stubs; no actual review, final inference or production acceptance is claimed.
 
 [Release evidence binding, circuit and commands](RELEASE-EVIDENCE-BINDING.md), [observed synthetic API trace](../evidence/release-evidence-native-2026-12-14.json) and [source/test/preservation ledger](../evidence/release-evidence-provenance-2026-12-14.json). Stale legacy approval is blocked; fresh validation/promotion and explicit rollback are synthetic control results, not frozen-model or production acceptance. Dedicated PostgreSQL transaction results and skips are tracked in draft PR #19.

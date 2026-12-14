@@ -1,5 +1,7 @@
 # Security and operations
 
+[Worker identity configuration and checks](WORKER-IDENTITY-CONSISTENCY.md) are opt-in per revision. Use an actual reviewed manifest digest, cover every required active/candidate/rollback target and verify its producer against loaded artifacts/profile before intended deployment. Missing or changed declarations refuse responses; no automatic active rollback or acceptance follows. No live catalog or credential was edited.
+
 [Frozen admission](FROZEN-RELEASE-ADMISSION.md) requires an explicit mode and per-candidate report/review/serving mapping. Missing requirements/review/suite block validation, promotion and canary without evaluation. The managed factory can require this mode via PLATFORM_REQUIRE_FROZEN_ADMISSION=1; no existing environment/catalog was changed. Use only actual reviewed evidence in a later authorized configuration. Rollback remains available; successful revocation persists, but failed audit persistence still requires reconciliation before restart/replica reuse.
 
 [Release evidence freshness](RELEASE-EVIDENCE-BINDING.md) changes the policy fingerprint: old approvals require fresh validation under current pinned inputs. Observed drift creates an evidence_invalidated event and clears approval/canary; source restoration does not restore a committed revocation. Failed audit persistence requires manual reconciliation before restart/replica reuse; the local hold is not durable/shared. Existing state schemas/settings were not migrated or changed here. Rollback remains available subject to its existing checks.

@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import ssl
 from collections.abc import AsyncIterator
 from urllib.parse import urlsplit
@@ -12,6 +13,8 @@ from platform_local.gateway import GenerationRequest, create_app
 
 
 EVENT_LINE_LIMIT = 65_536
+WORKER_IDENTITY_HEADER = "X-Worker-Identity"
+WORKER_IDENTITY_PATTERN = re.compile(r"sha256:[a-f0-9]{64}")
 LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
 
 
@@ -52,7 +55,11 @@ async def event_data(response: httpx.Response) -> AsyncIterator[str]:
 class VllmBackend:
     def __init__(
         self, origin: str, model: str, token: str | None = None, *, grammar: str | None = None, transport=None, ca_bundle: str | None = None,
+        expected_worker_identity: str | None = None,
     ):
+        if expected_worker_identity is not None and not WORKER_IDENTITY_PATTERN.fullmatch(expected_worker_identity):
+            raise ValueError("Worker identity must be a lowercase SHA-256 pin.")
+        self.expected_worker_identity = expected_worker_identity
         self.origin = validated_origin(origin)
         self.model = model.strip()
         if not self.model:
@@ -72,9 +79,17 @@ class VllmBackend:
             self.instrument_client(client)
         return client
 
+    def check_worker_identity(self, response: httpx.Response) -> None:
+        """Check a self-reported worker declaration, not loaded-artifact attestation."""
+        if self.expected_worker_identity is not None:
+            values = response.headers.get_list(WORKER_IDENTITY_HEADER)
+            if values != [self.expected_worker_identity]:
+                raise ValueError("Upstream worker identity was missing or did not match.")
+
     async def json_response(self, client, method, path, **kwargs):
         async with client.stream(method, path, **kwargs) as response:
             response.raise_for_status()
+            self.check_worker_identity(response)
             body = bytearray()
             async for chunk in response.aiter_bytes():
                 if len(body) + len(chunk) > 1_048_576:
@@ -83,15 +98,16 @@ class VllmBackend:
             return json.loads(body)
 
     async def ready(self) -> bool:
-        async with self.client() as client, client.stream("GET", "/health") as response:
-            if not response.is_success:
-                return False
-        async with self.client() as client:
-            try:
+        try:
+            async with self.client() as client, client.stream("GET", "/health") as response:
+                if not response.is_success:
+                    return False
+                self.check_worker_identity(response)
+            async with self.client() as client:
                 catalog = await self.json_response(client, "GET", "/v1/models")
                 return any(row.get("id") == self.model for row in catalog.get("data", []))
-            except (httpx.HTTPError, ValueError, AttributeError, TypeError):
-                return False
+        except (httpx.HTTPError, ValueError, AttributeError, TypeError):
+            return False
 
     async def count_prompt_tokens(self, request: GenerationRequest) -> int:
         async with self.client() as client:
@@ -119,6 +135,7 @@ class VllmBackend:
         finished = False
         async with self.client() as client, client.stream("POST", "/v1/chat/completions", json=payload) as response:
             response.raise_for_status()
+            self.check_worker_identity(response)
             async for event in event_data(response):
                 if event == "[DONE]":
                     if not finished:
