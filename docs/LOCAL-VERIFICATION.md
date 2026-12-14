@@ -1,5 +1,9 @@
 # Verification evidence and revision history
 
+## Synthetic document journey — 14 December 2026
+
+[Workflow checks](SYNTHETIC-DOCUMENT-JOURNEY.md): 24/24 in 2.615 s; existing task API 18/18 in 1.405 s and operations 16/16 in 15.293 s, no skips. Required lint/mypy passed. One English and one Arabic ASGI fixture completed gateway-receipt/span joins and simulated review; fresh read-only checks found two gateway observations, two version-2 records, six audit events and both SQLite integrity checks OK. The initial 20-case run had one fixture-override ordering failure, retained separately. These are synthetic control checks, not model/actual human/staging acceptance. Publication CI/tested merge are tracked in draft PR #19.
+
 ## Explicit application task contract — 14 December 2026
 
 [Task API evidence](KNOWN-TASK-CONTRACT.md) records 17/17 synthetic tests in 1.959 s; existing gateway 5/5 in 0.830 s, inference capabilities 14/14 in 13.058 s, and managed release 10/10 in 0.031 s passed without skips. Required lint and the two-file mypy check passed. The initial 15-test run had one fixture revision-name assertion failure; correction and later results are retained. Full local discovery passed 545 tests in 185.436 s (543 passed; two PostgreSQL fixture skips). Four production modules were then normalized from CRLF to LF only; contract/compiler/test bytes are unchanged and both raw/publication digests are retained. A subsequent cross-version decoder guard adds a simulated error-path check; the final task suite passed 18/18 in 1.698 s on LF sources. The earlier full local run is not attributed to that follow-up revision; full publication CI and tested revisions are recorded in draft PR #19. No model quality, live endpoint, independent labels or private staging acceptance follows.

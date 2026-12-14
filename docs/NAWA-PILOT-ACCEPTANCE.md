@@ -1,5 +1,7 @@
 # GPU Operations and NAWA acceptance record
 
+A [synthetic document workflow](SYNTHETIC-DOCUMENT-JOURNEY.md) now joins document/access identity, application and persisted gateway request/revision/task receipts, exact canonical citation spans and simulated distinct-role review. This is development evidence only: the fixture backend copies author-defined unreviewed facts and both accepted records explicitly retain independent_acceptance=false. Actual approved workplace documents, external ACL/identity integration, named reviewers and model/task evaluation remain required.
+
 The [explicit caller task contract](KNOWN-TASK-CONTRACT.md) supplies an opt-in platform boundary for extraction/cited answers. Its synthetic checks do not accept this pilot. Before a document journey, bind an approved synthetic/de-identified document and its permissions to application request ID, gateway request/revision/task-contract receipt, source span verification and a named human review decision. No private document or existing workplace integration was accessed in this increment.
 
 This template records checks for one approved staging deployment and one workplace pilot. Fill in results after each run. Keep source quotations, credentials, and customer identifiers in the approved workplace environment.

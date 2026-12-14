@@ -99,3 +99,8 @@
 /platform_local/multi_model.py text eol=lf
 /tests/test_task_contract.py text eol=lf
 /evidence/known-task-contract-2026-12-14.json -text
+/platform_local/operations_store.py text eol=lf
+/platform_local/document_journey.py text eol=lf
+/rehearsal/document_journey_demo.py text eol=lf
+/tests/test_document_journey.py text eol=lf
+/evidence/document-journey-*-2026-12-14.json -text

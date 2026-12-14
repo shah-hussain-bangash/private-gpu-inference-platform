@@ -68,6 +68,13 @@ class OperationsStore:
                       for row in db.execute("SELECT * FROM service_metric_totals")}
         return encode(values)
 
+    def request_receipt(self, request_id: str) -> dict | None:
+        """Trusted application adapter only; expose no payload or new public route."""
+        with closing(self.store.connect()) as db:
+            row = db.execute('SELECT request_id, revision, outcome, workload FROM inference_observations '
+                             'WHERE request_id = ?', (request_id,)).fetchone()
+        return dict(row) if row else None
+
     def telemetry(self, minutes: int, *, now: float | None = None) -> dict:
         end = time() if now is None else now
         start = end - minutes * 60

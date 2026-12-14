@@ -1,5 +1,7 @@
 # Evidence and release-gate index
 
+[Synthetic document journey and commands](SYNTHETIC-DOCUMENT-JOURNEY.md), [opaque English/Arabic request traces](../evidence/document-journey-trace-2026-12-14.json) and [source/test/preservation ledger](../evidence/document-journey-provenance-2026-12-14.json). One fixture case per language, two in-process gateway calls, simulated separate reviewers; zero actual human/model acceptance. Private SQLite files remain outside Git.
+
 [Explicit known-task API and limitations](KNOWN-TASK-CONTRACT.md); [source/test/preservation evidence](../evidence/known-task-contract-2026-12-14.json). Synthetic application selection, authorization, clarification and pipeline checks are separate from model-quality and independent acceptance. No new real-model serving/recovery result follows.
 
 The [CPU-only external watchdog/WSL bridge](EXTERNAL-WATCHDOG-BRIDGE.md) adds a caller-pinned owned observer, same-snapshot physical/commit checks, bounded strict private RPC, cooperative helper lease and conservative cleanup/overlap receipts. The native cross-OS preflight remains **failed at preparation**, with confirmed cleanup and no workload release. The [fixed descendant scenario](CPU-DESCENDANT-SCENARIO.md) is now implemented and locally checked; actual delegated containment/abort and model startup acceptance remain pending.

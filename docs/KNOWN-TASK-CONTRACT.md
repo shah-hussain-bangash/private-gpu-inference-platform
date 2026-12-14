@@ -1,5 +1,7 @@
 # Explicit application task contract — 14 December 2026
 
+The [separate synthetic document adapter](SYNTHETIC-DOCUMENT-JOURNEY.md) now exercises caller-owned source permissions, persisted gateway correlation, span checks and simulated review around this unchanged task API. It does not add durable task/document fields to the gateway database or accept task-prompt quality; its workflow database and acceptance states are separate.
+
 `POST /v1/tasks/completions` implements application-selected **field extraction** and **answers with citations**. The verified application chooses the task and response language; the gateway does not infer them from English, Arabic or mixed-language text. This closes the caller-contract gap behind evaluator-selected task categories. It does **not** demonstrate inferred-router accuracy, model answer quality, citation fidelity or independent acceptance.
 
 The frozen baseline/candidate prompts, thresholds, corpus and pending review are unchanged. These new task instructions are a separate, unaccepted application prompt contract. Successful responses carry `X-Task-Quality-Status: unaccepted`; existing release validation does not evaluate this new contract. Do not use its software checks to approve a model or a workplace deployment.

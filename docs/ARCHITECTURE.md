@@ -1,5 +1,7 @@
 # System and data architecture
 
+The [synthetic document journey](SYNTHETIC-DOCUMENT-JOURNEY.md) is a separate opt-in app/database, with an injected role identity and task-gateway/receipt adapter. It pins document/access/workflow/task/revision identity, joins completed gateway observations, checks exact structured support and commits review/audit atomically. Nothing is automatically mounted into the existing service. Trusted in-process policy/identity and fixture labels are not intended-environment acceptance.
+
 The [explicit task contract](KNOWN-TASK-CONTRACT.md) compiles authenticated application-selected extraction/cited-answer requests into the existing serving pipeline. Task/workload/model checks precede inference; tokenizer accounting includes the compiled instructions. Task source digest and permissions join task-enabled release-policy identity. This is a separate unaccepted prompt contract; durable document/task correlation and source ACL checks remain pending.
 
 The [CPU-only external watchdog/WSL bridge](EXTERNAL-WATCHDOG-BRIDGE.md) adds a caller-pinned owned observer, same-snapshot physical/commit checks, bounded strict private RPC, cooperative helper lease and conservative cleanup/overlap receipts. The native cross-OS preflight remains **failed at preparation**, with confirmed cleanup and no workload release. The [fixed descendant scenario](CPU-DESCENDANT-SCENARIO.md) is now implemented and locally checked; actual delegated containment/abort and model startup acceptance remain pending.
