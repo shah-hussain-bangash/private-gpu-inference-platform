@@ -1,5 +1,11 @@
 # Verification evidence and revision history
 
+## PostgreSQL evidence retention — 14 December 2026
+
+The [PostgreSQL audit-fault observation](POSTGRES-ROLLBACK-AUDIT-FAULT.md#retained-observation--12-december-2026) is now retained as exact Git-tracked ZIP/JSONL bytes plus source/run provenance. The 12 December dedicated command passed two tests without skips on PostgreSQL 16.16 over TLS. Offline byte/aggregate replay adds no database run, real-model score, service-recovery measurement or acceptance result.
+
+Verified uploader/archive/member SHA-256 digests, exact six-check aggregate, final synthetic revision state, measured test/workflow Git source hashes, 77 prior artifacts, four frozen inputs and unchanged development data. The documented offline command was executed successfully; no database was started. Tests/runtime/workflows are unchanged, so the local unit suite was not rerun for this evidence/documentation increment. Publication CI and tested merge revision are recorded in draft PR #19. Original local guard-only skip, dedicated PostgreSQL observation, SQLite controls and GPU evidence stay separate.
+
 The [dedicated PostgreSQL rollback audit-fault fixture](POSTGRES-ROLLBACK-AUDIT-FAULT.md) adds a separate new loopback CI database, guarded target/empty-schema checks and the actual adapter exception/reopen/retry sequence. Generic full-suite jobs skip this integration; the dedicated CI step must execute it separately. No local database or runtime behavior changes, real-model rollback or service-recovery acceptance follow.
 
 Local `python -m unittest discover -s tests -p test_postgres_rollback_atomicity.py -v` ran two tests: one target-guard test passed (12 refusal subcases), one actual-database test skipped because its dedicated fixture was unavailable. Project lint passed. This is not a local PostgreSQL pass. Dedicated CI results, actual server/TLS observations, artifact and tested revision are recorded in draft PR #19. Full local regression was not rerun for this test/workflow/documentation increment. Existing historical artifacts and frozen inputs remain unchanged; no model execution or label approval occurred.
