@@ -185,6 +185,15 @@ class TaskContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await client.post('/v1/tasks/completions',json=PAYLOAD)).status_code,429)
         self.assertEqual(len(self.backend.requests),1)
 
+    async def test_decoder_recursion_failure_is_a_sanitized_client_error_without_inference(self):
+        client=self.client(self.app())
+        with patch('platform_local.task_contract.json.loads',side_effect=RecursionError('synthetic private detail')):
+            response=await client.post('/v1/tasks/completions',json=PAYLOAD)
+        self.assertEqual(response.status_code,400)
+        self.assertEqual(response.json()['error']['code'],'invalid_request')
+        self.assertNotIn('private',response.text)
+        self.assertFalse(self.backend.requests or self.backend.tokenized)
+
     async def test_multimodel_and_mounted_paths_preserve_subject_task_checks(self):
         child=self.app(require_task_contract=True)
         client=self.client(MultiModelGateway({'documents':child}))

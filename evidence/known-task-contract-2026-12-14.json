@@ -4,23 +4,16 @@
   "scope": "Synthetic known-task caller contract, permission, compilation and pipeline checks; no model inference",
   "inspected_base_git_revision": "7f3962a0895e15efaec61dee75546dfd5c4f1d89",
   "source_was_uncommitted_at_local_tests": true,
-  "executed_source_test_worktree_sha256": {
-    "platform_local/task_contract.py": "167296c5bd2e8fe9f9a4a16d1174b0fdf8e6991819ea7d33edaf97efd21103ee",
-    "platform_local/gateway.py": "ea9424e8cbf5f6e0420f59039d2d65c5f751ae8979f93f344ec707f0be70c165",
-    "platform_local/workloads.py": "ddf6ad441cee300a64ebbbe25fa27a8ebdb116dae96051e010d7e55827f667cf",
-    "platform_local/managed_gateway.py": "17d940af88fcd3ab9c477980f0b6aba1e35fa9e5340efb7cef91290620545c3d",
-    "platform_local/multi_model.py": "ee8d6bc08fd21e6c3aad2ca07d4bcfaa9287ec558d5580d51e4aa885e8a023f2",
-    "tests/test_task_contract.py": "fa91e96e75ed6b8f16ec466579131dc6f31e971184655750ce6ecbcc04893d6f"
-  },
   "publication_source_test_sha256": {
-    "platform_local/task_contract.py": "167296c5bd2e8fe9f9a4a16d1174b0fdf8e6991819ea7d33edaf97efd21103ee",
+    "platform_local/task_contract.py": "6e15248aea2bd2d1eb4fa7d46e2e05937c6fc1dda4b2686c35e6e3a114114621",
     "platform_local/gateway.py": "54e2c7104985406a918babffd8a4f9bfdadc8f9c7c6486da28d5b53a78018278",
     "platform_local/workloads.py": "9201323a3f42f3fc868060309c999727afce4ed451b30d3a2ccf776d300afa01",
     "platform_local/managed_gateway.py": "b7d69bd8cad84d1a86178ab8977ba6e62f507456a072265876aeb1050316384d",
     "platform_local/multi_model.py": "e17413603c07ea2d9c8a9a731043583ed402892b928585e296726d18f52e5c38",
-    "tests/test_task_contract.py": "fa91e96e75ed6b8f16ec466579131dc6f31e971184655750ce6ecbcc04893d6f"
+    "tests/test_task_contract.py": "7d78df5598a4d1925773dcbe8201e090a94db6967578f674e6a08f6d3d541337"
   },
   "publication_normalization": {
+    "stage": "Initial publication e15376f, before decoder guard",
     "operation": "CRLF to LF only; all other source/test bytes identical",
     "files": [
       "platform_local/gateway.py",
@@ -28,11 +21,11 @@
       "platform_local/managed_gateway.py",
       "platform_local/multi_model.py"
     ],
-    "contract_source_and_digest_unchanged": true,
-    "full_publication_ci": "recorded in draft PR #19"
+    "full_publication_ci": "recorded in draft PR #19",
+    "contract_source_and_digest_unchanged_during_normalization": true
   },
   "contract_version": "known-task-v1",
-  "contract_sha256": "167296c5bd2e8fe9f9a4a16d1174b0fdf8e6991819ea7d33edaf97efd21103ee",
+  "contract_sha256": "6e15248aea2bd2d1eb4fa7d46e2e05937c6fc1dda4b2686c35e6e3a114114621",
   "tasks": [
     "extract_fields",
     "answer_with_citations"
@@ -44,28 +37,32 @@
       "ran": 17,
       "passed": 17,
       "skipped": 0,
-      "seconds": 1.959
+      "seconds": 1.959,
+      "stage": "before cross-version guard"
     },
     {
       "suite": "test_gateway.py",
       "ran": 5,
       "passed": 5,
       "skipped": 0,
-      "seconds": 0.83
+      "seconds": 0.83,
+      "stage": "before cross-version guard"
     },
     {
       "suite": "test_inference_capabilities.py",
       "ran": 14,
       "passed": 14,
       "skipped": 0,
-      "seconds": 13.058
+      "seconds": 13.058,
+      "stage": "before cross-version guard"
     },
     {
       "suite": "test_managed_release.py",
       "ran": 10,
       "passed": 10,
       "skipped": 0,
-      "seconds": 0.031
+      "seconds": 0.031,
+      "stage": "before cross-version guard"
     },
     {
       "suite": "full local unittest discovery",
@@ -76,7 +73,16 @@
       "skip_scope": [
         "isolated shared PostgreSQL fixture",
         "dedicated PostgreSQL rollback audit fixture"
-      ]
+      ],
+      "stage": "before cross-version guard"
+    },
+    {
+      "suite": "test_task_contract.py",
+      "ran": 18,
+      "passed": 18,
+      "skipped": 0,
+      "seconds": 1.698,
+      "stage": "final decoder guard and LF source"
     }
   ],
   "task_language_content_combinations": {
@@ -243,5 +249,29 @@
     "Response headers provide caller correlation; no durable task/document observation schema was added",
     "Mocked upstream and ASGI fixture success cannot establish GPU capacity, live recovery or staging acceptance",
     "Previous startup failures and Kubernetes connection failure remain unresolved"
-  ]
+  ],
+  "original_local_545_test_source_sha256": {
+    "platform_local/task_contract.py": "167296c5bd2e8fe9f9a4a16d1174b0fdf8e6991819ea7d33edaf97efd21103ee",
+    "platform_local/gateway.py": "ea9424e8cbf5f6e0420f59039d2d65c5f751ae8979f93f344ec707f0be70c165",
+    "platform_local/workloads.py": "ddf6ad441cee300a64ebbbe25fa27a8ebdb116dae96051e010d7e55827f667cf",
+    "platform_local/managed_gateway.py": "17d940af88fcd3ab9c477980f0b6aba1e35fa9e5340efb7cef91290620545c3d",
+    "platform_local/multi_model.py": "ee8d6bc08fd21e6c3aad2ca07d4bcfaa9287ec558d5580d51e4aa885e8a023f2",
+    "tests/test_task_contract.py": "fa91e96e75ed6b8f16ec466579131dc6f31e971184655750ce6ecbcc04893d6f"
+  },
+  "earlier_publication_git_revision": "e15376fd07852b2aebf0fd4a9386a65207034d82",
+  "earlier_publication_report_sha256": "108b439e5f5a01c0978a6a0b7881bbce15841ae89cbc2d80e59ff4215d7f22ef",
+  "followup_guard": {
+    "scope": "Decoder RecursionError converted to sanitized invalid_request; simulated runtime exception",
+    "tested_source_sha256": {
+      "platform_local/task_contract.py": "6e15248aea2bd2d1eb4fa7d46e2e05937c6fc1dda4b2686c35e6e3a114114621",
+      "platform_local/gateway.py": "54e2c7104985406a918babffd8a4f9bfdadc8f9c7c6486da28d5b53a78018278",
+      "platform_local/workloads.py": "9201323a3f42f3fc868060309c999727afce4ed451b30d3a2ccf776d300afa01",
+      "platform_local/managed_gateway.py": "b7d69bd8cad84d1a86178ab8977ba6e62f507456a072265876aeb1050316384d",
+      "platform_local/multi_model.py": "e17413603c07ea2d9c8a9a731043583ed402892b928585e296726d18f52e5c38",
+      "tests/test_task_contract.py": "7d78df5598a4d1925773dcbe8201e090a94db6967578f674e6a08f6d3d541337"
+    },
+    "real_workstation_nested_input_checks": "Both bounded local parser calls returned validation errors; no current-workstation recursion failure claimed",
+    "local_full_suite_repeated": false,
+    "publication_full_ci": "Required on final follow-up head; results in draft PR #19"
+  }
 }

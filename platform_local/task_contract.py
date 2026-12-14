@@ -56,7 +56,11 @@ class TaskCompletionRequest(BaseModel):
             return result
         def invalid_constant(_value):
             raise ValueError('Non-finite task request value.')
-        return cls.model_validate(json.loads(bytes(raw).decode('utf-8'),object_pairs_hook=unique,parse_constant=invalid_constant))
+        try:
+            value = json.loads(bytes(raw).decode('utf-8'),object_pairs_hook=unique,parse_constant=invalid_constant)
+        except RecursionError:
+            raise ValueError('Task request nesting exceeded decoder capacity.') from None
+        return cls.model_validate(value)
 
     def clarification(self):
         if self.task is None or not self.task.strip():
