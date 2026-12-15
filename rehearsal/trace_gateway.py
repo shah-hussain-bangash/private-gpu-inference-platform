@@ -8,6 +8,7 @@ import re
 import sys
 import time
 from uuid import uuid4
+from rehearsal.evidence_json import strict_loads
 
 
 PREFIX = 'REHEARSAL_TRACE '
@@ -183,7 +184,7 @@ def filter_records(lines):
             rejected += 1
             continue
         try:
-            row = json.loads(line[len(PREFIX):])
+            row = strict_loads(line[len(PREFIX):])
             if (row.get('event') not in EVENTS
                 or row.get('component') not in COMPONENTS or not HEX.fullmatch(row.get('probe_id',''))
                 or any(type(row.get(key)) not in (int,float) or not math.isfinite(row[key]) or row[key] < 0

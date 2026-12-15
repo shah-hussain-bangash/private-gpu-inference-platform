@@ -9,6 +9,7 @@ import re
 import sys
 
 from rehearsal.correlation_audit import canonical, read_file
+from rehearsal.evidence_json import strict_loads
 from rehearsal.evaluate import DATASETS
 from rehearsal.release_gate import assess
 from rehearsal.trace_gateway import HEX, PREFIX, filter_records
@@ -27,7 +28,7 @@ def audit(directory):
         return content
 
     for stage in STAGES:
-        evidence = json.loads(read(f'release-{stage}.json'))
+        evidence = strict_loads(read(f'release-{stage}.json'))
         report = evidence['report']
         revision = report['git_revision']
         revisions.add(revision)
@@ -62,7 +63,7 @@ def audit(directory):
             match = re.fullmatch(r'trace-(.+)-(gateway|vllm)\.json',path.name)
             if match is None or match[1] not in identities:
                 raise ValueError('Trace has no retained Pod identity.')
-            trace = json.loads(read(path.relative_to(directory).as_posix()))
+            trace = strict_loads(read(path.relative_to(directory).as_posix()))
             if (type(trace.get('schema_version')) is not int or trace['schema_version'] != 1
                 or type(trace['rejected_or_overflow_rows']) is not int or trace['rejected_or_overflow_rows'] < 0):
                 raise ValueError('Invalid trace metadata.')

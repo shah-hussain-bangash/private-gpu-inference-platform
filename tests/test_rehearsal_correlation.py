@@ -155,6 +155,10 @@ class ServerCorrelationTests(unittest.IsolatedAsyncioTestCase):
             owned_backend = VllmBackend(f'http://127.0.0.1:{port}', 'fixture')
             env = {'REHEARSAL_CORRELATION':'1','VLLM_ORIGIN':'http://127.0.0.1:8001',
                    'VLLM_MODEL':'fixture','LOCAL_GATEWAY_TOKEN':'fixture-only-token'}
+            # Windows OpenSSL first-use initialization needs this OS location.
+            # Keep other inherited settings cleared, including real credentials.
+            if os.name == 'nt' and 'SystemRoot' in os.environ:
+                env['SystemRoot'] = os.environ['SystemRoot']
             with patch.dict(os.environ, env, clear=True), \
                  patch('platform_local.vllm_backend.VllmBackend', return_value=owned_backend), \
                  patch('rehearsal.trace_gateway.emit_stdout', side_effect=records.append):

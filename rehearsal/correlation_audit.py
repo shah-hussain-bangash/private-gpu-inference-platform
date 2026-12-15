@@ -12,6 +12,7 @@ from pathlib import Path
 import sys
 
 from rehearsal.trace_gateway import HEX, PREFIX, filter_records
+from rehearsal.evidence_json import strict_loads
 
 
 MAX_BYTES = 8 * 1024 * 1024
@@ -43,12 +44,12 @@ def audit(directory):
         content = read_file(directory / relative)
         digests[relative] = hashlib.sha256(content).hexdigest()
         if lines:
-            return [json.loads(line) for line in content.decode('utf-8').splitlines()]
-        return json.loads(content)
+            return [strict_loads(line) for line in content.decode('utf-8').splitlines()]
+        return strict_loads(content)
 
     caller = load('isolated-stable-observations.json')
     checkpoint = load('isolated-correlation/kind-isolated-phases.progress.jsonl', lines=True)
-    if caller['schema_version'] != 1 or caller['scenario'] != 'isolated':
+    if type(caller['schema_version']) is not int or caller['schema_version'] != 1 or caller['scenario'] != 'isolated':
         raise ValueError('Unsupported observation.')
     pairs = caller['samples']
     if not isinstance(pairs, list) or not 0 < len(pairs) <= 1000:
@@ -104,7 +105,7 @@ def audit(directory):
     rejected, trace_rows = 0, 0
     for path in trace_files:
         trace = load(path.relative_to(directory).as_posix())
-        if trace['schema_version'] != 1 or type(trace['rejected_or_overflow_rows']) is not int or trace['rejected_or_overflow_rows'] < 0:
+        if type(trace['schema_version']) is not int or trace['schema_version'] != 1 or type(trace['rejected_or_overflow_rows']) is not int or trace['rejected_or_overflow_rows'] < 0:
             raise ValueError('Invalid trace metadata.')
         filtered = filter_records(PREFIX + canonical(row) for row in trace['records'])
         rejected += trace['rejected_or_overflow_rows'] + filtered['rejected_or_overflow_rows']
