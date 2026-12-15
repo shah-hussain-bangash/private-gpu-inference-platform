@@ -13,6 +13,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from platform_local.task_contract import TaskName
+from platform_local.usage_integrity import token_count
 
 
 class WorkloadPolicy(BaseModel):
@@ -169,6 +170,7 @@ class WorkloadLimiter:
         return result
 
     async def admit(self, workload: ActiveWorkload, request_id: str, *, reserved_tokens=0) -> tuple[str | None, int]:
+        token_count(reserved_tokens)
         await self.refresh()
         now = monotonic()
         window = 86400
@@ -185,6 +187,8 @@ class WorkloadLimiter:
 
     async def complete(self, workload: ActiveWorkload, request_id: str, *, actual_tokens=None) -> None:
         workload.release()
+        if actual_tokens is not None:
+            token_count(actual_tokens)
         if actual_tokens is not None and request_id in workload.tokens:
             captured, reserved = workload.tokens[request_id]
             workload.tokens[request_id] = (captured, actual_tokens)
@@ -214,6 +218,7 @@ class SharedWorkloadLimiter(WorkloadLimiter):
             """)
 
     def acquire_shared(self, policy: WorkloadPolicy, request_id: str, reserved_tokens=0):
+        token_count(reserved_tokens)
         with self.store.write() as db:
             now = self.store.clock(db)
             if self.policy_store is not None:
@@ -243,11 +248,19 @@ class SharedWorkloadLimiter(WorkloadLimiter):
             return None, 0
 
     def finish_shared(self, request_id: str, actual_tokens=None):
+        invalid = False
+        if actual_tokens is not None:
+            try:
+                token_count(actual_tokens)
+            except ValueError:
+                invalid = True
         with self.store.write() as db:
             db.execute("UPDATE workload_admissions SET expires_at = 0 WHERE request_id = ?", (request_id,))
-            if actual_tokens is not None:
+            if actual_tokens is not None and not invalid:
                 db.execute("UPDATE workload_token_reservations SET tokens = ? WHERE request_id = ?",
                            (actual_tokens, request_id))
+        if invalid:
+            raise ValueError("Invalid token count.")
 
     async def admit(self, workload: ActiveWorkload, request_id: str, *, reserved_tokens=0) -> tuple[str | None, int]:
         pending = asyncio.create_task(asyncio.to_thread(self.acquire_shared, workload.policy, request_id, reserved_tokens))

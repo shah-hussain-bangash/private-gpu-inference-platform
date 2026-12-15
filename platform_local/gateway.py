@@ -16,6 +16,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, PrivateAttr, ValidationError
 
 from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter
+from platform_local.usage_integrity import validated_usage
 from platform_local.task_contract import CLARIFICATIONS, CONTRACT_DIGEST, CONTRACT_VERSION, TaskCompletionRequest
 
 
@@ -383,6 +384,7 @@ def create_app(
             await report("release_unavailable", None)
             return error(request_id, 503, "release_unavailable")
         reserved_tokens = 0
+        prompt_tokens = None
         completed = False
         if generation.max_tokens > output_limits.get(generation.model, 128):
             await report("model_output_limit_exceeded", revision.name)
@@ -469,6 +471,9 @@ def create_app(
                     if delta and first_delta_ms is None:
                         first_delta_ms = (perf_counter() - start) * 1000
                     yield "delta", delta
+                reported_usage = generation._usage
+                generation._usage = None
+                generation._usage = validated_usage(reported_usage, prompt_tokens)
                 terminal = "completed"
                 completed = True
             except TimeoutError:
@@ -482,6 +487,8 @@ def create_app(
                         if close is not None:
                             await close()
                 finally:
+                    if not completed:
+                        generation._usage = None
                     record(request_id, terminal)
                     await report(terminal, revision.name)
             yield terminal, None

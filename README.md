@@ -121,3 +121,5 @@ A separate [synthetic stress pack](docs/BILINGUAL-DEVELOPMENT-STRESS.md) adds 18
 | Kubernetes | [Permanent archive, retained failures and offline replay](docs/EVIDENCE-INDEX.md#reproduce-without-a-model-or-cluster); protocol fixtures, not GPU/staging acceptance |
 
 [Security](SECURITY.md) · [Operations](docs/OPERATIONS.md) · [Inference capabilities](docs/INFERENCE-CAPABILITIES.md) · [Complete evidence index](docs/EVIDENCE-INDEX.md)
+
+Usage-accounting update (15 December 2026): [validation, conservative reservations and fixture evidence](docs/USAGE-ACCOUNTING-INTEGRITY.md). Invalid usage cannot refund a counted prompt reservation; live model and staging acceptance remain pending.

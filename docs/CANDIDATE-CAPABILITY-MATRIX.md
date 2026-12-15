@@ -56,3 +56,5 @@ The pinned model nominally budgets 5,632 MiB at fraction 0.55 on 10,240 MiB tota
 [Process-owned approval milestone](PROCESS-OWNED-APPROVALS.md): an optional single-instance scope blocks foreign saved candidate approvals after construction even when both hold writes fail. Fresh approval is required after reconstruction; persistent/default mode retains its negative control. Four process probes, an owned fork and 107 preserved artifacts are retained; shared/staging/model acceptance remains pending.
 
 [Stream-contract milestone](UPSTREAM-STREAM-CONTRACT.md): identical malformed fixtures completed 4/4 on the original adapter and are rejected 4/4 by the corrected state checker; usage from failed streams is not retained. Expanded/related checks and 110 prior artifacts are retained. Protocol framing and Arabic literal preservation do not accept semantic language quality or real-worker/runtime compatibility.
+
+Usage-accounting update (15 December 2026): [validation, conservative reservations and fixture evidence](USAGE-ACCOUNTING-INTEGRITY.md). Invalid usage cannot refund a counted prompt reservation; live model and staging acceptance remain pending.

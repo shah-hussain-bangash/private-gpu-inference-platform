@@ -16,7 +16,8 @@ SOURCE_FILES=('rehearsal/evaluate.py','rehearsal/release_gate.py','platform_loca
               'platform_local/release_evidence.py','platform_local/task_contract.py',
               'platform_local/release_store.py','platform_local/shared_state.py','platform_local/frozen_admission.py',
               'platform_local/worker_manifest.py','rehearsal/worker_manifest.py','rehearsal/model_manifest.py','platform_local/evidence_fence.py','platform_local/process_approval.py',
-              'platform_local/vllm_stream.py','rehearsal/evidence_json.py')
+              'platform_local/vllm_stream.py','rehearsal/evidence_json.py',
+              'platform_local/usage_integrity.py','platform_local/workloads.py')
 
 
 class ReleaseEvidenceChanged(ValueError):
