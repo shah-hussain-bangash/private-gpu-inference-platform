@@ -58,3 +58,5 @@ The pinned model nominally budgets 5,632 MiB at fraction 0.55 on 10,240 MiB tota
 [Stream-contract milestone](UPSTREAM-STREAM-CONTRACT.md): identical malformed fixtures completed 4/4 on the original adapter and are rejected 4/4 by the corrected state checker; usage from failed streams is not retained. Expanded/related checks and 110 prior artifacts are retained. Protocol framing and Arabic literal preservation do not accept semantic language quality or real-worker/runtime compatibility.
 
 Usage-accounting update (15 December 2026): [validation, conservative reservations and fixture evidence](USAGE-ACCOUNTING-INTEGRITY.md). Invalid usage cannot refund a counted prompt reservation; live model and staging acceptance remain pending.
+
+Promotion-probe evidence (15 December 2026): [retained Arabic timeout and new per-request diagnostics](PROMOTION-PROBE-DIAGNOSTICS.md). The historical 271/272 completion remains incomplete despite green CI; timeout cause and live acceptance remain open.

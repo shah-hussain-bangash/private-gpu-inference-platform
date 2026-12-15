@@ -194,3 +194,5 @@ A dated implementation snapshot is source `dd5d3f7c3b4349858f4fd7171d89c0b737b10
 The later [instrumented owned-GPU trace](WORKER-SEMAPHORE-TRACE-2026-12-11.md) correlates one warning with the model-loading `tqdm` lock and observes its tracker unlink returning with the name absent. The executor lock unregisters separately. This narrows the creation/cleanup path for one new run, without reconstructing the original warning identities or explaining omitted finalization. Zero inference requests; quality/release findings unchanged.
 
 Usage-accounting update (15 December 2026): [validation, conservative reservations and fixture evidence](USAGE-ACCOUNTING-INTEGRITY.md). Invalid usage cannot refund a counted prompt reservation; live model and staging acceptance remain pending.
+
+Promotion-probe evidence (15 December 2026): [retained Arabic timeout and new per-request diagnostics](PROMOTION-PROBE-DIAGNOSTICS.md). The historical 271/272 completion remains incomplete despite green CI; timeout cause and live acceptance remain open.

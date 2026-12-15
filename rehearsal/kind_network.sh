@@ -579,6 +579,7 @@ mark_phase switchback_converged
 sleep 5
 stop_sampler
 snapshot_completion_counts concurrent
+bash rehearsal/collect_correlation.sh "$release_dir/promotion-correlation" || echo "Promotion correlation capture incomplete" >&2
 
 # Check a request admitted before each selector switch while verifying fresh traffic on the new route.
 start_held_stream() {

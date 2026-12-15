@@ -123,3 +123,5 @@ A separate [synthetic stress pack](docs/BILINGUAL-DEVELOPMENT-STRESS.md) adds 18
 [Security](SECURITY.md) · [Operations](docs/OPERATIONS.md) · [Inference capabilities](docs/INFERENCE-CAPABILITIES.md) · [Complete evidence index](docs/EVIDENCE-INDEX.md)
 
 Usage-accounting update (15 December 2026): [validation, conservative reservations and fixture evidence](docs/USAGE-ACCOUNTING-INTEGRITY.md). Invalid usage cannot refund a counted prompt reservation; live model and staging acceptance remain pending.
+
+Promotion-probe evidence (15 December 2026): [retained Arabic timeout and new per-request diagnostics](docs/PROMOTION-PROBE-DIAGNOSTICS.md). The historical 271/272 completion remains incomplete despite green CI; timeout cause and live acceptance remain open.

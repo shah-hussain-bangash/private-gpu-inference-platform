@@ -187,3 +187,5 @@ Stop/length finishes are reported without a new stop-only threshold. The frozen 
 The [startup consistency guard](CANARY-RESTART-CONSISTENCY.md) and disposable restart tests now cover missing persisted canary configuration, including expired rollouts. They do not demonstrate model startup, rolling upgrade, ingress continuity, full-service recovery or a real-model rollout. Intended-deployment policy enforcement and private staging acceptance remain pending; preserve the frozen independent-quality gates.
 
 Usage-accounting update (15 December 2026): [validation, conservative reservations and fixture evidence](USAGE-ACCOUNTING-INTEGRITY.md). Invalid usage cannot refund a counted prompt reservation; live model and staging acceptance remain pending.
+
+Promotion-probe evidence (15 December 2026): [retained Arabic timeout and new per-request diagnostics](PROMOTION-PROBE-DIAGNOSTICS.md). The historical 271/272 completion remains incomplete despite green CI; timeout cause and live acceptance remain open.

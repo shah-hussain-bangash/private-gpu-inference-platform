@@ -214,3 +214,5 @@ The separate [runtime readiness helper](READINESS-PROBE-FAILURES.md) now accepts
 The [restart consistency guard](CANARY-RESTART-CONSISTENCY.md) requires the persisted canary revision in configuration, alongside the existing active/rollback references. The shared SQLite/PostgreSQL initializer checks this inside its write transaction; rejection preserves rollout/generation/history and rolls back prospective inserts. A matching reopen preserves the existing window and identity. This adds no lease, automatic rollback or real-model acceptance.
 
 Usage-accounting update (15 December 2026): [validation, conservative reservations and fixture evidence](USAGE-ACCOUNTING-INTEGRITY.md). Invalid usage cannot refund a counted prompt reservation; live model and staging acceptance remain pending.
+
+Promotion-probe evidence (15 December 2026): [retained Arabic timeout and new per-request diagnostics](PROMOTION-PROBE-DIAGNOSTICS.md). The historical 271/272 completion remains incomplete despite green CI; timeout cause and live acceptance remain open.

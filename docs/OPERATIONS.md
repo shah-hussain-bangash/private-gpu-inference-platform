@@ -225,3 +225,5 @@ For [runtime probe faults](READINESS-PROBE-FAILURES.md), inspect the fixed non-b
 If startup reports a [missing persisted canary](CANARY-RESTART-CONSISTENCY.md), restore its original configuration/fingerprint, then use the existing authenticated, generation-checked canary-stop workflow. Confirm canary absence before removing a candidate that is neither active nor required for rollback. An expired persisted rollout also requires that transition. Do not edit shared release tables to bypass the check; no running service/state was changed by these disposable tests.
 
 Usage-accounting update (15 December 2026): [validation, conservative reservations and fixture evidence](USAGE-ACCOUNTING-INTEGRITY.md). Invalid usage cannot refund a counted prompt reservation; live model and staging acceptance remain pending.
+
+Promotion-probe evidence (15 December 2026): [retained Arabic timeout and new per-request diagnostics](PROMOTION-PROBE-DIAGNOSTICS.md). The historical 271/272 completion remains incomplete despite green CI; timeout cause and live acceptance remain open.

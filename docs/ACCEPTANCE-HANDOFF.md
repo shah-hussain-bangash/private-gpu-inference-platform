@@ -125,3 +125,5 @@ python -m rehearsal.workstation_audit
 ```
 
 Software verification is revision-specific. The [draft PR](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19) records publication CI and tested revisions; [verification history](LOCAL-VERIFICATION.md) retains local results and skips. This document supplies a handoff, not new measurements or independent acceptance.
+
+Promotion-probe evidence (15 December 2026): [retained Arabic timeout and new per-request diagnostics](PROMOTION-PROBE-DIAGNOSTICS.md). The historical 271/272 completion remains incomplete despite green CI; timeout cause and live acceptance remain open.

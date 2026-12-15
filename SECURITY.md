@@ -183,3 +183,5 @@ The [readiness helper](docs/READINESS-PROBE-FAILURES.md) logs an exception class
 The [restart guard](docs/CANARY-RESTART-CONSISTENCY.md) refuses a missing persisted canary rather than accepting inconsistent backend/state references. Existing fingerprint, identity and generation checks remain separate controls. The fixed error contains no candidate name or credential; rejected initialization changes no persisted release state. This is configuration consistency, not backend attestation, authorization replacement or real-model staging acceptance.
 
 Usage-accounting update (15 December 2026): [validation, conservative reservations and fixture evidence](docs/USAGE-ACCOUNTING-INTEGRITY.md). Invalid usage cannot refund a counted prompt reservation; live model and staging acceptance remain pending.
+
+Promotion-probe evidence (15 December 2026): [retained Arabic timeout and new per-request diagnostics](docs/PROMOTION-PROBE-DIAGNOSTICS.md). The historical 271/272 completion remains incomplete despite green CI; timeout cause and live acceptance remain open.

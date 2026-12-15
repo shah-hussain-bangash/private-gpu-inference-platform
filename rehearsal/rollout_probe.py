@@ -157,7 +157,7 @@ async def capture(client, *, phase_file, ready_file, scenario="replacement", wor
                     attempts = await sample_worker_probe(client, probe)
                     language = probe[0]
                     outcome, matched = attempts[-1]["outcome"], attempts[-1]["exact_match"]
-                elif scenario == 'isolated':
+                elif scenario in {'isolated', 'promotion'}:
                     (language, outcome, _, _, matched), diagnostic = await sample_correlated_probe(client, probe)
                     attempts = None
                 else:
@@ -227,7 +227,7 @@ async def run(host, phase_file, ready_file, scenario, workers):
         base_url=f"http://{host}:8000", headers={"Authorization": f"Bearer {token}"},
         timeout=REQUEST_TIMEOUT, trust_env=False, follow_redirects=False, limits=limits,
     ) as client:
-        checkpoint = phase_file.with_suffix('.progress.jsonl') if scenario == 'isolated' else None
+        checkpoint = phase_file.with_suffix('.progress.jsonl') if scenario in {'isolated', 'promotion'} else None
         return await capture(client, phase_file=phase_file, ready_file=ready_file, scenario=scenario,
                              workers=workers, checkpoint_file=checkpoint)
 

@@ -291,3 +291,5 @@ The [baseline prompt guard](FINAL-QUALITY-PROVENANCE.md#comparison-baseline-prom
 A separate [instrumented real-GPU startup/shutdown](WORKER-SEMAPHORE-TRACE-2026-12-11.md) at clean `c14443e` reached readiness with no inference calls. The hook passed a CPU positive control, then observed two registrations, one executor unregister and one progress-bar-lock tracker cleanup returning with the name absent. One warning remains; both scripts exited 0. This is diagnostic ordering/cleanup evidence, not new quality, serving latency or RTO acceptance.
 
 Usage-accounting update (15 December 2026): [validation, conservative reservations and fixture evidence](USAGE-ACCOUNTING-INTEGRITY.md). Invalid usage cannot refund a counted prompt reservation; live model and staging acceptance remain pending.
+
+Promotion-probe evidence (15 December 2026): [retained Arabic timeout and new per-request diagnostics](PROMOTION-PROBE-DIAGNOSTICS.md). The historical 271/272 completion remains incomplete despite green CI; timeout cause and live acceptance remain open.
