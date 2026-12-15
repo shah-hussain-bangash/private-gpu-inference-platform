@@ -149,5 +149,6 @@
 /platform_local/document_journey.py text eol=lf
 /tests/test_document_journey.py text eol=lf
 /tests/test_document_completion_envelope.py text eol=lf
+/tests/test_document_failure_correlation.py text eol=lf
 /evidence/stream-contract-*-2026-12-14.json -text
 /evidence/process-approval-ci-49288695500.json -text

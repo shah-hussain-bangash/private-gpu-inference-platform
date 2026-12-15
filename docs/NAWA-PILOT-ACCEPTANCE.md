@@ -49,3 +49,5 @@ The procurement owner approves a bounded set of representative English and Arabi
 Compute time saved per document from paired review timings. Report counts and language splits with the results. Register exclusions or changes to the protocol. Record the application, platform, and operations owners' decision and any unresolved issue before expanding the pilot. Publish only approved aggregate results.
 
 Document consumer update (15 December 2026): [normal completion envelope required before proposal review](DOCUMENT-COMPLETION-ENVELOPE.md). Malformed/truncated/refusal/tool responses fail closed; synthetic review does not establish model or pilot acceptance.
+
+Document failure update (15 December 2026): [verified gateway correlation retained on failed/cancelled requests](DOCUMENT-FAILURE-CORRELATION.md). Inference completion remains separate from application acceptance; unverified receipts and partial output are not promoted.

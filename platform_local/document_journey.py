@@ -194,10 +194,10 @@ class DocumentJourney:
             if any(old.get(k)!=v for k,v in payload.items()):raise JourneyError('request_identity_conflict')
             if old['state']=='pending':raise JourneyError('request_in_progress_or_uncertain')
             return old
-        state='failed';cancel=None
+        state='failed';cancel=None;correlation={}
         try:
             async with asyncio.timeout(self.timeout):
-                data=await self.generate(doc,submission.response_language)
+                data=await self.generate(doc,submission.response_language,correlation)
             current=self.document(doc.id,actor)
             if current.digest()!=doc.digest():raise JourneyError('document_or_contract_changed')
             payload.update(data)
@@ -213,6 +213,7 @@ class DocumentJourney:
                 payload['citation_status']='verified' if status=='verified' and span_ok else 'unverified'
                 state='awaiting_review' if payload['citation_status']=='verified' else 'needs_correction'
         except BaseException as error:
+            payload.update(correlation)
             payload.pop('output',None)
             if isinstance(error,(KeyboardInterrupt,SystemExit,asyncio.CancelledError)):cancel=error
             payload['failure_category']=error.code if isinstance(error,JourneyError) else (
@@ -222,16 +223,12 @@ class DocumentJourney:
         if cancel:raise cancel
         return self.read(submission.application_request_id,actor)[0]
 
-    async def generate(self,doc,language):
+    async def generate(self,doc,language,correlation=None):
         question=(f'Extract the fields value and quote for {doc.field}. Copy the complete supporting source sentence into quote.'
                   if language=='en' else f'استخرج الحقلين value وquote للحقل {doc.field}. انسخ الجملة الداعمة كاملة في quote.')
         async with self.gateway.stream('POST','/v1/tasks/completions',json=dict(model=self.model,task='extract_fields',
                 response_language=language,question=question,source=doc.source,max_tokens=128,stream=False)) as response:
             if response.status_code!=200:raise JourneyError('gateway_rejected')
-            raw=bytearray()
-            async for block in response.aiter_bytes():
-                raw.extend(block)
-                if len(raw)>65536:raise JourneyError('gateway_body_too_large')
             header=response.headers
             nonce=header.get('X-Request-ID','')
             if (not re.fullmatch('[a-f0-9]{32}',nonce) or header.get('X-Model-Revision')!=self.revision
@@ -242,6 +239,12 @@ class DocumentJourney:
             receipt=await self.receipt_lookup(nonce)
             if receipt!=dict(request_id=nonce,revision=self.revision,outcome='completed',workload=self.workload):
                 raise JourneyError('gateway_receipt_mismatch')
+            if correlation is not None:
+                correlation.update(gateway_request_id=nonce,model_revision=self.revision,gateway_receipt='completed')
+            raw=bytearray()
+            async for block in response.aiter_bytes():
+                raw.extend(block)
+                if len(raw)>65536:raise JourneyError('gateway_body_too_large')
             body=strict_loads(raw)
             if (not isinstance(body,dict) or 'error' in body or body.get('object')!='chat.completion'
                     or body.get('id')!='chatcmpl-'+nonce or body.get('model')!=self.model
