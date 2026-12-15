@@ -187,3 +187,5 @@ Usage-accounting update (15 December 2026): [validation, conservative reservatio
 Promotion-probe evidence (15 December 2026): [retained Arabic timeout and new per-request diagnostics](docs/PROMOTION-PROBE-DIAGNOSTICS.md). The historical 271/272 completion remains incomplete despite green CI; timeout cause and live acceptance remain open.
 
 Correlation evidence update (15 December 2026): [strict JSON decoding and retained failed traffic replay](docs/CORRELATION-EVIDENCE-INTEGRITY.md). Ambiguous records are refused; the observed ConnectTimeout and open release/staging gates remain unresolved.
+
+Workload cleanup update (15 December 2026): [request-owned capacity release and idempotent usage settlement](docs/WORKLOAD-COMPLETION-OWNERSHIP.md). Duplicate cleanup cannot release another request or refund a settled charge; model/staging acceptance remains pending.

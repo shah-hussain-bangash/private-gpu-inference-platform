@@ -44,6 +44,7 @@ class ActiveWorkload:
     admissions: deque[float] = field(default_factory=deque)
     inflight: int = 0
     tokens: dict[str, tuple[float, int]] = field(default_factory=dict)
+    active_requests: set[str] = field(default_factory=set)
 
     def prune(self, now: float) -> None:
         while self.admissions and self.admissions[0] <= now - 60:
@@ -175,6 +176,8 @@ class WorkloadLimiter:
         now = monotonic()
         window = 86400
         workload.tokens = {key: row for key, row in workload.tokens.items() if row[0] > now - window}
+        if request_id in workload.tokens or request_id in workload.active_requests:
+            raise ValueError("Request was already admitted.")
         if len(workload.tokens) >= 50000:
             return "workload_accounting_capacity_exceeded", 60
         for seconds, budget in ((60, workload.policy.tokens_per_minute), (86400, workload.policy.tokens_per_day)):
@@ -183,13 +186,17 @@ class WorkloadLimiter:
         result = workload.acquire(now=now)
         if result[0] is None:
             workload.tokens[request_id] = (now, reserved_tokens)
+            workload.active_requests.add(request_id)
         return result
 
     async def complete(self, workload: ActiveWorkload, request_id: str, *, actual_tokens=None) -> None:
-        workload.release()
+        owned = request_id in workload.active_requests
+        if owned:
+            workload.active_requests.remove(request_id)
+            workload.release()
         if actual_tokens is not None:
             token_count(actual_tokens)
-        if actual_tokens is not None and request_id in workload.tokens:
+        if owned and actual_tokens is not None and request_id in workload.tokens:
             captured, reserved = workload.tokens[request_id]
             workload.tokens[request_id] = (captured, actual_tokens)
 
@@ -255,8 +262,9 @@ class SharedWorkloadLimiter(WorkloadLimiter):
             except ValueError:
                 invalid = True
         with self.store.write() as db:
-            db.execute("UPDATE workload_admissions SET expires_at = 0 WHERE request_id = ?", (request_id,))
-            if actual_tokens is not None and not invalid:
+            closed = db.execute("UPDATE workload_admissions SET expires_at = 0 "
+                                "WHERE request_id = ? AND expires_at <> 0", (request_id,)).rowcount
+            if closed == 1 and actual_tokens is not None and not invalid:
                 db.execute("UPDATE workload_token_reservations SET tokens = ? WHERE request_id = ?",
                            (actual_tokens, request_id))
         if invalid:

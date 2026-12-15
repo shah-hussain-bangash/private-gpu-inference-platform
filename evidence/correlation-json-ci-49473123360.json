@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-15",
+  "head": "a1f895f5de83d4068d9b9f2e759b9f83666ee274",
+  "tested_merge": "2164fddff3a078135d5d2dcf01ac8e7401e46181",
+  "draft": true,
+  "merged": false,
+  "runs": [
+    {
+      "id": 49473123360,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 144,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49473123360/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49473123360/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 49473123351,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 164,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49473123351/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49473123351/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 49473123324,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 212,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49473123324/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49473123324/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "local": {
+    "tests": 41,
+    "seconds": 0.859,
+    "skips": 0,
+    "links": 950,
+    "preserved_prior_artifacts": 118,
+    "protected_inputs": 7,
+    "source_blobs_verified": 6,
+    "retained_failure_audit_exit": 1
+  },
+  "ci": {
+    "engineering": {
+      "run": 49473123360,
+      "job": 152298149028,
+      "tests": 718,
+      "seconds": 52.606,
+      "skips": 3,
+      "coverage_percent": 77
+    },
+    "enterprise": {
+      "run": 49473123351,
+      "job": 152298148831,
+      "tests": 718,
+      "seconds": 45.236,
+      "skips": 3,
+      "rollback_tests": 2,
+      "revocation_tests": 2
+    },
+    "cpu": {
+      "run": 49473123324,
+      "job": 152298148859,
+      "tests": 718,
+      "seconds": 42.51,
+      "skips": 6,
+      "stable": {
+        "requests": 86,
+        "completed": 86,
+        "pairs": 43,
+        "correct_pairs": 43
+      },
+      "promotion": {
+        "requests": 332,
+        "completed": 332,
+        "pairs": 166,
+        "correct_pairs": 166,
+        "unique_probe_ids": 332,
+        "checkpoint_records": 334,
+        "matching_checkpoint": true,
+        "gateway_receipt_joins": 332,
+        "upstream_receipt_joins": 332,
+        "caller_events_dropped": 0,
+        "rejected_trace_rows": 0
+      },
+      "single_replica_loss": {
+        "requests": 36,
+        "completed": 21,
+        "transport_or_protocol_error": 11,
+        "client_timeout": 4,
+        "correct_pair_seconds_after_loss": 6.2341,
+        "full_gate_seconds_after_loss": 8.2099
+      },
+      "two_replica_loss": {
+        "requests": 64,
+        "completed": 64,
+        "single_ready_window_requests": 38,
+        "single_ready_window_completed": 38,
+        "two_ready_seconds_after_loss": 6.041,
+        "full_gate_seconds_after_loss": 7.6445
+      }
+    }
+  },
+  "current_artifact": {
+    "id": 16847374514,
+    "sha256": "de449ded868afdc165103054e967aba1da56211706418c5c80804f08cc32bea1",
+    "path": "outputs/kubernetes-admission-49473123324.zip"
+  },
+  "acceptance": {
+    "historical_timeouts": "unresolved; retained failures unchanged",
+    "final_heldout": "paused pending owner review 0/30 and authorization",
+    "gpu_startup": "not attempted",
+    "private_staging": "unavailable",
+    "production_ready": false
+  },
+  "original_checkout_head": "36d60dd4358ba3f33793c38be28e61fa6c262a49"
+}
