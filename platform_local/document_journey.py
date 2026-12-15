@@ -243,9 +243,19 @@ class DocumentJourney:
             if receipt!=dict(request_id=nonce,revision=self.revision,outcome='completed',workload=self.workload):
                 raise JourneyError('gateway_receipt_mismatch')
             body=strict_loads(raw)
-            if body.get('id')!='chatcmpl-'+nonce or body.get('model')!=self.model or len(body.get('choices',[]))!=1:
+            if (not isinstance(body,dict) or 'error' in body or body.get('object')!='chat.completion'
+                    or body.get('id')!='chatcmpl-'+nonce or body.get('model')!=self.model
+                    or not isinstance(body.get('choices'),list) or len(body['choices'])!=1):
                 raise JourneyError('gateway_body_mismatch')
-            output=body['choices'][0]['message']['content']
+            choice=body['choices'][0]
+            if (not isinstance(choice,dict) or type(choice.get('index')) is not int or choice['index']!=0
+                    or choice.get('finish_reason')!='stop'):
+                raise JourneyError('gateway_body_mismatch')
+            message=choice.get('message')
+            if (not isinstance(message,dict) or message.get('role')!='assistant'
+                    or any(message.get(field) is not None for field in ('refusal','tool_calls','function_call'))):
+                raise JourneyError('gateway_body_mismatch')
+            output=message.get('content')
             if not isinstance(output,str) or len(output)>4096:raise JourneyError('invalid_proposal')
             return dict(gateway_request_id=nonce,model_revision=self.revision,gateway_receipt='completed',
                         output_sha256=sha256(output.encode()).hexdigest(),output=output)

@@ -64,3 +64,5 @@ The demo uses an isolated temporary directory and ASGI transport, opens no liste
 ## Remaining acceptance
 
 The [NAWA pilot protocol](NAWA-PILOT-ACCEPTANCE.md) still requires approved representative documents, independent facts/labels, actual named reviewers, permission lifecycle and audit policy, reviewed model/task evaluation and an authorized intended environment. Multi-document retrieval, scanning/OCR, real source ACL integration, human correction workflow, release-policy acceptance and enterprise operations remain pending. Overall release stays blocked. No new real-model baseline/candidate quality, GPU serving, recovery or cost measurement was added; independent held-out review and explicit final-run resumption remain pending.
+
+Document consumer update (15 December 2026): [normal completion envelope required before proposal review](DOCUMENT-COMPLETION-ENVELOPE.md). Malformed/truncated/refusal/tool responses fail closed; synthetic review does not establish model or pilot acceptance.

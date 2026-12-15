@@ -238,7 +238,7 @@ class JourneyTests(unittest.IsolatedAsyncioTestCase):
     def test_store_refuses_existing_or_foreign_database_and_repo_paths(self):
         with self.assertRaises(FileExistsError):JourneyStore(self.journey.store.path,create=True)
         foreign=self.root/'foreign.sqlite'
-        with sqlite3.connect(foreign) as db:db.execute('CREATE TABLE unrelated(id INTEGER)')
+        with closing(sqlite3.connect(foreign)) as db,db:db.execute('CREATE TABLE unrelated(id INTEGER)')
         with self.assertRaises(ValueError):JourneyStore(foreign)
         with self.assertRaises(ValueError):JourneyStore(Path(__file__).resolve().parents[1]/'forbidden.sqlite',create=True)
         self.assertFalse((Path(__file__).resolve().parents[1]/'forbidden.sqlite').exists())
