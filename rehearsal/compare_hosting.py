@@ -7,6 +7,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from rehearsal.evidence_json import strict_loads
+from rehearsal.release_gate import meets_quality_threshold
 
 
 def number(value, name, *, positive=False):
@@ -137,7 +138,7 @@ def inspect_side(session, quality, *, provenance, max_p95, min_throughput):
     ):
         raise ValueError("Require valid English and Arabic evaluation counts.")
     quality_ok = all(
-        row["completed"] == row["attempted"] and row["matched"] >= quality_min * row["attempted"]
+        row["completed"] == row["attempted"] and meets_quality_threshold(row["matched"], row["attempted"], quality_min)
         for row in langs.values()
     )
     load_complete = all(p["outcomes"].get("completed", 0) == p["requests"] for p in profiles)

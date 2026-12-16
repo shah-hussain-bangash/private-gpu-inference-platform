@@ -215,3 +215,5 @@ The [advisory readiness compiler](docs/READINESS-QUALITY-CRITERIA.md) requires c
 The [hosting-evidence boundary](docs/LOAD-PROBE-CORRECTNESS.md) now rejects ambiguous JSON and inconsistent probe counters before comparing endpoints. Declared summary correctness and digests do not attest loaded models, raw timing or actual charges.
 
 [Quality-summary metadata](docs/QUALITY-SUMMARY-VALIDATION.md) now excludes boolean/fractional counters and zero quality requirements, while preserving exact criterion identity. These checks validate declared data; they do not authenticate labels, measurements or approval.
+
+[Exact threshold arithmetic](docs/QUALITY-THRESHOLD-PRECISION.md) prevents decimal rounding/underflow from weakening declared quality floors. This validates arithmetic, not label authenticity or independent acceptance.

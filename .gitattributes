@@ -215,3 +215,7 @@
 /tests/test_quality_summary_counts.py text eol=lf
 /evidence/quality-summary-provenance-2026-12-16.json -text
 /evidence/replay-outcome-ci-49758512415.json -text
+
+/tests/test_quality_threshold_precision.py text eol=lf
+/evidence/quality-threshold-provenance-2026-12-16.json -text
+/evidence/quality-summary-ci-49766333686.json -text

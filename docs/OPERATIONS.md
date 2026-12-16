@@ -263,3 +263,5 @@ Run `python -m rehearsal.documentation_links` from the repository root. Engineer
 [Performance-summary consistency](LOAD-PERFORMANCE-CONSISTENCY.md) now requires recorded elapsed time and reconciles rate/count/latency using capture-rounding bounds. Contradictions are invalid input; this does not authenticate measurements or change performance targets.
 
 [Historical replay classification](REPLAY-OUTCOME-CLASSIFICATION.md) distinguishes reproduced baseline failures (exit 1 with the pinned test result) from invalid/stale setup (exit 2). The historical replay artifact is preserved; neither result authorizes release.
+
+[Exact quality threshold decisions](QUALITY-THRESHOLD-PRECISION.md) use a shared context-isolated comparison for release summaries and hosting eligibility. Synthetic regressions and unchanged acceptance limits are documented separately from real-model results.

@@ -101,7 +101,7 @@ class ReleaseStoreTests(unittest.TestCase):
 
     def test_event_failure_rolls_back_the_state_change(self):
         self.approve()
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("CREATE TRIGGER refuse_event BEFORE INSERT ON release_events "
                        "BEGIN SELECT RAISE(ABORT, 'audit failed'); END")
         with self.assertRaises(sqlite3.IntegrityError):
