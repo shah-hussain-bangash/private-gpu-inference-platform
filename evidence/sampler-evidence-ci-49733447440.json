@@ -1,0 +1,261 @@
+{
+  "date": "2026-12-16",
+  "head": "c5e2443989fd07027913b0dd5a36e5481c4334a4",
+  "tested_merge": "44ca196908c4cd74bef7adca2598e36d7bbf36ac",
+  "draft": true,
+  "merged": false,
+  "runs": [
+    {
+      "id": 49733447444,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 172,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49733447444/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49733447444/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 49733447440,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 152,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49733447440/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49733447440/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 49733447519,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_number": 220,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49733447519/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49733447519/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "summaries": [
+    {
+      "id": 153204770980,
+      "tests": [
+        "Ran 801 tests in 55.944s"
+      ],
+      "skips": [
+        "2026-12-16T06:18:18.9938008Z OK (skipped=4)"
+      ],
+      "merge": "44ca196908c4cd74bef7adca2598e36d7bbf36ac",
+      "coverage": [
+        "2026-12-16T06:18:18.9985868Z TOTAL                                        10554   2257   3156    466    77%"
+      ],
+      "checks": [
+        "2026-12-16T06:17:14.5463377Z All checks passed!",
+        "2026-12-16T06:17:17.4392837Z Success: no issues found in 2 source files"
+      ]
+    },
+    {
+      "id": 153204771117,
+      "tests": [
+        "Ran 801 tests in 61.771s",
+        "Ran 2 tests in 0.281s",
+        "Ran 2 tests in 0.347s",
+        "Ran 2 tests in 0.345s"
+      ],
+      "skips": [
+        "2026-12-16T06:18:20.1493614Z OK (skipped=4)"
+      ],
+      "merge": "44ca196908c4cd74bef7adca2598e36d7bbf36ac"
+    },
+    {
+      "id": 153204771106,
+      "tests": [
+        "Ran 801 tests in 46.296s"
+      ],
+      "skips": [
+        "2026-12-16T06:17:53.1842510Z OK (skipped=7)"
+      ],
+      "merge": "44ca196908c4cd74bef7adca2598e36d7bbf36ac",
+      "errors": [
+        "2026-12-16T06:17:53.1492173Z test_pending_review_blocks_decision_and_all_inference (test_workstation_quality.QualityContractTests.test_pending_review_blocks_decision_and_all_inference) ... ok",
+        "2026-12-16T06:17:53.4326689Z \u001b[36;1massert report['release_decision'] == 'block'\u001b[0m",
+        "2026-12-16T06:17:55.3983075Z \u001b[36;1massert decision[\"decision\"] == \"block\"\u001b[0m",
+        "2026-12-16T06:17:55.7215286Z   \"decision\": \"block\",",
+        "2026-12-16T06:20:22.5767015Z   \"candidate_decision\": \"block\",",
+        "2026-12-16T06:21:18.9239808Z ##[error]Process completed with exit code 1."
+      ]
+    }
+  ],
+  "local": {
+    "tests": 57,
+    "seconds": 1.167,
+    "skips": 0,
+    "documentation_links": 1069,
+    "link_errors": 0
+  },
+  "failure": {
+    "schema_version": 1,
+    "source_revision": "c5e2443989fd07027913b0dd5a36e5481c4334a4",
+    "tested_merge": "44ca196908c4cd74bef7adca2598e36d7bbf36ac",
+    "scope": "Failed synthetic Kubernetes gate; not model quality or staging acceptance",
+    "run_id": 49733447519,
+    "job_id": 153204771106,
+    "artifact_id": 16969049314,
+    "full_zip_sha256": "c8ffcd6d3715f3c1ccccb5302be0ea00bb7817ba27b92ed61390515d92257fd1",
+    "selected_zip_sha256": "567839c9e744385f8e3d84787502215de18d2f6f54cb24dd9c77708fb8788bc1",
+    "selected_inputs_sha256": {
+      "promotion-caller-observations.json": "12350f7fb6e3e42ad8b32e2c4c8ca5754b771138ace08c61cbef72c7a20799a8",
+      "promotion-correlation/kind-promotion-phases.progress.jsonl": "f0a869e79d777e6d8f8fe603525a2c2afe0fdd078c34dcd803774babbbce2fa5",
+      "release-after-retirement.json": "6c237348507683dd7a5457a257656dd5fa529ab240b54088b5839f17bfc03943"
+    },
+    "after_retirement": {
+      "decision": "block",
+      "en": {
+        "attempted": 12,
+        "completed": 12,
+        "matched": 12
+      },
+      "ar": {
+        "attempted": 12,
+        "completed": 11,
+        "matched": 11
+      },
+      "failed_case": "holdout-supplier-02-ar",
+      "category": "extraction",
+      "failure": "ConnectTimeout",
+      "elapsed_ms": 5005.4221,
+      "probe_id": "8a22d81b98174d848133590ed61469ec",
+      "response_headers_observed": false,
+      "offline_gate_exit": 1,
+      "offline_replay_matches_ci_gate": true
+    },
+    "continuous_caller": {
+      "requests": 396,
+      "completed": 395,
+      "correct_pairs": 197,
+      "pairs": 198,
+      "failure": "ConnectTimeout",
+      "language": "en",
+      "elapsed_ms": 1001.691,
+      "probe_id": "89d10e48b2e344d091a2cf36f32d0129",
+      "phase": "restored after switchback",
+      "response_headers_observed": false,
+      "strict_gate_not_reached_in_ci": true,
+      "offline_strict_gate_exit": 1,
+      "offline_strict_gate": "block",
+      "failed_check": "all_requests_complete"
+    },
+    "trace": {
+      "no_matching_failed_probe_id_in_retained_traces": true,
+      "final_gateway_records": 7922,
+      "final_upstream_records": 1864,
+      "rejected_or_overflow_rows": 0,
+      "coverage_seconds": [
+        308.846572,
+        381.987069
+      ]
+    },
+    "later_recovery_checks": "not reached after retirement gate blocked",
+    "cause": "unresolved; failures precede HTTP response parsing",
+    "reruns": 0,
+    "thresholds_or_timeouts_relaxed": false
+  },
+  "fixture_recovery": {
+    "revision": "44ca196908c4cd74bef7adca2598e36d7bbf36ac",
+    "recovery": {
+      "schema_version": 1,
+      "label": "loopback-fixture-restart",
+      "started_at_utc": "2026-12-16T06:17:58.411679+00:00",
+      "timeout_seconds": 12,
+      "sample_interval_seconds": 0.05,
+      "checkpoint_elapsed_seconds": {
+        "baseline_inference_completed": 0.1475,
+        "upstream_unready": 0.3614,
+        "upstream_ready_after_outage": 0.8117,
+        "post_outage_inference_completed": 0.8542
+      },
+      "gateway_unavailable_polls": 0,
+      "probe_language": "en",
+      "baseline_probe_outcome": "completed",
+      "baseline_probe_exact_match": true,
+      "recovery_probe_outcome": "completed",
+      "recovery_probe_exact_match": true,
+      "recovery_probe_attempts": 1,
+      "recovery_probe_outcomes": {
+        "completed": 1
+      },
+      "recovery_probe_inexact_completions": 0,
+      "deadline_exceeded": false,
+      "observed_unready_to_success_seconds": 0.4928,
+      "status": "recovered"
+    },
+    "profiles": [
+      {
+        "started_at_utc": "2026-12-16T06:17:58.065795+00:00",
+        "schema_version": 1,
+        "run_label": "baseline",
+        "workload": "synthetic-bilingual-exact-response-v1",
+        "requests": 8,
+        "concurrency": 1,
+        "warmup_outcomes": {
+          "completed": 2
+        },
+        "elapsed_seconds": 0.1306,
+        "outcomes": {
+          "completed": 8
+        },
+        "successful_requests_per_second": 61.262,
+        "p95_time_to_first_delta_ms": 17.389,
+        "p95_completion_ms": 17.702,
+        "exact_match": {
+          "en": {
+            "attempted": 4,
+            "matched": 4
+          },
+          "ar": {
+            "attempted": 4,
+            "matched": 4
+          }
+        }
+      },
+      {
+        "started_at_utc": "2026-12-16T06:17:58.256480+00:00",
+        "schema_version": 1,
+        "run_label": "concurrent",
+        "workload": "synthetic-bilingual-exact-response-v1",
+        "requests": 8,
+        "concurrency": 2,
+        "warmup_outcomes": {
+          "completed": 2
+        },
+        "elapsed_seconds": 0.1235,
+        "outcomes": {
+          "completed": 8
+        },
+        "successful_requests_per_second": 64.792,
+        "p95_time_to_first_delta_ms": 32.305,
+        "p95_completion_ms": 32.452,
+        "exact_match": {
+          "en": {
+            "attempted": 4,
+            "matched": 4
+          },
+          "ar": {
+            "attempted": 4,
+            "matched": 4
+          }
+        }
+      }
+    ],
+    "gpu_telemetry": null
+  },
+  "acceptance": {
+    "overall_release": "blocked",
+    "independent_labels": "pending 0/30",
+    "final_heldout": "paused",
+    "gpu_startup": "not attempted",
+    "private_staging": "unavailable",
+    "enterprise": "pending"
+  },
+  "reruns": 0
+}

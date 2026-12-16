@@ -263,8 +263,26 @@ jobs:
             | tee "$evidence/no-persisted-workloads.txt"
 
           bash rehearsal/kind_network.sh "$manifest" "$evidence/network-policy-checks.tsv" "private-inference-gateway:$GITHUB_SHA"
+
+      - name: Audit isolated caller evidence after rehearsal
+        if: ${{ !cancelled() }}
+        run: |
+          evidence="$RUNNER_TEMP/kubernetes-admission"
+          mkdir -p "$evidence"
           python -m rehearsal.correlation_audit "$evidence" > "$evidence/correlation-audit.json"
+
+      - name: Audit replacement evidence after rehearsal
+        if: ${{ !cancelled() }}
+        run: |
+          evidence="$RUNNER_TEMP/kubernetes-admission"
+          mkdir -p "$evidence"
           python -m rehearsal.replacement_audit "$evidence" > "$evidence/replacement-audit.json"
+
+      - name: Gate observed promotion traffic after rehearsal
+        if: ${{ !cancelled() }}
+        run: |
+          evidence="$RUNNER_TEMP/kubernetes-admission"
+          mkdir -p "$evidence"
           python -m rehearsal.promotion_traffic_gate "$evidence" > "$evidence/promotion-traffic-gate.json"
 
       - name: Retain Kubernetes rehearsal evidence

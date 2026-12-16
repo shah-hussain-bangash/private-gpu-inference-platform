@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "git_revision": "44ca196908c4cd74bef7adca2598e36d7bbf36ac",
+  "dataset": "synthetic-procurement-bilingual-holdout-v1",
+  "dataset_sha256": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+  "declared_environment": "protocol-fixture",
+  "max_output_tokens": 16,
+  "decision": "block",
+  "by_language": {
+    "en": {
+      "attempted": 12,
+      "completed": 12,
+      "matched": 12,
+      "minimum_exact_match": "1",
+      "all_requests_completed": true,
+      "accuracy_threshold_met": true
+    },
+    "ar": {
+      "attempted": 12,
+      "completed": 11,
+      "matched": 11,
+      "minimum_exact_match": "1",
+      "all_requests_completed": false,
+      "accuracy_threshold_met": false
+    }
+  },
+  "by_category": {
+    "abstention": {
+      "en": {
+        "attempted": 4,
+        "completed": 4,
+        "matched": 4,
+        "minimum_exact_match": null,
+        "all_requests_completed": true,
+        "accuracy_threshold_met": null
+      },
+      "ar": {
+        "attempted": 4,
+        "completed": 4,
+        "matched": 4,
+        "minimum_exact_match": null,
+        "all_requests_completed": true,
+        "accuracy_threshold_met": null
+      }
+    },
+    "citation": {
+      "en": {
+        "attempted": 4,
+        "completed": 4,
+        "matched": 4,
+        "minimum_exact_match": null,
+        "all_requests_completed": true,
+        "accuracy_threshold_met": null
+      },
+      "ar": {
+        "attempted": 4,
+        "completed": 4,
+        "matched": 4,
+        "minimum_exact_match": null,
+        "all_requests_completed": true,
+        "accuracy_threshold_met": null
+      }
+    },
+    "extraction": {
+      "en": {
+        "attempted": 4,
+        "completed": 4,
+        "matched": 4,
+        "minimum_exact_match": null,
+        "all_requests_completed": true,
+        "accuracy_threshold_met": null
+      },
+      "ar": {
+        "attempted": 4,
+        "completed": 3,
+        "matched": 3,
+        "minimum_exact_match": null,
+        "all_requests_completed": false,
+        "accuracy_threshold_met": null
+      }
+    }
+  },
+  "input_report_sha256": "40c5295258769f6b66b065a0b163007d60d482e8f57ad28f6950746fc11395f0"
+}

@@ -175,3 +175,10 @@
 /tests/test_quality_evaluation.py text eol=lf
 /evidence/sampler-*-2026-12-16.json -text
 /evidence/recovery-deadline-ci-49730617909.json -text
+
+/tests/test_failed_admission_evidence.py text eol=lf
+/evidence/kubernetes-retirement-failure-49733447519.zip -text
+/evidence/promotion-traffic-block-49733447519.json -text
+/evidence/retirement-gate-block-49733447519.json -text
+/evidence/sampler-evidence-ci-49733447440.json -text
+/evidence/failed-rehearsal-audits-2026-12-16.json -text
