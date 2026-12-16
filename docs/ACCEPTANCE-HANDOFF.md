@@ -18,6 +18,8 @@ The [candidate capability matrix and prioritized gaps](CANDIDATE-CAPABILITY-MATR
 
 **Historical acceptance record checked on 14 December 2026: local portfolio demonstration; release blocked.** Independent label review/final inference remain pending at the owner's request, and no private staging environment is available. This handoff changes no label, threshold, candidate, credential or deployment. [Evidence map](EVIDENCE-INDEX.md) · [Detailed staging prerequisites](PRODUCTION-READINESS.md#pending-private-staging-acceptance).
 
+<a id="current-verification-checkpoint"></a>
+
 ## Historical verification checkpoint
 
 At source `08acaca1c165a4091b536d02f404afa4cbd72b35`, draft PR #19 is unmerged, its discussion/review timeline contains no entries, and the actual label-review manifest remains pending. An empty GitHub timeline is not proof that no review exists elsewhere; no independent-label approval has been recorded for this evaluation.

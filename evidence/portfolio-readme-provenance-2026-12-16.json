@@ -171,8 +171,8 @@
     "README.md": "96e028f962c440387689d6712aa59eb858cb4db1418e53bb970764df12bf7ac5",
     "docs/EVIDENCE-INDEX.md": "f913f2e022b0bfe884db10ff833cc708fe66bfdb833dd05d6a92cb7faa2aa3ef",
     "docs/CANDIDATE-CAPABILITY-MATRIX.md": "61cc36cd81f3c1674dac7f91a25faacb67eeef1040a562eecc893afa8276815b",
-    "docs/LOCAL-VERIFICATION.md": "7c98b7c020723f7ee2930f880ef9fc4b9501ca9ea801f6d127cc473f6c69d587",
-    "docs/ACCEPTANCE-HANDOFF.md": "da3b5208d9b2127b1b782e40a9ec2762bf7b8a0cac4f7f9a8d3ea966e9c59068",
+    "docs/LOCAL-VERIFICATION.md": "7d817b63effaa4fab0cb20bf2334f3a0b5153641180e7378759e94dff6900579",
+    "docs/ACCEPTANCE-HANDOFF.md": "597e048de40f0c5701e83b0d180223138f3871a7b2c2d32c842206726302b454",
     "evidence/failure-path-audits-ci-49735454895.json": "1ee1bf0048b49a7081b23292464ad8986e46951fa09212e123300754ae29228f",
     ".gitattributes": "bc45364eb4d78e33dfe5e24bcadc504874fa7f0381b9bb7ca1f6b4e52d1ca938"
   },
@@ -191,6 +191,7 @@
       "heldout_review": "pending"
     },
     "new_tests": "none; documentation-only change",
-    "runtime_test_workflow_diff": "empty"
+    "runtime_test_workflow_diff": "empty",
+    "initial_anchor_failure": "Renamed historical section left one stale internal link; corrected and old anchor retained before final publication."
   }
 }
