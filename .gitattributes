@@ -164,3 +164,7 @@
 
 /evidence/recovery-*-2026-12-16.json -text
 /evidence/promotion-traffic-ci-49726013672.json -text
+
+/tests/test_recovery_deadlines.py text eol=lf
+/evidence/recovery-loopback-49729056849.json -text
+/evidence/recovery-correctness-ci-49729056836.json -text

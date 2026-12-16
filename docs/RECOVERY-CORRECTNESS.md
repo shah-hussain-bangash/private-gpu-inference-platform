@@ -24,3 +24,5 @@ python -m unittest test_recovery_correctness test_recovery test_production_readi
 Linux CI also runs the existing separate-process protocol-fixture rehearsal. It cannot establish real-model recovery. Local Windows skips that POSIX-only rehearsal; WSL/GPU startup and all existing services/settings remain untouched. Lint and type tools are unavailable locally and remain required CI checks.
 
 This single English functional probe is not bilingual quality evaluation. Frozen quality thresholds, the unsafe historical Arabic abstention, pending independent labels (0/30), final held-out pause, GPU feasibility failures and [staging/enterprise dependencies](ACCEPTANCE-HANDOFF.md) remain open. No new cost, latency, throughput or GPU-memory measurements were obtained.
+
+[Recovery deadline accounting](RECOVERY-DEADLINE-ACCOUNTING.md) retains inference attempts interrupted by the observer deadline, preserves external cancellation and rejects contradictory deadline claims in readiness review. No new model or full-service recovery acceptance is implied.

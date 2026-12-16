@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "provenance": "protocol-fixture-no-gpu",
+  "revision_source": "clean-checkout",
+  "session": {
+    "schema_version": 1,
+    "capture_id": "a2aa31299e22413ab7ee80d1fc471c81",
+    "label": "loopback-fixture",
+    "provenance": "protocol-fixture-no-gpu",
+    "git_revision": "9eaf8a12a23d823b35031b3cade35e19539c8278",
+    "declared_model_revision": "protocol-fixture-v1",
+    "declared_runtime_revision": "separate-loopback-uvicorn-processes",
+    "started_at_utc": "2026-12-16T05:46:45.600146+00:00",
+    "finished_at_utc": "2026-12-16T05:46:45.957561+00:00",
+    "profiles": [
+      {
+        "started_at_utc": "2026-12-16T05:46:45.600165+00:00",
+        "schema_version": 1,
+        "run_label": "baseline",
+        "workload": "synthetic-bilingual-exact-response-v1",
+        "requests": 8,
+        "concurrency": 1,
+        "warmup_outcomes": {
+          "completed": 2
+        },
+        "elapsed_seconds": 0.1333,
+        "outcomes": {
+          "completed": 8
+        },
+        "successful_requests_per_second": 60.032,
+        "p95_time_to_first_delta_ms": 17.893,
+        "p95_completion_ms": 18.195,
+        "exact_match": {
+          "en": {
+            "attempted": 4,
+            "matched": 4
+          },
+          "ar": {
+            "attempted": 4,
+            "matched": 4
+          }
+        }
+      },
+      {
+        "started_at_utc": "2026-12-16T05:46:45.796330+00:00",
+        "schema_version": 1,
+        "run_label": "concurrent",
+        "workload": "synthetic-bilingual-exact-response-v1",
+        "requests": 8,
+        "concurrency": 2,
+        "warmup_outcomes": {
+          "completed": 2
+        },
+        "elapsed_seconds": 0.1259,
+        "outcomes": {
+          "completed": 8
+        },
+        "successful_requests_per_second": 63.527,
+        "p95_time_to_first_delta_ms": 32.997,
+        "p95_completion_ms": 33.273,
+        "exact_match": {
+          "en": {
+            "attempted": 4,
+            "matched": 4
+          },
+          "ar": {
+            "attempted": 4,
+            "matched": 4
+          }
+        }
+      }
+    ],
+    "gpu_telemetry": null,
+    "declared_session_cost": null
+  },
+  "recovery": {
+    "schema_version": 1,
+    "label": "loopback-fixture-restart",
+    "started_at_utc": "2026-12-16T05:46:45.957896+00:00",
+    "timeout_seconds": 12,
+    "sample_interval_seconds": 0.05,
+    "checkpoint_elapsed_seconds": {
+      "baseline_inference_completed": 0.1431,
+      "upstream_unready": 0.3429,
+      "upstream_ready_after_outage": 0.8022,
+      "post_outage_inference_completed": 0.8451
+    },
+    "gateway_unavailable_polls": 0,
+    "probe_language": "en",
+    "baseline_probe_outcome": "completed",
+    "baseline_probe_exact_match": true,
+    "recovery_probe_outcome": "completed",
+    "recovery_probe_exact_match": true,
+    "recovery_probe_attempts": 1,
+    "recovery_probe_outcomes": {
+      "completed": 1
+    },
+    "recovery_probe_inexact_completions": 0,
+    "observed_unready_to_success_seconds": 0.5022,
+    "status": "recovered"
+  },
+  "health_events": [
+    {
+      "schema_version": 1,
+      "event_id": "7dce1543d5964ad3adabf54cc53b5da0",
+      "event": "unhealthy",
+      "previous": null,
+      "state": "upstream_unready",
+      "consecutive_polls": 2,
+      "observed_at_utc": "2026-12-16T05:46:46.421897+00:00"
+    },
+    {
+      "schema_version": 1,
+      "event_id": "0d6592edaad243acaacf57fdb24e4fe6",
+      "event": "recovered",
+      "previous": "upstream_unready",
+      "state": "healthy",
+      "consecutive_polls": 2,
+      "observed_at_utc": "2026-12-16T05:46:46.882798+00:00"
+    }
+  ],
+  "incident_journal": [
+    {
+      "consecutive_polls": 2,
+      "event": "recovered",
+      "event_id": "0d6592edaad243acaacf57fdb24e4fe6",
+      "observed_at_utc": "2026-12-16T05:46:46.882798+00:00",
+      "previous": "upstream_unready",
+      "schema_version": 1,
+      "state": "healthy",
+      "acknowledged_by": null,
+      "acknowledged_at_utc": null
+    },
+    {
+      "consecutive_polls": 2,
+      "event": "unhealthy",
+      "event_id": "7dce1543d5964ad3adabf54cc53b5da0",
+      "observed_at_utc": "2026-12-16T05:46:46.421897+00:00",
+      "previous": null,
+      "schema_version": 1,
+      "state": "upstream_unready",
+      "acknowledged_by": "fixture-operator",
+      "acknowledged_at_utc": "2026-12-16T05:46:46.423474+00:00"
+    }
+  ]
+}

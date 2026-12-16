@@ -54,10 +54,13 @@ async def observe_recovery(
         "recovery_probe_attempts": 0,
         "recovery_probe_outcomes": {},
         "recovery_probe_inexact_completions": 0,
+        "deadline_exceeded": False,
         "observed_unready_to_success_seconds": None,
         "status": "baseline_failed",
     }
     outage_observed = None
+    pending_probe = None
+    deadline = asyncio.timeout_at(started + timeout)
 
     def mark(name: str) -> float:
         timestamp = loop.time() - started
@@ -67,10 +70,12 @@ async def observe_recovery(
         return timestamp
 
     try:
-        async with asyncio.timeout_at(started + timeout):
+        async with deadline:
             if await status_code(client, "/healthz") != 200 or await status_code(client, "/readyz") != 200:
                 return result
+            pending_probe = "baseline"
             _, outcome, _, _, exact_match = await sample(client, FIXTURES[0])
+            pending_probe = None
             result["baseline_probe_outcome"] = outcome
             result["baseline_probe_exact_match"] = exact_match is True if outcome == "completed" else None
             if outcome != "completed" or exact_match is not True:
@@ -91,10 +96,12 @@ async def observe_recovery(
                     elif readiness == 200 and outage_observed is not None:
                         if "upstream_ready_after_outage" not in checkpoints:
                             mark("upstream_ready_after_outage")
+                        result["recovery_probe_attempts"] += 1
+                        pending_probe = "recovery"
                         _, outcome, _, _, exact_match = await sample(client, FIXTURES[0])
+                        pending_probe = None
                         result["recovery_probe_outcome"] = outcome
                         result["recovery_probe_exact_match"] = exact_match is True if outcome == "completed" else None
-                        result["recovery_probe_attempts"] += 1
                         counts = result["recovery_probe_outcomes"]
                         counts[outcome] = counts.get(outcome, 0) + 1
                         if outcome == "completed" and exact_match is not True:
@@ -106,6 +113,15 @@ async def observe_recovery(
                             return result
                 await asyncio.sleep(interval)
     except TimeoutError:
+        if not deadline.expired():
+            raise
+        result["deadline_exceeded"] = True
+        if pending_probe is not None:
+            result[f"{pending_probe}_probe_outcome"] = "observer_deadline"
+            result[f"{pending_probe}_probe_exact_match"] = None
+            if pending_probe == "recovery":
+                counts = result["recovery_probe_outcomes"]
+                counts["observer_deadline"] = counts.get("observer_deadline", 0) + 1
         return result
 
 

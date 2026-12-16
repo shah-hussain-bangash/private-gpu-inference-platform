@@ -157,12 +157,15 @@ def compile_review(args, *, private=None, quality=None, managed=None, managed_qu
                                  and result.get("baseline_probe_exact_match") is True)
             correct_recovery = (result.get("recovery_probe_outcome") == "completed"
                                 and result.get("recovery_probe_exact_match") is True)
+            deadline_valid = result.get("deadline_exceeded", False) is False
             passed = (
                 baseline_verified and result.get("status") == "recovered" and correct_recovery
-                and coherent and elapsed <= number(args.max_recovery_seconds, "Recovery target", positive=True)
+                and deadline_valid and coherent
+                and elapsed <= number(args.max_recovery_seconds, "Recovery target", positive=True)
             )
             detail = ("Baseline answer correctness is missing or failed." if not baseline_verified else
                       "No completed correct post-outage inference was recorded." if not correct_recovery else
+                      "Observer deadline was exceeded or its flag is ambiguous." if not deadline_valid else
                       "Recovery checkpoints or duration are inconsistent." if not coherent else
                       f"Observed upstream unready to correct inference: {duration} seconds.")
             metric(checks, "Timed serving recovery", passed, detail, digest)
