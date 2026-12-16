@@ -168,3 +168,10 @@
 /tests/test_recovery_deadlines.py text eol=lf
 /evidence/recovery-loopback-49729056849.json -text
 /evidence/recovery-correctness-ci-49729056836.json -text
+
+# Portable sampler regression sources and aggregate evidence.
+/platform_local/benchmark.py text eol=lf
+/tests/test_sampler_evidence.py text eol=lf
+/tests/test_quality_evaluation.py text eol=lf
+/evidence/sampler-*-2026-12-16.json -text
+/evidence/recovery-deadline-ci-49730617909.json -text

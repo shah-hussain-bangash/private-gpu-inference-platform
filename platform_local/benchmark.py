@@ -11,6 +11,7 @@ from time import perf_counter
 import httpx
 
 from platform_local.vllm_backend import event_data, validated_origin
+from rehearsal.evidence_json import strict_loads
 
 
 FIXTURES = (
@@ -47,27 +48,44 @@ async def sample(client, fixture, *, observe_output=None, observe_event=None, ob
                         return language, "incomplete_stream", None, None, False
                     event = {"type": "completed"}
                 else:
-                    event = json.loads(data)
-                    if event.get("object") == "chat.completion.chunk":
-                        choices = event["choices"]
+                    event = strict_loads(data)
+                    if not isinstance(event, dict):
+                        raise ValueError("Expected an event object.")
+                    if "error" in event:
+                        event = {"type": "backend_failure"}
+                    elif event.get("object") == "chat.completion.chunk":
+                        choices = event.get("choices")
+                        if not isinstance(choices, list) or len(choices) > 1:
+                            raise ValueError("Expected at most one completion choice.")
                         if not choices:
                             continue
                         choice = choices[0]
+                        if (not isinstance(choice, dict) or type(choice.get("index")) is not int
+                                or choice["index"] != 0 or not isinstance(choice.get("delta"), dict)):
+                            raise ValueError("Invalid completion choice.")
+                        delta = choice["delta"].get("content")
+                        if delta is not None:
+                            if not isinstance(delta, str):
+                                raise ValueError("Expected text content.")
+                            delta.encode("utf-8")
                         if choice.get("finish_reason") in {"stop", "length"}:
                             standard_finished = True
-                        delta = choice["delta"].get("content")
                         if not delta:
                             continue
                         event = {"type": "delta", "delta": delta}
-                    elif "error" in event:
-                        event = {"type": "backend_failure"}
                 kind = event["type"]
                 if kind == "delta":
+                    delta = event["delta"]
+                    if not isinstance(delta, str):
+                        raise ValueError("Expected text content.")
+                    delta.encode("utf-8")
+                    if not delta:
+                        continue
                     if first is None:
                         first = perf_counter() - started
                         if observe_event is not None:
                             observe_event("first_delta")
-                    text.append(event["delta"])
+                    text.append(delta)
                 elif kind == "completed":
                     if first is None:
                         return language, "empty_output", None, None, False
