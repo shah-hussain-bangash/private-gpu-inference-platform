@@ -88,6 +88,7 @@ class LoadCorrectnessEvidenceTests(unittest.TestCase):
         profile = private[0]['profiles'][1]
         profile['outcomes'] = {'completed': 19, 'client_timeout': 1}
         profile['exact_match']['ar']['matched'] = 9
+        profile['successful_requests_per_second'] = 1.9
         result = self.review(private, managed)
         self.assertEqual(result['status'], 'only_managed_meets_thresholds')
         self.assertFalse(result['private_gpu']['load_completed'])

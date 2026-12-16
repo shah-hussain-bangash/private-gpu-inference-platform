@@ -55,6 +55,38 @@ def load_answers_correct(profile):
     return matched == requests
 
 
+def load_performance_interval(profile):
+    """Intersect possible durations under benchmark elapsed/rate/latency rounding."""
+    elapsed = number(profile.get("elapsed_seconds"), "Profile elapsed time", positive=True)
+    rate = number(profile.get("successful_requests_per_second"), "Profile completed throughput")
+    completed = Decimal(profile["outcomes"].get("completed", 0))
+    lower = max(Decimal(0), elapsed - Decimal("0.00005"))
+    upper = elapsed + Decimal("0.00005")
+    if completed == 0:
+        if rate != 0:
+            raise ValueError("A profile without completions must report zero throughput.")
+    else:
+        lower = max(lower, completed / (rate + Decimal("0.0005")))
+        if rate > Decimal("0.0005"):
+            upper = min(upper, completed / (rate - Decimal("0.0005")))
+    latencies = {}
+    for field in ("p95_time_to_first_delta_ms", "p95_completion_ms"):
+        value = profile.get(field)
+        if value is None:
+            continue
+        if completed == 0:
+            raise ValueError("A profile without completions cannot report completed-request latency.")
+        latency = number(value, "Profile p95 latency")
+        latencies[field] = latency
+        lower = max(lower, max(Decimal(0), latency - Decimal("0.0005")) / 1000)
+    if (len(latencies) == 2
+            and latencies["p95_time_to_first_delta_ms"] > latencies["p95_completion_ms"]):
+        raise ValueError("First delta p95 cannot exceed completion p95 for the same completed requests.")
+    if lower > upper:
+        raise ValueError("Profile counts, duration, throughput and latency disagree beyond capture rounding.")
+    return {"minimum_seconds": str(lower), "maximum_seconds": str(upper)}
+
+
 def inspect_side(session, quality, *, provenance, max_p95, min_throughput):
     if session["provenance"] != provenance or quality["declared_environment"] != "operator-approved-endpoint":
         raise ValueError("Use one private-GPU capture and one approved managed capture. Fixture evidence is excluded.")
@@ -71,6 +103,7 @@ def inspect_side(session, quality, *, provenance, max_p95, min_throughput):
         raise ValueError("Private GPU evidence must include device telemetry.")
     profiles = session["profiles"]
     answers_correct = [load_answers_correct(profile) for profile in profiles]
+    performance_intervals = [load_performance_interval(profile) for profile in profiles]
     if [p["run_label"] for p in profiles] != ["baseline", "concurrent"]:
         raise ValueError("Require baseline and concurrent profiles, in that order.")
     baseline, concurrent = profiles
@@ -110,6 +143,10 @@ def inspect_side(session, quality, *, provenance, max_p95, min_throughput):
         "bilingual_quality_threshold_met": quality_ok,
         "load_completed": load_complete,
         "load_outputs_correct": load_correct,
+        "load_performance_consistency": {
+            "method": "standard-capture-rounding-v1",
+            "possible_profile_elapsed_seconds": performance_intervals,
+        },
         "p95_threshold_met": latency_ok,
         "throughput_threshold_met": throughput >= min_throughput,
         "technically_eligible": quality_ok and load_complete and load_correct and latency_ok and throughput >= min_throughput,

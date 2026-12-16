@@ -202,3 +202,7 @@
 /evidence/load-correctness-parent-replay-2026-12-16.py text eol=lf
 /evidence/load-correctness-provenance-2026-12-16.json -text
 /evidence/readiness-criteria-ci-49742419918.json -text
+
+/tests/test_load_performance_consistency.py text eol=lf
+/evidence/load-performance-provenance-2026-12-16.json -text
+/evidence/load-correctness-ci-49745223393.json -text
