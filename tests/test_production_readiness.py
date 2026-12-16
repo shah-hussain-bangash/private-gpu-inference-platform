@@ -1,4 +1,5 @@
 import json
+from contextlib import closing
 import sqlite3
 import tempfile
 import unittest
@@ -32,7 +33,7 @@ class ProductionReviewTests(unittest.IsolatedAsyncioTestCase):
             result = snapshot_restore(db)
             self.assertTrue(result["integrity_ok"])
             self.assertTrue(result["release_state_preserved"])
-            with sqlite3.connect(db) as live:
+            with closing(sqlite3.connect(db)) as live:
                 self.assertEqual(live.execute("SELECT active FROM release_state").fetchone(), ("stable",))
             self.assertEqual(list(Path(tmp).glob("*backup*")), [])
 
@@ -121,6 +122,8 @@ class EvidenceCompilerTests(unittest.TestCase):
         self.save("managed_session", {**session, "capture_id": "b" * 32, "provenance": "operator-declared-managed"})
         self.save("managed_quality", {**quality, "declared_capture_id": "b" * 32})
         self.save("recovery", {"declared_capture_id": "f" * 32, "status": "recovered",
+                               "baseline_probe_outcome": "completed", "baseline_probe_exact_match": True,
+                               "recovery_probe_outcome": "completed",
                                "recovery_probe_exact_match": True, "observed_unready_to_success_seconds": 9,
                                "checkpoint_elapsed_seconds": {
                                    "baseline_inference_completed": 1, "upstream_unready": 5,

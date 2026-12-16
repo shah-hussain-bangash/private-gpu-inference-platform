@@ -13,6 +13,7 @@ from platform_local.production_evidence import CHECKS, EvidenceCheck, Production
 from rehearsal.compare_hosting import compare, inspect_side, number
 from rehearsal.evaluate import DATASETS
 from rehearsal.release_gate import add_category_threshold_options, assess, configured_category_minima
+from rehearsal.evidence_json import strict_loads
 
 
 IDENTITY_CHECKS = {
@@ -29,7 +30,7 @@ def read_file(path: Path | None):
         raw = stream.read(2_000_001)
     if len(raw) > 2_000_000:
         raise ValueError("Evidence document exceeds 2 MB.")
-    data = json.loads(raw)
+    data = strict_loads(raw)
     if not isinstance(data, dict):
         raise ValueError("Evidence must be a JSON object.")
     return data, sha256(raw).hexdigest()
@@ -152,12 +153,18 @@ def compile_review(args, *, private=None, quality=None, managed=None, managed_qu
                 and ordered[0] < ordered[1] <= ordered[2] <= ordered[3]
                 and elapsed is not None and abs(float(elapsed) - (ordered[3] - ordered[1])) <= .001
             )
+            baseline_verified = (result.get("baseline_probe_outcome") == "completed"
+                                 and result.get("baseline_probe_exact_match") is True)
+            correct_recovery = (result.get("recovery_probe_outcome") == "completed"
+                                and result.get("recovery_probe_exact_match") is True)
             passed = (
-                result.get("status") == "recovered" and result.get("recovery_probe_exact_match") is True
+                baseline_verified and result.get("status") == "recovered" and correct_recovery
                 and coherent and elapsed <= number(args.max_recovery_seconds, "Recovery target", positive=True)
             )
-            detail = (f"Observed upstream unready to successful inference: {duration} seconds."
-                      if elapsed is not None else "No successful post-outage timing was recorded.")
+            detail = ("Baseline answer correctness is missing or failed." if not baseline_verified else
+                      "No completed correct post-outage inference was recorded." if not correct_recovery else
+                      "Recovery checkpoints or duration are inconsistent." if not coherent else
+                      f"Observed upstream unready to correct inference: {duration} seconds.")
             metric(checks, "Timed serving recovery", passed, detail, digest)
 
         if managed:

@@ -46,8 +46,14 @@ async def observe_recovery(
         "sample_interval_seconds": interval,
         "checkpoint_elapsed_seconds": checkpoints,
         "gateway_unavailable_polls": 0,
+        "probe_language": FIXTURES[0][0],
+        "baseline_probe_outcome": None,
+        "baseline_probe_exact_match": None,
         "recovery_probe_outcome": None,
         "recovery_probe_exact_match": None,
+        "recovery_probe_attempts": 0,
+        "recovery_probe_outcomes": {},
+        "recovery_probe_inexact_completions": 0,
         "observed_unready_to_success_seconds": None,
         "status": "baseline_failed",
     }
@@ -64,9 +70,10 @@ async def observe_recovery(
         async with asyncio.timeout_at(started + timeout):
             if await status_code(client, "/healthz") != 200 or await status_code(client, "/readyz") != 200:
                 return result
-            _, outcome, *_ = await sample(client, FIXTURES[0])
-            if outcome != "completed":
-                result["baseline_probe_outcome"] = outcome
+            _, outcome, _, _, exact_match = await sample(client, FIXTURES[0])
+            result["baseline_probe_outcome"] = outcome
+            result["baseline_probe_exact_match"] = exact_match is True if outcome == "completed" else None
+            if outcome != "completed" or exact_match is not True:
                 return result
             mark("baseline_inference_completed")
             result["status"] = "outage_not_observed"
@@ -86,9 +93,14 @@ async def observe_recovery(
                             mark("upstream_ready_after_outage")
                         _, outcome, _, _, exact_match = await sample(client, FIXTURES[0])
                         result["recovery_probe_outcome"] = outcome
-                        if outcome == "completed":
+                        result["recovery_probe_exact_match"] = exact_match is True if outcome == "completed" else None
+                        result["recovery_probe_attempts"] += 1
+                        counts = result["recovery_probe_outcomes"]
+                        counts[outcome] = counts.get(outcome, 0) + 1
+                        if outcome == "completed" and exact_match is not True:
+                            result["recovery_probe_inexact_completions"] += 1
+                        if outcome == "completed" and exact_match is True:
                             recovered = mark("post_outage_inference_completed")
-                            result["recovery_probe_exact_match"] = exact_match
                             result["observed_unready_to_success_seconds"] = round(recovered - outage_observed, 4)
                             result["status"] = "recovered"
                             return result

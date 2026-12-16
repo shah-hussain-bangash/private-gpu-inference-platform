@@ -155,3 +155,12 @@
 /tests/test_promotion_traffic_gate.py text eol=lf
 /evidence/stream-contract-*-2026-12-14.json -text
 /evidence/process-approval-ci-49288695500.json -text
+
+# Recovery correctness source bytes are portable across Windows and CI.
+/platform_local/recovery.py text eol=lf
+/rehearsal/production_review.py text eol=lf
+/tests/test_production_readiness.py text eol=lf
+/tests/test_recovery_correctness.py text eol=lf
+
+/evidence/recovery-*-2026-12-16.json -text
+/evidence/promotion-traffic-ci-49726013672.json -text
