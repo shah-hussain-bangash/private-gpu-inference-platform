@@ -195,3 +195,10 @@
 /tests/test_readiness_quality_criteria.py text eol=lf
 /evidence/readiness-criteria-provenance-2026-12-16.json -text
 /evidence/documentation-links-ci-49739601552.json -text
+
+/rehearsal/compare_hosting.py text eol=lf
+/tests/test_hosting_comparison.py text eol=lf
+/tests/test_load_correctness_evidence.py text eol=lf
+/evidence/load-correctness-parent-replay-2026-12-16.py text eol=lf
+/evidence/load-correctness-provenance-2026-12-16.json -text
+/evidence/readiness-criteria-ci-49742419918.json -text

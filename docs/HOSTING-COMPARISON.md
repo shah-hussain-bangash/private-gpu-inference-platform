@@ -25,3 +25,7 @@ Review availability, operational ownership, data handling, capacity and uncertai
 ## Evidence status
 
 All 40 local tests passed. A separate CLI smoke test with invented test inputs covered the comparison and confirmed that a fixture-labelled report is refused. No private GPU or managed-service performance or cost comparison has been measured.
+
+## Load-answer correctness
+
+[Recorded probe answers and language mix](LOAD-PROBE-CORRECTNESS.md) now constrain hosting eligibility and advisory capacity separately from completion. Standard profiles require per-language `exact_match` counts; ineligible endpoints cannot support normalized cost comparison. This is summary consistency, not model, billing or production acceptance.

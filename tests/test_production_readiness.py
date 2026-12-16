@@ -101,6 +101,7 @@ class EvidenceCompilerTests(unittest.TestCase):
         profiles = [
             {"run_label": label, "workload": "synthetic-bilingual", "requests": 8, "concurrency": concurrent,
              "warmup_outcomes": {"completed": 2}, "outcomes": {"completed": 8},
+             "exact_match": {lang: {"attempted": 4, "matched": 4} for lang in ("en", "ar")},
              "successful_requests_per_second": 5, "p95_time_to_first_delta_ms": 900, "p95_completion_ms": 3200}
             for label, concurrent in (("baseline", 1), ("concurrent", 2))
         ]

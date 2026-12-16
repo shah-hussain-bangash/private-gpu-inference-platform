@@ -17,6 +17,7 @@ def example(name, cost):
         "profiles": [
             {"run_label": label, "workload": "test", "requests": 20, "concurrency": concurrency,
              "warmup_outcomes": {"completed": 2}, "outcomes": {"completed": 20},
+             "exact_match": {lang: {"attempted": 10, "matched": 10} for lang in ("en", "ar")},
              "p95_time_to_first_delta_ms": 300, "successful_requests_per_second": 2}
             for label, concurrency in (("baseline", 1), ("concurrent", 2))
         ],
@@ -55,6 +56,7 @@ class HostingComparisonTests(unittest.TestCase):
     def test_load_failure_and_excess_latency_remove_eligibility(self):
         private, managed = example("private", "8"), example("managed", "12")
         private[0]["profiles"][1]["outcomes"] = {"completed": 19, "http_503": 1}
+        private[0]["profiles"][1]["exact_match"]["ar"]["matched"] = 9
         managed[0]["profiles"][1]["p95_time_to_first_delta_ms"] = 900
         self.assertEqual(self.review(private, managed)["status"], "neither_meets_thresholds")
 

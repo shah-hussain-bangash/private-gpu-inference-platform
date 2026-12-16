@@ -146,12 +146,14 @@ def compile_review(args, *, private=None, quality=None, managed=None, managed_qu
         metric(checks, "Bilingual model quality", quality_passed, " · ".join(details), source_digest(high, policy_hash))
         concurrent = session["profiles"][1]
         completion = concurrent["p95_completion_ms"]
-        passed = (summary["load_completed"] and summary["p95_threshold_met"] and summary["throughput_threshold_met"]
+        passed = (summary["load_completed"] and summary["load_outputs_correct"]
+                  and summary["p95_threshold_met"] and summary["throughput_threshold_met"]
                   and completion is not None and number(completion, "Completion p95") <= completion_limit)
         passed_capacity = passed
         metric(checks, "Capacity targets", passed_capacity,
                f"Concurrent p95 first text {concurrent['p95_time_to_first_delta_ms']} ms · "
-               f"completion {completion} ms · {concurrent['successful_requests_per_second']} successful req/s.", checks_hash)
+               f"completion {completion} ms · {concurrent['successful_requests_per_second']} completed req/s · "
+               f"known load answers {'correct' if summary['load_outputs_correct'] else 'incomplete or incorrect'}.", checks_hash)
 
         if recovery:
             result, digest = recovery

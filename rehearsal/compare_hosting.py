@@ -6,6 +6,8 @@ import re
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
+from rehearsal.evidence_json import strict_loads
+
 
 def number(value, name, *, positive=False):
     try:
@@ -19,9 +21,38 @@ def number(value, name, *, positive=False):
 
 def profile_shape(profiles):
     return [
-        (p["run_label"], p["workload"], p["requests"], p["concurrency"], sum(p["warmup_outcomes"].values()))
+        (p["run_label"], p["workload"], p["requests"], p["concurrency"], sum(p["warmup_outcomes"].values()),
+         tuple(p["exact_match"][language]["attempted"] for language in ("en", "ar")))
         for p in profiles
     ]
+
+
+def load_answers_correct(profile):
+    if not isinstance(profile, dict):
+        raise ValueError("Expected a load profile object.")
+    requests, concurrency = profile.get("requests"), profile.get("concurrency")
+    if (type(requests) is not int or type(concurrency) is not int
+            or not 1 <= concurrency <= requests):
+        raise ValueError("Load request/concurrency counts must be positive integers within range.")
+    outcomes = profile.get("outcomes")
+    if (not isinstance(outcomes, dict) or not outcomes
+            or any(not isinstance(key, str) or not key or type(value) is not int or value < 0
+                   for key, value in outcomes.items())
+            or sum(outcomes.values()) != requests):
+        raise ValueError("Load outcome counts must account for every request.")
+    exact = profile.get("exact_match")
+    if not isinstance(exact, dict) or set(exact) != {"en", "ar"}:
+        raise ValueError("Require recorded English and Arabic load-probe counts.")
+    attempted, matched = 0, 0
+    for row in exact.values():
+        if (not isinstance(row, dict) or type(row.get("attempted")) is not int
+                or type(row.get("matched")) is not int or not 0 <= row["matched"] <= row["attempted"]):
+            raise ValueError("Invalid load-probe answer counts.")
+        attempted += row["attempted"]
+        matched += row["matched"]
+    if attempted != requests or matched > outcomes.get("completed", 0):
+        raise ValueError("Load-probe counts disagree with request outcomes.")
+    return matched == requests
 
 
 def inspect_side(session, quality, *, provenance, max_p95, min_throughput):
@@ -39,6 +70,7 @@ def inspect_side(session, quality, *, provenance, max_p95, min_throughput):
     if provenance == "operator-selected-gpu" and not session.get("gpu_telemetry"):
         raise ValueError("Private GPU evidence must include device telemetry.")
     profiles = session["profiles"]
+    answers_correct = [load_answers_correct(profile) for profile in profiles]
     if [p["run_label"] for p in profiles] != ["baseline", "concurrent"]:
         raise ValueError("Require baseline and concurrent profiles, in that order.")
     baseline, concurrent = profiles
@@ -64,7 +96,8 @@ def inspect_side(session, quality, *, provenance, max_p95, min_throughput):
         row["completed"] == row["attempted"] and row["matched"] >= quality_min * row["attempted"]
         for row in langs.values()
     )
-    load_complete = all(p["outcomes"] == {"completed": p["requests"]} for p in profiles)
+    load_complete = all(p["outcomes"].get("completed", 0) == p["requests"] for p in profiles)
+    load_correct = all(answers_correct)
     throughput = number(concurrent["successful_requests_per_second"], "Concurrent throughput")
     latency = concurrent["p95_time_to_first_delta_ms"]
     observed_p95 = number(latency, "Concurrent p95 latency") if latency is not None else None
@@ -76,9 +109,10 @@ def inspect_side(session, quality, *, provenance, max_p95, min_throughput):
         "runtime_revision": session["declared_runtime_revision"],
         "bilingual_quality_threshold_met": quality_ok,
         "load_completed": load_complete,
+        "load_outputs_correct": load_correct,
         "p95_threshold_met": latency_ok,
         "throughput_threshold_met": throughput >= min_throughput,
-        "technically_eligible": quality_ok and load_complete and latency_ok and throughput >= min_throughput,
+        "technically_eligible": quality_ok and load_complete and load_correct and latency_ok and throughput >= min_throughput,
         "concurrent_p95_first_delta_ms": latency,
         "concurrent_successful_requests_per_second": concurrent["successful_requests_per_second"],
         "quality_by_language": langs,
@@ -115,7 +149,7 @@ def compare(private, private_quality, managed, managed_quality, *, max_p95, min_
     if (
         a and b and a["basis"] == b["basis"] == "actual"
         and a["currency"] == b["currency"] and a.get("scope") and a["scope"] == b.get("scope")
-        and left["load_completed"] and right["load_completed"]
+        and left["technically_eligible"] and right["technically_eligible"]
     ):
         scope = a["scope"]
         left_cost = number(a["amount"], "Private cost") * 1000 / left["total_measured_completed"]
@@ -156,13 +190,13 @@ def main():
     args = parser.parse_args()
     try:
         report = compare(
-            *(json.loads(p.read_text()) for p in (
+            *(strict_loads(p.read_bytes()) for p in (
                 args.private_session, args.private_quality, args.managed_session, args.managed_quality,
             )),
             max_p95=args.max_p95_first_delta_ms, min_throughput=args.min_throughput,
         )
-    except (OSError, TypeError, ValueError, KeyError) as error:
-        parser.exit(2, f"Evidence comparison failed: {error}\n")
+    except (OSError, TypeError, ValueError, KeyError, IndexError, AttributeError):
+        parser.exit(2, "Hosting evidence is invalid or mismatched. Check counts, captures and workload settings.\n")
     print(json.dumps(report, indent=2))
     return int(report["status"] == "neither_meets_thresholds")
 
