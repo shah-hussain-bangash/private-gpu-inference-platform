@@ -1,6 +1,6 @@
 # Local validation, promotion and rollback
 
-This rehearsal uses two deterministic backend revisions in one gateway process. It verifies routing decisions, separate operator access and continuity of in-flight requests. It uses synthetic English and Arabic requests to check each candidate returns nonempty text. Model quality, Kubernetes rollout and GPU reload time require separate tests.
+This rehearsal uses two deterministic backend revisions in one gateway process. It verifies routing decisions, separate operator access and continuity of in-flight requests. It requires complete bounded synthetic English and Arabic smoke responses with nonempty text. [Completion and revalidation controls](LOCAL-SMOKE-COMPLETION.md). Model quality, Kubernetes rollout and GPU reload time require separate tests.
 
 ## Rehearse on loopback
 
@@ -15,7 +15,7 @@ Start the server as described in the [README](../README.md), with `LOCAL_RELEASE
 
 Read the current generation before each change. A stale generation receives HTTP 409. A failed candidate check blocks promotion. Rollback clears the approval, so the candidate must be checked again before another promotion. An admitted request keeps its original revision to completion. Release endpoints are disabled when no operator token is configured. Release state resets to stable on process restart.
 
-## Verified evidence
+## Historical rehearsal evidence
 
 Nine automated tests passed, including four release-specific tests. They cover separate application and operator credentials, stale generation rejection, blocked promotion after a failed Arabic smoke case, and an in-flight candidate stream completing during rollback while new traffic returned to stable. A separate loopback HTTP run observed stable after validation, candidate after promotion, and stable after rollback.
 
