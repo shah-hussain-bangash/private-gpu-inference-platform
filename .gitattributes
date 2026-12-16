@@ -206,3 +206,8 @@
 /tests/test_load_performance_consistency.py text eol=lf
 /evidence/load-performance-provenance-2026-12-16.json -text
 /evidence/load-correctness-ci-49745223393.json -text
+
+/rehearsal/replay_outcome.py text eol=lf
+/tests/test_replay_outcome.py text eol=lf
+/evidence/replay-outcome-provenance-2026-12-16.json -text
+/evidence/load-performance-ci-49749388815.json -text
