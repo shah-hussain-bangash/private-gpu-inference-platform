@@ -223,3 +223,7 @@
 /tests/test_quality_decision_consistency.py text eol=lf
 /evidence/quality-decision-provenance-2026-12-16.json -text
 /evidence/quality-threshold-ci-49773450546.json -text
+
+/tests/test_quality_cycle_inputs.py text eol=lf
+/evidence/quality-cycle-input-provenance-2026-12-16.json -text
+/evidence/quality-decision-ci-49777330365.json -text

@@ -9,14 +9,45 @@ import os
 import httpx
 from pydantic import TypeAdapter
 
-from platform_local.managed_gateway import Minimum, Name
+from platform_local.managed_gateway import Name
 from platform_local.vllm_backend import validated_origin
-from rehearsal.evaluate import meets_quality_threshold, parse_threshold
+from rehearsal.evaluate import CATEGORIES, LANGUAGES, meets_quality_threshold, parse_threshold
 from rehearsal.release_gate import add_category_threshold_options, configured_category_minima
 from rehearsal.workload_smoke import run_workload
 
 
+def positive_threshold(value):
+    minimum = parse_threshold(str(value))
+    if minimum <= 0:
+        raise ValueError("Require positive quality criteria.")
+    return minimum
+
+
 def score(report, minima, expected_revision=None, *, allow_mixed=False, category_minima=None):
+    if not isinstance(minima, dict) or set(minima) != LANGUAGES:
+        raise ValueError("Require both English and Arabic quality criteria.")
+    minima = {lang: positive_threshold(value) for lang, value in minima.items()}
+    category_minima = {} if category_minima is None else category_minima
+    if not isinstance(category_minima, dict) or set(category_minima) - CATEGORIES:
+        raise ValueError("Unknown category quality criteria.")
+    category_minima = {key: positive_threshold(value) for key, value in category_minima.items()}
+    if not isinstance(report, dict) or not isinstance(report.get("requests"), list):
+        raise ValueError("Require a quality request list.")
+    for row in report["requests"]:
+        if not isinstance(row, dict):
+            raise ValueError("Invalid quality request row.")
+        language, category = row.get("language"), row.get("category")
+        if (not isinstance(language, str) or language not in LANGUAGES
+                or (category is not None and (not isinstance(category, str) or category not in CATEGORIES))):
+            raise ValueError("Unknown request language or category.")
+        status, matched = row.get("http_status"), row.get("exact_match")
+        if (type(status) is not int or not 100 <= status <= 599 or type(matched) is not bool
+                or (matched and status != 200)):
+            raise ValueError("Invalid request outcome or exact-match result.")
+        if any(row.get(key) is not None and not isinstance(row[key], str)
+               for key in ("request_id", "serving_revision")):
+            raise ValueError("Invalid request receipt or serving revision.")
+
     def grade(rows, minimum):
         minimum = parse_threshold(str(minimum))
         matched = sum(row["exact_match"] for row in rows)
@@ -103,7 +134,7 @@ async def run(args):
     origin = validated_origin(args.origin)
     if not origin.startswith("https://") and not args.fixture:
         raise ValueError("Use an approved HTTPS gateway for staging.")
-    minima = {lang: float(TypeAdapter(Minimum).validate_python(getattr(args, "minimum_" + lang)))
+    minima = {lang: positive_threshold(getattr(args, "minimum_" + lang))
               for lang in ("en", "ar")}
     category_minima = {category: parse_threshold(value) for category, value in configured_category_minima(args).items()}
     app_token = os.environ["LOCAL_GATEWAY_TOKEN"]

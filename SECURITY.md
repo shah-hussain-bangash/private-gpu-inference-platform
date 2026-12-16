@@ -219,3 +219,5 @@ The [hosting-evidence boundary](docs/LOAD-PROBE-CORRECTNESS.md) now rejects ambi
 [Exact threshold arithmetic](docs/QUALITY-THRESHOLD-PRECISION.md) prevents decimal rounding/underflow from weakening declared quality floors. This validates arithmetic, not label authenticity or independent acceptance.
 
 [Evaluator/cycle consistency](docs/QUALITY-DECISION-CONSISTENCY.md) removes remaining rounded Python quality decisions. Display numbers remain nonauthoritative; this does not authenticate evidence or accept the final model.
+
+[Cycle evidence boundaries](docs/QUALITY-CYCLE-INPUTS.md) require both language policies and validated request rows, including boolean match outcomes. This validates supplied records, not their authenticity or complete frozen-case coverage.
