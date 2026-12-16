@@ -211,3 +211,7 @@
 /tests/test_replay_outcome.py text eol=lf
 /evidence/replay-outcome-provenance-2026-12-16.json -text
 /evidence/load-performance-ci-49749388815.json -text
+
+/tests/test_quality_summary_counts.py text eol=lf
+/evidence/quality-summary-provenance-2026-12-16.json -text
+/evidence/replay-outcome-ci-49758512415.json -text

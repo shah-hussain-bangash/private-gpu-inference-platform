@@ -19,6 +19,15 @@ def number(value, name, *, positive=False):
     return converted
 
 
+def canonical_decimal(value):
+    sign, digits, exponent = value.as_tuple()
+    digits = list(digits)
+    while len(digits) > 1 and digits[-1] == 0:
+        digits.pop()
+        exponent += 1
+    return str(Decimal((sign, tuple(digits), exponent)))
+
+
 def profile_shape(profiles):
     return [
         (p["run_label"], p["workload"], p["requests"], p["concurrency"], sum(p["warmup_outcomes"].values()),
@@ -113,15 +122,17 @@ def inspect_side(session, quality, *, provenance, max_p95, min_throughput):
     ):
         raise ValueError("Profile request counts or concurrency are invalid.")
 
-    quality_min = number(quality["min_exact_match_each_language"], "Quality threshold")
+    quality_min = number(quality["min_exact_match_each_language"], "Quality threshold", positive=True)
     if quality_min > 1:
-        raise ValueError("Quality threshold must be between 0 and 1.")
+        raise ValueError("Quality threshold must be positive and at most 1.")
     budget = quality.get("max_output_tokens", 16)
     if type(budget) is not int or not 1 <= budget <= 128:
         raise ValueError("Quality output token budget must be an integer between 1 and 128.")
     langs = quality["by_language"]
-    if set(langs) != {"en", "ar"} or any(
-        not 0 <= row["matched"] <= row["completed"] <= row["attempted"] or row["attempted"] == 0
+    if not isinstance(langs, dict) or set(langs) != {"en", "ar"} or any(
+        not isinstance(row, dict)
+        or any(type(row.get(key)) is not int for key in ("matched", "completed", "attempted"))
+        or not 0 <= row["matched"] <= row["completed"] <= row["attempted"] or row["attempted"] == 0
         for row in langs.values()
     ):
         raise ValueError("Require valid English and Arabic evaluation counts.")
@@ -141,6 +152,7 @@ def inspect_side(session, quality, *, provenance, max_p95, min_throughput):
         "model_revision": session["declared_model_revision"],
         "runtime_revision": session["declared_runtime_revision"],
         "bilingual_quality_threshold_met": quality_ok,
+        "minimum_exact_match_each_language": canonical_decimal(quality_min),
         "load_completed": load_complete,
         "load_outputs_correct": load_correct,
         "load_performance_consistency": {
@@ -174,8 +186,7 @@ def compare(private, private_quality, managed, managed_quality, *, max_p95, min_
         or profile_shape(private["profiles"]) != profile_shape(managed["profiles"])
         or private_quality["dataset_sha256"] != managed_quality["dataset_sha256"]
         or private_quality.get("max_output_tokens", 16) != managed_quality.get("max_output_tokens", 16)
-        or Decimal(private_quality["min_exact_match_each_language"])
-        != Decimal(managed_quality["min_exact_match_each_language"])
+        or left["minimum_exact_match_each_language"] != right["minimum_exact_match_each_language"]
         or any(private_quality["by_language"][lang]["attempted"]
                != managed_quality["by_language"][lang]["attempted"] for lang in ("ar", "en"))
     ):
@@ -212,7 +223,7 @@ def compare(private, private_quality, managed, managed_quality, *, max_p95, min_
         "quality_max_output_tokens": private_quality.get("max_output_tokens", 16),
         "max_concurrent_p95_first_delta_ms": str(max_p95),
         "minimum_concurrent_successes_per_second": str(min_throughput),
-        "minimum_exact_match_each_language": private_quality["min_exact_match_each_language"],
+        "minimum_exact_match_each_language": left["minimum_exact_match_each_language"],
         "private_gpu": left, "managed": right,
         "operator_declared_cost_scope": scope, "cost_per_1000_measured_successes": normalized_costs,
     }

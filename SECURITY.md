@@ -213,3 +213,5 @@ The [local link gate](docs/DOCUMENTATION-LINK-CHECK.md) rejects resolved targets
 The [advisory readiness compiler](docs/READINESS-QUALITY-CRITERIA.md) requires caller-supplied English/Arabic quality floors and binds them into evidence digests. It preserves stronger report requirements; these self-declared inputs and hashes are not signed independent approval or enforcement of the frozen final gate.
 
 The [hosting-evidence boundary](docs/LOAD-PROBE-CORRECTNESS.md) now rejects ambiguous JSON and inconsistent probe counters before comparing endpoints. Declared summary correctness and digests do not attest loaded models, raw timing or actual charges.
+
+[Quality-summary metadata](docs/QUALITY-SUMMARY-VALIDATION.md) now excludes boolean/fractional counters and zero quality requirements, while preserving exact criterion identity. These checks validate declared data; they do not authenticate labels, measurements or approval.

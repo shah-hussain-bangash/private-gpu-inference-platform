@@ -10,7 +10,7 @@ import re
 from pydantic import ValidationError
 
 from platform_local.production_evidence import CHECKS, EvidenceCheck, ProductionReview
-from rehearsal.compare_hosting import compare, inspect_side, number
+from rehearsal.compare_hosting import canonical_decimal, compare, inspect_side, number
 from rehearsal.evaluate import DATASETS, parse_threshold
 from rehearsal.release_gate import add_category_threshold_options, assess, configured_category_minima
 from rehearsal.evidence_json import strict_loads
@@ -85,8 +85,8 @@ def compile_review(args, *, private=None, quality=None, managed=None, managed_qu
                 raise ValueError("Quality criteria must be positive and at most one.")
             operator_minima[language] = minimum
         quality_policy = {
-            "minimum_by_language": {key: str(value.normalize()) for key, value in operator_minima.items()},
-            "category_minima": {key: str(parse_threshold(str(value)).normalize())
+            "minimum_by_language": {key: canonical_decimal(value) for key, value in operator_minima.items()},
+            "category_minima": {key: canonical_decimal(parse_threshold(str(value)))
                                 for key, value in category_minima.items()},
         }
         policy_hash = sha256(json.dumps(quality_policy, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
