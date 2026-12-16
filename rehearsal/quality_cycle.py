@@ -12,6 +12,7 @@ from pydantic import TypeAdapter
 from platform_local.managed_gateway import Name
 from platform_local.vllm_backend import validated_origin
 from rehearsal.evaluate import CATEGORIES, LANGUAGES, meets_quality_threshold, parse_threshold
+from rehearsal.evidence_json import strict_loads
 from rehearsal.release_gate import add_category_threshold_options, configured_category_minima
 from rehearsal.workload_smoke import run_workload
 
@@ -98,6 +99,38 @@ def score(report, minima, expected_revision=None, *, allow_mixed=False, category
             "serving_revisions": revisions, "passed": passed}
 
 
+async def confirm_rollback(client, action, revision, generation):
+    result = {"rollback_http_status": None, "rolled_back": False,
+              "rollback_confirmation": "unavailable"}
+    if type(generation) is not int or generation < 0:
+        result["rollback_confirmation"] = "invalid_generation"
+        return result
+
+    def matches(state):
+        return (isinstance(state, dict) and state.get("active") == revision
+                and type(state.get("generation")) is int and state["generation"] == generation + 1
+                and "canary" in state and state["canary"] is None)
+
+    try:
+        response = await action("rollback", revision, generation)
+        result["rollback_http_status"] = response.status_code
+        if not response.is_success:
+            result["rollback_confirmation"] = "http_rejected"
+            return result
+        if not matches(strict_loads(response.text)):
+            result["rollback_confirmation"] = "response_mismatch"
+            return result
+        observed = (await client.get("/internal/releases", timeout=20)).raise_for_status()
+        if not matches(strict_loads(observed.text)):
+            result["rollback_confirmation"] = "state_mismatch"
+            return result
+        result.update(rolled_back=True, rollback_confirmation="confirmed")
+    except (httpx.HTTPError, ValueError):
+        # A lost response may follow a committed transition: never retry or claim restoration.
+        pass
+    return result
+
+
 async def release(client, workload, candidate, minima, *, category_minima=None):
     current = (await client.get("/internal/releases")).raise_for_status().json()
     if current.get("canary_max_percent"):
@@ -125,9 +158,8 @@ async def release(client, workload, candidate, minima, *, category_minima=None):
     if quality["passed"]:
         return {"passed": True, "phase": "post-promotion", "quality": quality,
                 "generation": promoted["generation"]}
-    rollback = await action("rollback", current["active"], promoted["generation"])
-    return {"passed": False, "phase": "post-promotion", "quality": quality,
-            "rollback_http_status": rollback.status_code, "rolled_back": rollback.is_success}
+    rollback = await confirm_rollback(client, action, current["active"], promoted["generation"])
+    return {"passed": False, "phase": "post-promotion", "quality": quality, **rollback}
 
 
 async def run(args):

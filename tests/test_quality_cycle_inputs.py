@@ -71,9 +71,11 @@ class QualityCycleInputTests(unittest.IsolatedAsyncioTestCase):
         def response(value):
             return httpx.Response(200, json=value, request=httpx.Request('POST', 'http://mock'))
         operator = MagicMock()
-        operator.get = AsyncMock(return_value=response(dict(active='stable', generation=4)))
+        operator.get = AsyncMock(side_effect=[response(dict(active='stable', generation=4)),
+                                              response(dict(active='stable', generation=7, canary=None))])
         operator.post = AsyncMock(side_effect=[response(dict(state=dict(generation=5))),
-                                               response(dict(generation=6)), response(dict(generation=7))])
+                                               response(dict(generation=6)),
+                                               response(dict(active='stable', generation=7, canary=None))])
         with patch.object(cycle, 'run_workload', AsyncMock(side_effect=[baseline, post])):
             if malformed_baseline:
                 with self.assertRaises(ValueError):

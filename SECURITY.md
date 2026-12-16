@@ -221,3 +221,5 @@ The [hosting-evidence boundary](docs/LOAD-PROBE-CORRECTNESS.md) now rejects ambi
 [Evaluator/cycle consistency](docs/QUALITY-DECISION-CONSISTENCY.md) removes remaining rounded Python quality decisions. Display numbers remain nonauthoritative; this does not authenticate evidence or accept the final model.
 
 [Cycle evidence boundaries](docs/QUALITY-CYCLE-INPUTS.md) require both language policies and validated request rows, including boolean match outcomes. This validates supplied records, not their authenticity or complete frozen-case coverage.
+
+[Rollback confirmation](docs/QUALITY-ROLLBACK-CONFIRMATION.md) rejects ambiguous receipts and wrong route/generation observations. It confirms an observed control state, not loaded artifact identity or complete recovery.

@@ -227,3 +227,7 @@
 /tests/test_quality_cycle_inputs.py text eol=lf
 /evidence/quality-cycle-input-provenance-2026-12-16.json -text
 /evidence/quality-decision-ci-49777330365.json -text
+
+/tests/test_quality_rollback_confirmation.py text eol=lf
+/evidence/quality-rollback-provenance-2026-12-16.json -text
+/evidence/quality-cycle-input-ci-49779280955.json -text
