@@ -35,3 +35,5 @@ python -m unittest test_promotion_diagnostics test_rehearsal_correlation test_ro
 The tests include two caller loops with injected ConnectTimeout, distinct correlation IDs, matching checkpoint/final records, no private payload export, unchanged timeout configuration, cancellation retention and the historical incomplete sample. These are synthetic tests, not new model evaluation or proof that the historical timeout is fixed. Current remote source/merge revisions, CI and observed correlation results are tracked in [draft PR #19](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19).
 
 Frozen quality inputs and actual review status remain unchanged. Independent review is pending (0/30), final held-out inference remains paused, private staging is unavailable and GPU startup was not attempted. [Acceptance handoff](ACCEPTANCE-HANDOFF.md).
+
+Promotion traffic policy (16 December 2026): [strict observed-request gate and retained 333/334 blocking replay](PROMOTION-TRAFFIC-GATE.md). Every observed request must complete correctly with a matching checkpoint; this is separate from frozen model and live-staging acceptance.
