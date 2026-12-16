@@ -1,5 +1,11 @@
 # Candidate and capability matrix
 
+## Software verification checkpoint — 16 December 2026
+
+Source `15a5605a99dfdb29ab2bc520df9bd673590b1fb9`, tested merge `bb9aaf3453efd908d42eaaa95d4edbb4bb102ba8`: engineering, PostgreSQL and CPU CI passed 803 tests each, skips 4/4/7, coverage 77%. [Complete aggregate](../evidence/failure-path-audits-ci-49735454895.json) binds the actual reports and three separate audit steps. Its successful rehearsal does not demonstrate scheduling after an actual new failure. [Archived preceding failure](FAILED-REHEARSAL-AUDITS.md) remains blocked and unresolved. No independent/model/staging acceptance follows from these passes.
+
+Historical worker restarts recorded correct post-outage answers but omitted baseline correctness; they cannot meet the newer criterion retrospectively. [Field inventory and limits](RECOVERY-CORRECTNESS.md). Model-quality results and the final held-out pause are unchanged.
+
 Inspected candidate: **PR #19**, `quality/bilingual-evidence`, source `e162f10141aaba2508cb35b6203294c65dc3b4f4`. Main is `a6f175441ddb88dfa6e347464268d6a886499188`; it has zero commits absent from this candidate, which has 105 additional commits. Continue this candidate without merging or rebasing other work. **Overall release remains blocked.**
 
 ## Branch reconciliation — 14 December 2026

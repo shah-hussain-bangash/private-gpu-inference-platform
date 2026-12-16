@@ -1,5 +1,11 @@
 # Verification evidence and revision history
 
+## Software verification checkpoint — 16 December 2026
+
+Source `15a5605a99dfdb29ab2bc520df9bd673590b1fb9`, tested merge `bb9aaf3453efd908d42eaaa95d4edbb4bb102ba8`: engineering, PostgreSQL and CPU CI passed 803 tests each, skips 4/4/7, coverage 77%. [Complete aggregate](../evidence/failure-path-audits-ci-49735454895.json) binds the actual reports and three separate audit steps. Its successful rehearsal does not demonstrate scheduling after an actual new failure. [Archived preceding failure](FAILED-REHEARSAL-AUDITS.md) remains blocked and unresolved. No independent/model/staging acceptance follows from these passes.
+
+Historical worker restarts recorded correct post-outage answers but omitted baseline correctness; they cannot meet the newer criterion retrospectively. [Field inventory and limits](RECOVERY-CORRECTNESS.md). Model-quality results and the final held-out pause are unchanged.
+
 [Stream-contract observations](UPSTREAM-STREAM-CONTRACT.md#comparable-adapter-observations--14-december-2026): four malformed regressions failed before the fix; identical-byte comparison now rejects all four. Expanded 18/1.332 s and related 91/74.160 s passed without skips, with lint/types passing. Native HTTP uses synthetic responses; no real-model quality/performance/recovery result follows.
 
 [Process approval checks](PROCESS-OWNED-APPROVALS.md#observed-checks--14-december-2026): final 14/24.033 s plus 57 related/84.936 s, no skips, required lint/types passed. Four fresh Python/ASGI probes and one owned fork verify ownership boundaries, dual-write refusal and post-repair revalidation. Legacy inference is label-copying; no real-model/performance/recovery acceptance was measured.

@@ -1,0 +1,389 @@
+{
+  "date": "2026-12-16",
+  "head": "15a5605a99dfdb29ab2bc520df9bd673590b1fb9",
+  "tested_merge": "bb9aaf3453efd908d42eaaa95d4edbb4bb102ba8",
+  "draft": true,
+  "merged": false,
+  "runs": [
+    {
+      "id": 49735454872,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 173,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49735454872/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49735454872/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 49735454895,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 153,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49735454895/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49735454895/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 49735454937,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 221,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49735454937/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49735454937/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "summaries": [
+    {
+      "id": 153211333549,
+      "tests": [
+        "Ran 803 tests in 55.881s"
+      ],
+      "skips": [
+        "2026-12-16T06:32:03.3911743Z OK (skipped=4)"
+      ],
+      "merge": "bb9aaf3453efd908d42eaaa95d4edbb4bb102ba8",
+      "coverage": [
+        "2026-12-16T06:32:04.6167097Z TOTAL                                        10554   2257   3156    466    77%"
+      ],
+      "checks": [
+        "2026-12-16T06:30:59.2240834Z All checks passed!",
+        "2026-12-16T06:31:02.0987023Z Success: no issues found in 2 source files"
+      ]
+    },
+    {
+      "id": 153211333162,
+      "tests": [
+        "Ran 803 tests in 54.071s",
+        "Ran 2 tests in 0.299s",
+        "Ran 2 tests in 0.317s",
+        "Ran 2 tests in 0.277s"
+      ],
+      "skips": [
+        "2026-12-16T06:31:55.5269424Z OK (skipped=4)"
+      ],
+      "merge": "bb9aaf3453efd908d42eaaa95d4edbb4bb102ba8",
+      "coverage": [],
+      "checks": []
+    },
+    {
+      "id": 153211333575,
+      "tests": [
+        "Ran 803 tests in 59.005s"
+      ],
+      "skips": [
+        "2026-12-16T06:31:57.9183596Z OK (skipped=7)"
+      ],
+      "merge": "bb9aaf3453efd908d42eaaa95d4edbb4bb102ba8",
+      "errors": []
+    }
+  ],
+  "audit_steps": [
+    {
+      "name": "Audit isolated caller evidence after rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21
+    },
+    {
+      "name": "Audit replacement evidence after rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 22
+    },
+    {
+      "name": "Gate observed promotion traffic after rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 23
+    }
+  ],
+  "artifact": {
+    "id": 16970222184,
+    "zip_sha256": "90f975b0c55b80816116999b77e487a89582caa88b953ef5494f5b259f613367",
+    "reports": {
+      "correlation-audit.json": {
+        "schema_version": 1,
+        "scope": "Offline isolated CPU fixture consistency; not release acceptance or timeout repair.",
+        "passed": true,
+        "checks": {
+          "reported_totals_match": true,
+          "all_requests_complete_and_correct": true,
+          "unique_probe_ids": true,
+          "stable_success_response_metadata": true,
+          "caller_events_not_dropped": true,
+          "checkpoint_writes_succeeded": true,
+          "checkpoint_start_and_finish": true,
+          "checkpoint_metadata_matches": true,
+          "checkpoint_requests_match": true,
+          "checkpoint_final_summary_matches": true,
+          "trace_export_not_truncated": true,
+          "one_gateway_receipt_per_request": true,
+          "one_upstream_receipt_per_request": true,
+          "gateway_response_ids_and_outcomes_match": true
+        },
+        "computed_summary": {
+          "sample_pairs": 46,
+          "incomplete_pairs": 0,
+          "incorrect_pairs": 0,
+          "correct_pairs": 46,
+          "request_outcomes": {
+            "completed": 92
+          }
+        },
+        "requests": 92,
+        "unique_probe_ids": 92,
+        "trace_rows": 2940,
+        "rejected_trace_rows": 0,
+        "gateway_ids_and_outcomes_matched": 92,
+        "completed_request_latency_ms": {
+          "method": "nearest rank",
+          "p50": 25.8,
+          "p95": 83.1,
+          "max": 91.1
+        },
+        "input_sha256": {
+          "isolated-stable-observations.json": "6420f2431be64049ac686f0379a2392356dde8d79afc5a2692dadec5e03b26af",
+          "isolated-correlation/kind-isolated-phases.progress.jsonl": "eebd566789352fe00ecdc73034fa53ab83dc21059824222e4936e9c3bb6993d0",
+          "isolated-correlation/trace-private-inference-547cc7fb46-x6kc2-gateway.json": "ce34c3bd4dcc57a5b4e94fe3cf39334a87712712a7f74c75b46720cc8dfc1ead",
+          "isolated-correlation/trace-private-inference-547cc7fb46-x6kc2-vllm.json": "2a7c832452dfd1e0e68a0dabcc169e41efbb452e56c9344ce526fc331290b046"
+        }
+      },
+      "replacement-audit.json": {
+        "schema_version": 1,
+        "scope": "Offline synthetic replacement fixture consistency; not quality acceptance or timeout causality.",
+        "passed": true,
+        "checks": {
+          "same_tested_revision": true,
+          "unique_probe_ids_across_stages": true,
+          "distinct_serving_pod_per_stage": true
+        },
+        "stages": {
+          "stable": {
+            "passed": true,
+            "checks": {
+              "stage_labels_match": true,
+              "anonymous_request_denied": true,
+              "stored_gate_matches_recomputed": true,
+              "expected_decision": true,
+              "all_requests_completed": true,
+              "expected_exact_match_failures": true,
+              "trace_export_complete": true,
+              "trace_components_match_container": true,
+              "unique_probe_ids": true,
+              "all_requests_join_same_pod_receipts_and_outcomes": true,
+              "one_serving_pod_observed": true
+            },
+            "requests": 24,
+            "joined_requests": 24,
+            "recomputed_decision": "allow",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              }
+            },
+            "retained_pods": 1,
+            "observed_serving_pods": 1,
+            "trace_rows": 504,
+            "rejected_rows": 0
+          },
+          "candidate": {
+            "passed": true,
+            "checks": {
+              "stage_labels_match": true,
+              "anonymous_request_denied": true,
+              "stored_gate_matches_recomputed": true,
+              "expected_decision": true,
+              "all_requests_completed": true,
+              "expected_exact_match_failures": true,
+              "trace_export_complete": true,
+              "trace_components_match_container": true,
+              "unique_probe_ids": true,
+              "all_requests_join_same_pod_receipts_and_outcomes": true,
+              "one_serving_pod_observed": true
+            },
+            "requests": 24,
+            "joined_requests": 24,
+            "recomputed_decision": "block",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 11,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": false
+              }
+            },
+            "retained_pods": 1,
+            "observed_serving_pods": 1,
+            "trace_rows": 504,
+            "rejected_rows": 0
+          },
+          "rollback": {
+            "passed": true,
+            "checks": {
+              "stage_labels_match": true,
+              "anonymous_request_denied": true,
+              "stored_gate_matches_recomputed": true,
+              "expected_decision": true,
+              "all_requests_completed": true,
+              "expected_exact_match_failures": true,
+              "trace_export_complete": true,
+              "trace_components_match_container": true,
+              "unique_probe_ids": true,
+              "all_requests_join_same_pod_receipts_and_outcomes": true,
+              "one_serving_pod_observed": true
+            },
+            "requests": 24,
+            "joined_requests": 24,
+            "recomputed_decision": "allow",
+            "by_language": {
+              "en": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              },
+              "ar": {
+                "attempted": 12,
+                "completed": 12,
+                "matched": 12,
+                "minimum_exact_match": "1",
+                "all_requests_completed": true,
+                "accuracy_threshold_met": true
+              }
+            },
+            "retained_pods": 1,
+            "observed_serving_pods": 1,
+            "trace_rows": 504,
+            "rejected_rows": 0
+          }
+        },
+        "input_sha256": {
+          "release-stable.json": "e99314a4cde7b53f09457d6c64d569276acb5213eecf2868a57a22a2de1d600f",
+          "replacement-stable-correlation/pods.tsv": "6da278b1daf0624bc40cc3e3a29702a1d1766e7403d552a05fe66973b8dcd803",
+          "replacement-stable-correlation/trace-private-inference-547cc7fb46-rz8vz-gateway.json": "e8bc788c4ecff05228ead938e44501ee5da25796cc265aed37361dfe9ec70bf1",
+          "replacement-stable-correlation/trace-private-inference-547cc7fb46-rz8vz-vllm.json": "d4d248ad395fc9ae6e4827d7bc62fe5f45b6504a35ea5531baca42a375893d0e",
+          "release-candidate.json": "faf82e407b801c4efd5b6af4ee2ad9581b330faf28671a2d2c3754fd1160c497",
+          "replacement-candidate-correlation/pods.tsv": "dfe032d68c9fb76916d39ce5a5f7a0486364dced98abfbcffcb637fc7c44c5d7",
+          "replacement-candidate-correlation/trace-private-inference-bdc76b46f-xx8q2-gateway.json": "1c2bf571b0aa79ccbf1b3e3a1aea999e97d9bab5f7488eb3a49552cc1a2f51bf",
+          "replacement-candidate-correlation/trace-private-inference-bdc76b46f-xx8q2-vllm.json": "7292bdaa084c2051e43cb0ee139479c3c1e2e6fd7b4b4919cf4336647a49c7f7",
+          "release-rollback.json": "9fa759368322b639d28b51f0a33e6d6bf74258d8ea41ead03d7e94280b93f04c",
+          "replacement-rollback-correlation/pods.tsv": "d1dfcd042769e90e63dcfddf4a8f7215e302f0da40b328306c6eed3839e1d2fc",
+          "replacement-rollback-correlation/trace-private-inference-547cc7fb46-x6kc2-gateway.json": "928628a54b4cc715d8a3606839331e1641f146edaf79ba6245ee914b3c6152c1",
+          "replacement-rollback-correlation/trace-private-inference-547cc7fb46-x6kc2-vllm.json": "87dcaf7a6c4b71bc656c4f489d602a92be3223998599925cfd124410ab4b1ab9"
+        }
+      },
+      "promotion-traffic-gate.json": {
+        "schema_version": 1,
+        "policy": "synthetic-promotion-traffic-v1",
+        "scope": "Strict observed synthetic promotion traffic; not model or enterprise acceptance.",
+        "decision": "allow",
+        "checks": {
+          "summary_matches": true,
+          "both_callers_observed": true,
+          "unique_probe_ids": true,
+          "diagnostics_complete": true,
+          "checkpoint_writes_succeeded": true,
+          "checkpoint_complete": true,
+          "checkpoint_metadata_matches": true,
+          "checkpoint_requests_match": true,
+          "checkpoint_summary_matches": true,
+          "checkpoint_phases_match": true,
+          "stable_windows_observed": true,
+          "both_callers_reach_finish": true,
+          "all_requests_complete": true,
+          "all_completed_outputs_correct": true
+        },
+        "request_count": 334,
+        "computed_summary": {
+          "sample_pairs": 167,
+          "incomplete_pairs": 0,
+          "incorrect_pairs": 0,
+          "correct_pairs": 167,
+          "request_outcomes": {
+            "completed": 334
+          },
+          "rollback_marker_to_correct_pair_seconds": null
+        },
+        "by_language": {
+          "en": {
+            "attempted": 167,
+            "completed": 167,
+            "matched": 167
+          },
+          "ar": {
+            "attempted": 167,
+            "completed": 167,
+            "matched": 167
+          }
+        },
+        "windows_by_request_start": {
+          "baseline": 114,
+          "promotion": 8,
+          "promoted": 100,
+          "switchback": 8,
+          "restored": 104
+        },
+        "input_sha256": {
+          "promotion-caller-observations.json": "8a5f121fc1d7e39c98ea127f9d44e95156379105e7937cf65d915a97be60a59c",
+          "promotion-correlation/kind-promotion-phases.progress.jsonl": "2ce70c477877fba61d9ae0cfea6107ddb30b64aa5225f8b84b2c7c41165a7040"
+        }
+      }
+    }
+  },
+  "local": {
+    "tests": 35,
+    "seconds": 0.917,
+    "skips": 0,
+    "documentation_links": 1084,
+    "link_errors": 0,
+    "full_replay_exits": [
+      0,
+      0,
+      1
+    ],
+    "partial_replay_exits": [
+      2,
+      2,
+      1
+    ]
+  },
+  "acceptance": {
+    "overall_release": "blocked",
+    "independent_labels": "pending 0/30",
+    "final_heldout": "paused",
+    "gpu_startup": "not attempted",
+    "private_staging": "unavailable",
+    "enterprise": "pending",
+    "actual_failed_rehearsal_scheduling_in_current_ci": "not observed; primary rehearsal passed"
+  },
+  "prior_failure": "run49733447519 retained and blocked; cause unresolved; no rerun or relaxed threshold"
+}

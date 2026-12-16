@@ -1,5 +1,11 @@
 # Acceptance handoff
 
+## Software verification checkpoint — 16 December 2026
+
+Source `15a5605a99dfdb29ab2bc520df9bd673590b1fb9`, tested merge `bb9aaf3453efd908d42eaaa95d4edbb4bb102ba8`: engineering, PostgreSQL and CPU CI passed 803 tests each, skips 4/4/7, coverage 77%. [Complete aggregate](../evidence/failure-path-audits-ci-49735454895.json) binds the actual reports and three separate audit steps. Its successful rehearsal does not demonstrate scheduling after an actual new failure. [Archived preceding failure](FAILED-REHEARSAL-AUDITS.md) remains blocked and unresolved. No independent/model/staging acceptance follows from these passes.
+
+Historical worker restarts recorded correct post-outage answers but omitted baseline correctness; they cannot meet the newer criterion retrospectively. [Field inventory and limits](RECOVERY-CORRECTNESS.md). Model-quality results and the final held-out pause are unchanged.
+
 [Upstream stream correctness](UPSTREAM-STREAM-CONTRACT.md) now has a comparable four-case pre-fix/post-fix protocol record: malformed streams no longer become completed answers. Earlier valid streaming deltas can remain visible before failure. This does not resume final inference or establish real-worker/model/staging acceptance.
 
 [Optional process-owned approvals](PROCESS-OWNED-APPROVALS.md) now have fresh-process dual-write refusal evidence with matching policy/evidence identities. This requires new approval after reconstruction; it is not transparent canary resumption or a change to the default deployment. No held-out inference or live environment was resumed.
@@ -10,9 +16,9 @@ Latest executable identity work adds an [offline staged-artifact manifest and en
 
 The [candidate capability matrix and prioritized gaps](CANDIDATE-CAPABILITY-MATRIX.md) reconcile main/PRs #3/#4/#12/#19 at exact revisions, retain PR #12's failed prompt experiment and distinguish current read-only capacity points from startup acceptance. No older branch was merged and the frozen candidate/quality inputs remain unchanged.
 
-**Status checked on 14 December 2026: local portfolio demonstration; release blocked.** Independent label review/final inference remain pending at the owner's request, and no private staging environment is available. This handoff changes no label, threshold, candidate, credential or deployment. [Evidence map](EVIDENCE-INDEX.md) · [Detailed staging prerequisites](PRODUCTION-READINESS.md#pending-private-staging-acceptance).
+**Historical acceptance record checked on 14 December 2026: local portfolio demonstration; release blocked.** Independent label review/final inference remain pending at the owner's request, and no private staging environment is available. This handoff changes no label, threshold, candidate, credential or deployment. [Evidence map](EVIDENCE-INDEX.md) · [Detailed staging prerequisites](PRODUCTION-READINESS.md#pending-private-staging-acceptance).
 
-## Current verification checkpoint
+## Historical verification checkpoint
 
 At source `08acaca1c165a4091b536d02f404afa4cbd72b35`, draft PR #19 is unmerged, its discussion/review timeline contains no entries, and the actual label-review manifest remains pending. An empty GitHub timeline is not proof that no review exists elsewhere; no independent-label approval has been recorded for this evaluation.
 
