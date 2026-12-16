@@ -251,3 +251,7 @@ Recovery evidence now requires a completed, correct baseline and post-outage pro
 ## Offline documentation validation
 
 Run `python -m rehearsal.documentation_links` from the repository root. Engineering CI blocks on exit 1 and retains the JSON report on non-cancelled runs. [Scope, reproduction and limitations](DOCUMENTATION-LINK-CHECK.md); no network/model/service call occurs.
+
+## Explicit advisory quality criteria
+
+[Operator language floors](READINESS-QUALITY-CRITERIA.md) are now required when compiling measured quality with `rehearsal.production_review`: supply both `--minimum-english` and `--minimum-arabic`. Stricter report minima remain enforced; effective criteria are displayed and digest-bound for both hosting endpoints. This advisory compiler does not replace frozen final-release acceptance.

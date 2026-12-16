@@ -191,3 +191,7 @@
 /.github/workflows/engineering-quality.yml text eol=lf
 /evidence/documentation-links-*-2026-12-16.json -text
 /evidence/portfolio-readme-ci-49737423463.json -text
+
+/tests/test_readiness_quality_criteria.py text eol=lf
+/evidence/readiness-criteria-provenance-2026-12-16.json -text
+/evidence/documentation-links-ci-49739601552.json -text

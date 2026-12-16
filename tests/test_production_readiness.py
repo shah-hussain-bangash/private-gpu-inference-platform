@@ -81,6 +81,7 @@ class EvidenceCompilerTests(unittest.TestCase):
             revision="a" * 40, deployment="gpu-staging", dataset="bilingual-holdout-v1",
             private_session=None, private_quality=None, managed_session=None, managed_quality=None,
             recovery=None, staging=None, attestations=None,
+            minimum_english=".9", minimum_arabic=".9",
             max_p95_first_delta_ms="1500", max_p95_completion_ms="8000", min_throughput="1", max_recovery_seconds="60",
         )
 

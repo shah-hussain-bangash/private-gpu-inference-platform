@@ -209,3 +209,5 @@ Recovery evidence now requires a completed, correct baseline and post-outage pro
 ## Offline documentation checker
 
 The [local link gate](docs/DOCUMENTATION-LINK-CHECK.md) rejects resolved targets outside the selected repository root and emits relative source/line/reason diagnostics. It never contacts linked services; external URLs are skipped. This is documentation integrity, not endpoint availability or deployment acceptance.
+
+The [advisory readiness compiler](docs/READINESS-QUALITY-CRITERIA.md) requires caller-supplied English/Arabic quality floors and binds them into evidence digests. It preserves stronger report requirements; these self-declared inputs and hashes are not signed independent approval or enforcement of the frozen final gate.
