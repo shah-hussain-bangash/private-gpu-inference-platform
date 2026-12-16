@@ -3,7 +3,6 @@
 import argparse
 import asyncio
 from datetime import datetime, timezone
-from decimal import Decimal
 import json
 import os
 
@@ -12,16 +11,17 @@ from pydantic import TypeAdapter
 
 from platform_local.managed_gateway import Minimum, Name
 from platform_local.vllm_backend import validated_origin
-from rehearsal.evaluate import parse_threshold
+from rehearsal.evaluate import meets_quality_threshold, parse_threshold
 from rehearsal.release_gate import add_category_threshold_options, configured_category_minima
 from rehearsal.workload_smoke import run_workload
 
 
 def score(report, minima, expected_revision=None, *, allow_mixed=False, category_minima=None):
     def grade(rows, minimum):
+        minimum = parse_threshold(str(minimum))
         matched = sum(row["exact_match"] for row in rows)
-        return {"matched": matched, "attempted": len(rows), "minimum": float(minimum),
-                "passed": bool(rows) and matched >= Decimal(str(minimum)) * len(rows) and all(
+        return {"matched": matched, "attempted": len(rows), "minimum": float(minimum), "minimum_exact_match": str(minimum),
+                "passed": bool(rows) and meets_quality_threshold(matched, len(rows), minimum) and all(
                     row["http_status"] == 200 and row["request_id"] and row["serving_revision"]
                     and (expected_revision is None or row["serving_revision"] == expected_revision)
                     for row in rows

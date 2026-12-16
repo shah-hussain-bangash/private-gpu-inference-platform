@@ -4,26 +4,10 @@ import argparse
 import hashlib
 import json
 import re
-from decimal import Decimal, Inexact, MAX_EMAX, MIN_EMIN, Rounded, localcontext
 from pathlib import Path
 
-from rehearsal.evaluate import CATEGORIES, DATASETS, load_dataset, parse_threshold
+from rehearsal.evaluate import CATEGORIES, DATASETS, load_dataset, meets_quality_threshold, parse_threshold
 from rehearsal.evidence_json import strict_loads
-
-
-def meets_quality_threshold(matched, attempted, minimum):
-    """Multiply a parsed decimal floor exactly, independent of ambient context."""
-    if attempted == 0 or minimum == 0:
-        return True
-    if matched == 0:
-        return False
-    with localcontext() as context:
-        context.prec = max(28, len(minimum.as_tuple().digits) + len(Decimal(attempted).as_tuple().digits))
-        context.Emin = MIN_EMIN
-        context.Emax = MAX_EMAX
-        context.traps[Inexact] = True
-        context.traps[Rounded] = True
-        return matched >= minimum * attempted
 
 
 def score_threshold(tally, minimum):

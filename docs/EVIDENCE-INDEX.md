@@ -238,3 +238,5 @@ Recovery evidence now requires a completed, correct baseline and post-outage pro
 [Quality-summary validation](QUALITY-SUMMARY-VALIDATION.md) now requires integer language counts and positive quality minima; equivalent decimal representations match without losing significant precision. This does not change frozen final criteria or establish independent quality acceptance.
 
 [Exact quality threshold decisions](QUALITY-THRESHOLD-PRECISION.md) use a shared context-isolated comparison for release summaries and hosting eligibility. Synthetic regressions and unchanged acceptance limits are documented separately from real-model results.
+
+[Evaluator/cycle decision consistency](QUALITY-DECISION-CONSISTENCY.md) extends exact grading across report status and release-cycle language/category/revision scores; cycle evidence retains an exact criterion string beside its legacy display number.
