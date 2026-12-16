@@ -205,3 +205,7 @@ Recovery evidence now requires a completed, correct baseline and post-outage pro
 [Evaluation sampler validation](docs/SAMPLER-EVIDENCE-INTEGRITY.md) rejects ambiguous JSON and malformed response frames, preserving failed-request denominators in synthetic quality/load checks. Historical scores remain source-bound; no new model or held-out acceptance is claimed.
 
 [Failure-path audit collection](docs/FAILED-REHEARSAL-AUDITS.md) runs offline evidence gates in separate non-cancelled CI steps, preserving the original failure and later audit reports. The archived retirement and traffic timeouts remain blocked and unresolved.
+
+## Offline documentation checker
+
+The [local link gate](docs/DOCUMENTATION-LINK-CHECK.md) rejects resolved targets outside the selected repository root and emits relative source/line/reason diagnostics. It never contacts linked services; external URLs are skipped. This is documentation integrity, not endpoint availability or deployment acceptance.

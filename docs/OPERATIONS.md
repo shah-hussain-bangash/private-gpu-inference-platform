@@ -247,3 +247,7 @@ Recovery evidence now requires a completed, correct baseline and post-outage pro
 [Evaluation sampler validation](SAMPLER-EVIDENCE-INTEGRITY.md) rejects ambiguous JSON and malformed response frames, preserving failed-request denominators in synthetic quality/load checks. Historical scores remain source-bound; no new model or held-out acceptance is claimed.
 
 [Failure-path audit collection](FAILED-REHEARSAL-AUDITS.md) runs offline evidence gates in separate non-cancelled CI steps, preserving the original failure and later audit reports. The archived retirement and traffic timeouts remain blocked and unresolved.
+
+## Offline documentation validation
+
+Run `python -m rehearsal.documentation_links` from the repository root. Engineering CI blocks on exit 1 and retains the JSON report on non-cancelled runs. [Scope, reproduction and limitations](DOCUMENTATION-LINK-CHECK.md); no network/model/service call occurs.

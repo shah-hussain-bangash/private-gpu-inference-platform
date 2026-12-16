@@ -185,3 +185,9 @@
 
 /evidence/failure-path-audits-ci-49735454895.json -text
 /evidence/portfolio-readme-provenance-2026-12-16.json -text
+
+/rehearsal/documentation_links.py text eol=lf
+/tests/test_documentation_links.py text eol=lf
+/.github/workflows/engineering-quality.yml text eol=lf
+/evidence/documentation-links-*-2026-12-16.json -text
+/evidence/portfolio-readme-ci-49737423463.json -text

@@ -86,6 +86,14 @@ python -m rehearsal.workstation_audit
 
 Expected exit **1**: retained evidence is internally consistent and release remains blocked. Exit **2**: invalid evidence. This offline audit starts no model and changes no release state. [Audit guide](docs/WORKSTATION-EVIDENCE-AUDIT.md) · [Tests, commands and skips](docs/LOCAL-VERIFICATION.md).
 
+Repository-local documentation links are a separate offline software gate:
+
+```bash
+python -m rehearsal.documentation_links
+```
+
+Expected exit **0**; missing targets/Markdown anchors return **1**. External URLs are skipped. [Checker scope and regression evidence](docs/DOCUMENTATION-LINK-CHECK.md).
+
 ## Implemented controls and acceptance limits
 
 | Area | Reviewable evidence | Remaining boundary |
