@@ -34,3 +34,14 @@ class ProcessApproval:
         if self.enabled:
             result["gateway_session"] = self.session
         return result
+
+    def summary(self, approval, canary=None):
+        """Read-only ownership assessment; no session/PID export or full gate claim."""
+        present = isinstance(approval, dict)
+        matches = self.owns(approval) if self.enabled else None
+        rebuild = self.enabled and os.getpid() != self.creator_pid
+        return dict(scope='gateway-process' if self.enabled else 'persistent-evidence',
+                    approval_present=present, owner_matches=matches,
+                    process_rebuild_required=rebuild,
+                    requires_revalidation=bool(self.enabled and present and not matches),
+                    candidate_routing_paused_by_owner=bool(self.enabled and canary and not matches))

@@ -318,6 +318,54 @@ def exercise_development_phases(page, origin: str) -> None:
     page.unroute('**/demo/development-plan')
 
 
+def exercise_approval_policy_visibility(page, origin: str) -> None:
+    # Browser transport fixture; actual app-reconstruction behavior is tested with SQLite/ASGI.
+    mode = {'value': 'foreign'}
+    release_writes = []
+    page.on('request', lambda request: release_writes.append(request.url)
+            if '/internal/releases/' in request.url and request.method != 'GET' else None)
+
+    def response(route):
+        upstream = route.fetch()
+        data = upstream.json()
+        data['release']['approval'] = {'revision': 'candidate', 'passed': True}
+        data['release']['canary'] = {'revision': 'candidate', 'percent': 5}
+        data['canary'].update(max_percent=10, expired=False, evidence={'samples': 10, 'minimum_samples': 5,
+                              'success_percent': 100, 'p95_ms': 1, 'passed': True, 'degraded': False})
+        data['approval_policy'] = {'scope': 'gateway-process', 'approval_present': True,
+            'owner_matches': False, 'process_rebuild_required': mode['value'] == 'rebuild',
+            'requires_revalidation': True, 'candidate_routing_paused_by_owner': True}
+        if mode['value'] == 'unknown':
+            data['approval_policy'] = None
+        route.fulfill(response=upstream, json=data)
+
+    pattern = '**/internal/operations/overview*'
+    page.route(pattern, response)
+    page.goto(origin + '/ops/operations/#catalog')
+    page.get_by_role('button', name='Use demo credentials').click()
+    page.get_by_role('button', name='Sign in', exact=True).click()
+    expect(page.locator('#approval-policy-summary')).to_have_text('Fresh validation required after gateway change')
+    expect(page.locator('#canary-summary')).to_contain_text('traffic held by ownership')
+    expect(page.locator('#set-canary')).to_be_disabled()
+    candidate = page.locator('#revisions').get_by_role('row').filter(has_text='candidate')
+    expect(candidate.get_by_role('button', name='Promote', exact=True)).to_be_disabled()
+    expect(candidate).to_contain_text('Stored canary · ownership held')
+    expect(page.get_by_role('button', name='Stop stored canary', exact=True)).to_be_enabled()
+    mode['value'] = 'rebuild'; page.locator('#account-menu summary').click(); page.get_by_role('button', name='Refresh workspace', exact=True).click()
+    expect(page.locator('#approval-policy-summary')).to_have_text('Gateway process rebuild required')
+    expect(candidate.get_by_role('button', name='Validate', exact=True)).to_be_disabled()
+    mode['value'] = 'unknown'; page.locator('#account-menu summary').click(); page.get_by_role('button', name='Refresh workspace', exact=True).click()
+    expect(page.locator('#approval-policy-summary')).to_have_text('Approval ownership unavailable')
+    expect(page.locator('#set-canary')).to_be_disabled()
+    expect(candidate).to_contain_text('Stored canary · ownership unavailable')
+    assert release_writes == []
+    page.unroute(pattern)
+    page.locator('#account-menu summary').click(); page.get_by_role('button', name='Refresh workspace', exact=True).click()
+    expect(page.locator('#approval-policy-summary')).to_have_text('Persistent evidence approval · restart limitation')
+    page.set_viewport_size({'width': 390, 'height': 844})
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+
 def main() -> None:
     with TemporaryDirectory() as directory, socket.create_server(("127.0.0.1", 0)) as listener:
         fd = listener.fileno()
@@ -339,6 +387,7 @@ def main() -> None:
                         exercise_mobile_quality(browser.new_page(viewport={"width": 390, "height": 844}), origin)
                         exercise_dashboard_controls(browser.new_page(), origin)
                         exercise_development_phases(browser.new_page(), origin)
+                        exercise_approval_policy_visibility(browser.new_page(), origin)
                     finally:
                         browser.close()
             finally:

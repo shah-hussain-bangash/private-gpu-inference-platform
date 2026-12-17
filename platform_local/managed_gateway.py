@@ -422,6 +422,7 @@ def build_managed_gateway(
         code_revision=config.code_revision, workloads=workloads, alerts=alerts, require_metrics=metrics_reader,
         canary_limits=config.canary, browser_sso=browser_identity is not None, require_reader=reader,
         permission_resolver=permissions,
+        approval_snapshot=lambda state: process_approval.summary(state['approval'], state['canary']),
     )
 
     mount_dashboard_controls(app, store=store, config=config, workloads=workloads, require_reader=reader,
@@ -451,9 +452,9 @@ def build_managed_gateway(
         state = await asyncio.to_thread(store.status)
         ownership = {}
         if process_approval.enabled:
-            matches = process_approval.owns(state["approval"])
-            ownership = dict(approval_scope="gateway-process", approval_owner_matches=matches,
-                             candidate_routing_paused_by_owner=bool(state["canary"] and not matches))
+            assessment = process_approval.summary(state['approval'], state['canary'])
+            ownership = dict(approval_scope=assessment['scope'], approval_owner_matches=assessment['owner_matches'],
+                             candidate_routing_paused_by_owner=assessment['candidate_routing_paused_by_owner'])
         return {
             **state, **ownership,
             "configured_revisions": sorted(revisions),

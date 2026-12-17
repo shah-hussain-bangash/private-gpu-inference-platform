@@ -51,7 +51,7 @@ def mount_operations(
     workloads: WorkloadLimiter | None, alerts: AlertOutbox | None,
     require_metrics: Callable[[Request], Awaitable[str]], canary_limits: CanaryPolicy, browser_sso: bool = False,
     require_reader: Callable[[Request], Awaitable[str]] | None = None,
-    permission_resolver=None,
+    permission_resolver=None, approval_snapshot: Callable[[dict], dict] | None = None,
 ):
     require_reader = require_reader or require_operator
     reviews = ReviewStore(storage.store)
@@ -111,6 +111,7 @@ def mount_operations(
         success = 100 * metrics["completed_count"] / count if complete and count else None
         return {
             "release": state["release"],
+            "approval_policy": approval_snapshot(state['release']) if approval_snapshot else None,
             "canary": {key: value for key, value in state.items() if key != "release"},
             "health": health,
             "telemetry": metrics,
@@ -177,6 +178,7 @@ def mount_operations(
             "environment": "cpu-fixtures" if demo else "managed-gateway",
             "git_revision": code_revision,
             "release": {key: release[key] for key in ("generation", "active", "previous")},
+            "approval_policy": snapshot['approval_policy'],
             "health": snapshot["health"],
             "telemetry": snapshot["telemetry"],
             "slo": snapshot["slo"],

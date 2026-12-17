@@ -294,3 +294,7 @@
 /tests/test_development_phase_ui.py text eol=lf
 /evidence/development-plan-ui-provenance-2026-12-17.json -text
 /evidence/capture-marker-ci-50018866957.json -text
+
+/tests/test_approval_policy_visibility.py text eol=lf
+/evidence/approval-policy-visibility-provenance-2026-12-17.json -text
+/evidence/development-plan-ui-ci-50052554850.json -text

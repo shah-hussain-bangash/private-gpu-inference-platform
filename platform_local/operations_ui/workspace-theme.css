@@ -544,3 +544,8 @@ body[data-can-operate="false"] [data-permission="operate"],body[data-can-validat
 .development-plan-panel .phase-filters button { color:#334155; background:#fff; border-color:#cbd5e1; }
 .development-plan-panel .phase-filters button[aria-pressed="true"] { color:#1a534c; background:#e8f5f1; border-color:#60a994; }
 .development-plan-panel .phase-links a { color:#2556a8; }
+
+.approval-policy { margin:0 0 1rem; border:1px solid #cbd5e1; background:#f8fafc; }
+.approval-policy h3 { margin-top:0; }
+.approval-policy[data-state="held"],.approval-policy[data-state="limited"] { background:#fff8e9; border-color:#e6c989; }
+.approval-policy[data-state="unavailable"] { background:#fff1f1; border-color:#e9bbbb; }

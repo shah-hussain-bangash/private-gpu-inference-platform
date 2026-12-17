@@ -230,22 +230,55 @@ function drawTraffic(data) {
     : "Authorized requests by time bucket";
 }
 
+function approvalPolicy(snapshot) {
+  const policy = snapshot.approval_policy;
+  if (!policy || !["persistent-evidence", "gateway-process"].includes(policy.scope) ||
+      ["approval_present", "process_rebuild_required", "requires_revalidation", "candidate_routing_paused_by_owner"].some(key => typeof policy[key] !== "boolean") ||
+      (policy.scope === "gateway-process" ? typeof policy.owner_matches !== "boolean" : policy.owner_matches !== null)) return null;
+  return policy;
+}
+
+function showApprovalPolicy(snapshot) {
+  const policy = approvalPolicy(snapshot);
+  let state = "unavailable", summary = "Approval ownership unavailable", detail = "Wait for current gateway policy before starting a canary or promoting. Ownership is separate from quality and readiness.";
+  if (policy?.scope === "persistent-evidence") {
+    state = "limited"; summary = "Persistent evidence approval · restart limitation";
+    detail = "Simultaneous revocation-persistence failures are not covered across gateway restarts or replicas. This mode does not provide process ownership. Evidence, TTL, readiness and quality gates still apply.";
+  } else if (policy?.process_rebuild_required) {
+    state = "held"; summary = "Gateway process rebuild required";
+    detail = "This gateway inherited another process context. Rebuild it through its application factory before issuing a new validation. Stored state is preserved.";
+  } else if (policy?.requires_revalidation) {
+    state = "held"; summary = "Fresh validation required after gateway change";
+    detail = "The stored approval belongs to another gateway instance. Candidate traffic is held by ownership. Stop any stored canary and obtain fresh validation after storage faults are resolved.";
+  } else if (policy?.scope === "gateway-process") {
+    state = "scoped"; summary = policy.approval_present ? "Current gateway owns the stored approval" : "Current-process policy · validation required";
+    detail = "One active local gateway per release store. Fresh validation is required after reconstruction. Ownership alone does not pass evidence, TTL, readiness or quality gates.";
+  }
+  el("approval-policy-status").dataset.state = state;
+  el("approval-policy-summary").textContent = summary;
+  el("approval-policy-detail").textContent = detail;
+}
+
 function showCanary(snapshot) {
   const state = snapshot.release.canary;
   const approval = snapshot.release.approval;
+  const policy = approvalPolicy(snapshot);
+  const ownerHeld = !policy || policy.process_rebuild_required || policy.requires_revalidation;
   const {max_percent: maximum, evidence, expired} = snapshot.canary || {};
   el("canary-control").hidden = !maximum && !state;
   const field = el("canary-percent");
   const limit = maximum ? (state ? maximum : Math.min(maximum, 5)) : 1;
   field.max = limit;
   if (Number(field.value) > limit) field.value = limit;
-  field.disabled = busy || !maximum || !approval || expired;
+  field.disabled = busy || !maximum || !approval || expired || ownerHeld;
   el("set-canary").textContent = state ? "Update split" : "Start canary";
   el("set-canary").disabled = field.disabled || !snapshot.health.find(item => item.revision === approval?.revision)?.ready;
   el("stop-canary").disabled = busy || !state;
+  el("stop-canary").textContent = policy?.candidate_routing_paused_by_owner ? "Stop stored canary" : "Stop canary";
   el("canary-summary").textContent = state
-    ? state.revision + " · " + (expired ? "Window expired" : state.percent + "% of new requests")
-    : approval ? "Approved candidate · " + approval.revision : "Validate a candidate to start a rollout.";
+    ? state.revision + " · " + (policy?.candidate_routing_paused_by_owner ? "Stored canary · traffic held by ownership"
+      : !policy ? "Stored canary · ownership unavailable" : expired ? "Window expired" : state.percent + "% configured split")
+    : approval ? (ownerHeld ? "Stored approval · fresh validation required · " : "Approved candidate · ") + approval.revision : "Validate a candidate to start a rollout.";
   el("canary-evidence").textContent = evidence
     ? evidence.samples + " / " + evidence.minimum_samples + " required samples · " +
       (evidence.success_percent === null ? "—" : evidence.success_percent.toFixed(1) + "% success") + " · " +
@@ -256,6 +289,7 @@ function showCanary(snapshot) {
 
 function showOverview(snapshot) {
   const {release, telemetry: t, slo, health} = snapshot;
+  showApprovalPolicy(snapshot);
   showCanary(snapshot);
   const activeReady = health.some(item => item.revision === release.active && item.ready);
   el("active").textContent = release.active;
@@ -305,19 +339,22 @@ function showOverview(snapshot) {
     actions.className = "toolbar";
     const revision = item.revision;
     if (revision !== release.active) {
-      actions.append(action("Validate", () => releaseAction("validate", revision), busy || !item.ready || !!release.canary));
+      const policy = approvalPolicy(snapshot);
+      const ownerHeld = !policy || policy.process_rebuild_required || policy.requires_revalidation;
+      actions.append(action("Validate", () => releaseAction("validate", revision), busy || !item.ready || !!release.canary || !policy || policy.process_rebuild_required));
       if (release.approval?.revision === revision) {
         const requiresCanary = snapshot.canary?.max_percent > 0;
         const readyToPromote = !requiresCanary || (release.canary?.revision === revision
           && !snapshot.canary.expired && snapshot.canary.evidence?.passed);
-        actions.append(action("Promote", () => releaseAction("promote", revision), busy || !item.ready || !readyToPromote));
+        actions.append(action("Promote", () => releaseAction("promote", revision), busy || !item.ready || !readyToPromote || ownerHeld));
       }
     }
     if (revision === release.previous) {
       actions.append(action("Rollback", () => releaseAction("rollback", revision), busy || !item.ready));
     }
     const route = revision === release.active ? "Active"
-      : revision === release.canary?.revision && !snapshot.canary.expired ? "Canary · " + release.canary.percent + "%"
+      : revision === release.canary?.revision && !snapshot.canary.expired
+        ? (!approvalPolicy(snapshot) ? "Stored canary · ownership unavailable" : snapshot.approval_policy.candidate_routing_paused_by_owner ? "Stored canary · ownership held" : "Canary · " + release.canary.percent + "%")
       : revision === release.previous ? "Rollback target" : "Inactive";
     return row(revision, item.ready ? "Ready" : "Unavailable", route, actions);
   });
