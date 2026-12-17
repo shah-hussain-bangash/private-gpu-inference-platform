@@ -76,6 +76,8 @@ Open the [Operations Console](http://127.0.0.1:8000/ops/operations/), select **U
 
 The screenshot and GPU cards represent their original runs, not current workstation readiness.
 
+The console **Development phases** view (`#roadmap`) and portal **Development phases** section (`#development-phases`) show the seven remaining phases, local-work filters, prerequisites and evidence links. [Screenshots and scope](docs/DEVELOPMENT-PHASES-UI.md). These are planning views; unfinished model and staging acceptance remain pending.
+
 ## Hardware and offline verification
 
 The historical model profile used RTX 3080 **10 GiB**, WSL/Linux, driver 610.88, vLLM 0.34.0 and cached Qwen2.5-3B-Instruct-AWQ revision `3559b226e8ce77211e2c1bd7ddfb7686fec4d6dd`: AWQ/float16, seed 0, temperature 0, top-p 1, output 16, context 1,024, one sequence, eager mode, GPU fraction 0.55. This does not guarantee the configuration currently fits.

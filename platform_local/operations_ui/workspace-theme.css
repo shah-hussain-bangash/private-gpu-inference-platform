@@ -535,3 +535,12 @@ body[data-can-operate="false"] [data-permission="operate"],body[data-can-validat
 #permission-badge { background:#edf5ff; color:#2448a5; border-color:#cbdcf6; }
 .budget-meter meter::-webkit-meter-bar { background:#e6ecf6; border:0; border-radius:10px; }
 .budget-meter meter::-webkit-meter-optimum-value { background:#3159d4; border-radius:10px; }
+
+/* Development phases follow the existing light operations workspace. */
+.development-plan-panel .phase-card { color:#24354b; background:#fff; border-color:#d8e1ec; }
+.development-plan-panel .phase-summary { color:#75531a; background:#fff8e9; border-color:#e6d3a9; }
+.development-plan-panel .phase-scope,.development-plan-panel .phase-current,.development-plan-panel .phase-count { color:#617087; }
+.development-plan-panel .phase-status { color:#78571c; }
+.development-plan-panel .phase-filters button { color:#334155; background:#fff; border-color:#cbd5e1; }
+.development-plan-panel .phase-filters button[aria-pressed="true"] { color:#1a534c; background:#e8f5f1; border-color:#60a994; }
+.development-plan-panel .phase-links a { color:#2556a8; }

@@ -288,3 +288,9 @@
 /tests/test_capture_marker_audits.py text eol=lf
 /evidence/capture-marker-provenance-2026-12-17.json -text
 /evidence/correlation-bounds-ci-50015769589.json -text
+
+/platform_local/development_plan.py text eol=lf
+/platform_local/operations_ui/development-plan.js text eol=lf
+/tests/test_development_phase_ui.py text eol=lf
+/evidence/development-plan-ui-provenance-2026-12-17.json -text
+/evidence/capture-marker-ci-50018866957.json -text

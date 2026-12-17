@@ -81,8 +81,11 @@ class OperationsPlatformTests(unittest.IsolatedAsyncioTestCase):
     async def test_console_roadmap_and_view_finder_are_available(self):
         client = await self.client()
         page = (await client.get("/operations/")).raise_for_status()
-        self.assertEqual(page.text.count('data-roadmap-stage="build"'), 5)
-        self.assertEqual(page.text.count('data-roadmap-stage="validate"'), 7)
+        self.assertIn('id="development-plan-dashboard"', page.text)
+        self.assertIn('assets/development-plan.js', page.text)
+        plan = (await client.get('/internal/operations/development-plan', headers=OPS_HEADERS)).raise_for_status().json()
+        self.assertEqual(len(plan['phases']), 7)
+        self.assertEqual(plan['authority'], 'none')
         self.assertIn('href="#roadmap"', page.text)
         self.assertIn('id="view-finder"', page.text)
         self.assertIn('id="telemetry-state"', page.text)

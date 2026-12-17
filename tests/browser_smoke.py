@@ -279,6 +279,45 @@ def exercise_dashboard_controls(page, origin: str) -> None:
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+def exercise_development_phases(page, origin: str) -> None:
+    page.goto(origin + '/ops/operations/#roadmap')
+    page.get_by_role('button', name='Use demo credentials').click()
+    page.get_by_role('button', name='Sign in', exact=True).click()
+    root = page.locator('#development-plan-dashboard')
+    expect(root.locator('.phase-card')).to_have_count(7)
+    expect(root).to_contain_text('Overall release: blocked')
+    expect(root).to_contain_text('0/30 pairs')
+    root.get_by_role('button', name='Local work', exact=True).click()
+    expect(root.locator('.phase-card:visible')).to_have_count(4)
+    root.get_by_role('button', name='Needs review', exact=True).click()
+    expect(root.locator('.phase-card:visible')).to_have_count(1)
+    root.locator('.phase-card:visible summary').click()
+    expect(root).to_contain_text('explicit final-run resumption')
+    root.get_by_role('button', name='All phases', exact=True).click()
+    root.get_by_role('link', name='Open release control', exact=True).click()
+    expect(page).to_have_url(origin + '/ops/operations/#catalog')
+    page.goto(origin + '/portfolio/#development-phases')
+    root = page.locator('#development-plan-portal')
+    expect(root.locator('.phase-card')).to_have_count(7)
+    root.get_by_role('button', name='Needs environment', exact=True).click()
+    expect(root.locator('.phase-card:visible')).to_have_count(4)
+    root.get_by_role('button', name='All phases', exact=True).click()
+    expect(root.get_by_role('link', name='Open release control', exact=True)).to_have_attribute('href', '/ops/operations/#catalog')
+    page.set_viewport_size({'width': 390, 'height': 844})
+    expect(root.locator('.phase-card')).to_have_count(7)
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.goto(origin + '/ops/operations/#roadmap')
+    page.get_by_role('button', name='Use demo credentials').click()
+    page.get_by_role('button', name='Sign in', exact=True).click()
+    expect(page.locator('#development-plan-dashboard .phase-card')).to_have_count(7)
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.route('**/demo/development-plan', lambda route: route.fulfill(status=503, json={'detail': 'unavailable'}))
+    page.goto(origin + '/portfolio/#development-phases')
+    expect(page.locator('#development-plan-portal')).to_contain_text('Development plan unavailable')
+    expect(page.locator('#development-plan-portal .phase-card')).to_have_count(0)
+    page.unroute('**/demo/development-plan')
+
+
 def main() -> None:
     with TemporaryDirectory() as directory, socket.create_server(("127.0.0.1", 0)) as listener:
         fd = listener.fileno()
@@ -299,6 +338,7 @@ def main() -> None:
                         exercise_release_quality(browser.new_page(), origin)
                         exercise_mobile_quality(browser.new_page(viewport={"width": 390, "height": 844}), origin)
                         exercise_dashboard_controls(browser.new_page(), origin)
+                        exercise_development_phases(browser.new_page(), origin)
                     finally:
                         browser.close()
             finally:

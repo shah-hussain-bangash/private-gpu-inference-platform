@@ -9,10 +9,11 @@ from typing import Annotated, Literal
 
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from platform_local.benchmark import FIXTURES
+from platform_local.development_plan import development_plan
 from platform_local.gateway import create_app as inference_app
 from rehearsal.managed_loopback import rehearse
 
@@ -63,6 +64,16 @@ def create_app(*, operations_console: str | None = None):
     @app.get("/portfolio/", include_in_schema=False)
     async def portfolio():
         return page("portfolio.html")
+
+    @app.get("/development-plan.js", include_in_schema=False)
+    async def development_plan_script():
+        return FileResponse(ASSETS.parents[1] / 'platform_local/operations_ui/development-plan.js',
+                            media_type='text/javascript', headers={'Cache-Control': 'no-store'})
+
+    @app.get("/demo/development-plan")
+    async def project_development_plan():
+        data = await asyncio.to_thread(development_plan)
+        return JSONResponse({**data, 'operations_console': operations_console}, headers={'Cache-Control': 'no-store'})
 
     @app.get("/healthz")
     async def health():

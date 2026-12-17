@@ -7,6 +7,7 @@
   <meta name="description" content="Shah Hussain Bangash’s case study in bilingual model serving, release safety, and private AI infrastructure.">
   <title>Private GPU Inference | GPU Operations</title>
   <link rel="stylesheet" href="/assets/portfolio.css">
+  <script src="/development-plan.js" defer></script>
   <script src="/assets/portfolio.js" defer></script>
 </head>
 <body>
@@ -17,8 +18,8 @@
         <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m16 2 12 7v14l-12 7-12-7V9zM9 18l5-3 4-5m-4 11 7-5"/><circle cx="19" cy="9" r="2"/><circle cx="22" cy="15" r="2"/></svg>
         GPU Operations
       </a>
-      <nav aria-label="Case study"><a href="#overview">Overview</a><a href="#workspaces">Capabilities</a><a href="#architecture">Architecture</a><a href="#evidence">Evidence</a></nav>
-      <a class="button quiet source" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/tree/feature/durable-private-gpu-platform">View source <span aria-hidden="true">↗</span></a>
+      <nav aria-label="Case study"><a href="#overview">Overview</a><a href="#workspaces">Capabilities</a><a href="#architecture">Architecture</a><a href="#evidence">Evidence</a><a href="#development-phases">Development phases</a></nav>
+      <a class="button quiet source" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/tree/quality/bilingual-evidence">View source <span aria-hidden="true">↗</span></a>
     </div>
   </header>
   <main id="main">
@@ -75,10 +76,15 @@
           <p>Review what ran and what still needs staging.</p>
           <a class="evidence-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47120129711"><strong>CPU and Kubernetes rehearsal</strong><span>Verified CI run <b aria-hidden="true">↗</b></span></a>
           <a class="evidence-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47120129567"><strong>Shared PostgreSQL rehearsal</strong><span>Verified CI run <b aria-hidden="true">↗</b></span></a>
-          <a class="evidence-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/CASE-STUDY.md"><strong>Architecture decisions</strong><span>Case study and reports <b aria-hidden="true">↗</b></span></a>
-          <div class="pending"><strong><span aria-hidden="true">◷</span> GPU staging pending</strong><p>Real GPU latency, throughput, operating cost, and recovery time need measurements on the approved deployment.</p><a href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/PRODUCTION-READINESS.md">GPU evidence checklist <span aria-hidden="true">↗</span></a></div>
+          <a class="evidence-link" href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/quality/bilingual-evidence/docs/CASE-STUDY.md"><strong>Architecture decisions</strong><span>Case study and reports <b aria-hidden="true">↗</b></span></a>
+          <div class="pending"><strong><span aria-hidden="true">◷</span> GPU staging pending</strong><p>Real GPU latency, throughput, operating cost, and recovery time need measurements on the approved deployment.</p><a href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/quality/bilingual-evidence/docs/PRODUCTION-READINESS.md">GPU evidence checklist <span aria-hidden="true">↗</span></a></div>
         </section>
       </div>
+      <section class="panel development-plan-panel" id="development-phases" aria-labelledby="development-phases-title">
+        <div class="section-head"><div><h2 id="development-phases-title">Development phases</h2><p>What remains, what can advance locally, and what needs independent review or an approved environment.</p></div></div>
+        <div id="development-plan-portal" aria-live="polite"><p>Loading project plan. Acceptance status is unavailable until loaded.</p></div>
+        <noscript><p>The development plan needs JavaScript. Independent review and final model acceptance remain pending.</p></noscript>
+      </section>
       <section class="panel architecture" id="workspaces" aria-labelledby="workspaces-title">
         <div class="section-head">
           <div><h2 id="workspaces-title">Full operations workspace</h2><p>Explore the console by workflow. Sign in to open any linked view.</p></div>
@@ -128,7 +134,7 @@
           <li><details><summary>Model workers</summary><p>Runs CPU protocol fixtures here. The enterprise deployment targets digest-pinned vLLM workers on private NVIDIA infrastructure.</p></details></li>
         </ol>
         <details class="release-node"><summary>Release state <span>↔ Gateway</span></summary><p>Validation and routing changes use versioned release state. Enterprise staging uses shared PostgreSQL so gateway replicas observe the same active revision.</p></details>
-        <div class="architecture-links"><a href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/HOSTING-COMPARISON.md">Private vs. managed hosting <span aria-hidden="true">↗</span></a><a href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/feature/durable-private-gpu-platform/docs/ENTERPRISE-STAGING.md">Enterprise staging runbook <span aria-hidden="true">↗</span></a></div>
+        <div class="architecture-links"><a href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/quality/bilingual-evidence/docs/HOSTING-COMPARISON.md">Private vs. managed hosting <span aria-hidden="true">↗</span></a><a href="https://github.com/shah-hussain-bangash/private-gpu-inference-platform/blob/quality/bilingual-evidence/docs/ENTERPRISE-STAGING.md">Enterprise staging runbook <span aria-hidden="true">↗</span></a></div>
       </section>
     </div>
   </main>

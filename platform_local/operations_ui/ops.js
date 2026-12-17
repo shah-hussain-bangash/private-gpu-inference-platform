@@ -669,6 +669,7 @@ async function refresh() {
   try {
     if (!overview) showTelemetryState("waiting", "Loading telemetry");
     await loadDashboardControls();
+    await loadDevelopmentPlan();
     const snapshot = await request("internal/operations/overview?minutes=" + minutes);
     showOverview(snapshot);
     overview = snapshot;
@@ -2127,7 +2128,7 @@ function wireFilters(filterName, statusName, countId, noun, search, noMatches) {
 }
 
 wireFilters("capability-filter", "capability-status", "capability-count", "capabilities", el("capability-search"), el("capability-empty"));
-wireFilters("roadmap-filter", "roadmap-stage", "roadmap-count", "work items");
+
 
 const finder = el("view-finder");
 const finderQuery = el("finder-query");
@@ -2385,3 +2386,18 @@ el("dashboard-model").addEventListener("change", () => busyAction(async () => {
     el("revisions").replaceChildren(); showWorkspace();
   } catch (error) {base = previousBase; throw error;}
 }));
+
+let developmentPlanSignature = "";
+async function loadDevelopmentPlan() {
+  try {
+    const plan = await request("internal/operations/development-plan");
+    const signature = JSON.stringify(plan);
+    if (signature !== developmentPlanSignature) {
+      window.renderDevelopmentPlan(el("development-plan-dashboard"), plan, "", 2);
+      developmentPlanSignature = signature;
+    }
+  } catch (error) {
+    developmentPlanSignature = "";
+    el("development-plan-dashboard").textContent = "Development plan unavailable. " + error.message;
+  }
+}

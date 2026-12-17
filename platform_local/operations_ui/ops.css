@@ -651,3 +651,22 @@ main > .panel[data-workspace] th, main > .panel[data-workspace] td { padding-blo
 .demo-portfolio-link { color: #99d9ff; text-underline-offset: 4px; }
 .access-card .demo-portfolio-link { display: inline-block; margin-top: 12px; }
 .account-actions .demo-portfolio-link { display: block; padding: 8px; }
+
+/* Shared project development/acceptance plan. */
+.phase-summary { display: flex; flex-wrap: wrap; gap: 10px 22px; padding: 14px; border: 1px solid #795d38; border-radius: 10px; background: #29271f; color: #ffe0ac; }
+.phase-scope, .phase-current, .phase-count { color: #aebed1; font-size: .9rem; }
+.phase-priority { padding: 10px 0; font-weight: 600; }
+.phase-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.phase-filters button { cursor: pointer; color: #d5e1ef; background: #17283b; border: 1px solid #3e5369; border-radius: 7px; padding: 8px 12px; font: inherit; }
+.phase-filters button[aria-pressed="true"] { color: #c9fff0; border-color: #5ac7ac; background: #183b35; }
+.phase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 14px; margin: 12px 0; }
+.phase-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; border: 1px solid #3e5369; border-radius: 10px; background: #132134; overflow-wrap: anywhere; }
+.phase-card h2, .phase-card h3, .phase-card p { margin: 0; }
+.phase-card h2, .phase-card h3 { font-size: 1.1rem; }
+.phase-status { color: #ffe0ac; font-size: .8rem; }
+.phase-card summary { cursor: pointer; padding: 6px 0; }
+.phase-card details p { margin: 8px 0; }
+.phase-links { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: auto; }
+.phase-links a { color: #8be0de; text-underline-offset: 3px; }
+.phase-card[hidden] { display: none !important; }
+.phase-filters button:focus-visible, .phase-card a:focus-visible, .phase-card summary:focus-visible { outline: 2px solid #7ce7cd; outline-offset: 3px; }

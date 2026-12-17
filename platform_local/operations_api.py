@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from platform_local.alert_delivery import AlertOutbox
 from platform_local.benchmark import FIXTURES, run
 from platform_local.canary import CanaryPolicy
+from platform_local.development_plan import development_plan
 from platform_local.gateway import Revision, create_app as inference_app
 from platform_local.gpu_fleet import GpuFleet
 from platform_local.incidents import IncidentStore
@@ -84,6 +85,12 @@ def mount_operations(
         if browser_sso and getattr(request.state, "browser_operator_token", None):
             session["browser_session"] = True
         return JSONResponse(session, headers={"Cache-Control": "no-store"})
+
+    @app.get("/internal/operations/development-plan")
+    async def project_development_plan(request: Request):
+        await require_reader(request)
+        data = await asyncio.to_thread(development_plan)
+        return JSONResponse(data, headers={"Cache-Control": "no-store"})
 
     async def probe_revision(name: str) -> dict:
         try:
