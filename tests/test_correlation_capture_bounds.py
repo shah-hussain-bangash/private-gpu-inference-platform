@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import tempfile
 import time
@@ -84,7 +85,7 @@ echo should-not-complete > "$CAPTURE_ROOT/late-write"
 ''')
         start = time.monotonic()
         result = self.run_capture()
-        self.assertIn(result.returncode, (124, 137), result.stderr)
+        self.assertEqual(result.returncode, -signal.SIGKILL, result.stderr)
         self.assertLess(time.monotonic() - start, 10)
         self.assertEqual((self.root / 'capture with spaces/network-counters.jsonl').read_text().strip(),
                          'partial-counters')
@@ -106,7 +107,7 @@ echo partial-before-forced-stop
 while :; do sleep 30; done
 ''')
         result = self.run_capture()
-        self.assertEqual(result.returncode, 137, result.stderr)
+        self.assertEqual(result.returncode, -signal.SIGKILL, result.stderr)
         self.assertEqual((self.root / 'capture with spaces/network-counters.jsonl').read_text().strip(),
                          'partial-before-forced-stop')
 
