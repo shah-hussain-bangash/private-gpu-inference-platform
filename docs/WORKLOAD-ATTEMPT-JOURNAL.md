@@ -21,7 +21,7 @@ python -m rehearsal.workload_smoke --origin http://127.0.0.1:8000 --journal C:/a
 
 This example was not executed against a live endpoint. Choose an existing restricted output directory outside the checkout. For evidence that must survive a WSL incident, use appropriate Windows-backed storage and separately validate that storage; this feature does not establish that prerequisite.
 
-No journal reader/recovery tool or automatic retry is supplied. Preserve original bytes. Missing terminal records, partial tails, failed persistence and unpaired starts are incomplete evidence. Abrupt process kill, WSL restart, host crash and power-loss durability were not tested; filesystem/directory durability and cancellation delivery cannot be guaranteed by flush/fsync calls alone. Cancellation before a header or start exists may leave no attempt record. No remote cancellation acknowledgement, global batch deadline or service-recovery acceptance is implied.
+The [read-only journal inspector](WORKLOAD-JOURNAL-INSPECTION.md) now checks record structure and counters without modifying bytes. No recovery tool or automatic retry is supplied. Preserve original bytes. Missing terminal records, partial tails, failed persistence and unpaired starts are incomplete evidence. Abrupt process kill, WSL restart, host crash and power-loss durability were not tested; filesystem/directory durability and cancellation delivery cannot be guaranteed by flush/fsync calls alone. Cancellation before a header or start exists may leave no attempt record. No remote cancellation acknowledgement, global batch deadline or service-recovery acceptance is implied.
 
 ## Verification
 

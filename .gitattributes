@@ -240,3 +240,8 @@
 /tests/test_workload_journal.py text eol=lf
 /evidence/workload-journal-provenance-2026-12-17.json -text
 /evidence/workload-failure-ci-49981824900.json -text
+
+/rehearsal/inspect_workload_journal.py text eol=lf
+/tests/test_workload_journal_inspection.py text eol=lf
+/evidence/journal-inspection-provenance-2026-12-17.json -text
+/evidence/workload-journal-ci-49983470507.json -text

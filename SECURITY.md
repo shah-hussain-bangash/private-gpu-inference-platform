@@ -227,3 +227,5 @@ The [hosting-evidence boundary](docs/LOAD-PROBE-CORRECTNESS.md) now rejects ambi
 [Workload failure accounting](docs/WORKLOAD-FAILURE-ACCOUNTING.md) rejects ambiguous response JSON and retains sanitized transport/response failure categories without raw prompts, bodies or exception text. This does not authenticate receipts or add cancellation journaling.
 
 [Optional workload journals](docs/WORKLOAD-ATTEMPT-JOURNAL.md) exclude raw answers, prompts, tokens, arbitrary correlation headers and exception text; existing files/source destinations are refused. Storage access, abrupt-interruption durability and authenticity remain separate acceptance concerns.
+
+[Journal inspection](docs/WORKLOAD-JOURNAL-INSPECTION.md) refuses ambiguous/contradictory records and emits bounded structural summaries without raw identifiers or error text. Run/dataset pins detect mixing, not forged evidence or storage durability.
