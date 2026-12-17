@@ -105,7 +105,9 @@ class CorrelationJsonIntegrityTests(unittest.TestCase):
         self.assertEqual(result['computed_summary']['request_outcomes'],{'completed':81,'client_timeout':1})
         self.assertEqual(result['gateway_ids_and_outcomes_matched'],81)
         self.assertEqual(result['trace_rows'],2709)
-        self.assertEqual(result,json.loads((root/'evidence/correlation-audit-49471007539.json').read_text()))
+        expected = json.loads((root/'evidence/correlation-audit-49471007539.json').read_text())
+        expected['checks'].update(capture_error_marker_absent=True, capture_pending_marker_absent=True)
+        self.assertEqual(result, expected)
         self.assertTrue(result['checks']['checkpoint_requests_match'])
         self.assertTrue(result['checks']['trace_export_not_truncated'])
         with redirect_stdout(io.StringIO()):

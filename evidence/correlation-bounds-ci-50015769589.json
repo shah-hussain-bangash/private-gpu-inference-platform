@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "source_git_revision": "756a35ef599548da7c6d7efea9fac14ac5d634a1",
+  "tested_merge_revision": "363e98099e115a463459358c0b6ac45b9626b6aa",
+  "scope": "Bounded diagnostic collector process control; authored POSIX/CPU fixtures, not model or live staging acceptance",
+  "local": {
+    "tests": 53,
+    "seconds": 1.101,
+    "skips": 21,
+    "executed": 32,
+    "new_methods": 7
+  },
+  "workflows": [
+    {
+      "id": 50015769667,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 198,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50015769667/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50015769667/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 50015769589,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 178,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50015769589/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50015769589/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 50015769614,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 246,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50015769614/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50015769614/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "jobs": [
+    {
+      "id": 154176401974,
+      "run": 50015769589,
+      "tests": 1007,
+      "seconds": 78.102,
+      "skips": 4,
+      "coverage_percent": 79,
+      "lint": "passed",
+      "types": "passed",
+      "browser": "passed"
+    },
+    {
+      "id": 154176402558,
+      "run": 50015769589,
+      "image_security": "passed"
+    },
+    {
+      "id": 154176402427,
+      "run": 50015769667,
+      "tests": 1007,
+      "seconds": 53.399,
+      "skips": 4,
+      "dedicated_quota": {
+        "tests": 2,
+        "seconds": 0.232
+      },
+      "dedicated_rollback": {
+        "tests": 2,
+        "seconds": 0.267
+      },
+      "dedicated_revocation": {
+        "tests": 2,
+        "seconds": 0.234
+      },
+      "dedicated_skips": 0
+    },
+    {
+      "id": 154176402626,
+      "run": 50015769614,
+      "tests": 1007,
+      "seconds": 60.07,
+      "skips": 7,
+      "kubernetes": "passed",
+      "three_followup_audits": "passed"
+    }
+  ],
+  "skip_details": [
+    {
+      "job": 154176401974,
+      "lines": [
+        "test_shared_postgres_routes_release_and_quota_across_two_apps (test_enterprise_staging.WorkflowTests.test_shared_postgres_routes_release_and_quota_across_two_apps) ... skipped 'Requires isolated PostgreSQL service.'",
+        "test_revocation_audit_fault_rolls_back_and_retry_is_persisted_once (test_postgres_release_evidence.PostgresEvidenceTests.test_revocation_audit_fault_rolls_back_and_retry_is_persisted_once) ... skipped 'Requires dedicated disposable PostgreSQL evidence fixture.'",
+        "test_audit_fault_preserves_rollout_and_retry_commits_once (test_postgres_rollback_atomicity.PostgresRollbackTests.test_audit_fault_preserves_rollout_and_retry_commits_once) ... skipped 'Requires dedicated disposable PostgreSQL rollback fixture.'",
+        "test_two_instances_keep_first_charge_and_release_only_owned_request (test_postgres_workload_completion.PostgresCompletionTests.test_two_instances_keep_first_charge_and_release_only_owned_request) ... skipped 'Requires dedicated disposable PostgreSQL quota fixture.'"
+      ]
+    },
+    {
+      "job": 154176402427,
+      "lines": [
+        "test_official_client_json_stream_models_and_errors (test_inference_capabilities.CapabilityTests.test_official_client_json_stream_models_and_errors) ... skipped 'Requires the optional SDK verification tool.'",
+        "test_revocation_audit_fault_rolls_back_and_retry_is_persisted_once (test_postgres_release_evidence.PostgresEvidenceTests.test_revocation_audit_fault_rolls_back_and_retry_is_persisted_once) ... skipped 'Requires dedicated disposable PostgreSQL evidence fixture.'",
+        "test_audit_fault_preserves_rollout_and_retry_commits_once (test_postgres_rollback_atomicity.PostgresRollbackTests.test_audit_fault_preserves_rollout_and_retry_commits_once) ... skipped 'Requires dedicated disposable PostgreSQL rollback fixture.'",
+        "test_two_instances_keep_first_charge_and_release_only_owned_request (test_postgres_workload_completion.PostgresCompletionTests.test_two_instances_keep_first_charge_and_release_only_owned_request) ... skipped 'Requires dedicated disposable PostgreSQL quota fixture.'"
+      ]
+    },
+    {
+      "job": 154176402626,
+      "lines": [
+        "test_signed_bundle_pins_workers_and_requires_shared_state (test_enterprise_staging.StagingTests.test_signed_bundle_pins_workers_and_requires_shared_state) ... skipped 'Requires enterprise signing dependencies.'",
+        "test_shared_postgres_routes_release_and_quota_across_two_apps (test_enterprise_staging.WorkflowTests.test_shared_postgres_routes_release_and_quota_across_two_apps) ... skipped 'Requires isolated PostgreSQL service.'",
+        "test_official_client_json_stream_models_and_errors (test_inference_capabilities.CapabilityTests.test_official_client_json_stream_models_and_errors) ... skipped 'Requires the optional SDK verification tool.'",
+        "test_revocation_audit_fault_rolls_back_and_retry_is_persisted_once (test_postgres_release_evidence.PostgresEvidenceTests.test_revocation_audit_fault_rolls_back_and_retry_is_persisted_once) ... skipped 'Requires dedicated disposable PostgreSQL evidence fixture.'",
+        "test_audit_fault_preserves_rollout_and_retry_commits_once (test_postgres_rollback_atomicity.PostgresRollbackTests.test_audit_fault_preserves_rollout_and_retry_commits_once) ... skipped 'Requires dedicated disposable PostgreSQL rollback fixture.'",
+        "test_two_instances_keep_first_charge_and_release_only_owned_request (test_postgres_workload_completion.PostgresCompletionTests.test_two_instances_keep_first_charge_and_release_only_owned_request) ... skipped 'Requires dedicated disposable PostgreSQL quota fixture.'",
+        "test_callback_grants_release_cookie_and_enforces_origin (test_production_workflows.BrowserSignInTests.test_callback_grants_release_cookie_and_enforces_origin) ... skipped 'Requires enterprise encryption dependencies.'"
+      ]
+    }
+  ],
+  "new_methods": "all seven executed and passed in Linux CI",
+  "deadline_evidence": {
+    "production": "hard KILL45s, per-command budgets; no serving cleanup claim",
+    "fixture": "shim verifies production argument contract, shortened2s real process group SIGKILL, partialprefix retained",
+    "actual_live_kubernetes_capture_timeout": "not demonstrated; current rehearsal passed"
+  },
+  "retained_failed_attempts": [
+    {
+      "source": "a10f785655d61b50b5580d2e922e4fa1bc92702c",
+      "file": "evidence/correlation-bounds-failed-ci-50014517060.json",
+      "result": "all three suites failed with1assertion3errors; actual TERM/grace gap and fixture contract defects"
+    },
+    {
+      "source": "9d547f556be09282e18a71733a0c87b457c50973",
+      "file": "evidence/correlation-bounds-signal-ci-50015219933.json",
+      "result": "all three suites failed2signal representation assertions; exact -SIGKILL now asserted"
+    }
+  ],
+  "unchanged_retries": 0,
+  "preserved_prior_artifacts": 202,
+  "documentation": {
+    "files": 109,
+    "local_links": 1431,
+    "errors": 0
+  },
+  "original_switchback_timeout": "retained block; cause unresolved",
+  "review": "pending 0/30",
+  "final_inference": "paused",
+  "release": "blocked",
+  "no_new_real_model_measurements": true
+}

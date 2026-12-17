@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import stat
 import sys
 
 from rehearsal.trace_gateway import HEX, PREFIX, filter_records
@@ -34,6 +35,28 @@ def number(value):
     if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
         raise ValueError('Invalid timing value.')
     return value
+
+
+def capture_markers(directory, folder, digests):
+    """Bind known failure/interruption markers without exporting their contents.
+
+    Absence supports legacy snapshots; it is not proof of complete collection.
+    """
+    checks = {}
+    for name, key in (('capture-errors.txt', 'capture_error_marker_absent'),
+                      ('capture-pending.txt', 'capture_pending_marker_absent')):
+        relative = f'{folder}/{name}'
+        path = Path(directory) / relative
+        try:
+            mode = path.lstat().st_mode
+        except FileNotFoundError:
+            checks[key] = True
+            continue
+        if not stat.S_ISREG(mode):
+            raise ValueError('Invalid capture marker.')
+        digests[relative] = hashlib.sha256(read_file(path)).hexdigest()
+        checks[key] = False
+    return checks
 
 
 def audit(directory):
@@ -98,6 +121,7 @@ def audit(directory):
         signature(row) for row in checkpoint if row.get('type') == 'request')
     checks['checkpoint_final_summary_matches'] = bool(checkpoint) and canonical(
         checkpoint[-1].get('summary')) == canonical(caller['summary'])
+    checks.update(capture_markers(directory, 'isolated-correlation', digests))
     trace_files = sorted((directory / 'isolated-correlation').glob('trace-*.json'))
     if not 0 < len(trace_files) <= 16:
         raise ValueError('Missing or excessive trace inventory.')

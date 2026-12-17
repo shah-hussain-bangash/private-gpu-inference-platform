@@ -23,6 +23,10 @@ if [[ "$(bounded_kubectl config current-context)" != kind-inference-cpu-admissio
   exit 2
 fi
 mkdir -p "$destination"
+if ! (set -o noclobber; printf '%s\n' 'Capture pending; completion not established.' > "$destination/capture-pending.txt"); then
+  echo 'Correlation capture is already pending; use a fresh run destination.' >&2
+  exit 2
+fi
 bash rehearsal/collect_network_counters.sh > "$destination/network-counters.jsonl" || true
 # These are generated synthetic phase/probe records, never credentials or payloads.
 for file in kind-isolated-phases.json kind-isolated-phases.progress.jsonl \
@@ -51,3 +55,4 @@ while read -r pod; do
 done < <(bounded_kubectl -n gpu-rehearsal get pods -o name || true)
 
 if [[ -f "$destination/capture-errors.txt" ]]; then exit 1; fi
+rm -- "$destination/capture-pending.txt"

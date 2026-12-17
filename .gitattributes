@@ -284,3 +284,7 @@
 /evidence/correlation-bounds-fix-provenance-2026-12-17.json -text
 /evidence/correlation-bounds-signal-ci-50015219933.json -text
 /evidence/correlation-bounds-final-provenance-2026-12-17.json -text
+
+/tests/test_capture_marker_audits.py text eol=lf
+/evidence/capture-marker-provenance-2026-12-17.json -text
+/evidence/correlation-bounds-ci-50015769589.json -text

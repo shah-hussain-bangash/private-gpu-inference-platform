@@ -71,6 +71,7 @@ exec "''' + self.timeout + '''" --foreground --kill-after=0.2s 0.2s "$@"
         result = self.run_capture()
         self.assertEqual(result.returncode, 0, result.stderr)
         destination = self.root / 'capture with spaces'
+        self.assertFalse((destination / 'capture-pending.txt').exists())
         self.assertEqual((destination / 'network-counters.jsonl').read_text().strip(), 'counters-retained')
         timeouts = (self.root / 'timeouts').read_text().splitlines()
         self.assertTrue(timeouts[0].startswith('--signal=KILL 45s bash '))
@@ -91,12 +92,14 @@ echo should-not-complete > "$CAPTURE_ROOT/late-write"
                          'partial-counters')
         self.assertFalse((self.root / 'late-write').exists())
         self.assertFalse((self.root / 'capture with spaces/pods.tsv').exists())
+        self.assertTrue((self.root / 'capture with spaces/capture-pending.txt').exists())
 
     def test_kubernetes_read_timeout_is_visible_and_bounded(self):
         self.accelerated_timeout()
         result = self.run_capture(CAPTURE_HANG='inventory')
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn('Kubernetes read timed out; capture incomplete', result.stderr)
+        self.assertTrue((self.root / 'capture with spaces/capture-pending.txt').exists())
         self.assertTrue((self.root / 'capture with spaces/network-counters.jsonl').exists())
 
     def test_owned_term_ignoring_capture_is_forced_to_exit(self):
@@ -123,6 +126,14 @@ while :; do sleep 30; done
         result = self.run_capture(CAPTURE_CONTEXT='some-other-cluster')
         self.assertEqual(result.returncode, 2)
         self.assertFalse((self.root / 'capture with spaces').exists())
+
+    def test_preexisting_pending_capture_is_refused_without_overwriting_marker(self):
+        destination = self.root / 'capture with spaces'; destination.mkdir()
+        marker = destination / 'capture-pending.txt'; marker.write_text('previous incomplete capture')
+        result = self.run_capture()
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertEqual(marker.read_text(), 'previous incomplete capture')
+        self.assertFalse((destination / 'network-counters.jsonl').exists())
 
     def test_remote_cluster_endpoint_is_refused_before_writing_capture(self):
         result = self.run_capture(CAPTURE_SERVER='https://example.invalid:443')

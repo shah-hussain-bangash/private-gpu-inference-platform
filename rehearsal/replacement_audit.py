@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import sys
 
-from rehearsal.correlation_audit import canonical, read_file
+from rehearsal.correlation_audit import canonical, capture_markers, read_file
 from rehearsal.evidence_json import strict_loads
 from rehearsal.evaluate import DATASETS
 from rehearsal.release_gate import assess
@@ -45,6 +45,7 @@ def audit(directory):
                 (['holdout-source-01-ar'] if stage == 'candidate' else []),
         }
         folder = f'replacement-{stage}-correlation'
+        checks.update(capture_markers(directory, folder, digests))
         identities = {}
         for line in read(folder+'/pods.tsv').decode('utf-8').splitlines():
             name, uid, node = line.split('\t')
