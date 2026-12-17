@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+from collections import Counter
 import json
 import os
 
@@ -9,24 +10,43 @@ import httpx
 
 from platform_local.vllm_backend import validated_origin
 from rehearsal.evaluate import DATASETS, load_dataset
+from rehearsal.evidence_json import strict_loads
 
 
 async def run_workload(client: httpx.AsyncClient) -> dict:
     dataset, digest, cases = load_dataset(DATASETS["bilingual-holdout-v1"])
     results = []
     for case in cases:
-        response = await client.post("/v1/chat/completions", json={
-            "model": "local-test",
-            "messages": [{"role": "user", "content": case["prompt"]}],
-            "max_tokens": 16,
-        })
-        results.append({
+        row = {
             "case": case["id"], "language": case["language"], "category": case["category"],
-            "http_status": response.status_code, "request_id": response.headers.get("X-Request-ID"),
-            "serving_revision": response.headers.get("X-Model-Revision"),
-            "exact_match": response.status_code == 200 and response.json().get("result", "").strip() == case["expected"],
-        })
+            "http_status": None, "request_id": None, "serving_revision": None,
+            "outcome": "transport_error", "exact_match": False,
+        }
+        try:
+            response = await client.post("/v1/chat/completions", json={
+                "model": "local-test",
+                "messages": [{"role": "user", "content": case["prompt"]}],
+                "max_tokens": 16,
+            })
+        except httpx.HTTPError:
+            # Retain the failed position; do not retry it or expose exception/body text.
+            pass
+        else:
+            row.update(http_status=response.status_code, request_id=response.headers.get("X-Request-ID"),
+                       serving_revision=response.headers.get("X-Model-Revision"), outcome="http_error")
+            if response.status_code == 200:
+                try:
+                    payload = strict_loads(response.text)
+                    if not isinstance(payload, dict) or not isinstance(payload.get("result"), str):
+                        raise ValueError("Invalid workload response.")
+                except ValueError:
+                    row["outcome"] = "invalid_response"
+                else:
+                    row.update(outcome="completed", exact_match=payload["result"].strip() == case["expected"])
+        results.append(row)
     return {"dataset": dataset, "dataset_sha256": digest, "synthetic": True,
+            "attempted": len(results), "completed": sum(row["outcome"] == "completed" for row in results),
+            "outcomes": dict(Counter(row["outcome"] for row in results)),
             "exact_matches": sum(row["exact_match"] for row in results), "requests": results}
 
 

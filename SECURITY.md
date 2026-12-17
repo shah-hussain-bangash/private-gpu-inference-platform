@@ -223,3 +223,5 @@ The [hosting-evidence boundary](docs/LOAD-PROBE-CORRECTNESS.md) now rejects ambi
 [Cycle evidence boundaries](docs/QUALITY-CYCLE-INPUTS.md) require both language policies and validated request rows, including boolean match outcomes. This validates supplied records, not their authenticity or complete frozen-case coverage.
 
 [Rollback confirmation](docs/QUALITY-ROLLBACK-CONFIRMATION.md) rejects ambiguous receipts and wrong route/generation observations. It confirms an observed control state, not loaded artifact identity or complete recovery.
+
+[Workload failure accounting](docs/WORKLOAD-FAILURE-ACCOUNTING.md) rejects ambiguous response JSON and retains sanitized transport/response failure categories without raw prompts, bodies or exception text. This does not authenticate receipts or add cancellation journaling.

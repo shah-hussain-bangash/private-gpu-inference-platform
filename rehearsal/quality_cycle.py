@@ -42,8 +42,16 @@ def score(report, minima, expected_revision=None, *, allow_mixed=False, category
                 or (category is not None and (not isinstance(category, str) or category not in CATEGORIES))):
             raise ValueError("Unknown request language or category.")
         status, matched = row.get("http_status"), row.get("exact_match")
-        if (type(status) is not int or not 100 <= status <= 599 or type(matched) is not bool
-                or (matched and status != 200)):
+        outcome = row.get("outcome")
+        if outcome is not None and (not isinstance(outcome, str) or outcome not in {
+                "completed", "transport_error", "http_error", "invalid_response"}):
+            raise ValueError("Invalid request outcome.")
+        transport = status is None and outcome == "transport_error" and matched is False
+        if (not transport and (type(status) is not int or not 100 <= status <= 599)
+                or type(matched) is not bool or (matched and (status != 200 or outcome not in (None, "completed")))
+                or (outcome == "transport_error" and status is not None)
+                or (outcome in ("completed", "invalid_response") and status != 200)
+                or (outcome == "http_error" and (status is None or status == 200))):
             raise ValueError("Invalid request outcome or exact-match result.")
         if any(row.get(key) is not None and not isinstance(row[key], str)
                for key in ("request_id", "serving_revision")):
@@ -52,9 +60,12 @@ def score(report, minima, expected_revision=None, *, allow_mixed=False, category
     def grade(rows, minimum):
         minimum = parse_threshold(str(minimum))
         matched = sum(row["exact_match"] for row in rows)
-        return {"matched": matched, "attempted": len(rows), "minimum": float(minimum), "minimum_exact_match": str(minimum),
+        return {"matched": matched, "attempted": len(rows),
+                "completed": sum(row["http_status"] == 200 and row.get("outcome") in (None, "completed") for row in rows),
+                "minimum": float(minimum), "minimum_exact_match": str(minimum),
                 "passed": bool(rows) and meets_quality_threshold(matched, len(rows), minimum) and all(
-                    row["http_status"] == 200 and row["request_id"] and row["serving_revision"]
+                    row["http_status"] == 200 and row.get("outcome") in (None, "completed")
+                    and row["request_id"] and row["serving_revision"]
                     and (expected_revision is None or row["serving_revision"] == expected_revision)
                     for row in rows
                 )}

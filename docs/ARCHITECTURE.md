@@ -254,3 +254,5 @@ Recovery evidence now requires a completed, correct baseline and post-outage pro
 [Release-cycle inputs and command criteria](QUALITY-CYCLE-INPUTS.md) preserve exact decimals through the entry point and reject malformed/unaccounted request rows. Mocked baseline blocking and post-promotion rollback remain separate from real-model release acceptance.
 
 [Release-cycle rollback confirmation](QUALITY-ROLLBACK-CONFIRMATION.md) requires a matching receipt and independent state read before reporting restoration; HTTP success alone is insufficient. Unconfirmed outcomes require inspection, not an automatic mutation retry.
+
+[Application workload failure accounting](WORKLOAD-FAILURE-ACCOUNTING.md) retains failed case positions and continues the finite batch without retries; failures remain in release-score denominators. Cancellation journaling and real-model/staging acceptance remain separate pending work.

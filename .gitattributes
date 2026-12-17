@@ -231,3 +231,7 @@
 /tests/test_quality_rollback_confirmation.py text eol=lf
 /evidence/quality-rollback-provenance-2026-12-16.json -text
 /evidence/quality-cycle-input-ci-49779280955.json -text
+
+/tests/test_workload_failure_accounting.py text eol=lf
+/evidence/workload-failure-provenance-2026-12-17.json -text
+/evidence/quality-rollback-ci-49781290196.json -text
