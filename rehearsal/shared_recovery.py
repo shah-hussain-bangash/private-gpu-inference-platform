@@ -17,6 +17,9 @@ from rehearsal.evidence_json import strict_loads
 
 MAX_RELATIONS = 64
 MAX_ROWS = 10_000
+RESTORE_SCOPE = 'bounded public-table content and sequence-state restore; quiescent source required'
+RESTORE_CHECKS = ('separate_target', 'target_initially_empty', 'restore_completed', 'source_checkpoints_match',
+                  'content_verified', 'archive_link_created', 'archive_published')
 
 
 class CheckFailed(ValueError):
@@ -179,11 +182,10 @@ def verify(source, target, destination, *, max_rows=MAX_ROWS):
     start = monotonic()
     phase = 'preflight'
     report = {'schema_version': 2, 'status': 'failed', 'started_at_utc': datetime.now(timezone.utc).isoformat(),
-        'scope': 'bounded public-table content and sequence-state restore; quiescent source required',
+        'scope': RESTORE_SCOPE,
         'max_rows_per_table': max_rows, 'max_relations': MAX_RELATIONS,
         'source_change_detection': 'before/after content checkpoints; transient intervening writes are not ruled out',
-        'checks': dict.fromkeys(('separate_target','target_initially_empty','restore_completed','source_checkpoints_match',
-                                'content_verified','archive_link_created','archive_published'), False),
+        'checks': dict.fromkeys(RESTORE_CHECKS, False),
         'not_demonstrated': ['gateway failover','inference recovery','full service recovery','point-in-time recovery',
                              'roles/grants and complete DDL equivalence','off-host retention or encryption']}
     try:

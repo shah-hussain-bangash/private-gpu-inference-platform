@@ -235,3 +235,5 @@ The [hosting-evidence boundary](docs/LOAD-PROBE-CORRECTNESS.md) now rejects ambi
 [Restore manifest validation](docs/RESTORE-MANIFEST-VALIDATION.md) rejects ambiguous JSON, container/type substitution and contradictory relation identity before evidence comparison. This validates record format, not database DDL equality, trusted provenance or full recovery.
 
 [Control receipt consistency](docs/RELEASE-CONTROL-RECEIPTS.md) rejects ambiguous JSON, nonboolean approvals and contradictory controller state in the cycle client. Gateway authorization/artifact gates remain authoritative; controller declarations do not attest loaded model identity.
+
+[Restore evidence intake](docs/RESTORE-INTAKE-CONSISTENCY.md) preserves explicit failures and checks declared manifest/hash/count consistency before advisory passes. It does not authenticate reports, fetch archive bytes or establish off-host/zero-loss recovery.

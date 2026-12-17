@@ -11,8 +11,9 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from platform_local.production_evidence import Deployment, EvidenceCheck, EvidenceHash, GitSHA
+from platform_local.production_evidence import Deployment, EvidenceCheck, EvidenceHash, GitSHA, TABLES
 from rehearsal.production_review import compile_review
+from rehearsal.shared_recovery import MAX_RELATIONS, MAX_ROWS, RESTORE_CHECKS, RESTORE_SCOPE, manifest_digest
 
 
 ReportKind = Literal["gpu", "canary", "nawa", "restore", "cost"]
@@ -53,6 +54,62 @@ def counter(value):
 
 def measured(report, passed, detail):
     return EvidenceCheck(status="passed" if passed else "failed", detail=detail, sha256=digest(report))
+
+
+def compile_restore_report(source, intake):
+    def require(value):
+        if not value:
+            raise ValueError("Invalid restore verification report.")
+
+    def hash_value(value):
+        require(isinstance(value, str) and re.fullmatch('[a-f0-9]{64}', value))
+        return value
+
+    require(source.get("git_revision") == intake.git_revision and source.get("deployment") == intake.deployment
+            and source.get("environment") == "operator-approved-staging")
+    require(type(source.get("schema_version")) is int and source["schema_version"] == 2
+            and source.get("scope") == RESTORE_SCOPE
+            and source.get("status") in ("verified", "failed"))
+    checks = source.get("checks")
+    require(isinstance(checks, dict) and set(checks) == set(RESTORE_CHECKS)
+            and all(type(value) is bool for value in checks.values()))
+    if source["status"] != "verified" or not all(checks.values()):
+        return {name: measured(source, False, "PostgreSQL restore verification failed or incomplete.")
+                for name in ("State backup and restore", "Recovery time and data loss")}
+    row_limit, relation_limit = counter(source["max_rows_per_table"]), counter(source["max_relations"])
+    require(1 <= row_limit <= MAX_ROWS and 1 <= relation_limit <= MAX_RELATIONS)
+    tables, sequences, release = source.get("table_manifests"), source.get("sequence_manifests"), source.get("release_state")
+    require(isinstance(tables, dict) and isinstance(sequences, dict)
+            and set(TABLES) <= set(tables) and 1 <= len(tables) + len(sequences) <= relation_limit
+            and not set(tables).intersection(sequences))
+    for name, value in tables.items():
+        require(isinstance(name, str) and bool(name) and isinstance(value, dict) and set(value) == {"rows", "sha256"})
+        require(counter(value["rows"]) <= row_limit)
+        hash_value(value["sha256"])
+    for name, value in sequences.items():
+        require(isinstance(name, str) and bool(name) and isinstance(value, dict) and set(value) == {"sha256"})
+        hash_value(value["sha256"])
+    require(isinstance(release, dict) and set(release) == {"generation", "active", "previous"})
+    generation = counter(release["generation"])
+    require(isinstance(release["active"], str) and bool(release["active"])
+            and (release["previous"] is None or isinstance(release["previous"], str) and bool(release["previous"])))
+    restored = source.get("restored")
+    require(isinstance(restored, dict) and set(restored) == {"generation", *TABLES})
+    summary = {name: counter(value) for name, value in restored.items()}
+    require(counter(source["archive_bytes"]) > 0)
+    hash_value(source["archive_sha256"])
+    original, recovered = hash_value(source["source_manifest_sha256"]), hash_value(source["restored_manifest_sha256"])
+    computed = manifest_digest(dict(tables=tables, sequences=sequences, release_state=release))
+    passed = (original == recovered == computed and tables["release_state"]["rows"] == 1
+              and summary["generation"] == generation and all(summary[name] == tables[name]["rows"] for name in TABLES))
+    elapsed, loss = number(source["restore_seconds"]), counter(source["lost_commits"])
+    target, maximum_loss = number(source["target_seconds"]), counter(source["max_lost_commits"])
+    require(target > 0)
+    return {
+        "State backup and restore": measured(source, passed, f"Bounded PostgreSQL content restore · release generation {generation}."),
+        "Recovery time and data loss": measured(source, passed and elapsed <= target and loss <= maximum_loss,
+            f"Restore command {elapsed:g} s · operator-reported loss {loss} commits."),
+    }
 
 
 def compile_reports(intake: ReportIntake):
@@ -102,18 +159,7 @@ def compile_reports(intake: ReportIntake):
         passed = source["passed"] and valid and {row["language"] for row in cases} == {"en", "ar"}
         return {"NAWA document trace": measured(source, passed, f"Reported {len(cases)} deployed NAWA trace checks.")}
     if intake.kind == "restore":
-        elapsed, loss = number(source["restore_seconds"]), counter(source["lost_commits"])
-        target, maximum_loss = number(source["target_seconds"]), counter(source["max_lost_commits"])
-        if not target or not re.fullmatch(r"[0-9a-f]{64}", source["archive_sha256"]):
-            raise ValueError("The restore report must identify its archive and recovery target.")
-        restored = source["restored"]
-        generation = counter(restored["generation"])
-        passed = counter(restored["release_state"]) == 1
-        return {
-            "State backup and restore": measured(source, passed, f"Isolated restore · release generation {generation}."),
-            "Recovery time and data loss": measured(source, passed and elapsed <= target and loss <= maximum_loss,
-                                                    f"Restore {elapsed:g} s · {loss} lost commits."),
-        }
+        return compile_restore_report(source, intake)
     currency = source["currency"]
     if not re.fullmatch(r"[A-Z]{3}", currency) or type(source["budget_exceeded"]) is not bool:
         raise ValueError("A currency and budget result are required.")

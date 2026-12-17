@@ -67,3 +67,5 @@ The [disposable PostgreSQL run](https://github.com/shah-hussain-bangash/private-
 | Same-count value corruption / sequence-only corruption | Both detected |
 
 These durations include local client/container overhead and are not a service RTO or approved SLO. This is a tiny 11-row fixture, with several operations tables empty; representative cardinality, populated workload budgets/telemetry, concurrent writes, off-host retrieval and actual application recovery need separate acceptance. The target was deliberately corrupted only after its verified restore and smoke checks. Real-model GPU evidence remains separate; no new held-out evaluation was run. Private staging and enterprise acceptance remain pending.
+
+[Dashboard restore intake consistency](RESTORE-INTAKE-CONSISTENCY.md) requires schema-2 verifier flags/content evidence and explicit target binding; failure reports cannot become passed checks from row counts alone. Environment and data-loss claims still require independent acceptance.

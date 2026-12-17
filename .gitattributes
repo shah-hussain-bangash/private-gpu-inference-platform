@@ -257,3 +257,7 @@
 /tests/test_release_control_receipts.py text eol=lf
 /evidence/release-receipt-provenance-2026-12-17.json -text
 /evidence/restore-manifest-ci-49990985922.json -text
+
+/tests/test_restore_report_intake.py text eol=lf
+/evidence/restore-intake-provenance-2026-12-17.json -text
+/evidence/release-receipt-ci-49994764911.json -text
