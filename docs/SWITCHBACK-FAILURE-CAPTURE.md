@@ -27,3 +27,6 @@ Windows Python 3.14.8: **45 tests / 0.997 s / seven skips**. Ten new methods: th
 The new collection branch is exercised with controlled stubs; actual failure-triggered collection in a new Kubernetes run is demonstrated only if such a failure occurs. A later passing run cannot validate timeout causality or repair the retained failure. This is changed diagnostic instrumentation, not an unchanged retry for green.
 
 No new GPU/model/load/recovery/cost measurement or workstation/WSL startup. Frozen candidate, criteria and labels unchanged; review **0/30**, final inference **paused**, overall release **blocked**. Existing services, original dashboard/database, settings, credentials and shared state preserved; no provisioning, external deployment or merge. [Acceptance dependencies](ACCEPTANCE-HANDOFF.md) remain open. Next causal investigation requires retained per-request network evidence; aggregate counters and absent bounded receipts alone are insufficient.
+
+
+[Bounded diagnostic capture](CORRELATION-CAPTURE-BOUNDS.md) adds a collector-group deadline, per-command kill escalation, a sixteen-pod log cap and explicit timeout markers. Partial evidence and original gate outcomes remain; this is diagnostic process control, not serving recovery or a network-cause fix.

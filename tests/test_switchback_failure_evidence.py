@@ -133,6 +133,7 @@ observe_release "$stage"
             binary = root / 'bin'; binary.mkdir()
             kubectl = binary / 'kubectl'
             kubectl.write_text('''#!/bin/sh
+if [ "$1" = --request-timeout=5s ]; then shift; fi
 case "$*" in
   'config current-context') echo kind-inference-cpu-admission ;;
   'config view '*) echo https://127.0.0.1:12345 ;;
@@ -141,11 +142,13 @@ esac
 ''')
             kubectl.chmod(0o700)
             # Network-counter collection is separate; isolate this collector's file loop.
-            nested = binary / 'bash'; nested.write_text('#!/bin/sh\nprintf "{}\\n"\n')
-            nested.chmod(0o700)
+            scripts = root / 'rehearsal'; scripts.mkdir()
+            for name in ('collect_correlation.sh', 'collect_correlation_body.sh'):
+                (scripts / name).write_bytes((ROOT / 'rehearsal' / name).read_bytes())
+            (scripts / 'collect_network_counters.sh').write_text('#!/bin/sh\nprintf "{}\\n"\n')
             destination = root / 'capture'
-            result = subprocess.run(['/bin/bash', str(ROOT / 'rehearsal/collect_correlation.sh'),
-                                     str(destination)], cwd=ROOT,
+            result = subprocess.run(['/bin/bash', str(scripts / 'collect_correlation.sh'),
+                                     str(destination)], cwd=root,
                                     env={**os.environ, 'PATH': str(binary) + os.pathsep + os.environ['PATH']},
                                     capture_output=True, text=True, timeout=10)
             self.assertEqual(result.returncode, 0, result.stderr)

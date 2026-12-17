@@ -275,3 +275,8 @@
 /evidence/acceptance-checkpoint-ci-50007490994.json -text
 /evidence/switchback-gate-block-50007490994.json -text
 /evidence/switchback-capture-provenance-2026-12-17.json -text
+
+/rehearsal/collect_correlation_body.sh text eol=lf
+/tests/test_correlation_capture_bounds.py text eol=lf
+/evidence/correlation-bounds-provenance-2026-12-17.json -text
+/evidence/switchback-capture-ci-50009640324.json -text
