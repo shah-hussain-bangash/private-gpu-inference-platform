@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FAKE_KUBECTL = '''#!/usr/bin/env python3
 import json, os, sys
 args = sys.argv[1:]
+if args[:1] == ['--request-timeout=5s']: args = args[1:]
 if args[:2] == ['config','current-context']:
     print('unowned-context' if os.environ.get('BAD_CONTEXT') == '1' else 'kind-inference-cpu-admission')
 elif args[:2] == ['config','view']:

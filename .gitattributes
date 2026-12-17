@@ -280,3 +280,5 @@
 /tests/test_correlation_capture_bounds.py text eol=lf
 /evidence/correlation-bounds-provenance-2026-12-17.json -text
 /evidence/switchback-capture-ci-50009640324.json -text
+/evidence/correlation-bounds-failed-ci-50014517060.json -text
+/evidence/correlation-bounds-fix-provenance-2026-12-17.json -text

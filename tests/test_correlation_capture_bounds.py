@@ -31,7 +31,7 @@ case "$*" in
   'config current-context') echo "${CAPTURE_CONTEXT:-kind-inference-cpu-admission}" ;;
   'config view '*) echo "${CAPTURE_SERVER:-https://127.0.0.1:12345}" ;;
   '-n gpu-rehearsal get pods -o name')
-    if [ "${CAPTURE_HANG:-}" = inventory ]; then sleep 30; fi
+    if [ "${CAPTURE_HANG:-}" = inventory ]; then exec sleep 30; fi
     i=1; while [ "$i" -le "${CAPTURE_PODS:-0}" ]; do echo "pod/fixture-$i"; i=$((i+1)); done ;;
 esac
 ''')
@@ -55,10 +55,10 @@ esac
         # the owned shim shortens only fixture durations, not production constants.
         self.write(self.binary / 'timeout', '''
 printf '%s\\n' "$*" >> "$CAPTURE_ROOT/timeouts"
-if [ "$1" = --signal=TERM ]; then
-  [ "$2" = --kill-after=2s ] && [ "$3" = 45s ] || exit 91
-  shift 3
-  exec "''' + self.timeout + '''" --signal=TERM --kill-after=0.2s 2s "$@"
+if [ "$1" = --signal=KILL ]; then
+  [ "$2" = 45s ] || exit 91
+  shift 2
+  exec "''' + self.timeout + '''" --signal=KILL 2s "$@"
 fi
 [ "$1" = --foreground ] && [ "$2" = --kill-after=1s ] && [ "$3" = 6s ] || exit 92
 shift 3
@@ -72,7 +72,7 @@ exec "''' + self.timeout + '''" --foreground --kill-after=0.2s 0.2s "$@"
         destination = self.root / 'capture with spaces'
         self.assertEqual((destination / 'network-counters.jsonl').read_text().strip(), 'counters-retained')
         timeouts = (self.root / 'timeouts').read_text().splitlines()
-        self.assertTrue(timeouts[0].startswith('--signal=TERM --kill-after=2s 45s bash '))
+        self.assertTrue(timeouts[0].startswith('--signal=KILL 45s bash '))
         self.assertTrue(all(line.startswith('--foreground --kill-after=1s 6s kubectl --request-timeout=5s ') for line in timeouts[1:]))
 
     def test_hung_counter_child_expires_with_partial_evidence(self):
