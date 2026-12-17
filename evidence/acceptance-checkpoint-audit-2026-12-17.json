@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "audit_status": "verified",
+  "release_decision": "block",
+  "production_acceptance": "not established",
+  "scope": "offline retained December 11 bundle consistency; no model requests, promotion or label approval",
+  "measurement_revision": "7c8e6c993227b6029a39aabfe42b0c3336c26254",
+  "bundle_sha256": {
+    "provenance": "85117fcc8d036ef2353d31b25c268e3f7348689569f21d3510572ffc7d8f31d7",
+    "versioned_replay": "4620bf4709b580b68fc2ec7d3dda7c8286293f7c3d23915c2663a9cbac5b1fe2"
+  },
+  "checks": {
+    "exact_data_files": 7,
+    "frozen_inputs": 4,
+    "current_replay_source_files": 4,
+    "current_decision_and_gate_delta": "matched",
+    "paired_error_analysis": "matched"
+  },
+  "gates": {
+    "challenge": true,
+    "heldout": false,
+    "source_integrity": true,
+    "label_review_capture": false,
+    "baseline_prompt_identity": false,
+    "generation_observations": false,
+    "baseline_artifacts": false,
+    "inference_settings": true,
+    "baseline_runtime_hardware": false,
+    "runtime_hardware_stability": false,
+    "execution_completed": false
+  },
+  "heldout_review": "pending",
+  "limits": [
+    "Checksums and replay establish consistency, not independent authenticity or acceptance.",
+    "Historical measurement source hashes are retained metadata, not checked against this current checkout.",
+    "This curated pending-review snapshot must be versioned again after compiler/input/review changes."
+  ]
+}

@@ -258,3 +258,6 @@ Recovery evidence now requires a completed, correct baseline and post-outage pro
 [Release-cycle receipt consistency](RELEASE-CONTROL-RECEIPTS.md) requires matching validation approval and confirmed promotion route/generation before post-probe acceptance. Uncertain promotion results require state/history inspection; no mutation retry or guessed rollback is issued.
 
 [Dashboard restore intake consistency](RESTORE-INTAKE-CONSISTENCY.md) requires schema-2 verifier flags/content evidence and explicit target binding; failure reports cannot become passed checks from row counts alone. Environment and data-loss claims still require independent acceptance.
+
+
+[17 December acceptance checkpoint](ACCEPTANCE-CHECKPOINT-2026-12-17.md) consolidates source `2d7710f49375ff9969f697fa324e88690434eaf0`: three passing 990-test CI suites, exact skips and read-only gate replays. Internal historical consistency is verified while release remains blocked. Review stays 0/30 and final inference paused; no new model/serving/recovery acceptance is claimed.

@@ -265,3 +265,7 @@
 /tests/test_gpu_intake_criteria.py text eol=lf
 /evidence/gpu-intake-provenance-2026-12-17.json -text
 /evidence/restore-intake-ci-49998255576.json -text
+/evidence/gpu-intake-ci-50005141143.json -text
+/evidence/acceptance-checkpoint-quality-2026-12-17.json -text
+/evidence/acceptance-checkpoint-audit-2026-12-17.json -text
+/evidence/acceptance-checkpoint-provenance-2026-12-17.json -text

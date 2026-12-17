@@ -60,3 +60,6 @@ python -m rehearsal.quality_repeat
 The diagnostic commands make no model calls. Their successful completion does not approve labels or promotion. [Commands, tested revisions, CI and skips](LOCAL-VERIFICATION.md).
 
 The engineering discussion is about per-language/category evidence, retained regressions, prompt-quality/throughput tradeoffs and distinct recovery failure domains. For a later freelance engagement, the scope would need client-approved data/review, an existing private environment, measured acceptance criteria and operator sign-off. This repository supplies a reviewable prototype and evidence, not a production hosting or cost guarantee.
+
+
+[17 December acceptance checkpoint](ACCEPTANCE-CHECKPOINT-2026-12-17.md) consolidates source `2d7710f49375ff9969f697fa324e88690434eaf0`: three passing 990-test CI suites, exact skips and read-only gate replays. Internal historical consistency is verified while release remains blocked. Review stays 0/30 and final inference paused; no new model/serving/recovery acceptance is claimed.
