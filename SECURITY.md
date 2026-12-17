@@ -231,3 +231,5 @@ The [hosting-evidence boundary](docs/LOAD-PROBE-CORRECTNESS.md) now rejects ambi
 [Journal inspection](docs/WORKLOAD-JOURNAL-INSPECTION.md) refuses ambiguous/contradictory records and emits bounded structural summaries without raw identifiers or error text. Run/dataset pins detect mixing, not forged evidence or storage durability.
 
 [Phase workload journals](docs/PHASE-WORKLOAD-JOURNALS.md) refuse existing/source destinations and use sanitized per-phase files. They are not control-action audit, signed trial identity, remote-state attestation or a substitute for storage/credential acceptance.
+
+[Restore manifest validation](docs/RESTORE-MANIFEST-VALIDATION.md) rejects ambiguous JSON, container/type substitution and contradictory relation identity before evidence comparison. This validates record format, not database DDL equality, trusted provenance or full recovery.

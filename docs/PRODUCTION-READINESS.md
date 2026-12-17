@@ -221,3 +221,5 @@ Recovery evidence now requires a completed, correct baseline and post-outage pro
 [Performance-summary consistency](LOAD-PERFORMANCE-CONSISTENCY.md) now requires recorded elapsed time and reconciles rate/count/latency using capture-rounding bounds. Contradictions are invalid input; this does not authenticate measurements or change performance targets.
 
 [Quality-summary validation](QUALITY-SUMMARY-VALIDATION.md) now requires integer language counts and positive quality minima; equivalent decimal representations match without losing significant precision. This does not change frozen final criteria or establish independent quality acceptance.
+
+[Restore manifest record validation](RESTORE-MANIFEST-VALIDATION.md) requires strict JSON shapes/types before source/restored content can support archive publication. Local mocked checks, disposable PostgreSQL CI and live/off-host restore acceptance remain distinct.

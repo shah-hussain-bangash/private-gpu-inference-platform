@@ -12,6 +12,7 @@ import tempfile
 from time import monotonic
 
 from platform_local.production_evidence import TABLES
+from rehearsal.evidence_json import strict_loads
 
 
 MAX_RELATIONS = 64
@@ -96,44 +97,70 @@ COMMIT;
 
 
 def parse_manifest(raw, max_rows):
-    records = [json.loads(line) for line in raw.splitlines() if line.strip()]
+    def require(value, code='invalid_manifest'):
+        if not value:
+            raise CheckFailed(code)
+
+    require(type(max_rows) is int and 1 <= max_rows <= MAX_ROWS, 'invalid_row_limit')
+    try:
+        records = [strict_loads(line) for line in raw.splitlines() if line.strip()]
+    except (AttributeError, TypeError, ValueError):
+        raise CheckFailed('invalid_manifest') from None
+    require(0 < len(records) <= MAX_RELATIONS + 2)
+    schemas = {
+        'catalog': {'kind', 'version', 'relation_count', 'unsupported'},
+        'release': {'kind', 'state'},
+        'table': {'kind', 'name', 'rows'},
+        'sequence': {'kind', 'name', 'state'},
+    }
+    for record in records:
+        require(isinstance(record, dict))
+        kind = record.get('kind')
+        require(isinstance(kind, str) and kind in schemas)
+        require(set(record) == schemas[kind])
     catalogs = [r for r in records if r['kind'] == 'catalog']
     releases = [r for r in records if r['kind'] == 'release']
-    if len(catalogs) != 1 or len(releases) != 1:
-        raise CheckFailed('invalid_manifest')
+    require(len(catalogs) == len(releases) == 1)
     catalog = catalogs[0]
-    if catalog['unsupported'] or not 1 <= catalog['relation_count'] <= MAX_RELATIONS:
-        raise CheckFailed('unsupported_database_scope')
-    manifest = {'tables': {}, 'sequences': {}, 'release_state': releases[0]['state'],
+    require(type(catalog['version']) is int and catalog['version'] > 0
+            and type(catalog['relation_count']) is int
+            and type(catalog['unsupported']) is int and catalog['unsupported'] >= 0)
+    require(catalog['unsupported'] == 0 and 1 <= catalog['relation_count'] <= MAX_RELATIONS,
+            'unsupported_database_scope')
+    release = releases[0]['state']
+    require(isinstance(release, dict) and set(release) == {'generation', 'active', 'previous'},
+            'invalid_release_state')
+    require(type(release['generation']) is int and release['generation'] >= 0, 'invalid_release_generation')
+    require(isinstance(release['active'], str) and bool(release['active'])
+            and (release['previous'] is None or isinstance(release['previous'], str) and bool(release['previous'])),
+            'invalid_release_state')
+    manifest = {'tables': {}, 'sequences': {}, 'release_state': release,
                 'server_version_num': catalog['version']}
+    seen = set()
     for record in records:
         kind = record['kind']
         if kind in ('catalog', 'release'):
             continue
-        if kind not in ('table', 'sequence'):
-            raise CheckFailed('invalid_manifest')
-        target = manifest['tables' if kind == 'table' else 'sequences']
         name = record['name']
-        if name in target:
-            raise CheckFailed('duplicate_manifest_relation')
+        require(isinstance(name, str) and bool(name))
+        require(name not in seen, 'duplicate_manifest_relation')
+        seen.add(name)
+        target = manifest['tables' if kind == 'table' else 'sequences']
         if kind == 'table':
             rows = record['rows']
-            if len(rows) > max_rows:
-                raise CheckFailed('row_limit_exceeded')
-            if any(not isinstance(row, str) or not re.fullmatch('[a-f0-9]{64}', row) for row in rows):
-                raise CheckFailed('invalid_row_digest')
+            require(isinstance(rows, list))
+            require(len(rows) <= max_rows, 'row_limit_exceeded')
+            require(all(isinstance(row, str) and re.fullmatch('[a-f0-9]{64}', row) for row in rows),
+                    'invalid_row_digest')
             target[name] = {'rows': len(rows), 'sha256': hashlib.sha256('\n'.join(sorted(rows)).encode()).hexdigest()}
         else:
             state = record['state']
-            if len(state) != 2 or type(state[0]) is not int or type(state[1]) is not bool:
-                raise CheckFailed('invalid_sequence_state')
+            require(isinstance(state, list) and len(state) == 2
+                    and type(state[0]) is int and type(state[1]) is bool, 'invalid_sequence_state')
             target[name] = {'sha256': hashlib.sha256(json.dumps(state).encode()).hexdigest()}
-    if len(manifest['tables']) + len(manifest['sequences']) != catalog['relation_count']:
-        raise CheckFailed('incomplete_manifest')
-    if not set(TABLES) <= manifest['tables'].keys() or manifest['tables']['release_state']['rows'] != 1:
-        raise CheckFailed('missing_application_state')
-    if type(manifest['release_state']['generation']) is not int or manifest['release_state']['generation'] < 0:
-        raise CheckFailed('invalid_release_generation')
+    require(len(seen) == catalog['relation_count'], 'incomplete_manifest')
+    require(set(TABLES) <= manifest['tables'].keys() and manifest['tables']['release_state']['rows'] == 1,
+            'missing_application_state')
     return manifest
 
 
