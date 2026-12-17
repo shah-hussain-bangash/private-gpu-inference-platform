@@ -148,3 +148,6 @@ The CPU workspace seeds ten explicitly synthetic English/Arabic review cases. Ma
 ## Latest local measurements
 
 **GPU evidence → Latest local validation** shows the 7 December 2026 real RTX 3080 session separately from the deterministic fixture results and the older workstation archive. The real-model document challenge remains 8/9 English and 5/9 Arabic; promotion stays blocked. A report download preserves its source hashes, provenance and tested Git revision. The view identifies when that revision differs from the deployed code. One local vLLM restart and short synthetic probes do not complete production availability or staging acceptance. The existing production-readiness views retain the pending organization identity, paging, PostgreSQL restore, infrastructure failover and operational sign-off checks.
+
+
+Dashboard bilingual report imports now require explicit operator language criteria and preserve exact decimal text through the API and policy-bound compiler. Optional category floors remain explicit. Imports are advisory and do not grant promotion authority or final held-out acceptance. See [dashboard criteria and verification](DASHBOARD-QUALITY-CRITERIA.md).

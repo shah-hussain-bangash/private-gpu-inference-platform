@@ -383,13 +383,14 @@ main > .panel[data-workspace] th, main > .panel[data-workspace] td { padding-blo
 .staging-section { margin-top: 16px; border-top: 1px solid var(--line); }
 .staging-tools { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #131f34; }
 .staging-tools .toolbar { margin-bottom: 8px; }
-#intake-form { display: grid; grid-template-columns: minmax(110px, max-content) minmax(0, 1fr); gap: 8px 12px; align-items: center; }
-#intake-form > p { grid-column: 1 / -1; }
+#intake-form, #intake-quality-criteria { display: grid; grid-template-columns: minmax(110px, max-content) minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+#intake-form > p, #intake-quality-criteria > p { grid-column: 1 / -1; }
+#intake-quality-criteria { grid-column: 1 / -1; min-width: 0; margin: 0; }
 #intake-form input, #intake-form select { max-width: 100%; }
 #run-intake { justify-self: start; }
 #evidence-comparison td, #fleet-table td { overflow-wrap: anywhere; }
 @media (max-width: 640px) {
-  #intake-form { grid-template-columns: minmax(0, 1fr); }
+  #intake-form, #intake-quality-criteria { grid-template-columns: minmax(0, 1fr); }
 }
 
 .readiness-hero { min-height: 220px; justify-content: space-between; gap: 24px; }

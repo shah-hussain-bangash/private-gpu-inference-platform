@@ -9,10 +9,11 @@ from math import isfinite
 import re
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from platform_local.production_evidence import Deployment, EvidenceCheck, EvidenceHash, GitSHA, TABLES
 from rehearsal.production_review import compile_review
+from rehearsal.evaluate import parse_threshold
 from rehearsal.shared_recovery import MAX_RELATIONS, MAX_ROWS, RESTORE_CHECKS, RESTORE_SCOPE, manifest_digest
 
 
@@ -26,6 +27,28 @@ REPORT_TYPES = (
 )
 
 
+Criterion = Annotated[str, Field(strict=True, min_length=1, max_length=128)]
+
+
+class QualityCriteria(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    minimum_english: Criterion
+    minimum_arabic: Criterion
+    minimum_citation: Criterion | None = None
+    minimum_extraction: Criterion | None = None
+    minimum_abstention: Criterion | None = None
+
+    @model_validator(mode="after")
+    def bounded_criteria(self):
+        for name, value in self.model_dump().items():
+            if value is not None:
+                threshold = parse_threshold(value)
+                if name in ("minimum_english", "minimum_arabic") and threshold <= 0:
+                    raise ValueError("Supply positive English and Arabic criteria.")
+        return self
+
+
 class ReportIntake(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -34,6 +57,13 @@ class ReportIntake(BaseModel):
     kind: ReportKind
     base_review: EvidenceHash | None
     reports: Annotated[list[dict], Field(min_length=1, max_length=2)]
+    quality_criteria: QualityCriteria | None = None
+
+    @model_validator(mode="after")
+    def criteria_for_gpu_only(self):
+        if (self.kind == "gpu") != (self.quality_criteria is not None):
+            raise ValueError("Supply explicit quality criteria for GPU evidence only.")
+        return self
 
 
 def digest(report):
@@ -131,7 +161,8 @@ def compile_reports(intake: ReportIntake):
         quality = intake.reports[1]
         result = compile_review(
             Namespace(revision=intake.git_revision, deployment=intake.deployment, dataset="bilingual-holdout-v1",
-                      max_p95_first_delta_ms="1500", max_p95_completion_ms="8000", min_throughput="1"),
+                      max_p95_first_delta_ms="1500", max_p95_completion_ms="8000", min_throughput="1",
+                      **intake.quality_criteria.model_dump()),
             private=(source, digest(source)), quality=(quality, digest(quality)),
         )
         return {name: check for name, check in result.checks.items() if check.status != "pending"}

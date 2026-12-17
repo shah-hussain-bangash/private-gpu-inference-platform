@@ -237,3 +237,6 @@ The [hosting-evidence boundary](docs/LOAD-PROBE-CORRECTNESS.md) now rejects ambi
 [Control receipt consistency](docs/RELEASE-CONTROL-RECEIPTS.md) rejects ambiguous JSON, nonboolean approvals and contradictory controller state in the cycle client. Gateway authorization/artifact gates remain authoritative; controller declarations do not attest loaded model identity.
 
 [Restore evidence intake](docs/RESTORE-INTAKE-CONSISTENCY.md) preserves explicit failures and checks declared manifest/hash/count consistency before advisory passes. It does not authenticate reports, fetch archive bytes or establish off-host/zero-loss recovery.
+
+
+Dashboard bilingual report imports now require explicit operator language criteria and preserve exact decimal text through the API and policy-bound compiler. Optional category floors remain explicit. Imports are advisory and do not grant promotion authority or final held-out acceptance. See [dashboard criteria and verification](docs/DASHBOARD-QUALITY-CRITERIA.md).

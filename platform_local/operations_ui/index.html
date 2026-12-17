@@ -412,6 +412,20 @@
               <input id="intake-first" type="file" accept=".json,application/json" required>
               <label id="intake-second-label" for="intake-second" hidden>Companion JSON</label>
               <input id="intake-second" type="file" accept=".json,application/json" hidden>
+              <fieldset id="intake-quality-criteria" class="staging-tools" hidden disabled>
+                <legend>Bilingual quality criteria</legend>
+                <p class="muted">Set English and Arabic floors explicitly (greater than 0, up to 1). Optional category floors use 0 to 1. This is advisory review of the exposed legacy set; frozen held-out acceptance stays separate.</p>
+                <label for="intake-minimum-english">English exact-match floor</label>
+                <input id="intake-minimum-english" type="text" inputmode="decimal" maxlength="128">
+                <label for="intake-minimum-arabic">Arabic exact-match floor</label>
+                <input id="intake-minimum-arabic" type="text" inputmode="decimal" maxlength="128">
+                <label for="intake-minimum-citation">Citation floor (optional)</label>
+                <input id="intake-minimum-citation" type="text" inputmode="decimal" maxlength="128">
+                <label for="intake-minimum-extraction">Extraction floor (optional)</label>
+                <input id="intake-minimum-extraction" type="text" inputmode="decimal" maxlength="128">
+                <label for="intake-minimum-abstention">Abstention floor (optional)</label>
+                <input id="intake-minimum-abstention" type="text" inputmode="decimal" maxlength="128">
+              </fieldset>
               <button data-permission="operate" id="run-intake" type="submit" class="primary" disabled>Process reports</button>
               <p id="intake-feedback" class="muted" role="status"></p>
             </form>

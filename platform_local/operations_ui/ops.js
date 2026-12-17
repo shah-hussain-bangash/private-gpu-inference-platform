@@ -1613,6 +1613,11 @@ function showReportFields() {
   if (!type) return;
   el("intake-first-label").textContent = type.files[0];
   const paired = type.files.length === 2;
+  const gpu = type.kind === "gpu";
+  el("intake-quality-criteria").hidden = !gpu;
+  el("intake-quality-criteria").disabled = !gpu;
+  el("intake-minimum-english").required = gpu;
+  el("intake-minimum-arabic").required = gpu;
   el("intake-second-label").hidden = !paired;
   if (paired) el("intake-second-label").textContent = type.files[1];
   el("intake-second").hidden = !paired;
@@ -1638,10 +1643,14 @@ el("intake-form").addEventListener("submit", async event => {
       throw new Error("Choose the required JSON files with a combined size below 500 KB.");
     }
     const reports = await Promise.all(files.map(async file => JSON.parse(await file.text())));
+    const qualityCriteria = el("intake-kind").value === "gpu"
+      ? Object.fromEntries(["english", "arabic", "citation", "extraction", "abstention"].map(name =>
+          ["minimum_" + name, el("intake-minimum-" + name).value.trim() || null]))
+      : undefined;
     await request("internal/operations/production-review/intake", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({git_revision: review.deployed_git_revision, deployment: el("intake-deployment").value,
-        kind: el("intake-kind").value, base_review: review.latest?.id || null, reports}),
+        kind: el("intake-kind").value, base_review: review.latest?.id || null, reports, quality_criteria: qualityCriteria}),
     });
     el("intake-first").value = "";
     el("intake-second").value = "";

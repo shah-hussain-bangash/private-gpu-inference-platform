@@ -261,3 +261,7 @@
 /tests/test_restore_report_intake.py text eol=lf
 /evidence/restore-intake-provenance-2026-12-17.json -text
 /evidence/release-receipt-ci-49994764911.json -text
+
+/tests/test_gpu_intake_criteria.py text eol=lf
+/evidence/gpu-intake-provenance-2026-12-17.json -text
+/evidence/restore-intake-ci-49998255576.json -text

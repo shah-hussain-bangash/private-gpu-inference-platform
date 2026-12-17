@@ -98,6 +98,53 @@ def exercise_console(page, origin: str) -> None:
     expect(page.locator("#request-results-status")).to_have_text("No requests match the selected filters.")
 
 
+def exercise_gpu_intake_criteria(page, origin: str) -> None:
+    page.goto(origin + "/ops/operations/#readiness-pane-reports")
+    page.get_by_role("button", name="Use demo credentials").click()
+    page.get_by_role("button", name="Sign in", exact=True).click()
+    expect(page.locator("#intake-form")).to_be_visible()
+    page.locator("#intake-kind").select_option("gpu")
+    expect(page.locator("#intake-quality-criteria")).to_be_visible()
+    expect(page.locator("#intake-minimum-english")).to_have_value("")
+    expect(page.locator("#intake-minimum-arabic")).to_have_value("")
+    page.locator("#intake-deployment").fill("browser-test")
+    file = {"name": "authored.json", "mimeType": "application/json", "buffer": b"{}"}
+    page.locator("#intake-first").set_input_files(file)
+    page.locator("#intake-second").set_input_files(file)
+    assert not page.locator("#intake-form").evaluate("form => form.checkValidity()")
+    precise = "0.90000000000000000000000000001"
+    page.locator("#intake-minimum-english").fill("1")
+    page.locator("#intake-minimum-arabic").fill(precise)
+    page.locator("#intake-minimum-citation").fill("1")
+    page.locator("#intake-minimum-abstention").fill("1")
+    assert page.locator("#intake-form").evaluate("form => form.checkValidity()")
+    # Transport-only assertion: do not store fabricated GPU reports in the demo review.
+    pattern = "**/internal/operations/production-review/intake"
+    page.route(pattern, lambda route: route.fulfill(status=201, content_type="application/json", body="{}"))
+    with page.expect_request(pattern) as sent:
+        page.locator("#run-intake").click()
+    payload = json.loads(sent.value.post_data)
+    assert payload["quality_criteria"] == {
+        "minimum_english": "1", "minimum_arabic": precise, "minimum_citation": "1",
+        "minimum_extraction": None, "minimum_abstention": "1",
+    }
+    expect(page.locator("#intake-feedback")).to_have_text("Reports processed and checklist updated.")
+    page.locator("#intake-kind").select_option("restore")
+    expect(page.locator("#intake-quality-criteria")).to_be_hidden()
+    page.locator("#intake-first").set_input_files(file)
+    with page.expect_response(pattern) as other_response:
+        with page.expect_request(pattern) as other:
+            page.locator("#run-intake").click()
+    assert other_response.value.status == 201
+    assert "quality_criteria" not in json.loads(other.value.post_data)
+    expect(page.locator("#intake-feedback")).to_have_text("Reports processed and checklist updated.")
+    page.unroute(pattern)
+    page.locator("#intake-kind").select_option("gpu")
+    page.set_viewport_size({"width": 390, "height": 844})
+    expect(page.locator("#intake-quality-criteria")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def exercise_rehearsal(page, origin: str) -> None:
     page.goto(origin + "/portfolio/")
     page.get_by_role("button", name="Start guided demo").click()
@@ -247,6 +294,7 @@ def main() -> None:
                     browser = playwright.chromium.launch()
                     try:
                         exercise_console(browser.new_page(), origin)
+                        exercise_gpu_intake_criteria(browser.new_page(), origin)
                         exercise_rehearsal(browser.new_page(), origin)
                         exercise_release_quality(browser.new_page(), origin)
                         exercise_mobile_quality(browser.new_page(viewport={"width": 390, "height": 844}), origin)
