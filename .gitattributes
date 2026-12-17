@@ -269,3 +269,9 @@
 /evidence/acceptance-checkpoint-quality-2026-12-17.json -text
 /evidence/acceptance-checkpoint-audit-2026-12-17.json -text
 /evidence/acceptance-checkpoint-provenance-2026-12-17.json -text
+
+/tests/test_switchback_failure_evidence.py text eol=lf
+/evidence/kubernetes-switchback-failure-50007490994.zip -text
+/evidence/acceptance-checkpoint-ci-50007490994.json -text
+/evidence/switchback-gate-block-50007490994.json -text
+/evidence/switchback-capture-provenance-2026-12-17.json -text

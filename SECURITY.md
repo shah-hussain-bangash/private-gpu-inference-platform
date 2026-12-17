@@ -240,3 +240,6 @@ The [hosting-evidence boundary](docs/LOAD-PROBE-CORRECTNESS.md) now rejects ambi
 
 
 Dashboard bilingual report imports now require explicit operator language criteria and preserve exact decimal text through the API and policy-bound compiler. Optional category floors remain explicit. Imports are advisory and do not grant promotion authority or final held-out acceptance. See [dashboard criteria and verification](docs/DASHBOARD-QUALITY-CRITERIA.md).
+
+
+[Retained switchback failure and pre-cleanup diagnostics](docs/SWITCHBACK-FAILURE-CAPTURE.md) preserve the 17 December English ConnectTimeout as a blocking offline replay. Only failed/blocked owned CPU stages add filtered snapshots and fixed held-stream markers; original results and thresholds remain. No network-cause fix, model acceptance or live staging is claimed.
