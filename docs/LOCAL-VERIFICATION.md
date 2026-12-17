@@ -351,3 +351,5 @@ Run `python -m rehearsal.documentation_links` from the repository root. Engineer
 [Optional workload attempt journal](WORKLOAD-ATTEMPT-JOURNAL.md) preserves sanitized start/result/cancellation receipts in a new local file. In-flight outcomes remain unknown; journals are not promotion inputs or crash/power-loss acceptance.
 
 [Read-only journal inspection](WORKLOAD-JOURNAL-INSPECTION.md) checks pinned identity, record pairing and counters with bounded input; complete collection structure is separate from correct answers, remote outcomes and release acceptance.
+
+[Optional release-cycle phase journals](PHASE-WORKLOAD-JOURNALS.md) retain baseline/post-promotion collections in a new local directory. Persistence failures block baseline transitions or fail post-probe acceptance; cancellation and uncertain control actions still require state/history inspection.

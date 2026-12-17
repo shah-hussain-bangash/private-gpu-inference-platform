@@ -245,3 +245,7 @@
 /tests/test_workload_journal_inspection.py text eol=lf
 /evidence/journal-inspection-provenance-2026-12-17.json -text
 /evidence/workload-journal-ci-49983470507.json -text
+
+/tests/test_quality_phase_journals.py text eol=lf
+/evidence/phase-journal-provenance-2026-12-17.json -text
+/evidence/journal-inspection-ci-49985839657.json -text

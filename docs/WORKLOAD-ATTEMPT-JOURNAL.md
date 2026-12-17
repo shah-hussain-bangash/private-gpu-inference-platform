@@ -10,7 +10,7 @@ Each record uses file flush/fsync. Failure to persist a header/start prevents su
 
 ## Scope and use
 
-The standalone command and programmatic `run_workload(..., journal_path=...)` support this opt-in feature. The release-cycle command does not automatically allocate per-phase journal files; its ordinary behavior remains as previously documented. Journals are separate incident evidence, never promotion input or an independently authenticated acceptance record. Source hashes describe files read at journal initialization, not loaded-model/runtime attestation or ongoing source immutability.
+The standalone command and programmatic `run_workload(..., journal_path=...)` support this opt-in feature. The [optional release-cycle phase-journal setting](PHASE-WORKLOAD-JOURNALS.md) now allocates baseline/post-promotion or observation files in a new directory when explicitly selected. Journals are separate incident evidence, never promotion input or an independently authenticated acceptance record. Source hashes describe files read at journal initialization, not loaded-model/runtime attestation or ongoing source immutability.
 
 Example for an already authorized synthetic local fixture, using a new output path each time:
 

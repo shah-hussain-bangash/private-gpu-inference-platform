@@ -5,6 +5,7 @@ import asyncio
 from datetime import datetime, timezone
 import json
 import os
+from pathlib import Path
 
 import httpx
 from pydantic import TypeAdapter
@@ -15,6 +16,7 @@ from rehearsal.evaluate import CATEGORIES, LANGUAGES, meets_quality_threshold, p
 from rehearsal.evidence_json import strict_loads
 from rehearsal.release_gate import add_category_threshold_options, configured_category_minima
 from rehearsal.workload_smoke import run_workload
+from rehearsal.workload_journal import new_journal_directory
 
 
 def positive_threshold(value):
@@ -142,13 +144,19 @@ async def confirm_rollback(client, action, revision, generation):
     return result
 
 
-async def release(client, workload, candidate, minima, *, category_minima=None):
+async def release(client, workload, candidate, minima, *, category_minima=None, journal_directory=None):
+    journals = new_journal_directory(journal_directory)
+
+    async def collect(phase):
+        options = {"journal_path": journals / (phase + ".jsonl")} if journals is not None else {}
+        return await run_workload(workload, **options)
+
     current = (await client.get("/internal/releases")).raise_for_status().json()
     if current.get("canary_max_percent"):
         raise ValueError("Use the staged rollout controls when percentage routing is enabled.")
     if current["active"] == candidate:
         raise ValueError("Choose an inactive candidate.")
-    baseline = score(await run_workload(workload), minima, current["active"], category_minima=category_minima)
+    baseline = score(await collect("baseline"), minima, current["active"], category_minima=category_minima)
     if not baseline["passed"]:
         return {"passed": False, "phase": "baseline", "quality": baseline}
 
@@ -163,8 +171,8 @@ async def release(client, workload, candidate, minima, *, category_minima=None):
     generation = validation.json()["state"]["generation"]
     promoted = (await action("promote", candidate, generation)).raise_for_status().json()
     try:
-        quality = score(await run_workload(workload), minima, candidate, category_minima=category_minima)
-    except (httpx.HTTPError, ValueError, KeyError):
+        quality = score(await collect("post-promotion"), minima, candidate, category_minima=category_minima)
+    except (httpx.HTTPError, ValueError, KeyError, OSError):
         quality = {"passed": False, "error": "post_promotion_probe_unavailable"}
     if quality["passed"]:
         return {"passed": True, "phase": "post-promotion", "quality": quality,
@@ -192,9 +200,13 @@ async def run(args):
                 raise ValueError("Supply an independent release-operator credential.")
             async with httpx.AsyncClient(base_url=origin, trust_env=False, timeout=20,
                                          headers={"Authorization": "Bearer " + operator}) as client:
-                result = await release(client, workload, candidate, minima, category_minima=category_minima)
+                result = await release(client, workload, candidate, minima, category_minima=category_minima,
+                                       journal_directory=getattr(args, "journal_directory", None))
         else:
-            result = score(await run_workload(workload), minima, allow_mixed=True, category_minima=category_minima)
+            journals = new_journal_directory(getattr(args, "journal_directory", None))
+            options = {"journal_path": journals / "observation.jsonl"} if journals is not None else {}
+            result = score(await run_workload(workload, **options), minima, allow_mixed=True,
+                           category_minima=category_minima)
     return {"recorded_at": datetime.now(timezone.utc).isoformat(), "synthetic": True, **result}
 
 
@@ -206,6 +218,7 @@ def main():
     add_category_threshold_options(parser)
     parser.add_argument("--candidate", help="Validate and promote this inactive candidate, with guarded rollback on probe failure.")
     parser.add_argument("--fixture", action="store_true")
+    parser.add_argument("--journal-directory", type=Path, help="New local phase-journal directory outside the checkout.")
     args = parser.parse_args()
     try:
         result = asyncio.run(run(args))

@@ -13,6 +13,14 @@ from rehearsal.report_store import checked_output
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def new_journal_directory(path):
+    if path is None:
+        return None
+    directory = checked_output(path, ROOT)
+    directory.mkdir(mode=0o700)
+    return directory
+
+
 class WorkloadJournal:
     def __init__(self, path, dataset, digest, planned):
         self.path = checked_output(path, ROOT) if path is not None else None
