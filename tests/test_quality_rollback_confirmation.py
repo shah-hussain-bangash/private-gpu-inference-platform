@@ -28,10 +28,13 @@ class QualityRollbackConfirmationTests(unittest.IsolatedAsyncioTestCase):
         for row in post['requests']:
             row['exact_match'] = False
         operator = MagicMock()
-        operator.get = AsyncMock(side_effect=[response(dict(active='stable', generation=4)),
+        operator.get = AsyncMock(side_effect=[response(dict(active='stable', generation=4, canary=None, approval=None)),
+                                              response(dict(active='candidate', generation=6, previous='stable', canary=None, approval=None)),
                                               read_error or response(observed, read_status)])
-        operator.post = AsyncMock(side_effect=[response(dict(state=dict(generation=5))),
-            response(dict(generation=6)), rollback_error or response(receipt, status, raw=raw)])
+        operator.post = AsyncMock(side_effect=[response(dict(validation=dict(passed=True, revision='candidate'),
+                state=dict(active='stable', generation=5, canary=None,
+                           approval=dict(passed=True, revision='candidate')))),
+            response(dict(active='candidate', generation=6, previous='stable', canary=None, approval=None)), rollback_error or response(receipt, status, raw=raw)])
         with patch.object(cycle, 'run_workload', AsyncMock(side_effect=[baseline, post])):
             result = await cycle.release(operator, object(), 'candidate', dict(en='1', ar='1'))
         self.assertFalse(result['passed'])
@@ -45,7 +48,7 @@ class QualityRollbackConfirmationTests(unittest.IsolatedAsyncioTestCase):
         result, operator = await self.trial()
         self.assertTrue(result['rolled_back'])
         self.assertEqual(result.get('rollback_confirmation'), 'confirmed')
-        self.assertEqual(operator.get.await_count, 2)
+        self.assertEqual(operator.get.await_count, 3)
 
     async def test_wrong_or_missing_receipt_state_is_unconfirmed(self):
         for receipt in ({'active': 'candidate', 'generation': 7, 'canary': None},
@@ -76,7 +79,7 @@ class QualityRollbackConfirmationTests(unittest.IsolatedAsyncioTestCase):
         result, operator = await self.trial(status=409)
         self.assertFalse(result['rolled_back'])
         self.assertEqual(result['rollback_http_status'], 409)
-        self.assertEqual(operator.get.await_count, 1)
+        self.assertEqual(operator.get.await_count, 2)
 
     async def test_lost_rollback_response_returns_unconfirmed_without_retry(self):
         result, _ = await self.trial(rollback_error=httpx.ReadTimeout('PRIVATE-value'))

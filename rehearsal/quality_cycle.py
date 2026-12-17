@@ -144,6 +144,21 @@ async def confirm_rollback(client, action, revision, generation):
     return result
 
 
+def checked_control_state(value):
+    if (not isinstance(value, dict) or not isinstance(value.get("active"), str) or not value["active"]
+            or type(value.get("generation")) is not int or not 0 <= value["generation"] < 2**63
+            or "canary" not in value or value["canary"] is not None
+            or (value.get("approval") is not None and not isinstance(value["approval"], dict))):
+        raise ValueError("Invalid release control state.")
+    return value
+
+
+def promotion_state_matches(value, candidate, previous, generation):
+    state = checked_control_state(value)
+    return (state["active"] == candidate and state["generation"] == generation
+            and state.get("previous") == previous and "approval" in state and state["approval"] is None)
+
+
 async def release(client, workload, candidate, minima, *, category_minima=None, journal_directory=None):
     journals = new_journal_directory(journal_directory)
 
@@ -151,7 +166,8 @@ async def release(client, workload, candidate, minima, *, category_minima=None, 
         options = {"journal_path": journals / (phase + ".jsonl")} if journals is not None else {}
         return await run_workload(workload, **options)
 
-    current = (await client.get("/internal/releases")).raise_for_status().json()
+    initial = (await client.get("/internal/releases")).raise_for_status()
+    current = checked_control_state(strict_loads(initial.text))
     if current.get("canary_max_percent"):
         raise ValueError("Use the staged rollout controls when percentage routing is enabled.")
     if current["active"] == candidate:
@@ -164,12 +180,38 @@ async def release(client, workload, candidate, minima, *, category_minima=None, 
         return await client.post("/internal/releases/" + verb, json={"revision": revision},
                                  headers={"X-Release-Generation": str(generation)}, timeout=920)
 
-    validation = await action("validate", candidate, current["generation"])
-    if validation.status_code == 422:
-        return {"passed": False, "phase": "candidate", "validation": validation.json()["validation"]}
-    validation.raise_for_status()
-    generation = validation.json()["state"]["generation"]
-    promoted = (await action("promote", candidate, generation)).raise_for_status().json()
+    try:
+        validation = await action("validate", candidate, current["generation"])
+        payload = strict_loads(validation.text)
+        if not isinstance(payload, dict) or not isinstance(payload.get("validation"), dict):
+            raise ValueError("Invalid validation receipt.")
+        detail = payload["validation"]
+        state = checked_control_state(payload.get("state"))
+        generation = current["generation"] + 1 + int(bool(current.get("approval")))
+        if (state["active"] != current["active"] or state["generation"] != generation
+                or detail.get("revision") != candidate):
+            raise ValueError("Inconsistent validation receipt.")
+        if validation.status_code == 422 and detail.get("passed") is False and state.get("approval") is None:
+            return {"passed": False, "phase": "candidate", "validation": detail}
+        validation.raise_for_status()
+        if (detail.get("passed") is not True or not isinstance(state.get("approval"), dict)
+                or json.dumps(state["approval"], sort_keys=True) != json.dumps(detail, sort_keys=True)):
+            raise ValueError("Validation approval is missing or inconsistent.")
+    except (httpx.HTTPError, ValueError):
+        return {"passed": False, "phase": "candidate", "error": "validation_receipt_invalid_or_unavailable",
+                "state_requires_inspection": True}
+    try:
+        response = (await action("promote", candidate, generation)).raise_for_status()
+        promoted = strict_loads(response.text)
+        if not promotion_state_matches(promoted, candidate, current["active"], generation + 1):
+            raise ValueError("Inconsistent promotion receipt.")
+        observed = (await client.get("/internal/releases", timeout=20)).raise_for_status()
+        if not promotion_state_matches(strict_loads(observed.text), candidate, current["active"], generation + 1):
+            raise ValueError("Promotion state is not confirmed.")
+    except (httpx.HTTPError, ValueError):
+        # The transition may have committed. Do not retry or guess a rollback generation.
+        return {"passed": False, "phase": "promotion", "error": "promotion_state_unconfirmed",
+                "state_requires_inspection": True}
     try:
         quality = score(await collect("post-promotion"), minima, candidate, category_minima=category_minima)
     except (httpx.HTTPError, ValueError, KeyError, OSError):

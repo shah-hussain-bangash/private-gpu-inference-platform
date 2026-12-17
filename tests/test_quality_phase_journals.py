@@ -29,10 +29,14 @@ class QualityPhaseJournalTests(unittest.IsolatedAsyncioTestCase):
     async def trial(self, *, cancel_at=None, fail_phase=None, terminal_failure=False,
                     wrong_post=False, enabled=True):
         self.operator = MagicMock()
-        self.operator.get = AsyncMock(side_effect=[response(dict(active='stable', generation=4)),
+        self.operator.get = AsyncMock(side_effect=[response(dict(active='stable', generation=4, canary=None, approval=None)),
+            response(dict(active='candidate', generation=6, previous='stable', canary=None, approval=None)),
             response(dict(active='stable', generation=7, canary=None))])
-        self.operator.post = AsyncMock(side_effect=[response(dict(state=dict(generation=5))),
-            response(dict(generation=6)), response(dict(active='stable', generation=7, canary=None))])
+        self.operator.post = AsyncMock(side_effect=[response(dict(validation=dict(passed=True, revision='candidate'),
+                state=dict(active='stable', generation=5, canary=None,
+                           approval=dict(passed=True, revision='candidate')))),
+            response(dict(active='candidate', generation=6, previous='stable', canary=None, approval=None)),
+            response(dict(active='stable', generation=7, canary=None))])
         def handler(request):
             self.calls += 1
             if self.calls == cancel_at:

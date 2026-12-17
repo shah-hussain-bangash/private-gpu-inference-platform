@@ -253,3 +253,7 @@
 /tests/test_restore_manifest_schema.py text eol=lf
 /evidence/restore-manifest-provenance-2026-12-17.json -text
 /evidence/phase-journal-ci-49987741257.json -text
+
+/tests/test_release_control_receipts.py text eol=lf
+/evidence/release-receipt-provenance-2026-12-17.json -text
+/evidence/restore-manifest-ci-49990985922.json -text

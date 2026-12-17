@@ -233,3 +233,5 @@ The [hosting-evidence boundary](docs/LOAD-PROBE-CORRECTNESS.md) now rejects ambi
 [Phase workload journals](docs/PHASE-WORKLOAD-JOURNALS.md) refuse existing/source destinations and use sanitized per-phase files. They are not control-action audit, signed trial identity, remote-state attestation or a substitute for storage/credential acceptance.
 
 [Restore manifest validation](docs/RESTORE-MANIFEST-VALIDATION.md) rejects ambiguous JSON, container/type substitution and contradictory relation identity before evidence comparison. This validates record format, not database DDL equality, trusted provenance or full recovery.
+
+[Control receipt consistency](docs/RELEASE-CONTROL-RECEIPTS.md) rejects ambiguous JSON, nonboolean approvals and contradictory controller state in the cycle client. Gateway authorization/artifact gates remain authoritative; controller declarations do not attest loaded model identity.

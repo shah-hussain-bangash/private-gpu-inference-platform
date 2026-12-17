@@ -95,7 +95,7 @@ class WorkloadFailureAccountingTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_incomplete_baseline_blocks_before_release_actions(self):
         operator = MagicMock()
-        operator.get = AsyncMock(return_value=httpx.Response(200, json=dict(active='stable', generation=0),
+        operator.get = AsyncMock(return_value=httpx.Response(200, json=dict(active='stable', generation=0, canary=None, approval=None),
                                                              request=httpx.Request('GET', 'http://mock')))
         operator.post = AsyncMock()
         result, _ = await self.collect(httpx.ConnectError('PRIVATE'))
