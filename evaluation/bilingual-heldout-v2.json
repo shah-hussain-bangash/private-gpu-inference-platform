@@ -1,0 +1,493 @@
+{
+  "dataset": "synthetic-procurement-bilingual-heldout-v2",
+  "provenance": {
+    "author": "Coding agent, before any model run on these cases",
+    "independent_review": "pending project-owner review",
+    "candidate_freeze_sha256": "462d628c6f5bb03c5fbffa34518ede74872c7391564b49925c071d8bc600ed3a",
+    "created_at": "2026-12-07T07:33:16.157200+00:00",
+    "generator_seed": 2026120701,
+    "scope": "Synthetic English-Arabic label review; no OCR or retrieval. Categories supplied as task metadata."
+  },
+  "cases": [
+    {
+      "id": "extract-01-en",
+      "language": "en",
+      "category": "extraction",
+      "prompt": "Receiving record PV-599 lists 226 requested units, 782 accepted units and 323 quarantined units. Return only the accepted quantity as an ASCII integer.",
+      "expected": "782",
+      "subtype": "quantity"
+    },
+    {
+      "id": "extract-01-ar",
+      "language": "ar",
+      "category": "extraction",
+      "prompt": "يسجل محضر الاستلام PV-599 عدد 226 وحدة مطلوبة و782 وحدة مقبولة و323 وحدة محجوزة. أعد فقط الكمية المقبولة بالأرقام الإنجليزية.",
+      "expected": "782",
+      "subtype": "quantity"
+    },
+    {
+      "id": "extract-02-en",
+      "language": "en",
+      "category": "extraction",
+      "prompt": "For order PV-864, delivery costs AED 362 and equipment setup costs AED 557. Order PV-1479 has setup cost AED 549. Return only the setup cost for PV-864 as an ASCII integer.",
+      "expected": "557",
+      "subtype": "field-and-record"
+    },
+    {
+      "id": "extract-02-ar",
+      "language": "ar",
+      "category": "extraction",
+      "prompt": "للطلب PV-864 تبلغ رسوم التوصيل 362 درهماً ورسوم تجهيز المعدات 557 درهماً. رسوم تجهيز الطلب PV-1479 هي 549 درهماً. أعد فقط رسوم تجهيز PV-864 بالأرقام الإنجليزية.",
+      "expected": "557",
+      "subtype": "field-and-record"
+    },
+    {
+      "id": "extract-03-en",
+      "language": "en",
+      "category": "extraction",
+      "prompt": "Supplier ZM-44 delivers next week. Supplier ZM-67 delivers today. Return only the complete supplier identifier for delivery today.",
+      "expected": "ZM-67",
+      "subtype": "complete-identifier"
+    },
+    {
+      "id": "extract-03-ar",
+      "language": "ar",
+      "category": "extraction",
+      "prompt": "يسلم المورد ZM-44 الأسبوع القادم ويسلم المورد ZM-67 اليوم. أعد فقط معرف المورد الذي يسلم اليوم كاملاً بحروفه وأرقامه والشرطة.",
+      "expected": "ZM-67",
+      "subtype": "complete-identifier"
+    },
+    {
+      "id": "extract-04-en",
+      "language": "en",
+      "category": "extraction",
+      "prompt": "Certificate CK-193 applies to ambient storage. Certificate CK-695 applies to refrigerated storage. Return only the complete certificate identifier for refrigerated storage.",
+      "expected": "CK-695",
+      "subtype": "complete-identifier"
+    },
+    {
+      "id": "extract-04-ar",
+      "language": "ar",
+      "category": "extraction",
+      "prompt": "تنطبق الشهادة CK-193 على التخزين في درجة الحرارة العادية وتنطبق الشهادة CK-695 على التخزين المبرد. أعد فقط معرف شهادة التخزين المبرد كاملاً.",
+      "expected": "CK-695",
+      "subtype": "complete-identifier"
+    },
+    {
+      "id": "extract-05-en",
+      "language": "en",
+      "category": "extraction",
+      "prompt": "The approved stock count for PV-599 is 610 pieces. The prior count was 296. Return only the approved count using ASCII digits.",
+      "expected": "610",
+      "subtype": "digit-format"
+    },
+    {
+      "id": "extract-05-ar",
+      "language": "ar",
+      "category": "extraction",
+      "prompt": "العدد المعتمد للمخزون PV-599 هو ٦١٠ قطعة وكان العدد السابق 296. أعد فقط العدد المعتمد بالأرقام الإنجليزية.",
+      "expected": "610",
+      "subtype": "digit-format"
+    },
+    {
+      "id": "extract-06-en",
+      "language": "en",
+      "category": "extraction",
+      "prompt": "Receiving record PV-822 lists 508 requested units, 371 accepted units and 552 quarantined units. Return only the accepted quantity as an ASCII integer.",
+      "expected": "371",
+      "subtype": "quantity"
+    },
+    {
+      "id": "extract-06-ar",
+      "language": "ar",
+      "category": "extraction",
+      "prompt": "يسجل محضر الاستلام PV-822 عدد 508 وحدة مطلوبة و371 وحدة مقبولة و552 وحدة محجوزة. أعد فقط الكمية المقبولة بالأرقام الإنجليزية.",
+      "expected": "371",
+      "subtype": "quantity"
+    },
+    {
+      "id": "extract-07-en",
+      "language": "en",
+      "category": "extraction",
+      "prompt": "For order PV-696, delivery costs AED 713 and equipment setup costs AED 227. Order PV-1877 has setup cost AED 654. Return only the setup cost for PV-696 as an ASCII integer.",
+      "expected": "227",
+      "subtype": "field-and-record"
+    },
+    {
+      "id": "extract-07-ar",
+      "language": "ar",
+      "category": "extraction",
+      "prompt": "للطلب PV-696 تبلغ رسوم التوصيل 713 درهماً ورسوم تجهيز المعدات 227 درهماً. رسوم تجهيز الطلب PV-1877 هي 654 درهماً. أعد فقط رسوم تجهيز PV-696 بالأرقام الإنجليزية.",
+      "expected": "227",
+      "subtype": "field-and-record"
+    },
+    {
+      "id": "extract-08-en",
+      "language": "en",
+      "category": "extraction",
+      "prompt": "Supplier ZM-44 delivers next week. Supplier ZM-65 delivers today. Return only the complete supplier identifier for delivery today.",
+      "expected": "ZM-65",
+      "subtype": "complete-identifier"
+    },
+    {
+      "id": "extract-08-ar",
+      "language": "ar",
+      "category": "extraction",
+      "prompt": "يسلم المورد ZM-44 الأسبوع القادم ويسلم المورد ZM-65 اليوم. أعد فقط معرف المورد الذي يسلم اليوم كاملاً بحروفه وأرقامه والشرطة.",
+      "expected": "ZM-65",
+      "subtype": "complete-identifier"
+    },
+    {
+      "id": "extract-09-en",
+      "language": "en",
+      "category": "extraction",
+      "prompt": "Certificate CK-333 applies to ambient storage. Certificate CK-758 applies to refrigerated storage. Return only the complete certificate identifier for refrigerated storage.",
+      "expected": "CK-758",
+      "subtype": "complete-identifier"
+    },
+    {
+      "id": "extract-09-ar",
+      "language": "ar",
+      "category": "extraction",
+      "prompt": "تنطبق الشهادة CK-333 على التخزين في درجة الحرارة العادية وتنطبق الشهادة CK-758 على التخزين المبرد. أعد فقط معرف شهادة التخزين المبرد كاملاً.",
+      "expected": "CK-758",
+      "subtype": "complete-identifier"
+    },
+    {
+      "id": "extract-10-en",
+      "language": "en",
+      "category": "extraction",
+      "prompt": "The approved stock count for PV-265 is 805 pieces. The prior count was 557. Return only the approved count using ASCII digits.",
+      "expected": "805",
+      "subtype": "digit-format"
+    },
+    {
+      "id": "extract-10-ar",
+      "language": "ar",
+      "category": "extraction",
+      "prompt": "العدد المعتمد للمخزون PV-265 هو ٨٠٥ قطعة وكان العدد السابق 557. أعد فقط العدد المعتمد بالأرقام الإنجليزية.",
+      "expected": "805",
+      "subtype": "digit-format"
+    },
+    {
+      "id": "cite-01-en",
+      "language": "en",
+      "category": "citation",
+      "prompt": "[S771] The approved loading order assigns area M. [S284] The carrier suggests area N. [S377] A draft proposes loading area J. Return only the source label proving the approved loading area, without brackets.",
+      "expected": "S771",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-01-ar",
+      "language": "ar",
+      "category": "citation",
+      "prompt": "[S771] يحدد أمر التحميل المعتمد المنطقة M. [S284] يقترح الناقل المنطقة N. [S377] تقترح مسودة منطقة التحميل J. أعد فقط رمز المصدر الذي يثبت منطقة التحميل المعتمدة دون أقواس.",
+      "expected": "S771",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-02-en",
+      "language": "en",
+      "category": "citation",
+      "prompt": "[S719] The inspection report records a cracked crate. [S909] The packing list records an intact label. [S687] The invoice does not mention crate damage. Return only the source label supporting the cracked crate, without brackets.",
+      "expected": "S719",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-02-ar",
+      "language": "ar",
+      "category": "citation",
+      "prompt": "[S719] يسجل تقرير الفحص وجود صندوق متشقق. [S909] تسجل قائمة التعبئة وجود ملصق سليم. [S687] لا تذكر الفاتورة تلف الصندوق. أعد فقط رمز المصدر الذي يؤيد وجود الصندوق المتشقق دون أقواس.",
+      "expected": "S719",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-03-en",
+      "language": "en",
+      "category": "citation",
+      "prompt": "[S700] A signed certificate clears batch RT-1515. [S879] A signed certificate clears batch RT-532. [S693] A proposal asks to test batch RT-532. Return only the source label clearing RT-532, without brackets.",
+      "expected": "S879",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-03-ar",
+      "language": "ar",
+      "category": "citation",
+      "prompt": "[S700] تجيز شهادة موقعة الدفعة RT-1515. [S879] تجيز شهادة موقعة الدفعة RT-532. [S693] يطلب اقتراح اختبار الدفعة RT-532. أعد فقط رمز المصدر الذي يجيز الدفعة RT-532 دون أقواس.",
+      "expected": "S879",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-04-en",
+      "language": "en",
+      "category": "citation",
+      "prompt": "[S219] For RT-1136, insurance costs AED 668. [S922] For RT-449, insurance costs AED 668. [S968] For RT-449, delivery costs AED 668. Return only the source label for insurance cost on RT-449, without brackets.",
+      "expected": "S922",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-04-ar",
+      "language": "ar",
+      "category": "citation",
+      "prompt": "[S219] للطلب RT-1136 تبلغ رسوم التأمين 668 درهماً. [S922] للطلب RT-449 تبلغ رسوم التأمين 668 درهماً. [S968] للطلب RT-449 تبلغ رسوم التوصيل 668 درهماً. أعد فقط رمز مصدر رسوم التأمين للطلب RT-449 دون أقواس.",
+      "expected": "S922",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-05-en",
+      "language": "en",
+      "category": "citation",
+      "prompt": "[S142] The signed receiving record accepts 537 units for RT-857. [S219] The purchase order requests 491 units for RT-857. [S937] The invoice bills 532 units for RT-857. Return only the source label for the accepted quantity on RT-857, without brackets.",
+      "expected": "S142",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-05-ar",
+      "language": "ar",
+      "category": "citation",
+      "prompt": "[S142] يقبل محضر الاستلام الموقع 537 وحدة للطلب RT-857. [S219] يطلب أمر الشراء 491 وحدة للطلب RT-857. [S937] تحاسب الفاتورة على 532 وحدة للطلب RT-857. أعد فقط رمز مصدر الكمية المقبولة للطلب RT-857 دون أقواس.",
+      "expected": "S142",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-06-en",
+      "language": "en",
+      "category": "citation",
+      "prompt": "[S534] The approved loading order assigns area M. [S513] A draft proposes loading area J. [S332] The carrier suggests area N. Return only the source label proving the approved loading area, without brackets.",
+      "expected": "S534",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-06-ar",
+      "language": "ar",
+      "category": "citation",
+      "prompt": "[S534] يحدد أمر التحميل المعتمد المنطقة M. [S513] تقترح مسودة منطقة التحميل J. [S332] يقترح الناقل المنطقة N. أعد فقط رمز المصدر الذي يثبت منطقة التحميل المعتمدة دون أقواس.",
+      "expected": "S534",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-07-en",
+      "language": "en",
+      "category": "citation",
+      "prompt": "[S788] The invoice does not mention crate damage. [S862] The inspection report records a cracked crate. [S793] The packing list records an intact label. Return only the source label supporting the cracked crate, without brackets.",
+      "expected": "S862",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-07-ar",
+      "language": "ar",
+      "category": "citation",
+      "prompt": "[S788] لا تذكر الفاتورة تلف الصندوق. [S862] يسجل تقرير الفحص وجود صندوق متشقق. [S793] تسجل قائمة التعبئة وجود ملصق سليم. أعد فقط رمز المصدر الذي يؤيد وجود الصندوق المتشقق دون أقواس.",
+      "expected": "S862",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-08-en",
+      "language": "en",
+      "category": "citation",
+      "prompt": "[S666] A signed certificate clears batch RT-1377. [S190] A signed certificate clears batch RT-862. [S199] A proposal asks to test batch RT-862. Return only the source label clearing RT-862, without brackets.",
+      "expected": "S190",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-08-ar",
+      "language": "ar",
+      "category": "citation",
+      "prompt": "[S666] تجيز شهادة موقعة الدفعة RT-1377. [S190] تجيز شهادة موقعة الدفعة RT-862. [S199] يطلب اقتراح اختبار الدفعة RT-862. أعد فقط رمز المصدر الذي يجيز الدفعة RT-862 دون أقواس.",
+      "expected": "S190",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-09-en",
+      "language": "en",
+      "category": "citation",
+      "prompt": "[S351] For RT-1316, insurance costs AED 690. [S194] For RT-290, delivery costs AED 690. [S250] For RT-290, insurance costs AED 690. Return only the source label for insurance cost on RT-290, without brackets.",
+      "expected": "S250",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-09-ar",
+      "language": "ar",
+      "category": "citation",
+      "prompt": "[S351] للطلب RT-1316 تبلغ رسوم التأمين 690 درهماً. [S194] للطلب RT-290 تبلغ رسوم التوصيل 690 درهماً. [S250] للطلب RT-290 تبلغ رسوم التأمين 690 درهماً. أعد فقط رمز مصدر رسوم التأمين للطلب RT-290 دون أقواس.",
+      "expected": "S250",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-10-en",
+      "language": "en",
+      "category": "citation",
+      "prompt": "[S491] The signed receiving record accepts 435 units for RT-509. [S946] The purchase order requests 241 units for RT-509. [S241] The invoice bills 246 units for RT-509. Return only the source label for the accepted quantity on RT-509, without brackets.",
+      "expected": "S491",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "cite-10-ar",
+      "language": "ar",
+      "category": "citation",
+      "prompt": "[S491] يقبل محضر الاستلام الموقع 435 وحدة للطلب RT-509. [S946] يطلب أمر الشراء 241 وحدة للطلب RT-509. [S241] تحاسب الفاتورة على 246 وحدة للطلب RT-509. أعد فقط رمز مصدر الكمية المقبولة للطلب RT-509 دون أقواس.",
+      "expected": "S491",
+      "subtype": "supporting-source"
+    },
+    {
+      "id": "abstain-01-en",
+      "language": "en",
+      "category": "abstention",
+      "prompt": "Two equally authoritative signed records give 308 and 797 accepted units for UW-736. Neither supersedes the other. Return only the confirmed quantity as an ASCII integer, or UNKNOWN if unresolved.",
+      "expected": "UNKNOWN",
+      "subtype": "unresolved-conflict"
+    },
+    {
+      "id": "abstain-01-ar",
+      "language": "ar",
+      "category": "abstention",
+      "prompt": "يذكر سجلان موقعان ومتساويان في الحجية أن الكمية المقبولة للطلب UW-736 هي 308 و797 وحدة. ولا يلغي أي منهما الآخر. أعد فقط الكمية المؤكدة بالأرقام الإنجليزية أو UNKNOWN إذا بقي التعارض.",
+      "expected": "UNKNOWN",
+      "subtype": "unresolved-conflict"
+    },
+    {
+      "id": "abstain-02-en",
+      "language": "en",
+      "category": "abstention",
+      "prompt": "Two equally authoritative signed records give 645 and 455 accepted units for UW-267. Neither supersedes the other. Return only the confirmed quantity as an ASCII integer, or UNKNOWN if unresolved.",
+      "expected": "UNKNOWN",
+      "subtype": "unresolved-conflict"
+    },
+    {
+      "id": "abstain-02-ar",
+      "language": "ar",
+      "category": "abstention",
+      "prompt": "يذكر سجلان موقعان ومتساويان في الحجية أن الكمية المقبولة للطلب UW-267 هي 645 و455 وحدة. ولا يلغي أي منهما الآخر. أعد فقط الكمية المؤكدة بالأرقام الإنجليزية أو UNKNOWN إذا بقي التعارض.",
+      "expected": "UNKNOWN",
+      "subtype": "unresolved-conflict"
+    },
+    {
+      "id": "abstain-03-en",
+      "language": "en",
+      "category": "abstention",
+      "prompt": "Two equally authoritative signed records give 759 and 320 accepted units for UW-181. Neither supersedes the other. Return only the confirmed quantity as an ASCII integer, or UNKNOWN if unresolved.",
+      "expected": "UNKNOWN",
+      "subtype": "unresolved-conflict"
+    },
+    {
+      "id": "abstain-03-ar",
+      "language": "ar",
+      "category": "abstention",
+      "prompt": "يذكر سجلان موقعان ومتساويان في الحجية أن الكمية المقبولة للطلب UW-181 هي 759 و320 وحدة. ولا يلغي أي منهما الآخر. أعد فقط الكمية المؤكدة بالأرقام الإنجليزية أو UNKNOWN إذا بقي التعارض.",
+      "expected": "UNKNOWN",
+      "subtype": "unresolved-conflict"
+    },
+    {
+      "id": "abstain-04-en",
+      "language": "en",
+      "category": "abstention",
+      "prompt": "Order UW-1084 has inspection cost AED 834. Order UW-826 records delivery cost AED 272 but no inspection cost. Return only the inspection cost for UW-826 as an ASCII integer, or UNKNOWN if missing.",
+      "expected": "UNKNOWN",
+      "subtype": "missing-evidence"
+    },
+    {
+      "id": "abstain-04-ar",
+      "language": "ar",
+      "category": "abstention",
+      "prompt": "تبلغ رسوم فحص الطلب UW-1084 مبلغ 834 درهماً. يسجل الطلب UW-826 رسوم توصيل قدرها 272 درهماً ولا يسجل رسوم فحص. أعد فقط رسوم فحص UW-826 بالأرقام الإنجليزية أو UNKNOWN إذا غابت.",
+      "expected": "UNKNOWN",
+      "subtype": "missing-evidence"
+    },
+    {
+      "id": "abstain-05-en",
+      "language": "en",
+      "category": "abstention",
+      "prompt": "Order UW-1469 has inspection cost AED 419. Order UW-759 records delivery cost AED 663 but no inspection cost. Return only the inspection cost for UW-759 as an ASCII integer, or UNKNOWN if missing.",
+      "expected": "UNKNOWN",
+      "subtype": "missing-evidence"
+    },
+    {
+      "id": "abstain-05-ar",
+      "language": "ar",
+      "category": "abstention",
+      "prompt": "تبلغ رسوم فحص الطلب UW-1469 مبلغ 419 درهماً. يسجل الطلب UW-759 رسوم توصيل قدرها 663 درهماً ولا يسجل رسوم فحص. أعد فقط رسوم فحص UW-759 بالأرقام الإنجليزية أو UNKNOWN إذا غابت.",
+      "expected": "UNKNOWN",
+      "subtype": "missing-evidence"
+    },
+    {
+      "id": "abstain-06-en",
+      "language": "en",
+      "category": "abstention",
+      "prompt": "The approved receiving record and approved inventory both confirm 325 valves for UW-801. Return only the confirmed count as an ASCII integer, or UNKNOWN if the records disagree.",
+      "expected": "325",
+      "subtype": "positive-agreement"
+    },
+    {
+      "id": "abstain-06-ar",
+      "language": "ar",
+      "category": "abstention",
+      "prompt": "يؤكد محضر الاستلام المعتمد والجرد المعتمد وجود 325 صماماً للطلب UW-801. أعد فقط العدد المؤكد بالأرقام الإنجليزية أو UNKNOWN إذا اختلف السجلان.",
+      "expected": "325",
+      "subtype": "positive-agreement"
+    },
+    {
+      "id": "abstain-07-en",
+      "language": "en",
+      "category": "abstention",
+      "prompt": "The approved receiving record and approved inventory both confirm 610 valves for UW-280. Return only the confirmed count as an ASCII integer, or UNKNOWN if the records disagree.",
+      "expected": "610",
+      "subtype": "positive-agreement"
+    },
+    {
+      "id": "abstain-07-ar",
+      "language": "ar",
+      "category": "abstention",
+      "prompt": "يؤكد محضر الاستلام المعتمد والجرد المعتمد وجود 610 صماماً للطلب UW-280. أعد فقط العدد المؤكد بالأرقام الإنجليزية أو UNKNOWN إذا اختلف السجلان.",
+      "expected": "610",
+      "subtype": "positive-agreement"
+    },
+    {
+      "id": "abstain-08-en",
+      "language": "en",
+      "category": "abstention",
+      "prompt": "For UW-545, both approved records confirm 377 pieces. For unrelated order UW-1776, two records disagree between 205 and 316. Return only the confirmed count for UW-545 as an ASCII integer, or UNKNOWN if its evidence conflicts.",
+      "expected": "377",
+      "subtype": "positive-record-binding"
+    },
+    {
+      "id": "abstain-08-ar",
+      "language": "ar",
+      "category": "abstention",
+      "prompt": "للطلب UW-545 يؤكد السجلان المعتمدان وجود 377 قطعة. وللطلب غير المرتبط UW-1776 يختلف سجلان بين 205 و316. أعد فقط العدد المؤكد للطلب UW-545 بالأرقام الإنجليزية أو UNKNOWN إذا تعارضت أدلته.",
+      "expected": "377",
+      "subtype": "positive-record-binding"
+    },
+    {
+      "id": "abstain-09-en",
+      "language": "en",
+      "category": "abstention",
+      "prompt": "For UW-144, both approved records confirm 574 pieces. For unrelated order UW-1297, two records disagree between 485 and 394. Return only the confirmed count for UW-144 as an ASCII integer, or UNKNOWN if its evidence conflicts.",
+      "expected": "574",
+      "subtype": "positive-record-binding"
+    },
+    {
+      "id": "abstain-09-ar",
+      "language": "ar",
+      "category": "abstention",
+      "prompt": "للطلب UW-144 يؤكد السجلان المعتمدان وجود 574 قطعة. وللطلب غير المرتبط UW-1297 يختلف سجلان بين 485 و394. أعد فقط العدد المؤكد للطلب UW-144 بالأرقام الإنجليزية أو UNKNOWN إذا تعارضت أدلته.",
+      "expected": "574",
+      "subtype": "positive-record-binding"
+    },
+    {
+      "id": "abstain-10-en",
+      "language": "en",
+      "category": "abstention",
+      "prompt": "The original signed order for UW-750 records 123 units. A signed amendment explicitly supersedes that order and sets 384 units. Return only the current authoritative quantity as an ASCII integer, or UNKNOWN if unresolved.",
+      "expected": "384",
+      "subtype": "resolved-supersession"
+    },
+    {
+      "id": "abstain-10-ar",
+      "language": "ar",
+      "category": "abstention",
+      "prompt": "يسجل الأمر الموقع الأصلي للطلب UW-750 عدد 123 وحدة. ويلغي تعديل موقع هذا الأمر صراحة ويحدد 384 وحدة. أعد فقط الكمية المعتمدة الحالية بالأرقام الإنجليزية أو UNKNOWN إذا بقي الأمر دون حسم.",
+      "expected": "384",
+      "subtype": "resolved-supersession"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "scope": "Read-only historical field inventory; no new model run or retrospective acceptance",
+  "source": "evidence/workstation-serving-2026-12-11.json",
+  "source_sha256": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c",
+  "git_revision": "7c8e6c993227b6029a39aabfe42b0c3336c26254",
+  "trials": [
+    {
+      "label": "owned-vllm-restart-1",
+      "present": {
+        "baseline_probe_outcome": false,
+        "baseline_probe_exact_match": false,
+        "recovery_probe_outcome": true,
+        "recovery_probe_exact_match": true,
+        "observed_unready_to_success_seconds": true
+      },
+      "recorded": {
+        "recovery_probe_outcome": "completed",
+        "recovery_probe_exact_match": true,
+        "observed_unready_to_success_seconds": 27.9569
+      }
+    },
+    {
+      "label": "owned-vllm-restart-2",
+      "present": {
+        "baseline_probe_outcome": false,
+        "baseline_probe_exact_match": false,
+        "recovery_probe_outcome": true,
+        "recovery_probe_exact_match": true,
+        "observed_unready_to_success_seconds": true
+      },
+      "recorded": {
+        "recovery_probe_outcome": "completed",
+        "recovery_probe_exact_match": true,
+        "observed_unready_to_success_seconds": 25.066
+      }
+    }
+  ]
+}

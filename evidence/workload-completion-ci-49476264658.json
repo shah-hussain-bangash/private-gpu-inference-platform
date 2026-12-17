@@ -1,0 +1,145 @@
+{
+  "date": "2026-12-15",
+  "head": "004795589ff064acaaf2b3529772ddd4d0f72216",
+  "tested_merge": "f0876869471847453fba7e2eb095c14cb5583c03",
+  "draft": true,
+  "merged": false,
+  "runs": [
+    {
+      "id": 49476264429,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 165,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49476264429/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49476264429/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 49476264658,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 145,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49476264658/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49476264658/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 49476264475,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 213,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49476264475/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49476264475/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "local": {
+    "tests": 40,
+    "seconds": 5.126,
+    "skips": 2,
+    "links": 962,
+    "preserved_prior_artifacts": 122,
+    "protected_inputs": 7,
+    "source_blobs_verified": 4
+  },
+  "ci": {
+    "engineering": {
+      "run": 49476264658,
+      "job": 152308487001,
+      "tests": 729,
+      "seconds": 72.27,
+      "skips": 4,
+      "coverage_percent": 77
+    },
+    "enterprise": {
+      "run": 49476264429,
+      "job": 152308486343,
+      "tests": 729,
+      "seconds": 43.869,
+      "skips": 4,
+      "quota_cleanup": {
+        "tests": 2,
+        "seconds": 0.228,
+        "skips": 0,
+        "instances": 2,
+        "duplicate_completion_calls": 8,
+        "tokens_retained": 40,
+        "inflight_after_reopen": 0
+      },
+      "rollback": {
+        "tests": 2,
+        "seconds": 0.256,
+        "skips": 0
+      },
+      "revocation": {
+        "tests": 2,
+        "seconds": 0.216,
+        "skips": 0
+      }
+    },
+    "cpu": {
+      "run": 49476264475,
+      "job": 152308486794,
+      "tests": 729,
+      "seconds": 43.276,
+      "skips": 7,
+      "summaries": {
+        "stable": {
+          "sample_pairs": 45,
+          "incomplete_pairs": 0,
+          "incorrect_pairs": 0,
+          "correct_pairs": 45,
+          "request_outcomes": {
+            "completed": 90
+          },
+          "rollback_marker_to_correct_pair_seconds": null
+        },
+        "promotion": {
+          "requests": 332,
+          "outcomes": {
+            "completed": 332
+          },
+          "correct_pairs": 166,
+          "completed_wrong_answers": 0
+        },
+        "replicated": {
+          "all_probes": {
+            "requests": 68,
+            "outcomes": {
+              "completed": 68
+            },
+            "wrong_completed_responses": 0
+          },
+          "single_ready": {
+            "requests": 46,
+            "outcomes": {
+              "completed": 46
+            },
+            "wrong_completed_responses": 0
+          },
+          "two_ready_seconds": 6.8843,
+          "full_gate_seconds": 8.195
+        }
+      },
+      "single_replica_loss": {
+        "requests": 24,
+        "completed": 10,
+        "transport_or_protocol_error": 9,
+        "client_timeout": 5,
+        "correct_pair_seconds_after_loss": 6.939,
+        "full_gate_seconds_after_loss": 7.5701
+      }
+    }
+  },
+  "acceptance": {
+    "historical_network_timeouts": "unresolved",
+    "final_heldout": "paused; owner review pending 0/30",
+    "gpu_startup": "not attempted",
+    "private_staging": "unavailable",
+    "production_ready": false
+  },
+  "original_checkout_head": "36d60dd4358ba3f33793c38be28e61fa6c262a49"
+}

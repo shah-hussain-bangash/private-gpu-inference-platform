@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "scope": "Synthetic HTTP-mocked upstream stream contract; not model/language/performance acceptance",
+  "comparison_parent_git_revision": "09a3c8e6daf241f04d14d1f712c26e828d70d7e2",
+  "phase": "baseline",
+  "source_sha256": {
+    "platform_local/vllm_backend.py": "82bf35c1f8880118eb894540f025cce88ba586a77ddb1d901a03a3a0fe6423f2"
+  },
+  "cases": [
+    {
+      "case": "post_finish_text",
+      "fixture_sha256": "50d6600741a8810be751b421f178c5aa96cbf62aeb54c461f9f21c82a4067e32",
+      "completed": true,
+      "error_type": null,
+      "emitted_chunks": 2,
+      "emitted_utf8_bytes": 20,
+      "forbidden_delta_forwarded": true,
+      "text_sha256": "c24202da6220d3c53c241a5471a303a936f0d5504604dc77ff4a3bc42bb00108",
+      "retained_usage": null
+    },
+    {
+      "case": "wrong_model",
+      "fixture_sha256": "8f45f51a53937278cfb3b1b888f3ce312b49c929fe2b2820f0ecf693994315bc",
+      "completed": true,
+      "error_type": null,
+      "emitted_chunks": 1,
+      "emitted_utf8_bytes": 17,
+      "forbidden_delta_forwarded": true,
+      "text_sha256": "ed8f89188a1639cce4376ddd857652a0a4adb00e0d55560eeb525a282b6c3953",
+      "retained_usage": null
+    },
+    {
+      "case": "changed_completion_id",
+      "fixture_sha256": "16fe5305cb3a5d3a99431e0916892ed4812a10106748338cbb65e3a5ef0a8181",
+      "completed": true,
+      "error_type": null,
+      "emitted_chunks": 2,
+      "emitted_utf8_bytes": 11,
+      "forbidden_delta_forwarded": true,
+      "text_sha256": "da83f63e1a473003712c18f5afc5a79044221943d1083c7c5a7ac7236d85e8d2",
+      "retained_usage": null
+    },
+    {
+      "case": "conflicting_usage",
+      "fixture_sha256": "56e0b09da51abc17b61573ab37c284c7cbc8193352c7077189c95a58dfd21c1d",
+      "completed": true,
+      "error_type": null,
+      "emitted_chunks": 1,
+      "emitted_utf8_bytes": 5,
+      "forbidden_delta_forwarded": null,
+      "text_sha256": "a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e",
+      "retained_usage": {
+        "prompt_tokens": 10,
+        "completion_tokens": 2,
+        "total_tokens": 12
+      }
+    }
+  ]
+}

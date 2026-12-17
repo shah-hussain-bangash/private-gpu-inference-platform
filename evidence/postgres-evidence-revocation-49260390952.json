@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "audit_fault_preserves_approval_canary_generation_and_history": true,
+    "empty_target_before_initialization": true,
+    "retry_persists_revocation_and_single_audit_event": true,
+    "stale_generation_preserves_state": true,
+    "stale_retry_preserves_final_state": true,
+    "verified_tls_connection": true
+  },
+  "fault": {
+    "application_exception": "SharedStateUnavailable",
+    "driver_sqlstate": "P0001"
+  },
+  "final_state": {
+    "active": "stable",
+    "approval": null,
+    "canary": null,
+    "generation": 3,
+    "previous": null
+  },
+  "passed": true,
+  "schema_version": 1,
+  "scope": "Synthetic PostgreSQL evidence revocation transaction, not model or recovery acceptance",
+  "server_version_num": 160016
+}

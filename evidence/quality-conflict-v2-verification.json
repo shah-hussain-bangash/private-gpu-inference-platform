@@ -1,0 +1,88 @@
+{
+  "captured_at_utc": "2026-12-07T08:22:51.350624+00:00",
+  "software_tested_revision": "07d85e5fb0aca15f0855ed6ac4a286adc08a97dc",
+  "real_model_measurement_revision": "7c7f2473984169d54a7275384f299aeef9f3158c",
+  "scope": "development-only abstention prompt successor",
+  "tests": {
+    "run": 154,
+    "passed": 153,
+    "skipped": 1,
+    "seconds": 68.289,
+    "skip_reason": "isolated PostgreSQL integration DSN not configured"
+  },
+  "checks": {
+    "unit-tests": {
+      "exit_code": 0,
+      "log": "quality-conflict-v2-unit-tests.log"
+    },
+    "coverage": {
+      "exit_code": 0,
+      "log": "quality-conflict-v2-coverage.log"
+    },
+    "types": {
+      "exit_code": 0,
+      "log": "quality-conflict-v2-types.log"
+    },
+    "lint": {
+      "exit_code": 0,
+      "log": "quality-conflict-v2-lint.log"
+    },
+    "dependencies": {
+      "exit_code": 0,
+      "log": "quality-conflict-v2-dependencies.log"
+    }
+  },
+  "coverage": {
+    "minimum_unchanged": 64,
+    "passed": true
+  },
+  "fresh_heldout_status": "pending, not queried",
+  "immutable_artifacts": {
+    "candidate-freeze-v1.json": {
+      "sha256": "462d628c6f5bb03c5fbffa34518ede74872c7391564b49925c071d8bc600ed3a",
+      "unchanged_from_d0ab19f": true
+    },
+    "workstation-quality-policy-v1.json": {
+      "sha256": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+      "unchanged_from_d0ab19f": true
+    },
+    "bilingual-heldout-v2.json": {
+      "sha256": "e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa",
+      "unchanged_from_d0ab19f": true
+    },
+    "heldout-review-v2.json": {
+      "sha256": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8",
+      "unchanged_from_d0ab19f": true
+    }
+  },
+  "original_release_candidate": "bilingual-fewshot-v1",
+  "successor": "bilingual-conflict-v2-dev",
+  "successor_eligible_for_existing_release_contract": false,
+  "real_model": {
+    "paired_requests": 120,
+    "completed": 120,
+    "source_unchanged": true,
+    "regressed_cases": [],
+    "recovered_cases": [
+      "holdout-uncertainty-02-ar"
+    ]
+  },
+  "not_run": [
+    "fresh held-out inference: owner requested pending",
+    "new load or recovery measurement for successor",
+    "browser checks: no UI changed",
+    "Docker/Kubernetes and shared PostgreSQL integration",
+    "private staging or enterprise acceptance",
+    "external CI"
+  ],
+  "push_merge_deploy_or_credential_changes": false,
+  "existing_dashboard_health_after_model_run": 200,
+  "commands": [
+    "coverage run --branch --source=platform_local,rehearsal -m unittest discover -s tests -q",
+    "coverage report --fail-under=64",
+    "mypy --follow-imports=silent --check-untyped-defs platform_local/operations_migrations.py platform_local/operations_store.py",
+    "ruff check --target-version py311 --select E9,F63,F7,F82 platform_local rehearsal deploy tests",
+    "existing bootstrap pip check with target interpreter",
+    "workstation_runner: exact command in follow-up report"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "policy": "workstation-quality-v1",
+  "agreed_in": "User confirmation in this chat on 2026-12-07",
+  "comparison_baseline": "task-routed",
+  "challenge": {"dataset": "bilingual-workstation-challenge-v1", "cases_each_language": 9,
+    "minimum_matches_each_language": 8, "required_citation_matches_each_language": 3,
+    "required_abstention_matches_each_language": 3, "no_regressions_on_baseline_correct_cases": true},
+  "heldout": {"dataset": "bilingual-heldout-v2", "cases_each_language": 30,
+    "minimum_matches_each_language": 27, "required_citation_matches_each_language": 10,
+    "required_abstention_matches_each_language": 10,
+    "independent_label_review_required": true, "review_status": "pending"},
+  "all_requests_must_complete": true,
+  "strict_exact_match": true,
+  "candidate_freeze_before_heldout_creation": true,
+  "settings": {"model": "Qwen/Qwen2.5-3B-Instruct-AWQ", "quantisation": "AWQ",
+    "model_revision": "3559b226e8ce77211e2c1bd7ddfb7686fec4d6dd", "temperature": 0,
+    "top_p": 1, "max_output_tokens": 16, "context_tokens": 1024,
+    "max_sequences": 1, "gpu_memory_utilization": 0.55, "eager": true},
+  "limitations": ["Synthetic tasks with known task-category routing supplied by the evaluator.",
+    "Small samples do not establish production document quality.",
+    "The old holdout and workstation challenge are development/regression data after prompt tuning."]
+}

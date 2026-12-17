@@ -150,3 +150,9 @@ demo("status").then(config => {
     document.querySelector("#workspace-availability").hidden = true;
   }
 }).catch(() => {});
+
+demo("development-plan").then(plan => {
+  window.renderDevelopmentPlan(document.querySelector("#development-plan-portal"), plan, plan.operations_console);
+}).catch(() => {
+  document.querySelector("#development-plan-portal").textContent = "Development plan unavailable. No acceptance status can be inferred.";
+});

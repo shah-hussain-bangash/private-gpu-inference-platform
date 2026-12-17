@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-12-11T08:26:50.609691+00:00",
+  "scope": "read-only postflight after failed startup; not exhaustive resource cleanup or GPU exclusivity proof",
+  "git_revision": "9cb5699a71d3696694af9143c0794c5740ec8231",
+  "source_clean": true,
+  "cached_model_files_unchanged": true,
+  "runtime_and_hardware_metadata_unchanged": true,
+  "known_server_engine_log_pid_count": 2,
+  "known_log_pids_present_after": 0,
+  "driver_compute_process_count": 0,
+  "device_wide_snapshot": {
+    "total_mib": 10240,
+    "used_mib": 3274,
+    "free_mib": 6778,
+    "utilization_percent": 11
+  },
+  "visible_named_semaphore_count": 0,
+  "private_log_aggregates": [
+    {
+      "name": "vllm-start-1.log",
+      "sha256": "5d9a345759030656dd614fbe016e27ac68f26555b3c193454d9d117e8b6da6e2",
+      "reported_driver_oom": true,
+      "reported_engine_initialization_failure": true,
+      "single_semaphore_warning_count": 0,
+      "named_tracker_cleanup_error_lines": 0
+    }
+  ],
+  "scope_limits": [
+    "PID presence checks do not establish OS identity or arbitrary-descendant cleanup.",
+    "No existing process was stopped; no manual shared-memory unlink or warning suppression.",
+    "No restart/load/quality outcome exists because the model never reached ready state.",
+    "Reported driver OOM identifies the failed allocation, not the ultimate cause or an isolated-capacity measurement."
+  ]
+}

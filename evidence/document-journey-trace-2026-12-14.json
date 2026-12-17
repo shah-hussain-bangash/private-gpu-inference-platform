@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "mode": "synthetic-ASGI-document-journey",
+  "language_cases": {
+    "en": 1,
+    "ar": 1
+  },
+  "traces": [
+    {
+      "application_request_id": "8e479f9bea424e89a5c71289d3892ac5",
+      "document_id": "synthetic-en",
+      "document_version": "v1",
+      "document_digest": "4bc87411dcde37ee1e1751f4ec806da4cde30815633ce165f164b63c3aecd2f3",
+      "gateway_request_id": "d076242d4a2440ff8d03cd20baf9c557",
+      "model_revision": "local-stable",
+      "task": "extract_fields",
+      "contract_sha256": "6e15248aea2bd2d1eb4fa7d46e2e05937c6fc1dda4b2686c35e6e3a114114621",
+      "response_language": "en",
+      "gateway_workload": "document-journey",
+      "journey_sha256": "b1287517b4b939f7587b4345558ab646549755cb65d31c9f591666087b3eb754",
+      "gateway_receipt": "completed",
+      "citation_status": "verified",
+      "state": "accepted",
+      "version": 2,
+      "synthetic": true,
+      "independent_acceptance": false
+    },
+    {
+      "application_request_id": "674facea1d98415a94ec075fb5291f0c",
+      "document_id": "synthetic-ar",
+      "document_version": "v1",
+      "document_digest": "f73a531e3735b48b76c98d2cd7aa14e8873064e9ffa0a2001e25dc95607ef5bf",
+      "gateway_request_id": "28a78f0044804de38c96a18e84e0d071",
+      "model_revision": "local-stable",
+      "task": "extract_fields",
+      "contract_sha256": "6e15248aea2bd2d1eb4fa7d46e2e05937c6fc1dda4b2686c35e6e3a114114621",
+      "response_language": "ar",
+      "gateway_workload": "document-journey",
+      "journey_sha256": "b1287517b4b939f7587b4345558ab646549755cb65d31c9f591666087b3eb754",
+      "gateway_receipt": "completed",
+      "citation_status": "verified",
+      "state": "accepted",
+      "version": 2,
+      "synthetic": true,
+      "independent_acceptance": false
+    }
+  ],
+  "gateway_calls": 2,
+  "contract_sha256": "6e15248aea2bd2d1eb4fa7d46e2e05937c6fc1dda4b2686c35e6e3a114114621",
+  "reviewer": "simulated fixture role; no actual human or independent acceptance",
+  "real_model_requests": 0,
+  "live_staging": false,
+  "overall_release": "block"
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "head": "0883783ded229daa288a84a272be04e9c4d8b389",
+  "tested_merge": "5a9edf22ec782e2f11b3595f9a48843fc32bd2e9",
+  "pull_request": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19",
+  "runs": [
+    {
+      "id": 49276233002,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 157,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49276233002/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49276233002/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 49276232967,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 137,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49276232967/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49276232967/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 49276232904,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 205,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49276232904/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49276232904/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "engineering": {
+    "job": 151607002343,
+    "tests": [
+      "Ran 633 tests in 57.357s"
+    ],
+    "skips": [
+      "2026-12-14T11:32:16.3599943Z OK (skipped=3)"
+    ],
+    "merge": "5a9edf22ec782e2f11b3595f9a48843fc32bd2e9",
+    "coverage": [
+      "2026-12-14T11:32:18.0186291Z TOTAL                                        10013   2271   2936    459    76%"
+    ]
+  },
+  "enterprise": {
+    "job": 151607002458,
+    "tests": [
+      "Ran 633 tests in 38.410s",
+      "Ran 2 tests in 0.265s",
+      "Ran 2 tests in 0.233s"
+    ],
+    "skips": [
+      "2026-12-14T11:31:55.5779198Z OK (skipped=3)"
+    ],
+    "merge": "5a9edf22ec782e2f11b3595f9a48843fc32bd2e9"
+  },
+  "cpu": {
+    "job": 151607001834,
+    "tests": [
+      "Ran 633 tests in 38.060s"
+    ],
+    "skips": [
+      "2026-12-14T11:31:35.4909441Z OK (skipped=6)"
+    ],
+    "merge": "5a9edf22ec782e2f11b3595f9a48843fc32bd2e9",
+    "network": [
+      "2026-12-14T11:33:44.8984896Z     \"correct_pairs\": 43,",
+      "2026-12-14T11:35:18.6483945Z   \"correct_pairs\": 168,"
+    ]
+  },
+  "overall_release": "blocked",
+  "independent_review": "pending 0/30",
+  "final_heldout": "pending per owner",
+  "draft": true,
+  "merged": false,
+  "scope": "Retained prior offline-manifest software/fixture CI aggregates; not new execution or live acceptance"
+}

@@ -1,0 +1,254 @@
+{
+  "date": "2026-12-16",
+  "head": "90721387822e3bbe854ac8b3d9804b4c19532de1",
+  "tested_merge": "e5154db720e538e15b221eada1b8a7a461596f16",
+  "draft": true,
+  "merged": false,
+  "runs": [
+    {
+      "id": 49730617941,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 171,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49730617941/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49730617941/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 49730617909,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 151,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49730617909/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49730617909/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 49730617903,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 219,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49730617903/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49730617903/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "summaries": [
+    {
+      "id": 153195595384,
+      "tests": [
+        "Ran 789 tests in 67.332s"
+      ],
+      "skips": [
+        "2026-12-16T05:58:42.3198761Z OK (skipped=4)"
+      ],
+      "merge": "e5154db720e538e15b221eada1b8a7a461596f16",
+      "coverage": [
+        "2026-12-16T05:58:44.0876293Z TOTAL                                        10537   2258   3142    469    77%"
+      ],
+      "checks": [
+        "2026-12-16T05:57:30.0405925Z All checks passed!",
+        "2026-12-16T05:57:33.3598969Z Success: no issues found in 2 source files"
+      ]
+    },
+    {
+      "id": 153195595157,
+      "tests": [
+        "Ran 789 tests in 56.671s",
+        "Ran 2 tests in 0.302s",
+        "Ran 2 tests in 0.347s",
+        "Ran 2 tests in 0.345s"
+      ],
+      "skips": [
+        "2026-12-16T05:58:35.5655462Z OK (skipped=4)"
+      ],
+      "merge": "e5154db720e538e15b221eada1b8a7a461596f16",
+      "coverage": [],
+      "checks": []
+    },
+    {
+      "id": 153195594966,
+      "tests": [
+        "Ran 789 tests in 48.862s"
+      ],
+      "skips": [
+        "2026-12-16T05:58:21.2797609Z OK (skipped=7)"
+      ],
+      "merge": "e5154db720e538e15b221eada1b8a7a461596f16",
+      "errors": []
+    }
+  ],
+  "local": {
+    "tests": 50,
+    "seconds": 1.574,
+    "skips": 0,
+    "documentation_links": 1055,
+    "link_errors": 0
+  },
+  "artifacts": {
+    "loopback": {
+      "id": 16967704145,
+      "sha256": "01423080ad302fd14de8f6d44fe95626883f92418e159e7905cc7f170fff1a21"
+    },
+    "kubernetes": {
+      "id": 16968610676,
+      "sha256": "58f506d9f408c765c2cdc402d142363e479a3fb876acf5b3d2284d5c54e030ef"
+    }
+  },
+  "acceptance": {
+    "overall_release": "blocked",
+    "independent_labels": "pending 0/30",
+    "final_heldout": "paused",
+    "gpu_startup": "not attempted",
+    "private_staging": "unavailable",
+    "enterprise": "pending"
+  },
+  "fixture_recovery": {
+    "revision": "e5154db720e538e15b221eada1b8a7a461596f16",
+    "recovery": {
+      "schema_version": 1,
+      "label": "loopback-fixture-restart",
+      "started_at_utc": "2026-12-16T05:58:25.247987+00:00",
+      "timeout_seconds": 12,
+      "sample_interval_seconds": 0.05,
+      "checkpoint_elapsed_seconds": {
+        "baseline_inference_completed": 0.1443,
+        "upstream_unready": 0.3458,
+        "upstream_ready_after_outage": 0.7984,
+        "post_outage_inference_completed": 0.8416
+      },
+      "gateway_unavailable_polls": 0,
+      "probe_language": "en",
+      "baseline_probe_outcome": "completed",
+      "baseline_probe_exact_match": true,
+      "recovery_probe_outcome": "completed",
+      "recovery_probe_exact_match": true,
+      "recovery_probe_attempts": 1,
+      "recovery_probe_outcomes": {
+        "completed": 1
+      },
+      "recovery_probe_inexact_completions": 0,
+      "deadline_exceeded": false,
+      "observed_unready_to_success_seconds": 0.4958,
+      "status": "recovered"
+    },
+    "profiles": [
+      {
+        "started_at_utc": "2026-12-16T05:58:24.879470+00:00",
+        "schema_version": 1,
+        "run_label": "baseline",
+        "workload": "synthetic-bilingual-exact-response-v1",
+        "requests": 8,
+        "concurrency": 1,
+        "warmup_outcomes": {
+          "completed": 2
+        },
+        "elapsed_seconds": 0.1395,
+        "outcomes": {
+          "completed": 8
+        },
+        "successful_requests_per_second": 57.353,
+        "p95_time_to_first_delta_ms": 19.417,
+        "p95_completion_ms": 19.661,
+        "exact_match": {
+          "en": {
+            "attempted": 4,
+            "matched": 4
+          },
+          "ar": {
+            "attempted": 4,
+            "matched": 4
+          }
+        }
+      },
+      {
+        "started_at_utc": "2026-12-16T05:58:25.082771+00:00",
+        "schema_version": 1,
+        "run_label": "concurrent",
+        "workload": "synthetic-bilingual-exact-response-v1",
+        "requests": 8,
+        "concurrency": 2,
+        "warmup_outcomes": {
+          "completed": 2
+        },
+        "elapsed_seconds": 0.1318,
+        "outcomes": {
+          "completed": 8
+        },
+        "successful_requests_per_second": 60.711,
+        "p95_time_to_first_delta_ms": 34.994,
+        "p95_completion_ms": 35.018,
+        "exact_match": {
+          "en": {
+            "attempted": 4,
+            "matched": 4
+          },
+          "ar": {
+            "attempted": 4,
+            "matched": 4
+          }
+        }
+      }
+    ],
+    "gpu_telemetry": null
+  },
+  "promotion_traffic": {
+    "schema_version": 1,
+    "policy": "synthetic-promotion-traffic-v1",
+    "scope": "Strict observed synthetic promotion traffic; not model or enterprise acceptance.",
+    "decision": "allow",
+    "checks": {
+      "summary_matches": true,
+      "both_callers_observed": true,
+      "unique_probe_ids": true,
+      "diagnostics_complete": true,
+      "checkpoint_writes_succeeded": true,
+      "checkpoint_complete": true,
+      "checkpoint_metadata_matches": true,
+      "checkpoint_requests_match": true,
+      "checkpoint_summary_matches": true,
+      "checkpoint_phases_match": true,
+      "stable_windows_observed": true,
+      "both_callers_reach_finish": true,
+      "all_requests_complete": true,
+      "all_completed_outputs_correct": true
+    },
+    "request_count": 332,
+    "computed_summary": {
+      "sample_pairs": 166,
+      "incomplete_pairs": 0,
+      "incorrect_pairs": 0,
+      "correct_pairs": 166,
+      "request_outcomes": {
+        "completed": 332
+      },
+      "rollback_marker_to_correct_pair_seconds": null
+    },
+    "by_language": {
+      "en": {
+        "attempted": 166,
+        "completed": 166,
+        "matched": 166
+      },
+      "ar": {
+        "attempted": 166,
+        "completed": 166,
+        "matched": 166
+      }
+    },
+    "windows_by_request_start": {
+      "baseline": 108,
+      "promotion": 8,
+      "promoted": 102,
+      "switchback": 6,
+      "restored": 108
+    },
+    "input_sha256": {
+      "promotion-caller-observations.json": "02afe703f168e7e96209b3670979db524c36093a746133feb7665b671afaf66c",
+      "promotion-correlation/kind-promotion-phases.progress.jsonl": "0fdffd5c2374e13f363d76d557c7956f3e098917e8169f9125e0bdccfeae9316"
+    }
+  }
+}

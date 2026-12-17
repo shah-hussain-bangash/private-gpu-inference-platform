@@ -1,0 +1,266 @@
+{
+  "policy": "workstation-quality-v1",
+  "policy_sha256": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+  "candidate_prompt_sha256": "c8b8b5341fe2b674db89fc00b344de7c7c79620503b0d50abbbe1c3c74612e2a",
+  "git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+  "gates": {
+    "challenge": {
+      "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+      "passed": true,
+      "by_language": {
+        "en": {
+          "all": {
+            "cases": 9,
+            "baseline_matches": 8,
+            "candidate_matches": 9,
+            "required_matches": 8,
+            "all_completed": true,
+            "baseline_all_completed": true,
+            "passed": true
+          },
+          "citation": {
+            "cases": 3,
+            "baseline_matches": 2,
+            "candidate_matches": 3,
+            "required_matches": 3,
+            "all_completed": true,
+            "baseline_all_completed": true,
+            "passed": true
+          },
+          "abstention": {
+            "cases": 3,
+            "baseline_matches": 3,
+            "candidate_matches": 3,
+            "required_matches": 3,
+            "all_completed": true,
+            "baseline_all_completed": true,
+            "passed": true
+          }
+        },
+        "ar": {
+          "all": {
+            "cases": 9,
+            "baseline_matches": 5,
+            "candidate_matches": 9,
+            "required_matches": 8,
+            "all_completed": true,
+            "baseline_all_completed": true,
+            "passed": true
+          },
+          "citation": {
+            "cases": 3,
+            "baseline_matches": 1,
+            "candidate_matches": 3,
+            "required_matches": 3,
+            "all_completed": true,
+            "baseline_all_completed": true,
+            "passed": true
+          },
+          "abstention": {
+            "cases": 3,
+            "baseline_matches": 2,
+            "candidate_matches": 3,
+            "required_matches": 3,
+            "all_completed": true,
+            "baseline_all_completed": true,
+            "passed": true
+          }
+        }
+      },
+      "regressed_cases": [],
+      "recovered_cases": [
+        "fresh-supplier-ar",
+        "fresh-inspection-en",
+        "fresh-inspection-ar",
+        "fresh-approval-ar",
+        "fresh-confirmed-ar"
+      ]
+    },
+    "heldout": {
+      "passed": false,
+      "status": "pending-independent-review",
+      "detail": "Independent label review is pending or does not match the exact 30-pair corpus."
+    },
+    "source_integrity": {
+      "passed": true
+    },
+    "label_review_capture": {
+      "passed": false,
+      "status": "pending-or-invalid-review-capture"
+    },
+    "generation_observations": {
+      "passed": false,
+      "status": "observed-metadata-consistency-only",
+      "required_runs": 4,
+      "missing_required_runs": 2,
+      "duplicate_required_runs": 0,
+      "ignored_other_runs": 4,
+      "length_finish_policy": "Reported separately; no additional stop-only quality threshold.",
+      "profiles": [
+        {
+          "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+          "prompt_variant": "task-routed",
+          "case_inventory_valid": true,
+          "passed": false,
+          "by_language": {
+            "en": {
+              "expected_cases": 9,
+              "cases_seen": 9,
+              "valid_observations": 0,
+              "invalid_observations": 9,
+              "invalid_reasons": {
+                "missing_generation": 9
+              },
+              "valid_finish_reasons": {
+                "stop": 0,
+                "length": 0
+              },
+              "maximum_prompt_tokens": null,
+              "maximum_completion_tokens": null
+            },
+            "ar": {
+              "expected_cases": 9,
+              "cases_seen": 9,
+              "valid_observations": 0,
+              "invalid_observations": 9,
+              "invalid_reasons": {
+                "missing_generation": 9
+              },
+              "valid_finish_reasons": {
+                "stop": 0,
+                "length": 0
+              },
+              "maximum_prompt_tokens": null,
+              "maximum_completion_tokens": null
+            }
+          }
+        },
+        {
+          "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+          "prompt_variant": "bilingual-fewshot-v1",
+          "case_inventory_valid": true,
+          "passed": false,
+          "by_language": {
+            "en": {
+              "expected_cases": 9,
+              "cases_seen": 9,
+              "valid_observations": 0,
+              "invalid_observations": 9,
+              "invalid_reasons": {
+                "missing_generation": 9
+              },
+              "valid_finish_reasons": {
+                "stop": 0,
+                "length": 0
+              },
+              "maximum_prompt_tokens": null,
+              "maximum_completion_tokens": null
+            },
+            "ar": {
+              "expected_cases": 9,
+              "cases_seen": 9,
+              "valid_observations": 0,
+              "invalid_observations": 9,
+              "invalid_reasons": {
+                "missing_generation": 9
+              },
+              "valid_finish_reasons": {
+                "stop": 0,
+                "length": 0
+              },
+              "maximum_prompt_tokens": null,
+              "maximum_completion_tokens": null
+            }
+          }
+        },
+        {
+          "dataset": "synthetic-procurement-bilingual-heldout-v2",
+          "prompt_variant": "task-routed",
+          "case_inventory_valid": false,
+          "passed": false,
+          "by_language": {
+            "en": {
+              "expected_cases": 30,
+              "cases_seen": 0,
+              "valid_observations": 0,
+              "invalid_observations": 0,
+              "invalid_reasons": {},
+              "valid_finish_reasons": {
+                "stop": 0,
+                "length": 0
+              },
+              "maximum_prompt_tokens": null,
+              "maximum_completion_tokens": null
+            },
+            "ar": {
+              "expected_cases": 30,
+              "cases_seen": 0,
+              "valid_observations": 0,
+              "invalid_observations": 0,
+              "invalid_reasons": {},
+              "valid_finish_reasons": {
+                "stop": 0,
+                "length": 0
+              },
+              "maximum_prompt_tokens": null,
+              "maximum_completion_tokens": null
+            }
+          }
+        },
+        {
+          "dataset": "synthetic-procurement-bilingual-heldout-v2",
+          "prompt_variant": "bilingual-fewshot-v1",
+          "case_inventory_valid": false,
+          "passed": false,
+          "by_language": {
+            "en": {
+              "expected_cases": 30,
+              "cases_seen": 0,
+              "valid_observations": 0,
+              "invalid_observations": 0,
+              "invalid_reasons": {},
+              "valid_finish_reasons": {
+                "stop": 0,
+                "length": 0
+              },
+              "maximum_prompt_tokens": null,
+              "maximum_completion_tokens": null
+            },
+            "ar": {
+              "expected_cases": 30,
+              "cases_seen": 0,
+              "valid_observations": 0,
+              "invalid_observations": 0,
+              "invalid_reasons": {},
+              "valid_finish_reasons": {
+                "stop": 0,
+                "length": 0
+              },
+              "maximum_prompt_tokens": null,
+              "maximum_completion_tokens": null
+            }
+          }
+        }
+      ]
+    },
+    "baseline_artifacts": {
+      "passed": false,
+      "reference": "evidence/quality-serving-recovery.json",
+      "reference_sha256": "59f32a67aa64514fd5056af583512832f2cb96a81ca296e091dd1d69451fcd09"
+    },
+    "inference_settings": {
+      "passed": true
+    },
+    "baseline_runtime_hardware": {
+      "passed": false
+    },
+    "runtime_hardware_stability": {
+      "passed": false
+    },
+    "execution_completed": {
+      "passed": true
+    }
+  },
+  "decision": "block",
+  "production_acceptance": "not established"
+}

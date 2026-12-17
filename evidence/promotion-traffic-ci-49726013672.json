@@ -1,0 +1,163 @@
+{
+  "date": "2026-12-16",
+  "head": "32b6e60bc23356c771fc0345da332d38a74219e6",
+  "tested_merge": "ef46a1a34a197ab6d8615483b60ffd1d2cf1ba13",
+  "draft": true,
+  "merged": false,
+  "runs": [
+    {
+      "id": 49726013684,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 169,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49726013684/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49726013684/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 49726013672,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 149,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49726013672/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49726013672/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 49726013692,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 217,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49726013692/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49726013692/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "local": {
+    "tests": 43,
+    "seconds": 0.855,
+    "skips": 0,
+    "links": 1028,
+    "preserved_prior_artifacts": 131,
+    "protected_inputs": 7,
+    "source_blobs_verified": 6,
+    "legacy_replay_exit": 0,
+    "strict_retained_replay_exit": 1,
+    "retained_decision": "block",
+    "retained_complete": 333,
+    "retained_requests": 334
+  },
+  "ci": {
+    "engineering": {
+      "run": 49726013672,
+      "job": 153180588760,
+      "tests": 769,
+      "seconds": 69.484,
+      "skips": 4,
+      "coverage_percent": 77
+    },
+    "enterprise": {
+      "run": 49726013684,
+      "job": 153180589021,
+      "tests": 769,
+      "seconds": 47.012,
+      "skips": 4,
+      "quota": {
+        "tests": 2,
+        "seconds": 0.236,
+        "skips": 0
+      },
+      "rollback": {
+        "tests": 2,
+        "seconds": 0.267,
+        "skips": 0
+      },
+      "revocation": {
+        "tests": 2,
+        "seconds": 0.228,
+        "skips": 0
+      }
+    },
+    "cpu": {
+      "run": 49726013692,
+      "job": 153180589150,
+      "tests": 769,
+      "seconds": 54.55,
+      "skips": 7,
+      "summaries": {
+        "stable": {
+          "sample_pairs": 46,
+          "incomplete_pairs": 0,
+          "incorrect_pairs": 0,
+          "correct_pairs": 46,
+          "request_outcomes": {
+            "completed": 92
+          },
+          "rollback_marker_to_correct_pair_seconds": null
+        },
+        "promotion": {
+          "requests": 332,
+          "outcomes": {
+            "completed": 332
+          },
+          "correct_pairs": 166,
+          "completed_wrong_answers": 0
+        },
+        "loss": {
+          "requests": 32,
+          "outcomes": {
+            "completed": 16,
+            "transport_or_protocol_error": 11,
+            "client_timeout": 5
+          },
+          "correct_pair_seconds": 7.2182,
+          "full_gate_seconds": 8.781
+        },
+        "replicated": {
+          "all_probes": {
+            "requests": 68,
+            "outcomes": {
+              "completed": 68
+            },
+            "wrong_completed_responses": 0
+          },
+          "single_ready": {
+            "requests": 38,
+            "outcomes": {
+              "completed": 38
+            },
+            "wrong_completed_responses": 0
+          },
+          "two_ready_seconds": 6.4603,
+          "full_gate_seconds": 8.2517
+        }
+      },
+      "traffic_gate": {
+        "policy": "synthetic-promotion-traffic-v1",
+        "decision": "allow",
+        "all_checks": true,
+        "requests": 332,
+        "completed": 332,
+        "correct_pairs": 166,
+        "local_replay_exact_match": true
+      }
+    }
+  },
+  "current_artifact": {
+    "id": 16966278046,
+    "sha256": "78caabf7147d381a79e405da6b8c4aaac6f64c931e8862c1294cc467dfa67121",
+    "path": "outputs/kubernetes-admission-49726013692.zip",
+    "gate_report_path": "outputs/promotion-traffic-current-report-49726013692.json"
+  },
+  "acceptance": {
+    "historical_network_timeouts": "unresolved",
+    "final_heldout": "paused; owner review pending 0/30 and authorization",
+    "gpu_startup": "not attempted",
+    "private_staging": "unavailable",
+    "production_ready": false
+  },
+  "original_checkout_head": "36d60dd4358ba3f33793c38be28e61fa6c262a49"
+}

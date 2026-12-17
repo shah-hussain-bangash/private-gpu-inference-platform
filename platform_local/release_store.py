@@ -67,6 +67,8 @@ class ReleaseStore:
         state = self.read(db)
         if any(name is not None and name not in self.revisions for name in (state["active"], state["previous"])):
             raise ValueError("Keep the active and rollback revisions configured.")
+        if state["canary"] and state["canary"]["revision"] not in self.revisions:
+            raise ValueError("Keep the canary revision configured until the rollout is stopped.")
 
     def connect(self):
         db = sqlite3.connect(self.path, timeout=2)
@@ -153,19 +155,48 @@ class ReleaseStore:
         )
         return state
 
+    def begin_validation(self, expected: int, *, actor: str, revision: str) -> dict:
+        with self.write() as db:
+            state = self.read(db)
+            self.expect_generation(state, expected)
+            if state["canary"]:
+                raise ReleaseConflict("stop_canary_before_validation")
+            if revision not in self.revisions or revision == state["active"]:
+                raise ReleaseConflict("validation_target_unavailable")
+            if not state["approval"]:
+                return state
+            previous = state["approval"]["revision"]
+            state["approval"] = None
+            return self.save(db, state, action="validate_start", actor=actor, revision=revision,
+                             detail={"reason": "prior_approval_invalidated", "prior_revision": previous})
+
     def record_validation(self, expected: int, *, actor: str, detail: dict) -> dict:
         with self.write() as db:
             state = self.read(db)
             self.expect_generation(state, expected)
             if state["canary"]:
                 raise ReleaseConflict("stop_canary_before_validation")
-            state["approval"] = detail if detail["passed"] else None
+            state["approval"] = detail if detail.get("passed") is True else None
             return self.save(db, state, action="validate", actor=actor, revision=detail["revision"], detail=detail)
+
+    def invalidate_evidence(self, expected: int, *, actor: str) -> dict:
+        """Atomically revoke observed stale approval/canary, preserving active/previous."""
+        with self.write() as db:
+            state = self.read(db)
+            self.expect_generation(state, expected)
+            approval, canary = state['approval'], state['canary']
+            if not approval and not canary:
+                return state
+            revision = approval['revision'] if approval else canary['revision']
+            self.clear_canary(db, state)
+            state['approval'] = None
+            return self.save(db, state, action='evidence_invalidated', actor=actor, revision=revision,
+                             detail={'reason':'release_evidence_changed'})
 
     def require_approval(self, state, revision, policy, ttl, now):
         approval = state["approval"]
         if (
-            not approval or approval["revision"] != revision or approval["policy"] != policy
+            not approval or approval.get('passed') is not True or approval["revision"] != revision or approval["policy"] != policy
             or approval["fingerprint"] != self.revisions[revision]
             or not 0 <= now - approval["checked_at"] <= ttl
         ):

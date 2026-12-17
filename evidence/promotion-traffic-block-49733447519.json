@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "policy": "synthetic-promotion-traffic-v1",
+  "scope": "Strict observed synthetic promotion traffic; not model or enterprise acceptance.",
+  "decision": "block",
+  "checks": {
+    "summary_matches": true,
+    "both_callers_observed": true,
+    "unique_probe_ids": true,
+    "diagnostics_complete": true,
+    "checkpoint_writes_succeeded": true,
+    "checkpoint_complete": true,
+    "checkpoint_metadata_matches": true,
+    "checkpoint_requests_match": true,
+    "checkpoint_summary_matches": true,
+    "checkpoint_phases_match": true,
+    "stable_windows_observed": true,
+    "both_callers_reach_finish": true,
+    "all_requests_complete": false,
+    "all_completed_outputs_correct": true
+  },
+  "request_count": 396,
+  "computed_summary": {
+    "sample_pairs": 198,
+    "incomplete_pairs": 1,
+    "incorrect_pairs": 0,
+    "correct_pairs": 197,
+    "request_outcomes": {
+      "completed": 395,
+      "client_timeout": 1
+    },
+    "rollback_marker_to_correct_pair_seconds": null
+  },
+  "by_language": {
+    "en": {
+      "attempted": 198,
+      "completed": 197,
+      "matched": 197
+    },
+    "ar": {
+      "attempted": 198,
+      "completed": 198,
+      "matched": 198
+    }
+  },
+  "windows_by_request_start": {
+    "baseline": 143,
+    "promotion": 7,
+    "promoted": 127,
+    "switchback": 8,
+    "restored": 111
+  },
+  "input_sha256": {
+    "promotion-caller-observations.json": "12350f7fb6e3e42ad8b32e2c4c8ca5754b771138ace08c61cbef72c7a20799a8",
+    "promotion-correlation/kind-promotion-phases.progress.jsonl": "f0a869e79d777e6d8f8fe603525a2c2afe0fdd078c34dcd803774babbbce2fa5"
+  }
+}

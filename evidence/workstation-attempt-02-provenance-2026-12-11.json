@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "measurement_revision": "9cb5699a71d3696694af9143c0794c5740ec8231",
+  "compiler_revision": "9cb5699a71d3696694af9143c0794c5740ec8231",
+  "files_sha256": {
+    "evidence/workstation-attempt-02-report-2026-12-11.json": "a6ab67be10b57588305c3836661b5fc311fa16c42636575813b8752ccbeea824",
+    "evidence/workstation-attempt-02-preflight-2026-12-11.json": "34206a8adfe5a292134671713285c86af0720bed290de3ec6ecf65651383819b",
+    "evidence/workstation-attempt-02-postflight-2026-12-11.json": "86392c2461069d19bad62c58382de044f8e0ef57293074c772752e3c03d8d54c",
+    "evidence/workstation-attempt-02-harness-2026-12-11.json": "9dfa04d23439c9c625636826f8278949a14f4ac87d7e36a3005eb08cd564d733",
+    "evidence/workstation-attempt-02-decision-2026-12-11.json": "6e1a9e2132d29a2d85f341ecdf940999feb564be4b52d61f4d95e8974decede9",
+    "evidence/workstation-attempt-02-verification-2026-12-11.json": "c7f301ca86c4099dd450f98d6174ce22b3ad017db832128e662c690c9d5d422e",
+    "evidence/workstation-attempt-02-harness-2026-12-11.py": "28a889b5bfeaa82b4e5ca3a925ab908be22878efa625ae5b0330a8f323ce1956"
+  },
+  "source_lf_sha256": {
+    "rehearsal/workstation_serving.py": "dc9fe0f0416a693d3876a8b004fdaace6c1bf3f4a4daeb9111f95c90b4e58bcf",
+    "rehearsal/workstation_runner.py": "596aaccef29258e20e1ff7270218e79d3b2778253d7f34cf6c6c540c7141cddb",
+    "rehearsal/workstation_metadata.py": "1b83ddc8aabfa01eee76ef4f9f08572e6dc4b06a64dcb959ab4254f5b1fa186f",
+    "rehearsal/report_store.py": "e4358fb7f9abf77412cd0634d808d2c8ed532b504b2c213c897d239a37d26e8d",
+    "rehearsal/quality_decision.py": "577d4d1f1aad6a13f227cd26a8e5f1cac134a1be5400e8af80aff89f40ddd7a5",
+    "rehearsal/quality_errors.py": "53afcaf72f59a8b70c8f052fd6a7217ca147329fe7652703c5983b1f8ae568fa",
+    "rehearsal/workstation_provenance.py": "acfbfdacf483b5f9ac987e068602a8abcc181d115227df3151d8bce1648f014d",
+    "platform_local/gpu_query.py": "8e4306b92e944034673f17d72d75c0b2641d885ff5658395e88eb6e50e72b19a",
+    "platform_local/session.py": "44df1377112598c22cf7370ae8776453773962030a97bcc6cd8a0fc2c941560f"
+  },
+  "frozen_inputs_sha256": {
+    "workstation-quality-policy-v1.json": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+    "candidate-freeze-v1.json": "462d628c6f5bb03c5fbffa34518ede74872c7391564b49925c071d8bc600ed3a",
+    "bilingual-heldout-v2.json": "e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa",
+    "heldout-review-v2.json": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8"
+  },
+  "prior_success_artifacts_sha256": {
+    "evidence/workstation-harness-2026-12-11.json": "0e77291b7906ed101615c826795e0c5679398b753cfe00b338c954e8704a96ac",
+    "evidence/workstation-postflight-2026-12-11.json": "7f543b388a60f7221dd4fd2913a47186b1883cd81f4ed1289fa0c7f749bf5de1",
+    "evidence/workstation-preflight-2026-12-11.json": "b0ee6a4ef72ac84526e7994abe7507645e870ca8a04339ca6c15e58e0ddd90c7",
+    "evidence/workstation-quality-decision-2026-12-11.json": "3e7fc1eaef5369b3ab0081d61c2c901429375575a781af7511d3eaeb0714a539",
+    "evidence/workstation-quality-errors-2026-12-11.json": "b0aa45025d91ff05431aa86f467af7c2241d70c76c6904cb5d50036dc79739ed",
+    "evidence/workstation-serving-2026-12-11.json": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c",
+    "evidence/workstation-verification-2026-12-11.json": "332a96d764c067549eb6b5df3dc7ae90bb96c6a72e990108ff30e95cdadcb984"
+  },
+  "raw_report_sha256": "a6ab67be10b57588305c3836661b5fc311fa16c42636575813b8752ccbeea824",
+  "publication_scope": "Failed raw attempt/preflight/postflight/harness preserved byte-for-byte; no replacement/backfill of older reports.",
+  "checks": "Finite synthetic/aggregate data and targeted privacy markers; hashes establish consistency, not independent attestation."
+}

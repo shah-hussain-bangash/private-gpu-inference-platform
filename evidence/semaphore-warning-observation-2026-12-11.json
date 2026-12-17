@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-12-11T05:28:08.040349+00:00",
+  "scope": "one deliberately abrupt CPU-child exit and installed tracker observation; not vLLM root-cause or GPU recovery evidence",
+  "python_version": "3.12.16",
+  "resource_tracker_source": {
+    "module": "multiprocessing.resource_tracker",
+    "sha256": "f9d73a8145f8026ec48ebe4127e7e84960e297cb2e247159f8df4f858cfccbf6",
+    "warning_line": 279,
+    "cleanup_call_line": 290,
+    "semaphore_cleanup_function": "sem_unlink"
+  },
+  "before": {
+    "visible_entries": 0,
+    "visible_named_semaphores": 0
+  },
+  "fixture": {
+    "name_sha256": "e814465b7f9308c6400bd68c7145226aabfd46b3bb44d27190116c51f9e154cb",
+    "named_semaphore_visible_before_exit": true,
+    "child_exit_code": 0,
+    "reported_semaphore_warning_counts": [
+      1
+    ],
+    "tracker_named_cleanup_error_lines": 0,
+    "owned_name_absent_after_communicate": true,
+    "stderr_sha256": "cf63aea93b451b06c673b5898d93fa92913d2850408c2abdbe3f439bc8a9ab79",
+    "parent_manual_sem_unlink_calls": 0,
+    "timeout_seconds_per_phase": 5,
+    "owned_name_absent_at_final_snapshot": true
+  },
+  "existing_resources_manually_deleted": false,
+  "during": {
+    "visible_entries": 1,
+    "visible_named_semaphores": 1
+  },
+  "condition_demonstrated": true,
+  "after": {
+    "visible_entries": 0,
+    "visible_named_semaphores": 0
+  },
+  "finished_at": "2026-12-11T05:28:08.109232+00:00",
+  "exit_code": 0,
+  "limits": [
+    "The CPU child deliberately bypasses finalizers; this is not a reproduction of the vLLM cause.",
+    "Current namespace counts do not prove every process/namespace/unnamed semaphore is clean.",
+    "Automatic unlink in this fixture does not authenticate or retroactively verify the prior GPU tracker outcome.",
+    "Original GPU warnings remain retained; no warning suppression, package change, model inference or existing-service change."
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "source": "a10f785655d61b50b5580d2e922e4fa1bc92702c",
+  "workflows": [
+    {
+      "id": 50014517060,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_number": 176,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50014517060/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50014517060/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 50014516986,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_number": 196,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50014516986/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50014516986/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 50014517024,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_number": 244,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50014517024/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50014517024/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "logs": [
+    {
+      "job_id": 154172167796,
+      "tests": [
+        "Ran 1007 tests in 76.836s"
+      ],
+      "outcome": [
+        "FAILED (failures=1, errors=3, skipped=4)"
+      ],
+      "merge": "3d875e34debe0a4a2245bc9ce3811cef6afe236f"
+    },
+    {
+      "job_id": 154172166713,
+      "tests": [
+        "Ran 1007 tests in 68.715s"
+      ],
+      "outcome": [
+        "FAILED (failures=1, errors=3, skipped=4)"
+      ],
+      "merge": "3d875e34debe0a4a2245bc9ce3811cef6afe236f"
+    },
+    {
+      "job_id": 154172167114,
+      "tests": [
+        "Ran 1007 tests in 79.017s"
+      ],
+      "outcome": [
+        "FAILED (failures=1, errors=3, skipped=7)"
+      ],
+      "merge": "3d875e34debe0a4a2245bc9ce3811cef6afe236f"
+    }
+  ],
+  "failures": {
+    "term_ignoring_child": "Owned fixture timed out after 15s; parent exit prevented anticipated kill escalation",
+    "kubectl_read_fixture": "Returned overall deadline124 rather than partial1; shell-stub child held output open",
+    "replacement_fixture": "Two subcases missing snapshot because kubectl stub did not accept request-timeout flag"
+  },
+  "unchanged_retry": false,
+  "repair": "Hard collector-group KILL deadline; keep foreground per-command limits; single-process read fixture plus separate descendant fixture; update kubectl stub contract"
+}

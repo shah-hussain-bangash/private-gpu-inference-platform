@@ -52,7 +52,7 @@ class DashboardDemoTests(unittest.IsolatedAsyncioTestCase):
                 destinations = set(re.findall(r'data-console-hash="([^"]+)"', portfolio))
                 workspaces = set(re.findall(r'data-workspace="([^"]+)"', console))
                 panels = set(re.findall(r'id="(readiness-pane-[^"]+)"', console))
-                self.assertEqual(len(workspaces), 12)
+                self.assertEqual(len(workspaces), 14)
                 self.assertEqual(destinations, workspaces | (panels - {"readiness-pane-evidence"}))
                 self.assertEqual(console.count("data-capability-status="), 17)
                 self.assertIn('href="../../portfolio/"', console)

@@ -47,6 +47,10 @@ if scenario == "worker-loss":
     placement = {"labelSelector": deployment["spec"]["selector"], "topologyKey": "kubernetes.io/hostname"}
     pod["affinity"] = {"podAntiAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": [placement]}}
 gateway.update(image=image, imagePullPolicy="Never")
+if scenario == "pod-loss":
+    gateway.update(command=["python", "-m", "uvicorn", "rehearsal.trace_gateway:create_app", "--factory",
+                            "--host", "0.0.0.0", "--port", "8000"], args=[])
+    gateway.setdefault("env", []).append({"name":"REHEARSAL_CORRELATION", "value":"1"})
 serving.update(
     image=image, imagePullPolicy="Never",
     command=["python", "-m", "uvicorn", "protocol_fixture:app", "--host", "127.0.0.1", "--port", "8001"],
@@ -58,6 +62,8 @@ serving.update(
                   {"name": "fixture", "mountPath": "/app/bilingual-holdout-v1.json",
                    "subPath": "bilingual-holdout-v1.json", "readOnly": True}],
 )
+if scenario == "pod-loss":
+    serving["env"].append({"name":"REHEARSAL_CORRELATION", "value":"1"})
 pod["volumes"] = [{"name": "fixture", "configMap": {"name": "protocol-fixture"}}]
 Path(workload_path).write_text(json.dumps({"apiVersion": "v1", "kind": "List", "items": [deployment, service]}))
 Path(policy_path).write_text(json.dumps(policy))
@@ -146,7 +152,8 @@ deployment=deployment/private-inference
 
 observe_release() {
   local stage=$1 host=${2:-$service_ip} caller=${3:-allowed}
-  kubectl -n approved-client exec -i "$caller" -- python - "$host" "$stage" "$GITHUB_SHA" <<'PY' > "$release_dir/release-$stage.json"
+  local observation_status=0
+  kubectl -n approved-client exec -i "$caller" -- python - "$host" "$stage" "$GITHUB_SHA" "$scenario" <<'PY' > "$release_dir/release-$stage.json" || observation_status=$?
 import asyncio
 import json
 import os
@@ -157,8 +164,9 @@ import httpx
 sys.path.insert(0, "/app/kind-data")
 from rehearsal.evaluate import DATASETS, evaluate
 from rehearsal.release_gate import assess
+from rehearsal.trace_gateway import instrument_probe_requests
 
-host, stage, revision = sys.argv[1:]
+host, stage, revision, scenario = sys.argv[1:]
 dataset = DATASETS["bilingual-holdout-v1"]
 environment = "protocol-fixture"
 budget = 16
@@ -171,10 +179,17 @@ async def observe():
         denied = await client.post(endpoint, json=payload)
         assert denied.status_code == 401, denied.status_code
         client.headers["Authorization"] = "Bearer " + os.environ["LOCAL_GATEWAY_TOKEN"]
+        diagnostics = [] if scenario == "pod-loss" else None
+        if diagnostics is not None:
+            instrument_probe_requests(client, diagnostics)
         report = await evaluate(
             client, label=stage, revision=revision, environment=environment,
             dataset_path=dataset, max_output_tokens=budget,
         )
+        if diagnostics is not None:
+            assert len(diagnostics) == len(report["cases"])
+            for case, diagnostic in zip(report["cases"], diagnostics):
+                case["diagnostic"] = diagnostic
     gate = assess(
         report, dataset_path=dataset, revision=revision, environment=environment,
         max_output_tokens=budget, minima={"en": "1", "ar": "1"},
@@ -185,6 +200,25 @@ async def observe():
 
 print(json.dumps(asyncio.run(observe()), indent=2))
 PY
+  # Preserve the currently serving Pod before the next replacement removes it.
+  # Capture is diagnostic: never mask the evaluator's original exit status.
+  if [[ "$scenario" == pod-loss ]]; then
+    case "$stage" in
+      stable|candidate|rollback)
+        bash rehearsal/collect_correlation.sh "$release_dir/replacement-$stage-correlation" \
+          || echo "Replacement correlation capture incomplete for $stage." >&2
+        ;;
+      stream-promotion|stream-switchback|after-retirement|before-pod-loss|after-pod-loss)
+        # Retain this stage before a failed gate triggers route restoration/teardown.
+        # Collection is read-only and cannot change the observation or gate result.
+        if (( observation_status != 0 )) || [[ "$(read_decision "$stage")" != allow ]]; then
+          bash rehearsal/collect_correlation.sh "$release_dir/release-$stage-correlation" \
+            || echo "Release correlation capture incomplete for $stage." >&2
+        fi
+        ;;
+    esac
+  fi
+  return "$observation_status"
 }
 
 read_decision() {
@@ -345,6 +379,7 @@ print(json.dumps({"service_uid": service["metadata"]["uid"], "selector": service
 }
 
 snapshot_route private-inference stable-before
+bash rehearsal/collect_network_counters.sh > "$release_dir/network-counters-before.jsonl" || true
 mark_phase stable
 start_sampler isolated "$release_dir/isolated-stable-observations.json"
 mark_phase candidate_requested
@@ -368,6 +403,11 @@ snapshot_route private-inference stable-after
 observe_release isolated-stable
 test "$(read_decision isolated-stable)" = allow
 stop_sampler
+bash rehearsal/collect_network_counters.sh > "$release_dir/network-counters-after.jsonl" || true
+python -m rehearsal.network_counters compare "$release_dir/network-counters-before.jsonl" \
+  "$release_dir/network-counters-after.jsonl" | tee "$release_dir/network-counter-deltas.json" || true
+
+bash rehearsal/collect_correlation.sh "$release_dir/isolated-correlation" || echo "Correlation capture incomplete" >&2
 
 python3 - "$release_dir" <<'PY' | tee "$release_dir/isolated-release-summary.json"
 import json
@@ -547,6 +587,7 @@ mark_phase switchback_converged
 sleep 5
 stop_sampler
 snapshot_completion_counts concurrent
+bash rehearsal/collect_correlation.sh "$release_dir/promotion-correlation" || echo "Promotion correlation capture incomplete" >&2
 
 # Check a request admitted before each selector switch while verifying fresh traffic on the new route.
 start_held_stream() {

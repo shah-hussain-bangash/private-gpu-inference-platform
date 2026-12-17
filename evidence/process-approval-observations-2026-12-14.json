@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "scope": "Opt-in local process-owned candidate approvals; synthetic ASGI inference, real SQLite faults and owned child/fork processes",
+  "tests": 14,
+  "skips": 0,
+  "failures": 0,
+  "errors": 0,
+  "passed": true,
+  "observations": [
+    {
+      "test": "test_process_approval.ProcessGatewayTests.test_after_fault_repair_new_process_revalidation_restores_eligibility",
+      "kind": "probe_result",
+      "observation": {
+        "http_status": 200,
+        "response_revision": null,
+        "active": "candidate",
+        "generation": 4,
+        "approval_present": false,
+        "canary_present": false,
+        "candidate_readiness_calls": 1,
+        "candidate_generations": 24,
+        "policy_matches": true,
+        "binding_matches": true,
+        "old_approval_owner_matches": false,
+        "routing_paused_before": false,
+        "old_promotion_status": 409,
+        "validation_status": 200,
+        "new_approval_owner_matches": true
+      }
+    },
+    {
+      "test": "test_process_approval.ProcessGatewayTests.test_dual_write_failure_blocks_reconstructed_promotion_before_readiness",
+      "kind": "probe_result",
+      "observation": {
+        "http_status": 503,
+        "response_revision": null,
+        "active": "stable",
+        "generation": 1,
+        "approval_present": true,
+        "canary_present": false,
+        "candidate_readiness_calls": 0,
+        "candidate_generations": 0,
+        "policy_matches": true,
+        "binding_matches": true,
+        "old_approval_owner_matches": false,
+        "routing_paused_before": false
+      }
+    },
+    {
+      "test": "test_process_approval.ProcessGatewayTests.test_dual_write_failure_keeps_persisted_canary_paused_in_new_process",
+      "kind": "probe_result",
+      "observation": {
+        "http_status": 200,
+        "response_revision": "stable",
+        "active": "stable",
+        "generation": 2,
+        "approval_present": true,
+        "canary_present": true,
+        "candidate_readiness_calls": 0,
+        "candidate_generations": 0,
+        "policy_matches": true,
+        "binding_matches": true,
+        "old_approval_owner_matches": false,
+        "routing_paused_before": true
+      }
+    },
+    {
+      "test": "test_process_approval.ProcessGatewayTests.test_healthy_reconstruction_requires_new_approval",
+      "kind": "probe_result",
+      "observation": {
+        "http_status": 409,
+        "response_revision": null,
+        "active": "stable",
+        "generation": 2,
+        "approval_present": false,
+        "canary_present": false,
+        "candidate_readiness_calls": 0,
+        "candidate_generations": 0,
+        "policy_matches": true,
+        "binding_matches": true,
+        "old_approval_owner_matches": false,
+        "routing_paused_before": false
+      }
+    },
+    {
+      "test": "test_process_approval.ProcessOwnershipTests.test_actual_owned_fork_does_not_inherit_eligibility",
+      "kind": "fork_result",
+      "observation": {
+        "parent_owner": true,
+        "child_owner": false,
+        "child_exit": 0
+      }
+    }
+  ]
+}

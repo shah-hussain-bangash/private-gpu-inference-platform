@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "source_revision": "1b5888cc890b0bc27b4f5ed0424637a4902545f0",
+  "merge_revision": "115a5740bc643f83cc4081889d8cad43f87f4874",
+  "run_id": 47824258397,
+  "job_id": 146646349148,
+  "artifact_id": 16060179162,
+  "artifact_zip_sha256": "700e8664459e93238f08fba8e374014170b8750ca01d38723f4541085548104f",
+  "downloaded_digest_verified": true,
+  "conclusion": "failure",
+  "failed_gate": "Post-isolation stable evaluation must allow",
+  "stable_evaluation": {
+    "ar": {
+      "attempted": 12,
+      "completed": 11,
+      "matched": 11
+    },
+    "en": {
+      "attempted": 12,
+      "completed": 12,
+      "matched": 12
+    }
+  },
+  "failed_cases": [
+    {
+      "id": "holdout-supplier-02-ar",
+      "language": "ar",
+      "category": "extraction",
+      "outcome": "client_timeout",
+      "exact_match": false
+    }
+  ],
+  "configured_evaluator_client_timeout_seconds": 5,
+  "sampler_final_report_bytes": 0,
+  "sampler_final_summary": "unavailable after early exit, not a zero-request success",
+  "gateway_trace_rows": 2093,
+  "gateway_rejected_rows": 0,
+  "upstream_trace_rows": 496,
+  "upstream_rejected_rows": 0,
+  "gateway_observations": 123,
+  "maximum_traced_gateway_duration_ms": 104.1449,
+  "limitation": "The actual failed stable-evaluation request had no correlation ID in this revision. Sampler server observations cannot establish the cause of that untraced timeout. New code adds evaluator IDs and incremental caller checkpoints.",
+  "scope": "Disposable CPU protocol fixture. No private staging, GPU quality/performance or production acceptance."
+}

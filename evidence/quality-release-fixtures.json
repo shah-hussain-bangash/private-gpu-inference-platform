@@ -1,0 +1,293 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-12-07T07:52:36.270257+00:00",
+  "environment": "local-loopback-only",
+  "provenance": "synthetic-protocol-fixtures-no-real-model-no-gpu-inference",
+  "git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+  "revision_source": "clean-checkout",
+  "source_sha256": "0510dd7ccb0c1db9c51575e5cf6a5020831b5f786f2bc6181332df47daaf82d8",
+  "source_unchanged_during_run": true,
+  "passed": true,
+  "bilingual_release": {
+    "environment": "separate-loopback-protocol-fixture-processes",
+    "git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+    "revision_source": "clean-checkout",
+    "rejected": {
+      "ar": {
+        "attempted": 12,
+        "completed": 12,
+        "matched": 11
+      },
+      "en": {
+        "attempted": 12,
+        "completed": 12,
+        "matched": 12
+      }
+    },
+    "accepted": {
+      "ar": {
+        "attempted": 12,
+        "completed": 12,
+        "matched": 12
+      },
+      "en": {
+        "attempted": 12,
+        "completed": 12,
+        "matched": 12
+      }
+    },
+    "revision_after_gateway_restart": "next",
+    "revision_after_rollback": "stable",
+    "audit": [
+      {
+        "generation": 1,
+        "action": "validate"
+      },
+      {
+        "generation": 2,
+        "action": "validate"
+      },
+      {
+        "generation": 3,
+        "action": "promote"
+      },
+      {
+        "generation": 4,
+        "action": "rollback"
+      }
+    ]
+  },
+  "process_failure_recovery": {
+    "schema_version": 1,
+    "provenance": "protocol-fixture-no-gpu",
+    "revision_source": "clean-checkout",
+    "session": {
+      "schema_version": 1,
+      "capture_id": "53ce035688b247a3a9e7d6eaf87034c6",
+      "label": "loopback-fixture",
+      "provenance": "protocol-fixture-no-gpu",
+      "git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+      "declared_model_revision": "protocol-fixture-v1",
+      "declared_runtime_revision": "separate-loopback-uvicorn-processes",
+      "started_at_utc": "2026-12-07T07:52:32.948364+00:00",
+      "finished_at_utc": "2026-12-07T07:52:33.443070+00:00",
+      "profiles": [
+        {
+          "started_at_utc": "2026-12-07T07:52:32.948385+00:00",
+          "schema_version": 1,
+          "run_label": "baseline",
+          "workload": "synthetic-bilingual-exact-response-v1",
+          "requests": 8,
+          "concurrency": 1,
+          "warmup_outcomes": {
+            "completed": 2
+          },
+          "elapsed_seconds": 0.1465,
+          "outcomes": {
+            "completed": 8
+          },
+          "successful_requests_per_second": 54.626,
+          "p95_time_to_first_delta_ms": 20.617,
+          "p95_completion_ms": 20.806,
+          "exact_match": {
+            "en": {
+              "attempted": 4,
+              "matched": 4
+            },
+            "ar": {
+              "attempted": 4,
+              "matched": 4
+            }
+          }
+        },
+        {
+          "started_at_utc": "2026-12-07T07:52:33.254614+00:00",
+          "schema_version": 1,
+          "run_label": "concurrent",
+          "workload": "synthetic-bilingual-exact-response-v1",
+          "requests": 8,
+          "concurrency": 2,
+          "warmup_outcomes": {
+            "completed": 2
+          },
+          "elapsed_seconds": 0.1417,
+          "outcomes": {
+            "completed": 8
+          },
+          "successful_requests_per_second": 56.44,
+          "p95_time_to_first_delta_ms": 39.294,
+          "p95_completion_ms": 39.895,
+          "exact_match": {
+            "en": {
+              "attempted": 4,
+              "matched": 4
+            },
+            "ar": {
+              "attempted": 4,
+              "matched": 4
+            }
+          }
+        }
+      ],
+      "gpu_telemetry": null,
+      "declared_session_cost": null
+    },
+    "recovery": {
+      "schema_version": 1,
+      "label": "loopback-fixture-restart",
+      "started_at_utc": "2026-12-07T07:52:33.443318+00:00",
+      "timeout_seconds": 12,
+      "sample_interval_seconds": 0.05,
+      "checkpoint_elapsed_seconds": {
+        "baseline_inference_completed": 0.1491,
+        "upstream_unready": 0.3931,
+        "upstream_ready_after_outage": 2.369,
+        "post_outage_inference_completed": 2.4939
+      },
+      "gateway_unavailable_polls": 0,
+      "recovery_probe_outcome": "completed",
+      "recovery_probe_exact_match": true,
+      "observed_unready_to_success_seconds": 2.1009,
+      "status": "recovered"
+    },
+    "health_events": [
+      {
+        "schema_version": 1,
+        "event_id": "2ddfea030c84405da0896db302fca4b7",
+        "event": "unhealthy",
+        "previous": "healthy",
+        "state": "upstream_unready",
+        "consecutive_polls": 2,
+        "observed_at_utc": "2026-12-07T07:52:33.960427+00:00"
+      },
+      {
+        "schema_version": 1,
+        "event_id": "f4bddc433d134c569905336bf683fede",
+        "event": "recovered",
+        "previous": "upstream_unready",
+        "state": "healthy",
+        "consecutive_polls": 2,
+        "observed_at_utc": "2026-12-07T07:52:35.996622+00:00"
+      }
+    ],
+    "incident_journal": [
+      {
+        "consecutive_polls": 2,
+        "event": "recovered",
+        "event_id": "f4bddc433d134c569905336bf683fede",
+        "observed_at_utc": "2026-12-07T07:52:35.996622+00:00",
+        "previous": "upstream_unready",
+        "schema_version": 1,
+        "state": "healthy",
+        "acknowledged_by": null,
+        "acknowledged_at_utc": null
+      },
+      {
+        "consecutive_polls": 2,
+        "event": "unhealthy",
+        "event_id": "2ddfea030c84405da0896db302fca4b7",
+        "observed_at_utc": "2026-12-07T07:52:33.960427+00:00",
+        "previous": "healthy",
+        "schema_version": 1,
+        "state": "upstream_unready",
+        "acknowledged_by": "fixture-operator",
+        "acknowledged_at_utc": "2026-12-07T07:52:33.961117+00:00"
+      }
+    ]
+  },
+  "structured_citations": {
+    "schema_version": 1,
+    "workload": "structured-citation-bilingual-v1",
+    "mode": "deterministic-reviewed-facts",
+    "cases": [
+      {
+        "id": "record-en",
+        "language": "en",
+        "source": "S28",
+        "disposition": "accept",
+        "expected_disposition": "accept",
+        "matched": true
+      },
+      {
+        "id": "record-ar",
+        "language": "ar",
+        "source": "S28",
+        "disposition": "accept",
+        "expected_disposition": "accept",
+        "matched": true
+      },
+      {
+        "id": "field-en",
+        "language": "en",
+        "source": "S46",
+        "disposition": "accept",
+        "expected_disposition": "accept",
+        "matched": true
+      },
+      {
+        "id": "field-ar",
+        "language": "ar",
+        "source": "S46",
+        "disposition": "accept",
+        "expected_disposition": "accept",
+        "matched": true
+      },
+      {
+        "id": "approval-en",
+        "language": "en",
+        "source": "S61",
+        "disposition": "accept",
+        "expected_disposition": "accept",
+        "matched": true
+      },
+      {
+        "id": "approval-ar",
+        "language": "ar",
+        "source": "S61",
+        "disposition": "accept",
+        "expected_disposition": "accept",
+        "matched": true
+      },
+      {
+        "id": "missing-en",
+        "language": "en",
+        "source": null,
+        "disposition": "review",
+        "expected_disposition": "review",
+        "matched": true
+      },
+      {
+        "id": "missing-ar",
+        "language": "ar",
+        "source": null,
+        "disposition": "review",
+        "expected_disposition": "review",
+        "matched": true
+      },
+      {
+        "id": "conflict-en",
+        "language": "en",
+        "source": null,
+        "disposition": "review",
+        "expected_disposition": "review",
+        "matched": true
+      },
+      {
+        "id": "conflict-ar",
+        "language": "ar",
+        "source": null,
+        "disposition": "review",
+        "expected_disposition": "review",
+        "matched": true
+      }
+    ]
+  },
+  "real_model": {
+    "status": "not-run",
+    "reason": "Requires a separately started local model endpoint."
+  },
+  "live_staging_acceptance": {
+    "status": "pending",
+    "reason": "No private staging environment is configured."
+  }
+}

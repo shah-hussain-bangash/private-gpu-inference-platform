@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "scope": "Offline README, SECURITY and docs Markdown targets/Markdown anchors; not full GitHub rendering or external availability.",
+  "passed": true,
+  "source_files": 89,
+  "checked_local_links": 1236,
+  "external_links_skipped": 136,
+  "errors": []
+}

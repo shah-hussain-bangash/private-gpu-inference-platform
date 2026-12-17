@@ -1,0 +1,357 @@
+{
+  "schema_version": 1,
+  "checked_date": "2026-12-14",
+  "candidate": {
+    "pr": 19,
+    "branch": "quality/bilingual-evidence",
+    "revision": "e162f10141aaba2508cb35b6203294c65dc3b4f4",
+    "base": "main",
+    "main_revision": "a6f175441ddb88dfa6e347464268d6a886499188",
+    "main_only_commits": 0,
+    "candidate_only_commits": 105
+  },
+  "older_prs": [
+    {
+      "pr": 3,
+      "head": "c145f1ebe37da2f8f8274fec49ba32453f67fdd0",
+      "comparison_base": "2560abebc7cceb3bc26657175e7206b4f2f2d07c",
+      "head_is_candidate_ancestor": false,
+      "candidate_only_commits": 124,
+      "older_only_commits": 6,
+      "files": [
+        {
+          "path": "README.md",
+          "older_blob_sha256": "77d55079856aaffa2d0c6dc1c3d0c7dcf0b8490a6b1015683da16ff8e8b7455a",
+          "candidate_blob_sha256": "db5e963110ef015dde5633cd6e11401ddf66390cd500bfac4bafce808970cee7",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "docs/RTX3080-WORKSTATION-REHEARSAL.md",
+          "older_blob_sha256": "127352b216f0e8910ed80e5fa85f06891246b48ac16ffde0413f21eab43440d8",
+          "candidate_blob_sha256": "216796b7fbf48dff01131364211c37c6d66d7001a590eb0371deba24a7a1d7be",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "evaluation/bilingual-workstation-challenge-v1.json",
+          "older_blob_sha256": "2ff74df19c4cadd75d11752cecb2ced9ae394e52698b4b9da30af9db098d9864",
+          "candidate_blob_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+          "byte_identical": false,
+          "json_semantic_equal": true
+        },
+        {
+          "path": "evidence/rtx3080-workstation-2026-12-04.json",
+          "older_blob_sha256": "963b3707f550d72e586863850a0602ed75549f65f86e1cdc7d7a4e9906d7e20b",
+          "candidate_blob_sha256": "963b3707f550d72e586863850a0602ed75549f65f86e1cdc7d7a4e9906d7e20b",
+          "byte_identical": true,
+          "json_semantic_equal": true
+        },
+        {
+          "path": "rehearsal/evaluate.py",
+          "older_blob_sha256": "ec790d813daac3d8923a13c9fc038076c8640dc94b3c337b1803364b59a7bc6d",
+          "candidate_blob_sha256": "ad2a41678c335a01820b98b29d2a67a7a725af347c95015fefc89c8d8eb2d863",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        }
+      ]
+    },
+    {
+      "pr": 4,
+      "head": "a4189b0cd89b83eb351fc5fdd873f67c4e3d836b",
+      "comparison_base": "c145f1ebe37da2f8f8274fec49ba32453f67fdd0",
+      "head_is_candidate_ancestor": false,
+      "candidate_only_commits": 124,
+      "older_only_commits": 8,
+      "files": [
+        {
+          "path": ".dockerignore",
+          "older_blob_sha256": "14aa00da0b993fdce559db988b10f7cedebdd9e1cca68e2c198836614626dc66",
+          "candidate_blob_sha256": "14aa00da0b993fdce559db988b10f7cedebdd9e1cca68e2c198836614626dc66",
+          "byte_identical": true,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "Dockerfile",
+          "older_blob_sha256": "4296c1ef0eeac9c7b92411d41df3851f2d15288917fa9ecc73913fd421baefb1",
+          "candidate_blob_sha256": "4296c1ef0eeac9c7b92411d41df3851f2d15288917fa9ecc73913fd421baefb1",
+          "byte_identical": true,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "README.md",
+          "older_blob_sha256": "00cb888d5885993035c86aeb0686cf2efa2782507c6401fa6356c8aaa346fc9e",
+          "candidate_blob_sha256": "db5e963110ef015dde5633cd6e11401ddf66390cd500bfac4bafce808970cee7",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "docs/OPERATIONS-CONSOLE.md",
+          "older_blob_sha256": "1c11ae5dd60c4bbd9ef729bf8dbce59546a06ba8f65a46f1ba4e009c582e98b5",
+          "candidate_blob_sha256": "e3c8f50626a91d4ed87dfbb720f4ec0ef60ca5ff31b2d4b138fcde33aeaf259b",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "docs/images/gpu-operations-architecture.png",
+          "older_blob_sha256": "5a84ee88460bf1776287fa6c23b53462b40c0dda5f04a0c139fff599ff4df314",
+          "candidate_blob_sha256": "5a84ee88460bf1776287fa6c23b53462b40c0dda5f04a0c139fff599ff4df314",
+          "byte_identical": true,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "docs/images/gpu-operations-capabilities.jpg",
+          "older_blob_sha256": "ccecdbaf693c3b9b2f57c1462fd776a0426b722d989a4ade48fc7cdd87573457",
+          "candidate_blob_sha256": "94d255420e4cbb872a8f4e99e2d66ea1fa5209f4a6b0e134c847d9e8f9bd2b17",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "docs/images/gpu-operations-overview.jpg",
+          "older_blob_sha256": "e618231cf579cc393f49aa0e013998f4295ccf051ef5747b9ef73244fdfda334",
+          "candidate_blob_sha256": "d3892deae6c81dc6db8f51c5721ea27f4d4acf14a8fd3455605980849a78d3c6",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "docs/images/gpu-operations-production-readiness.jpg",
+          "older_blob_sha256": "4b64157b36db839f63090da3d85a76cec1382549995575e29cf1341703bb5a6d",
+          "candidate_blob_sha256": "0f856cc811bafa11036a80a9bdd76e296e27a65322f2cf54e4c9ba781401f328",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "docs/images/gpu-operations-sign-in.jpg",
+          "older_blob_sha256": "047287d5fce3f06cb287bd0c15ceabdfb5ea6a417c4d4e02af93b35493a92cb4",
+          "candidate_blob_sha256": "feb97a36f1746751b0637b3422ecb0083ce63a4913f7fc50ae317344537aa2c1",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "platform_local/operations_api.py",
+          "older_blob_sha256": "6269ec931a5406cb43708602c56a3785168c7a2a99e5b6a0047d9532afa2ef14",
+          "candidate_blob_sha256": "2088d25be3a7b9a60c4fa23995bb92d2dbed0dedb19a11a0580761b28a5df531",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "platform_local/operations_ui/index.html",
+          "older_blob_sha256": "c76113f09704ee2f137338a031795cdab77483e4e08f186f1c1d018170a6d12e",
+          "candidate_blob_sha256": "5b29e35401ce71d008d200aad23bb2558de1fccb26659e0dd3ef67e0ff9d6b6c",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "platform_local/operations_ui/ops.js",
+          "older_blob_sha256": "09d7888d493ad8779266eea47dce80d248c559e5f91bc4274861e3da272f893a",
+          "candidate_blob_sha256": "9bc297eac953cee503d4839e364ffbf38e3f9713bc053b289fc624b2de482129",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "platform_local/operations_ui/workspace-theme.css",
+          "older_blob_sha256": "b443ddd78434d640519bfe1a6b5b278ac90f313b4b03602b28bfd30a8f5f05f3",
+          "candidate_blob_sha256": "1630ed54fc03fc2dc74be5b1a02577d24e2a4716215bad8f4bbe509a3c140f55",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "rehearsal/dashboard/portfolio.html",
+          "older_blob_sha256": "86749edd080915986f154dee21031cd36ef2ecf2a58213d70976c0b60b8d7b1a",
+          "candidate_blob_sha256": "eeae43330f307fd2f7bd3f6e9023ca6e68ebfe63d3e70cd85b658bae91c816e6",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "tests/browser_smoke.py",
+          "older_blob_sha256": "4e33675c2a8fe71c28a942ed8c2b1f7737568a6c1e7b39a9b3839ed33184e0d9",
+          "candidate_blob_sha256": "6171e66249501214b9b1dbf70cd5af73040d5513a137854eae49929570bad3c1",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "tests/test_dashboard_demo.py",
+          "older_blob_sha256": "3c6f006768d8e47d6242b4b218da09f1ae4966df9f17e91c5a6abb6421fc123b",
+          "candidate_blob_sha256": "509e56936eb050e1c87d53f082bedb8b86cfe314a7c096f2d71b4ad37a761cc6",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "tests/test_operations_platform.py",
+          "older_blob_sha256": "508f6831f681855eb1950790484d3131a02255ae151b173f9157ea366f19dbb5",
+          "candidate_blob_sha256": "ca0d5b027fde120e5b1811715b23ab4621ebf70b0a610af9212b2d3960d38a55",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        }
+      ]
+    },
+    {
+      "pr": 12,
+      "head": "250a9aaf9d76f830f5e6c169f683d16b9d6d018b",
+      "comparison_base": "feb8dde862610480db1258a26803deb94887e5c8",
+      "head_is_candidate_ancestor": false,
+      "candidate_only_commits": 114,
+      "older_only_commits": 2,
+      "files": [
+        {
+          "path": "docs/RTX3080-WORKSTATION-REHEARSAL.md",
+          "older_blob_sha256": "401319ea5c4a695923328d0909f254d529c5e8f7ab7300664fe448060639b5b7",
+          "candidate_blob_sha256": "216796b7fbf48dff01131364211c37c6d66d7001a590eb0371deba24a7a1d7be",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "evidence/rtx3080-procurement-bilingual-paired-2026-12-05.json",
+          "older_blob_sha256": "0efa63c29cdfe437b4abf138f9078d0c6182cb71a3d0fa6f1d14a05c7015dea4",
+          "candidate_blob_sha256": null,
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "rehearsal/evaluate.py",
+          "older_blob_sha256": "a1fb36eda1cce9ff9af7df83796240661f8537fa1fe911030264e05616716716",
+          "candidate_blob_sha256": "ad2a41678c335a01820b98b29d2a67a7a725af347c95015fefc89c8d8eb2d863",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        },
+        {
+          "path": "tests/test_quality_evaluation.py",
+          "older_blob_sha256": "78f282dfab3c15711a7c953c6c8eab2cfff0f42420a6e506367c76f6c5254233",
+          "candidate_blob_sha256": "8cbd42fdb22d10975d16486d64548123af573c0bafc906500eb4d536c8447933",
+          "byte_identical": false,
+          "json_semantic_equal": null
+        }
+      ]
+    }
+  ],
+  "retained_pr12": {
+    "path": "evidence/rtx3080-procurement-bilingual-paired-2026-12-05.json",
+    "sha256": "0efa63c29cdfe437b4abf138f9078d0c6182cb71a3d0fa6f1d14a05c7015dea4",
+    "pr_head": "250a9aaf9d76f830f5e6c169f683d16b9d6d018b",
+    "reported_measured_revision": "c5500af4faec2a1ae1a6e9d3375aab42795e6213",
+    "reported_decision": {
+      "minimum_exact_matches_each_language": 8,
+      "required_citations_each_language": 3,
+      "required_abstention_each_language": 3,
+      "baseline": "missed",
+      "candidate": "missed",
+      "promotion": "blocked"
+    },
+    "prompt_results": [
+      {
+        "prompt_variant": "procurement-bilingual",
+        "prompt_rules_sha256": "e435e5720374ea2e06880d6e53beb92d87d29fabae1738a128951c82ebc23751",
+        "by_language": {
+          "ar": {
+            "attempted": 9,
+            "completed": 9,
+            "matched": 5
+          },
+          "en": {
+            "attempted": 9,
+            "completed": 9,
+            "matched": 5
+          }
+        },
+        "by_category": {
+          "abstention": {
+            "ar": {
+              "attempted": 3,
+              "completed": 3,
+              "matched": 2
+            },
+            "en": {
+              "attempted": 3,
+              "completed": 3,
+              "matched": 2
+            }
+          },
+          "citation": {
+            "ar": {
+              "attempted": 3,
+              "completed": 3,
+              "matched": 0
+            },
+            "en": {
+              "attempted": 3,
+              "completed": 3,
+              "matched": 0
+            }
+          },
+          "extraction": {
+            "ar": {
+              "attempted": 3,
+              "completed": 3,
+              "matched": 3
+            },
+            "en": {
+              "attempted": 3,
+              "completed": 3,
+              "matched": 3
+            }
+          }
+        }
+      },
+      {
+        "prompt_variant": "task-routed",
+        "prompt_rules_sha256": "0d90f2be2e35f4806b277280b37dff85116212d0864e1fe141033fbc9c690c36",
+        "by_language": {
+          "ar": {
+            "attempted": 9,
+            "completed": 9,
+            "matched": 5
+          },
+          "en": {
+            "attempted": 9,
+            "completed": 9,
+            "matched": 8
+          }
+        },
+        "by_category": {
+          "abstention": {
+            "ar": {
+              "attempted": 3,
+              "completed": 3,
+              "matched": 2
+            },
+            "en": {
+              "attempted": 3,
+              "completed": 3,
+              "matched": 3
+            }
+          },
+          "citation": {
+            "ar": {
+              "attempted": 3,
+              "completed": 3,
+              "matched": 1
+            },
+            "en": {
+              "attempted": 3,
+              "completed": 3,
+              "matched": 2
+            }
+          },
+          "extraction": {
+            "ar": {
+              "attempted": 3,
+              "completed": 3,
+              "matched": 2
+            },
+            "en": {
+              "attempted": 3,
+              "completed": 3,
+              "matched": 3
+            }
+          }
+        }
+      }
+    ]
+  },
+  "decision": "Continue PR19; no merge/cherry-pick of older snapshots. Preserve PR12 failed experiment without registering its prompt.",
+  "limits": [
+    "Git ancestry/byte/JSON comparisons do not establish feature equivalence or independent evidence authenticity",
+    "PR4 uses PR3 as its intrinsic comparison base; all its changed paths already exist in candidate",
+    "Historical measured model results are not current-head acceptance"
+  ]
+}

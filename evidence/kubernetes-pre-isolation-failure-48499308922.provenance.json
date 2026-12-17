@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "source_revision": "872efbf482d7ec17ca4b369defdba00177102b06",
+  "merge_revision": "5655c30296c6a132bd79341bceb94c4dd834a55f",
+  "run_id": 48499308922,
+  "job_id": 148989351725,
+  "artifact_id": 16379976273,
+  "artifact_zip_sha256": "e45fb7b3ad17d8be8603cca0a632b64d9517b312b19378ab19de4e3b16745f73",
+  "downloaded_digest_verified": true,
+  "conclusion": "failure",
+  "stage": "Original replacement fixture evaluation assertion, before isolated sampler/audit",
+  "stable": {
+    "en": "12/12 complete and matched",
+    "ar": "12/12 complete and matched",
+    "gate": "allow"
+  },
+  "candidate": {
+    "en": {
+      "attempted": 12,
+      "completed": 11,
+      "matched": 11
+    },
+    "ar": {
+      "attempted": 12,
+      "completed": 12,
+      "matched": 11
+    },
+    "gate": "block",
+    "unexpected_failure": {
+      "id": "holdout-source-04-en",
+      "outcome": "client_timeout"
+    },
+    "intentional_wrong_answer": "holdout-source-01-ar"
+  },
+  "rollback": {
+    "en": "12/12 complete and matched",
+    "ar": "12/12 complete and matched",
+    "gate": "allow"
+  },
+  "replacement_window": {
+    "sample_pairs": 49,
+    "correct_pairs": 9,
+    "incomplete_pairs": 17,
+    "incorrect_pairs": 23,
+    "request_outcomes": {
+      "completed": 65,
+      "transport_or_protocol_error": 25,
+      "client_timeout": 8
+    },
+    "rollback_marker_to_correct_pair_seconds": 6.3347,
+    "scope": "Disruptive replacement with deliberately wrong candidate; not the isolated stable continuity window or a zero-downtime claim."
+  },
+  "isolated_correlation_audit": "not reached; no new Kubernetes snapshot consistency acceptance",
+  "failed_request_diagnostic": {
+    "probe_id": "cb36cd3a95b3428fadf31033a436862d",
+    "event": "connection.connect_tcp.failed",
+    "exception_type": "ConnectTimeout",
+    "elapsed_ms": 5004.8778,
+    "response_headers_observed": false,
+    "matching_retained_server_rows": 0,
+    "retained_server_rows": 504
+  },
+  "correction": "The earlier claim of a missing probe ID was incorrect. The caller diagnostic is present in the unchanged archived release-candidate.json.",
+  "limitation": "Caller observed a connection-establishment timeout. Cleanup retained the rollback Pod, not the removed candidate Pod; no matching retained row does not prove non-receipt. Underlying cause remains unproven. Timeouts and assertions unchanged; no retry requested.",
+  "scope": "Disposable CPU fixture only; held-out, GPU and private staging acceptance unaffected and pending."
+}

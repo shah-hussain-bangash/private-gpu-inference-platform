@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-12-11T05:03:19.935013+00:00",
+  "scope": "read-only postflight; known log-PID absence is not exhaustive descendant/resource verification",
+  "git_revision": "7c8e6c993227b6029a39aabfe42b0c3336c26254",
+  "source_clean": true,
+  "model_files_unchanged": true,
+  "runtime_metadata_unchanged": true,
+  "known_server_engine_log_pid_count": 6,
+  "known_log_pids_present_after_cleanup": 0,
+  "compute_processes_observed_after_cleanup": 0,
+  "single_semaphore_shutdown_warning_count": 3,
+  "limits": [
+    "Warnings are retained, not resolved by process exit.",
+    "PID absence and empty driver compute inventory do not prove all descendants/resources are clean.",
+    "No GPU exclusivity, application/platform acceptance or full-service recovery is established."
+  ]
+}

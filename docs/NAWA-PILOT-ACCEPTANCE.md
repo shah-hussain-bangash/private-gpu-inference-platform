@@ -1,5 +1,9 @@
 # GPU Operations and NAWA acceptance record
 
+A [synthetic document workflow](SYNTHETIC-DOCUMENT-JOURNEY.md) now joins document/access identity, application and persisted gateway request/revision/task receipts, exact canonical citation spans and simulated distinct-role review. This is development evidence only: the fixture backend copies author-defined unreviewed facts and both accepted records explicitly retain independent_acceptance=false. Actual approved workplace documents, external ACL/identity integration, named reviewers and model/task evaluation remain required.
+
+The [explicit caller task contract](KNOWN-TASK-CONTRACT.md) supplies an opt-in platform boundary for extraction/cited answers. Its synthetic checks do not accept this pilot. Before a document journey, bind an approved synthetic/de-identified document and its permissions to application request ID, gateway request/revision/task-contract receipt, source span verification and a named human review decision. No private document or existing workplace integration was accessed in this increment.
+
 This template records checks for one approved staging deployment and one workplace pilot. Fill in results after each run. Keep source quotations, credentials, and customer identifiers in the approved workplace environment.
 
 ## Staging preflight
@@ -43,3 +47,7 @@ The procurement owner approves a bounded set of representative English and Arabi
 | Actual attributable cost per completed document | | | |
 
 Compute time saved per document from paired review timings. Report counts and language splits with the results. Register exclusions or changes to the protocol. Record the application, platform, and operations owners' decision and any unresolved issue before expanding the pilot. Publish only approved aggregate results.
+
+Document consumer update (15 December 2026): [normal completion envelope required before proposal review](DOCUMENT-COMPLETION-ENVELOPE.md). Malformed/truncated/refusal/tool responses fail closed; synthetic review does not establish model or pilot acceptance.
+
+Document failure update (15 December 2026): [verified gateway correlation retained on failed/cancelled requests](DOCUMENT-FAILURE-CORRELATION.md). Inference completion remains separate from application acceptance; unverified receipts and partial output are not promoted.

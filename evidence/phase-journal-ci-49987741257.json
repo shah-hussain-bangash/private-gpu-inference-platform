@@ -1,0 +1,593 @@
+{
+  "head": "194d4d6e260c0fe41162b35814ea801ccb53c182",
+  "tested_merge": "fd6f1d3c823ae9a8b25f2ec33822b712b53545c0",
+  "draft": true,
+  "merged": false,
+  "runs": [
+    {
+      "id": 49987741150,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 189,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49987741150/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49987741150/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 49987741257,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 169,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49987741257/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49987741257/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 49987741176,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 237,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49987741176/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49987741176/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "job_summaries": [
+    {
+      "job_id": 154083738657,
+      "tests": [
+        "Ran 942 tests in 76.635s"
+      ],
+      "skips": [
+        "2026-12-17T05:58:23.0642264Z OK (skipped=4)"
+      ],
+      "merge": "fd6f1d3c823ae9a8b25f2ec33822b712b53545c0",
+      "coverage": [
+        "2026-12-17T05:58:24.8405308Z TOTAL                                        11097   2219   3342    485    78%"
+      ],
+      "new_methods": [
+        "2026-12-17T05:58:01.3988462Z test_baseline_persistence_failure_prevents_release_actions (test_quality_phase_journals.QualityPhaseJournalTests.test_baseline_persistence_failure_prevents_release_actions) ... ok",
+        "2026-12-17T05:58:01.4068652Z test_cancelled_baseline_keeps_unknown_attempt_and_no_release_action (test_quality_phase_journals.QualityPhaseJournalTests.test_cancelled_baseline_keeps_unknown_attempt_and_no_release_action) ... ok",
+        "2026-12-17T05:58:01.4168539Z test_cancelled_post_probe_propagates_without_automatic_rollback (test_quality_phase_journals.QualityPhaseJournalTests.test_cancelled_post_probe_propagates_without_automatic_rollback) ... ok",
+        "2026-12-17T05:58:01.4214643Z test_candidate_entry_passes_explicit_phase_directory (test_quality_phase_journals.QualityPhaseJournalTests.test_candidate_entry_passes_explicit_phase_directory) ... ok",
+        "2026-12-17T05:58:01.4250686Z test_checkout_destination_is_refused_before_network (test_quality_phase_journals.QualityPhaseJournalTests.test_checkout_destination_is_refused_before_network) ... ok",
+        "2026-12-17T05:58:01.4304664Z test_existing_destination_and_missing_parent_are_refused_before_network (test_quality_phase_journals.QualityPhaseJournalTests.test_existing_destination_and_missing_parent_are_refused_before_network) ... ok",
+        "2026-12-17T05:58:01.4361499Z test_observation_entry_uses_one_observation_journal (test_quality_phase_journals.QualityPhaseJournalTests.test_observation_entry_uses_one_observation_journal) ... ok",
+        "2026-12-17T05:58:01.4544614Z test_post_header_persistence_failure_uses_confirmed_rollback (test_quality_phase_journals.QualityPhaseJournalTests.test_post_header_persistence_failure_uses_confirmed_rollback) ... ok",
+        "2026-12-17T05:58:01.4640615Z test_post_terminal_write_failure_cannot_become_release_success (test_quality_phase_journals.QualityPhaseJournalTests.test_post_terminal_write_failure_cannot_become_release_success) ... ok",
+        "2026-12-17T05:58:01.4755126Z test_success_keeps_separate_inspectable_phase_journals (test_quality_phase_journals.QualityPhaseJournalTests.test_success_keeps_separate_inspectable_phase_journals) ... ok",
+        "2026-12-17T05:58:01.4812576Z test_without_option_no_phase_directory_is_created (test_quality_phase_journals.QualityPhaseJournalTests.test_without_option_no_phase_directory_is_created) ... ok",
+        "2026-12-17T05:58:01.4923533Z test_wrong_post_answers_remain_recorded_and_trigger_rollback (test_quality_phase_journals.QualityPhaseJournalTests.test_wrong_post_answers_remain_recorded_and_trigger_rollback) ... ok"
+      ]
+    },
+    {
+      "job_id": 154083738117,
+      "tests": [
+        "Ran 942 tests in 51.987s",
+        "Ran 2 tests in 0.278s",
+        "Ran 2 tests in 0.296s",
+        "Ran 2 tests in 0.275s"
+      ],
+      "skips": [
+        "2026-12-17T05:57:54.0435446Z OK (skipped=4)"
+      ],
+      "merge": "fd6f1d3c823ae9a8b25f2ec33822b712b53545c0",
+      "new_methods": [
+        "2026-12-17T05:57:40.1531934Z test_baseline_persistence_failure_prevents_release_actions (test_quality_phase_journals.QualityPhaseJournalTests.test_baseline_persistence_failure_prevents_release_actions) ... ok",
+        "2026-12-17T05:57:40.1611610Z test_cancelled_baseline_keeps_unknown_attempt_and_no_release_action (test_quality_phase_journals.QualityPhaseJournalTests.test_cancelled_baseline_keeps_unknown_attempt_and_no_release_action) ... ok",
+        "2026-12-17T05:57:40.1685559Z test_cancelled_post_probe_propagates_without_automatic_rollback (test_quality_phase_journals.QualityPhaseJournalTests.test_cancelled_post_probe_propagates_without_automatic_rollback) ... ok",
+        "2026-12-17T05:57:40.1709029Z test_candidate_entry_passes_explicit_phase_directory (test_quality_phase_journals.QualityPhaseJournalTests.test_candidate_entry_passes_explicit_phase_directory) ... ok",
+        "2026-12-17T05:57:40.1728424Z test_checkout_destination_is_refused_before_network (test_quality_phase_journals.QualityPhaseJournalTests.test_checkout_destination_is_refused_before_network) ... ok",
+        "2026-12-17T05:57:40.1758138Z test_existing_destination_and_missing_parent_are_refused_before_network (test_quality_phase_journals.QualityPhaseJournalTests.test_existing_destination_and_missing_parent_are_refused_before_network) ... ok",
+        "2026-12-17T05:57:40.1779744Z test_observation_entry_uses_one_observation_journal (test_quality_phase_journals.QualityPhaseJournalTests.test_observation_entry_uses_one_observation_journal) ... ok",
+        "2026-12-17T05:57:40.1849758Z test_post_header_persistence_failure_uses_confirmed_rollback (test_quality_phase_journals.QualityPhaseJournalTests.test_post_header_persistence_failure_uses_confirmed_rollback) ... ok",
+        "2026-12-17T05:57:40.1917633Z test_post_terminal_write_failure_cannot_become_release_success (test_quality_phase_journals.QualityPhaseJournalTests.test_post_terminal_write_failure_cannot_become_release_success) ... ok",
+        "2026-12-17T05:57:40.2009595Z test_success_keeps_separate_inspectable_phase_journals (test_quality_phase_journals.QualityPhaseJournalTests.test_success_keeps_separate_inspectable_phase_journals) ... ok",
+        "2026-12-17T05:57:40.2038491Z test_without_option_no_phase_directory_is_created (test_quality_phase_journals.QualityPhaseJournalTests.test_without_option_no_phase_directory_is_created) ... ok",
+        "2026-12-17T05:57:40.2138463Z test_wrong_post_answers_remain_recorded_and_trigger_rollback (test_quality_phase_journals.QualityPhaseJournalTests.test_wrong_post_answers_remain_recorded_and_trigger_rollback) ... ok"
+      ]
+    },
+    {
+      "job_id": 154083738125,
+      "tests": [
+        "Ran 942 tests in 46.992s"
+      ],
+      "skips": [
+        "2026-12-17T05:57:42.6820328Z OK (skipped=7)"
+      ],
+      "merge": "fd6f1d3c823ae9a8b25f2ec33822b712b53545c0",
+      "new_methods": [
+        "2026-12-17T05:57:29.6914306Z test_baseline_persistence_failure_prevents_release_actions (test_quality_phase_journals.QualityPhaseJournalTests.test_baseline_persistence_failure_prevents_release_actions) ... ok",
+        "2026-12-17T05:57:29.6960291Z test_cancelled_baseline_keeps_unknown_attempt_and_no_release_action (test_quality_phase_journals.QualityPhaseJournalTests.test_cancelled_baseline_keeps_unknown_attempt_and_no_release_action) ... ok",
+        "2026-12-17T05:57:29.7010522Z test_cancelled_post_probe_propagates_without_automatic_rollback (test_quality_phase_journals.QualityPhaseJournalTests.test_cancelled_post_probe_propagates_without_automatic_rollback) ... ok",
+        "2026-12-17T05:57:29.7035531Z test_candidate_entry_passes_explicit_phase_directory (test_quality_phase_journals.QualityPhaseJournalTests.test_candidate_entry_passes_explicit_phase_directory) ... ok",
+        "2026-12-17T05:57:29.7054497Z test_checkout_destination_is_refused_before_network (test_quality_phase_journals.QualityPhaseJournalTests.test_checkout_destination_is_refused_before_network) ... ok",
+        "2026-12-17T05:57:29.7084524Z test_existing_destination_and_missing_parent_are_refused_before_network (test_quality_phase_journals.QualityPhaseJournalTests.test_existing_destination_and_missing_parent_are_refused_before_network) ... ok",
+        "2026-12-17T05:57:29.7118867Z test_observation_entry_uses_one_observation_journal (test_quality_phase_journals.QualityPhaseJournalTests.test_observation_entry_uses_one_observation_journal) ... ok",
+        "2026-12-17T05:57:29.7164922Z test_post_header_persistence_failure_uses_confirmed_rollback (test_quality_phase_journals.QualityPhaseJournalTests.test_post_header_persistence_failure_uses_confirmed_rollback) ... ok",
+        "2026-12-17T05:57:29.7216519Z test_post_terminal_write_failure_cannot_become_release_success (test_quality_phase_journals.QualityPhaseJournalTests.test_post_terminal_write_failure_cannot_become_release_success) ... ok",
+        "2026-12-17T05:57:29.7280180Z test_success_keeps_separate_inspectable_phase_journals (test_quality_phase_journals.QualityPhaseJournalTests.test_success_keeps_separate_inspectable_phase_journals) ... ok",
+        "2026-12-17T05:57:29.7311486Z test_without_option_no_phase_directory_is_created (test_quality_phase_journals.QualityPhaseJournalTests.test_without_option_no_phase_directory_is_created) ... ok",
+        "2026-12-17T05:57:29.7376513Z test_wrong_post_answers_remain_recorded_and_trigger_rollback (test_quality_phase_journals.QualityPhaseJournalTests.test_wrong_post_answers_remain_recorded_and_trigger_rollback) ... ok"
+      ]
+    }
+  ],
+  "local": {
+    "tests": 74,
+    "seconds": 3.209,
+    "skips": 1,
+    "skip_reason": "Requires isolated PostgreSQL service",
+    "new_methods": 12,
+    "parent_phase_option": "absent; no parent replay count claimed"
+  },
+  "limits": {
+    "label_review": "pending 0/30",
+    "heldout": "paused",
+    "new_model_measurements": false,
+    "workload_journals_are_control_audit": false,
+    "crash_power_loss_durability": "not tested"
+  },
+  "jobs": [
+    {
+      "run_id": 49987741150,
+      "jobs": [
+        {
+          "id": 154083738117,
+          "name": "Shared PostgreSQL and staging workflows",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 49987741150,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install enterprise dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Start PostgreSQL with verified TLS",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Test two gateway instances against the same database",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Verify idempotent quota cleanup in a new dedicated PostgreSQL database",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Retain aggregate PostgreSQL quota cleanup results",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Verify rollback audit failure in a new dedicated PostgreSQL database",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Retain aggregate PostgreSQL rollback audit evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Verify evidence revocation in a new dedicated PostgreSQL database",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Retain aggregate PostgreSQL evidence revocation results",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Prepare isolated restore fixture databases and matching PostgreSQL clients",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Verify isolated PostgreSQL restore and corruption controls",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Retain aggregate restore evidence without database payloads",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Prepare dedicated gateway crash fixture state",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Rehearse owned gateway crash and caller-directed standby",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Retain aggregate gateway crash evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Post Run actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 35
+            },
+            {
+              "name": "Post Run actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 36
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 37
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 49987741257,
+      "jobs": [
+        {
+          "id": 154083738354,
+          "name": "Gateway image security",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 49987741257,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Build enterprise gateway and identify the image",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Generate an SBOM and block fixable high and critical findings",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Preserve image inventory and findings",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Post Run actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            }
+          ]
+        },
+        {
+          "id": 154083738657,
+          "name": "Software quality gates",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 49987741257,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check repository-local documentation links offline",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Retain documentation link evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Install locked runtime and pinned verification tools",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Lint, type-check and test",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Rehearse the browser release and operator workflows",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Preserve coverage evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Post Run actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Post Run actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 49987741176,
+      "jobs": [
+        {
+          "id": 154083738125,
+          "name": "Tests and loopback rehearsal",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 49987741176,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Check out code",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Set up Python",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Run automated tests",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Audit retained workstation evidence without inference",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Retain workstation evidence audit",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Replay bilingual release decision",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Retain bilingual release decision",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Run fixture benchmark and recovery",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Retain fixture evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Rehearse durable releases across serving processes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Retain durable release evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Rehearse owned gateway crash with temporary SQLite state",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Retain aggregate SQLite gateway crash evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Verify burst admission and stream recovery",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Retain burst admission evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Build and smoke-test the gateway container",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Retain container fixture evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            },
+            {
+              "name": "Verify Kubernetes admission, network policy and release rollback",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20
+            },
+            {
+              "name": "Audit isolated caller evidence after rehearsal",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21
+            },
+            {
+              "name": "Audit replacement evidence after rehearsal",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22
+            },
+            {
+              "name": "Gate observed promotion traffic after rehearsal",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23
+            },
+            {
+              "name": "Retain Kubernetes rehearsal evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24
+            },
+            {
+              "name": "Post Set up Python",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 47
+            },
+            {
+              "name": "Post Check out code",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 48
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 49
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "pr_url": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19"
+}

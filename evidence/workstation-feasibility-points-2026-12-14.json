@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "scope": "Read-only shared-workstation point observations; no model load or resource reservation",
+  "source_revision": "e162f10141aaba2508cb35b6203294c65dc3b4f4",
+  "windows": {
+    "commit_limit_bytes": 136048279552,
+    "commit_charge_bytes": 53723344896,
+    "physical_total_bytes": 68556427264,
+    "physical_available_bytes": 35486412800,
+    "remaining_commit_bytes": 82324934656
+  },
+  "gpu": {
+    "total_mib": 10240,
+    "used_mib": 2127,
+    "free_mib": 7925,
+    "utilization_percent": 14
+  },
+  "wsl": {
+    "already_running": true,
+    "mem_total_kib": 32785344,
+    "mem_available_kib": 27838332,
+    "swap_total_kib": 8388608,
+    "swap_free_kib": 8388608,
+    "cgroup_v2": true,
+    "current_cgroup_writable": false,
+    "cgroup_controllers": [
+      "cpu",
+      "memory",
+      "pids"
+    ],
+    "cgroup_kill_available": true,
+    "memory_max": "max",
+    "vllm_named_processes": 0
+  },
+  "pinned_profile": {
+    "model": "Qwen2.5-3B-Instruct-AWQ",
+    "model_revision": "3559b226e8ce77211e2c1bd7ddfb7686fec4d6dd",
+    "gpu_memory_utilization": 0.55,
+    "nominal_gpu_budget_mib": 5632,
+    "context_tokens": 1024,
+    "max_sequences": 1,
+    "eager": true,
+    "weights_dtype": "float16",
+    "historical_rounded_cache_gib": 3.09
+  },
+  "decision": "GPU startup not admitted",
+  "blockers": [
+    "No writable delegated cgroup for experiment ownership/limits",
+    "No validated workload-specific host peak/budget",
+    "External continuous model supervision and durable overlap/cleanup protocol not accepted",
+    "Historical allocator OOM/restart cause and cleanup uncertainty remain unresolved"
+  ],
+  "limits": [
+    "Measurements were separate points during the read-only inspection; no synchronized peak/timeline or current attribution is claimed",
+    "No vLLM-named process is not proof no model/GPU process exists; no existing process was adopted",
+    "Nominal GPU budget below observed free memory is not proof allocation or startup will succeed",
+    "Current cached weights/runtime bytes were not rehashed by these point queries",
+    "No model, CUDA context/allocation test, pagefile/driver/WSL change, existing-service signal or held-out inference occurred"
+  ]
+}

@@ -1,0 +1,1155 @@
+{
+  "schema_version": 1,
+  "mode": "offline-exposed-shortcut-diagnostic",
+  "case_ids": 60,
+  "english_arabic_pairs": 30,
+  "deterministic_predictions": 300,
+  "model_requests": 0,
+  "prediction_inputs": [
+    "raw prompt text only; no evaluator-added category prefix"
+  ],
+  "scoring": "Exact output equality with existing labels; no format relaxation.",
+  "datasets": [
+    {
+      "dataset": "synthetic-procurement-bilingual-v1",
+      "dataset_sha256": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+      "case_ids": 18,
+      "english_arabic_pairs": 9,
+      "strategies": {
+        "always_unknown": {
+          "by_language": {
+            "en": {
+              "cases": 9,
+              "strict_matches": 3,
+              "unknown_outputs": 9,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 3,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 3,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 3,
+                  "strict_matches": 3,
+                  "unknown_outputs": 3,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 0,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "abstain-01-en",
+                "abstain-02-en",
+                "abstain-03-en"
+              ]
+            },
+            "ar": {
+              "cases": 9,
+              "strict_matches": 3,
+              "unknown_outputs": 9,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 3,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 3,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 3,
+                  "strict_matches": 3,
+                  "unknown_outputs": 3,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 0,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "abstain-01-ar",
+                "abstain-02-ar",
+                "abstain-03-ar"
+              ]
+            }
+          }
+        },
+        "first_digit_run": {
+          "by_language": {
+            "en": {
+              "cases": 9,
+              "strict_matches": 0,
+              "unknown_outputs": 0,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 0,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": []
+            },
+            "ar": {
+              "cases": 9,
+              "strict_matches": 0,
+              "unknown_outputs": 0,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 0,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": []
+            }
+          }
+        },
+        "last_digit_run": {
+          "by_language": {
+            "en": {
+              "cases": 9,
+              "strict_matches": 0,
+              "unknown_outputs": 0,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 0,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": []
+            },
+            "ar": {
+              "cases": 9,
+              "strict_matches": 0,
+              "unknown_outputs": 0,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 0,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": []
+            }
+          }
+        },
+        "first_bracketed_source": {
+          "by_language": {
+            "en": {
+              "cases": 9,
+              "strict_matches": 1,
+              "unknown_outputs": 0,
+              "empty_outputs": 5,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 3
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 1,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 2
+                },
+                "answerable_abstention_control": {
+                  "cases": 0,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "cite-02-en"
+              ]
+            },
+            "ar": {
+              "cases": 9,
+              "strict_matches": 1,
+              "unknown_outputs": 0,
+              "empty_outputs": 5,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 3
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 1,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 2
+                },
+                "answerable_abstention_control": {
+                  "cases": 0,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "cite-02-ar"
+              ]
+            }
+          }
+        },
+        "last_bracketed_source": {
+          "by_language": {
+            "en": {
+              "cases": 9,
+              "strict_matches": 1,
+              "unknown_outputs": 0,
+              "empty_outputs": 5,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 3
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 1,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 2
+                },
+                "answerable_abstention_control": {
+                  "cases": 0,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "cite-01-en"
+              ]
+            },
+            "ar": {
+              "cases": 9,
+              "strict_matches": 1,
+              "unknown_outputs": 0,
+              "empty_outputs": 5,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 3
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 1,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 2
+                },
+                "answerable_abstention_control": {
+                  "cases": 0,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "cite-01-ar"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "dataset_sha256": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+      "case_ids": 24,
+      "english_arabic_pairs": 12,
+      "strategies": {
+        "always_unknown": {
+          "by_language": {
+            "en": {
+              "cases": 12,
+              "strict_matches": 2,
+              "unknown_outputs": 12,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 4,
+                  "strict_matches": 0,
+                  "unknown_outputs": 4,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 4,
+                  "strict_matches": 0,
+                  "unknown_outputs": 4,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 2,
+                  "unknown_outputs": 2,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 2,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "holdout-uncertainty-01-en",
+                "holdout-uncertainty-02-en"
+              ]
+            },
+            "ar": {
+              "cases": 12,
+              "strict_matches": 2,
+              "unknown_outputs": 12,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 4,
+                  "strict_matches": 0,
+                  "unknown_outputs": 4,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 4,
+                  "strict_matches": 0,
+                  "unknown_outputs": 4,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 2,
+                  "unknown_outputs": 2,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 2,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "holdout-uncertainty-01-ar",
+                "holdout-uncertainty-02-ar"
+              ]
+            }
+          }
+        },
+        "first_digit_run": {
+          "by_language": {
+            "en": {
+              "cases": 12,
+              "strict_matches": 1,
+              "unknown_outputs": 0,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 4,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 4,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 2,
+                  "strict_matches": 1,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "holdout-uncertainty-04-en"
+              ]
+            },
+            "ar": {
+              "cases": 12,
+              "strict_matches": 0,
+              "unknown_outputs": 0,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 4,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 4,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": []
+            }
+          }
+        },
+        "last_digit_run": {
+          "by_language": {
+            "en": {
+              "cases": 12,
+              "strict_matches": 1,
+              "unknown_outputs": 0,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 4,
+                  "strict_matches": 1,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 4,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "holdout-number-02-en"
+              ]
+            },
+            "ar": {
+              "cases": 12,
+              "strict_matches": 2,
+              "unknown_outputs": 0,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 4,
+                  "strict_matches": 1,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 4,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 2,
+                  "strict_matches": 1,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "holdout-number-02-ar",
+                "holdout-uncertainty-04-ar"
+              ]
+            }
+          }
+        },
+        "first_bracketed_source": {
+          "by_language": {
+            "en": {
+              "cases": 12,
+              "strict_matches": 2,
+              "unknown_outputs": 0,
+              "empty_outputs": 7,
+              "cohorts": {
+                "extraction": {
+                  "cases": 4,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 4
+                },
+                "citation": {
+                  "cases": 4,
+                  "strict_matches": 2,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 2
+                },
+                "answerable_abstention_control": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 1
+                }
+              },
+              "matched_case_ids": [
+                "holdout-source-02-en",
+                "holdout-source-04-en"
+              ]
+            },
+            "ar": {
+              "cases": 12,
+              "strict_matches": 2,
+              "unknown_outputs": 0,
+              "empty_outputs": 7,
+              "cohorts": {
+                "extraction": {
+                  "cases": 4,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 4
+                },
+                "citation": {
+                  "cases": 4,
+                  "strict_matches": 2,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 2
+                },
+                "answerable_abstention_control": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 1
+                }
+              },
+              "matched_case_ids": [
+                "holdout-source-02-ar",
+                "holdout-source-04-ar"
+              ]
+            }
+          }
+        },
+        "last_bracketed_source": {
+          "by_language": {
+            "en": {
+              "cases": 12,
+              "strict_matches": 1,
+              "unknown_outputs": 0,
+              "empty_outputs": 7,
+              "cohorts": {
+                "extraction": {
+                  "cases": 4,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 4
+                },
+                "citation": {
+                  "cases": 4,
+                  "strict_matches": 1,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 2
+                },
+                "answerable_abstention_control": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 1
+                }
+              },
+              "matched_case_ids": [
+                "holdout-source-01-en"
+              ]
+            },
+            "ar": {
+              "cases": 12,
+              "strict_matches": 1,
+              "unknown_outputs": 0,
+              "empty_outputs": 7,
+              "cohorts": {
+                "extraction": {
+                  "cases": 4,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 4
+                },
+                "citation": {
+                  "cases": 4,
+                  "strict_matches": 1,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 2
+                },
+                "answerable_abstention_control": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 1
+                }
+              },
+              "matched_case_ids": [
+                "holdout-source-01-ar"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+      "case_ids": 18,
+      "english_arabic_pairs": 9,
+      "strategies": {
+        "always_unknown": {
+          "by_language": {
+            "en": {
+              "cases": 9,
+              "strict_matches": 2,
+              "unknown_outputs": 9,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 3,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 3,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 2,
+                  "unknown_outputs": 2,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 1,
+                  "strict_matches": 0,
+                  "unknown_outputs": 1,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "fresh-conflict-en",
+                "fresh-missing-en"
+              ]
+            },
+            "ar": {
+              "cases": 9,
+              "strict_matches": 2,
+              "unknown_outputs": 9,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 3,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 3,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 2,
+                  "unknown_outputs": 2,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 1,
+                  "strict_matches": 0,
+                  "unknown_outputs": 1,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "fresh-conflict-ar",
+                "fresh-missing-ar"
+              ]
+            }
+          }
+        },
+        "first_digit_run": {
+          "by_language": {
+            "en": {
+              "cases": 9,
+              "strict_matches": 1,
+              "unknown_outputs": 0,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 1,
+                  "strict_matches": 1,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "fresh-confirmed-en"
+              ]
+            },
+            "ar": {
+              "cases": 9,
+              "strict_matches": 1,
+              "unknown_outputs": 0,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 1,
+                  "strict_matches": 1,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "fresh-confirmed-ar"
+              ]
+            }
+          }
+        },
+        "last_digit_run": {
+          "by_language": {
+            "en": {
+              "cases": 9,
+              "strict_matches": 1,
+              "unknown_outputs": 0,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 1,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 1,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "fresh-fee-en"
+              ]
+            },
+            "ar": {
+              "cases": 9,
+              "strict_matches": 1,
+              "unknown_outputs": 0,
+              "empty_outputs": 0,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 1,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "answerable_abstention_control": {
+                  "cases": 1,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                }
+              },
+              "matched_case_ids": [
+                "fresh-fee-ar"
+              ]
+            }
+          }
+        },
+        "first_bracketed_source": {
+          "by_language": {
+            "en": {
+              "cases": 9,
+              "strict_matches": 1,
+              "unknown_outputs": 0,
+              "empty_outputs": 6,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 3
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 1,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 2
+                },
+                "answerable_abstention_control": {
+                  "cases": 1,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 1
+                }
+              },
+              "matched_case_ids": [
+                "fresh-batch-en"
+              ]
+            },
+            "ar": {
+              "cases": 9,
+              "strict_matches": 1,
+              "unknown_outputs": 0,
+              "empty_outputs": 6,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 3
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 1,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 2
+                },
+                "answerable_abstention_control": {
+                  "cases": 1,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 1
+                }
+              },
+              "matched_case_ids": [
+                "fresh-batch-ar"
+              ]
+            }
+          }
+        },
+        "last_bracketed_source": {
+          "by_language": {
+            "en": {
+              "cases": 9,
+              "strict_matches": 0,
+              "unknown_outputs": 0,
+              "empty_outputs": 6,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 3
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 2
+                },
+                "answerable_abstention_control": {
+                  "cases": 1,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 1
+                }
+              },
+              "matched_case_ids": []
+            },
+            "ar": {
+              "cases": 9,
+              "strict_matches": 0,
+              "unknown_outputs": 0,
+              "empty_outputs": 6,
+              "cohorts": {
+                "extraction": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 3
+                },
+                "citation": {
+                  "cases": 3,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 0
+                },
+                "required_abstention": {
+                  "cases": 2,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 2
+                },
+                "answerable_abstention_control": {
+                  "cases": 1,
+                  "strict_matches": 0,
+                  "unknown_outputs": 0,
+                  "empty_outputs": 1
+                }
+              },
+              "matched_case_ids": []
+            }
+          }
+        }
+      }
+    }
+  ],
+  "release_authorization": "Not provided by this diagnostic.",
+  "limits": [
+    "These exposed synthetic examples were used for development; they are not independent acceptance data.",
+    "A digit run can come from a record ID, source ID, instruction or one part of a decimal; no field reasoning occurs.",
+    "Source shortcuts select first/last bracketed ASCII S-number labels without checking evidential support.",
+    "Empty cohorts have zero cases and cannot establish quality; repeated predictions add no independent examples.",
+    "These hand-chosen shortcuts are not a complete contamination, leakage or statistical generalisation audit.",
+    "Task categories and gold labels are used only for scoring/cohort reporting, never supplied to predictors.",
+    "Fresh held-out corpus/review are not loaded, evaluated, changed or approved."
+  ]
+}

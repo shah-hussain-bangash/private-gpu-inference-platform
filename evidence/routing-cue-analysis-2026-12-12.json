@@ -1,0 +1,411 @@
+{
+  "schema_version": 1,
+  "mode": "offline-exposed-routing-cue-audit",
+  "evaluator_source_sha256": "8a717b3bdbb3030546aa6f24c116068aca7e9b452dc6ddceb420acbe1cdd52eb",
+  "current_evaluator_selector": {
+    "status": "recognised",
+    "line": 250,
+    "selector": "case.category"
+  },
+  "selector_scope": "Current source observation, not attestation of historical wire payloads.",
+  "case_ids": 60,
+  "english_arabic_pairs": 30,
+  "model_requests": 0,
+  "cue_predictions": 76,
+  "cue_inputs": "Raw prompt only; annotations used afterwards for category/prefix scoring.",
+  "cue_rule_sha256": "1e5c2c1e37eb1725366192a7658ffffec2c4686a245d376b7892e1069461d851",
+  "prefix_structure": {
+    "task-routed": {
+      "prompt_rules_sha256": "0d90f2be2e35f4806b277280b37dff85116212d0864e1fe141033fbc9c690c36",
+      "distinct_prefixes": 2,
+      "category_prefix_sha256": {
+        "abstention": "669f0b6a177dd5862211d537146d34c2d1b55449cefc2fd11f4bd0f894187d8b",
+        "citation": "06604ea99f5239e8a1861896d71fdf314d20d09bbe1a97c5247d19234d14b60a",
+        "extraction": "669f0b6a177dd5862211d537146d34c2d1b55449cefc2fd11f4bd0f894187d8b"
+      },
+      "alternate_category_choices": 120,
+      "alternate_choices_changing_prefix": 80,
+      "alternate_choices_sharing_prefix": 40
+    },
+    "bilingual-fewshot-v1": {
+      "prompt_rules_sha256": "c8b8b5341fe2b674db89fc00b344de7c7c79620503b0d50abbbe1c3c74612e2a",
+      "distinct_prefixes": 3,
+      "category_prefix_sha256": {
+        "abstention": "f0806cd892864c1ffae213f30743218337660a63f9183a2022d3eb8bbb5c7e76",
+        "citation": "28ebc0ac7e16deb3076687888f85d1bab2db0b2d506e72116fc08f8f025fb6f4",
+        "extraction": "fe2e9be5f99fea664f305ac68f84151a7361f1e1d815e065aa0fa885c1b98eb3"
+      },
+      "alternate_category_choices": 120,
+      "alternate_choices_changing_prefix": 120,
+      "alternate_choices_sharing_prefix": 0
+    }
+  },
+  "datasets": [
+    {
+      "dataset": "synthetic-procurement-bilingual-v1",
+      "dataset_sha256": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+      "case_ids": 18,
+      "by_language": {
+        "en": {
+          "cases": 9,
+          "category_matches": 9,
+          "predicted_categories": {
+            "abstention": 3,
+            "citation": 3,
+            "extraction": 3
+          },
+          "confusion_by_annotated_then_predicted_category": {
+            "abstention": {
+              "abstention": 3,
+              "citation": 0,
+              "extraction": 0
+            },
+            "citation": {
+              "abstention": 0,
+              "citation": 3,
+              "extraction": 0
+            },
+            "extraction": {
+              "abstention": 0,
+              "citation": 0,
+              "extraction": 3
+            }
+          },
+          "selected_prefix_matches_oracle": {
+            "task-routed": 9,
+            "bilingual-fewshot-v1": 9
+          },
+          "category_mismatch_case_ids": []
+        },
+        "ar": {
+          "cases": 9,
+          "category_matches": 9,
+          "predicted_categories": {
+            "abstention": 3,
+            "citation": 3,
+            "extraction": 3
+          },
+          "confusion_by_annotated_then_predicted_category": {
+            "abstention": {
+              "abstention": 3,
+              "citation": 0,
+              "extraction": 0
+            },
+            "citation": {
+              "abstention": 0,
+              "citation": 3,
+              "extraction": 0
+            },
+            "extraction": {
+              "abstention": 0,
+              "citation": 0,
+              "extraction": 3
+            }
+          },
+          "selected_prefix_matches_oracle": {
+            "task-routed": 9,
+            "bilingual-fewshot-v1": 9
+          },
+          "category_mismatch_case_ids": []
+        }
+      }
+    },
+    {
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "dataset_sha256": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+      "case_ids": 24,
+      "by_language": {
+        "en": {
+          "cases": 12,
+          "category_matches": 12,
+          "predicted_categories": {
+            "abstention": 4,
+            "citation": 4,
+            "extraction": 4
+          },
+          "confusion_by_annotated_then_predicted_category": {
+            "abstention": {
+              "abstention": 4,
+              "citation": 0,
+              "extraction": 0
+            },
+            "citation": {
+              "abstention": 0,
+              "citation": 4,
+              "extraction": 0
+            },
+            "extraction": {
+              "abstention": 0,
+              "citation": 0,
+              "extraction": 4
+            }
+          },
+          "selected_prefix_matches_oracle": {
+            "task-routed": 12,
+            "bilingual-fewshot-v1": 12
+          },
+          "category_mismatch_case_ids": []
+        },
+        "ar": {
+          "cases": 12,
+          "category_matches": 12,
+          "predicted_categories": {
+            "abstention": 4,
+            "citation": 4,
+            "extraction": 4
+          },
+          "confusion_by_annotated_then_predicted_category": {
+            "abstention": {
+              "abstention": 4,
+              "citation": 0,
+              "extraction": 0
+            },
+            "citation": {
+              "abstention": 0,
+              "citation": 4,
+              "extraction": 0
+            },
+            "extraction": {
+              "abstention": 0,
+              "citation": 0,
+              "extraction": 4
+            }
+          },
+          "selected_prefix_matches_oracle": {
+            "task-routed": 12,
+            "bilingual-fewshot-v1": 12
+          },
+          "category_mismatch_case_ids": []
+        }
+      }
+    },
+    {
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+      "case_ids": 18,
+      "by_language": {
+        "en": {
+          "cases": 9,
+          "category_matches": 9,
+          "predicted_categories": {
+            "abstention": 3,
+            "citation": 3,
+            "extraction": 3
+          },
+          "confusion_by_annotated_then_predicted_category": {
+            "abstention": {
+              "abstention": 3,
+              "citation": 0,
+              "extraction": 0
+            },
+            "citation": {
+              "abstention": 0,
+              "citation": 3,
+              "extraction": 0
+            },
+            "extraction": {
+              "abstention": 0,
+              "citation": 0,
+              "extraction": 3
+            }
+          },
+          "selected_prefix_matches_oracle": {
+            "task-routed": 9,
+            "bilingual-fewshot-v1": 9
+          },
+          "category_mismatch_case_ids": []
+        },
+        "ar": {
+          "cases": 9,
+          "category_matches": 9,
+          "predicted_categories": {
+            "abstention": 3,
+            "citation": 3,
+            "extraction": 3
+          },
+          "confusion_by_annotated_then_predicted_category": {
+            "abstention": {
+              "abstention": 3,
+              "citation": 0,
+              "extraction": 0
+            },
+            "citation": {
+              "abstention": 0,
+              "citation": 3,
+              "extraction": 0
+            },
+            "extraction": {
+              "abstention": 0,
+              "citation": 0,
+              "extraction": 3
+            }
+          },
+          "selected_prefix_matches_oracle": {
+            "task-routed": 9,
+            "bilingual-fewshot-v1": 9
+          },
+          "category_mismatch_case_ids": []
+        }
+      }
+    }
+  ],
+  "exposed_total": {
+    "by_language": {
+      "en": {
+        "cases": 30,
+        "category_matches": 30,
+        "predicted_categories": {
+          "abstention": 10,
+          "citation": 10,
+          "extraction": 10
+        },
+        "confusion_by_annotated_then_predicted_category": {
+          "abstention": {
+            "abstention": 10,
+            "citation": 0,
+            "extraction": 0
+          },
+          "citation": {
+            "abstention": 0,
+            "citation": 10,
+            "extraction": 0
+          },
+          "extraction": {
+            "abstention": 0,
+            "citation": 0,
+            "extraction": 10
+          }
+        },
+        "selected_prefix_matches_oracle": {
+          "task-routed": 30,
+          "bilingual-fewshot-v1": 30
+        },
+        "category_mismatch_case_ids": []
+      },
+      "ar": {
+        "cases": 30,
+        "category_matches": 30,
+        "predicted_categories": {
+          "abstention": 10,
+          "citation": 10,
+          "extraction": 10
+        },
+        "confusion_by_annotated_then_predicted_category": {
+          "abstention": {
+            "abstention": 10,
+            "citation": 0,
+            "extraction": 0
+          },
+          "citation": {
+            "abstention": 0,
+            "citation": 10,
+            "extraction": 0
+          },
+          "extraction": {
+            "abstention": 0,
+            "citation": 0,
+            "extraction": 10
+          }
+        },
+        "selected_prefix_matches_oracle": {
+          "task-routed": 30,
+          "bilingual-fewshot-v1": 30
+        },
+        "category_mismatch_case_ids": []
+      }
+    }
+  },
+  "stress_fixtures": {
+    "case_ids": 16,
+    "english_arabic_pairs": 8,
+    "fixture_sha256": "c23164f06e48c6df414d164679ef96c6c25c6f4d63c9c145fae4d97dae3acfaa",
+    "label_scope": "Author-defined routing intent; not independently reviewed; no model answer labels.",
+    "sampling": "Five selected failure pairs plus three positive-control pairs; not prevalence or held-out sampling.",
+    "by_language": {
+      "en": {
+        "cases": 8,
+        "category_matches": 3,
+        "predicted_categories": {
+          "abstention": 2,
+          "citation": 3,
+          "extraction": 3
+        },
+        "confusion_by_annotated_then_predicted_category": {
+          "abstention": {
+            "abstention": 1,
+            "citation": 1,
+            "extraction": 1
+          },
+          "citation": {
+            "abstention": 0,
+            "citation": 1,
+            "extraction": 1
+          },
+          "extraction": {
+            "abstention": 1,
+            "citation": 1,
+            "extraction": 1
+          }
+        },
+        "selected_prefix_matches_oracle": {
+          "task-routed": 5,
+          "bilingual-fewshot-v1": 3
+        },
+        "category_mismatch_case_ids": [
+          "routing-implicit-abstention-en",
+          "routing-implicit-citation-en",
+          "routing-mixed-cues-en",
+          "routing-quoted-source-cue-en",
+          "routing-quoted-unknown-en"
+        ]
+      },
+      "ar": {
+        "cases": 8,
+        "category_matches": 3,
+        "predicted_categories": {
+          "abstention": 2,
+          "citation": 3,
+          "extraction": 3
+        },
+        "confusion_by_annotated_then_predicted_category": {
+          "abstention": {
+            "abstention": 1,
+            "citation": 1,
+            "extraction": 1
+          },
+          "citation": {
+            "abstention": 0,
+            "citation": 1,
+            "extraction": 1
+          },
+          "extraction": {
+            "abstention": 1,
+            "citation": 1,
+            "extraction": 1
+          }
+        },
+        "selected_prefix_matches_oracle": {
+          "task-routed": 5,
+          "bilingual-fewshot-v1": 3
+        },
+        "category_mismatch_case_ids": [
+          "routing-implicit-abstention-ar",
+          "routing-implicit-citation-ar",
+          "routing-mixed-cues-ar",
+          "routing-quoted-source-cue-ar",
+          "routing-quoted-unknown-ar"
+        ]
+      }
+    }
+  },
+  "release_authorization": "Not provided by this diagnostic.",
+  "limits": [
+    "Task category is an evaluator annotation, not the expected answer; known-task application workflows can legitimately provide it.",
+    "Cue/prefix matches are not answer-quality scores and do not measure causal effects of changing a model prompt.",
+    "A wrong category can share a prefix; routing-category accuracy and instruction identity are different quantities.",
+    "Reused exposed templates/translation cues cannot establish generalisation or real request routing.",
+    "Stress cases intentionally target these cues; their failures are not estimates of deployment error prevalence.",
+    "No model baseline/candidate output, serving result, frozen threshold/prompt/corpus or review status is changed.",
+    "Fresh held-out corpus/review are not loaded, queried, changed or approved; any future routing acceptance needs a separately reviewed cycle."
+  ]
+}
