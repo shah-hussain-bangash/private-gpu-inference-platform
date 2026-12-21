@@ -300,3 +300,6 @@ Recovery evidence now requires a completed, correct baseline and post-outage pro
 
 
 [Guarded helper finalization](HELPER-FINALIZATION.md) forces nonzero exit after final cleanup failure/unconfirmed status and attempts sanitized phase/primary-error reporting. Two pre-fix boundary failures are retained; Windows selection passes 131 tests with 32 platform skips. The Linux no-workload child-process fault check is separately source-bound in CI; no model/kernel or recovery acceptance is implied.
+
+
+[Uncertain cgroup creation](CGROUP-CREATION-UNCERTAINTY.md) now retains the claim when directory creation may have occurred without an ownership receipt. Unknown scopes are not adopted/removed or called empty; known owned cleanup and exclusive-refusal behavior remain. Two pre-fix failures are retained; Windows selection passes 137 tests with 32 platform skips. These are ordinary filesystem fault fixtures, not kernel/model acceptance.

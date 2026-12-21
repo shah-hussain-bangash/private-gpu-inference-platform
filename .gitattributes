@@ -323,3 +323,6 @@
 
 /evidence/helper-finalization-provenance-2026-12-21.json -text
 /evidence/helper-cleanup-lifecycle-ci-50746973501.json -text
+
+/evidence/cgroup-creation-provenance-2026-12-21.json -text
+/evidence/helper-finalization-ci-50749385820.json -text

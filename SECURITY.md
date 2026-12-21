@@ -273,3 +273,6 @@ Dashboard bilingual report imports now require explicit operator language criter
 
 
 [Guarded helper finalization](docs/HELPER-FINALIZATION.md) emits fixed cleanup-failure metadata without raw exception text or returned cleanup objects and forces nonzero exit after final cleanup failure. Earlier error categories remain explicit where captured. Reporting is best effort; unavailable pipes, argument parsing, native stalls and abrupt loss are not made safe by this boundary. No confirmed remote cleanup or model attestation follows.
+
+
+[Cgroup creation uncertainty](docs/CGROUP-CREATION-UNCERTAINTY.md) records uncertainty before exclusive mkdir and retains the claim if ownership cannot be confirmed. An uncertain unowned directory is never adopted, signalled or removed. Known FileExistsError refusal remains non-adoption. The in-memory marker is not crash durability, hostile-filesystem protection, kernel-containment or model acceptance.

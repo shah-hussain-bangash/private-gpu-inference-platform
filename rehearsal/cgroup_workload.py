@@ -70,6 +70,7 @@ class OwnedCgroupWorkload:
         self.process = self.claim = self.journal = self.log = None
         self.spawn_uncertain = False
         self.group_owned = False
+        self.group_creation_uncertain = False
         self.state = 'new'
         self._lock = threading.Lock()
 
@@ -86,8 +87,14 @@ class OwnedCgroupWorkload:
             raise ValueError('Writable delegated memory/pids controllers are required; no parent settings changed.')
 
     def _make_group(self,memory_bytes,pids):
-        self.group.mkdir()  # Exclusive: never adopt or clean a pre-existing cgroup.
+        self.group_creation_uncertain = True
+        try:
+            self.group.mkdir()  # Exclusive: never adopt or clean a pre-existing cgroup.
+        except FileExistsError:
+            self.group_creation_uncertain = False  # Exclusive creation was refused; not ours.
+            raise
         self.group_owned = True
+        self.group_creation_uncertain = False
         for name,value in [('memory.max',memory_bytes),('memory.swap.max',0),('pids.max',pids)]:
             (self.group/name).write_text(str(value))
             if (self.group/name).read_text().strip() != str(value):
@@ -243,7 +250,9 @@ class OwnedCgroupWorkload:
                     if isinstance(error,(KeyboardInterrupt,SystemExit)):
                         original_cancel = original_cancel or error
             else:
-                result['scope_empty'] = True
+                result['scope_empty'] = not self.group_creation_uncertain
+            if self.group_creation_uncertain:
+                result['failures']['scope_creation'] = 'UnconfirmedCreation'
             if self.spawn_uncertain:
                 result['failures']['spawn'] = 'UnconfirmedCreation'
             if result['failures'] or not result['child_wait'] or not result['scope_empty']:
