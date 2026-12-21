@@ -17,8 +17,45 @@ from platform_local.benchmark import FIXTURES
 from platform_local.production_evidence import Deployment, GitSHA, TABLES
 from platform_local.vllm_backend import validated_origin
 from pydantic import TypeAdapter
+from rehearsal.evidence_json import strict_loads
 from rehearsal.sqlite_copy_budget import copy_timeout_seconds
 from rehearsal.sqlite_restore_integrity import compare_restore
+
+
+def _nonblank_text(value) -> bool:
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _single_header(response: httpx.Response, name: str):
+    values = response.headers.get_list(name)
+    return values[0] if len(values) == 1 else None
+
+
+def _successful_object(response: httpx.Response):
+    content_type = _single_header(response, "Content-Type")
+    if (response.status_code != 200 or not isinstance(content_type, str)
+            or content_type.split(";", 1)[0].strip().lower() != "application/json"):
+        return None
+    try:
+        value = strict_loads(response.content.decode("utf-8"))
+    except ValueError:
+        return None
+    return value if isinstance(value, dict) and "error" not in value else None
+
+
+def _application_observed(response: httpx.Response, body: dict) -> bool:
+    request_id = _single_header(response, "X-Request-ID")
+    revision = _single_header(response, "X-Model-Revision")
+    # local-test is a compatibility alias; the returned public model name may differ.
+    return (_nonblank_text(body.get("result")) and _nonblank_text(body.get("model"))
+            and _nonblank_text(body.get("request_id")) and _nonblank_text(request_id)
+            and body["request_id"] == request_id and _nonblank_text(revision))
 
 
 async def check_identity(client: httpx.AsyncClient, application: str, operator: str) -> dict:
@@ -38,10 +75,15 @@ async def check_identity(client: httpx.AsyncClient, application: str, operator: 
     bad = await client.post(path, headers=invalid, json=payload)
     app_release = await client.get("/internal/releases", headers=app_auth)
     ops_inference = await client.post(path, headers=ops_auth, json=payload)
+    ready_body = _successful_object(healthy) or {}
+    app_body = _successful_object(app_result) or {}
+    ops_body = _successful_object(ops_result) or {}
     return {
-        "upstream_ready": healthy.is_success and healthy.json().get("status") == "upstream-healthy",
-        "application_identity_served": app_result.is_success and bool(app_result.json().get("result")),
-        "operator_identity_can_read_release": ops_result.is_success and bool(ops_result.json().get("active")),
+        "upstream_ready": ready_body.get("status") == "upstream-healthy",
+        "application_identity_served": _application_observed(app_result, app_body),
+        "operator_identity_can_read_release": (_nonblank_text(ops_body.get("active"))
+                                               and type(ops_body.get("generation")) is int
+                                               and ops_body["generation"] >= 0),
         "anonymous_denied": anonymous.status_code in (401, 403),
         "invalid_identity_denied": bad.status_code in (401, 403),
         "application_release_denied": app_release.status_code in (401, 403),

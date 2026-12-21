@@ -351,3 +351,6 @@
 /evidence/sqlite-restore-integrity-probe-2026-12-21.json -text
 /evidence/sqlite-restore-integrity-provenance-2026-12-21.json -text
 /evidence/restore-copy-budget-ci-50796397201.json -text
+/evidence/staging-response-contract-probe-2026-12-21.json -text
+/evidence/staging-response-contract-provenance-2026-12-21.json -text
+/evidence/sqlite-restore-integrity-ci-50800193539.json -text

@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "source_revision": "e6f3772b1af4cf58837a36a37a03aea1fc03faa9",
+  "tested_merge_revision": "7818f6c8ced2a874f1c225507b6277d9731307e4",
+  "scope": "SQLite logical restore comparison against the first isolated snapshot; owned temporary fault fixtures, no live source or model acceptance",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50800193539,
+      "conclusion": "success",
+      "tests": 1150,
+      "seconds": 106.519,
+      "skipped": 4,
+      "coverage_percent": 80,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50800193630,
+      "conclusion": "success",
+      "tests": 1150,
+      "seconds": 69.987,
+      "skipped": 4,
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.245,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback_audit_fault",
+          "tests": 2,
+          "seconds": 0.274,
+          "skipped": 0
+        },
+        {
+          "scope": "evidence_revocation_and_primary_intent",
+          "tests": 2,
+          "seconds": 0.269,
+          "skipped": 0
+        }
+      ],
+      "restore_fixture": "passed",
+      "gateway_crash_fixture": "passed"
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50800193464,
+      "conclusion": "success",
+      "tests": 1150,
+      "seconds": 69.995,
+      "skipped": 7,
+      "kubernetes_fixture": "passed",
+      "isolated_caller_audit": "passed",
+      "replacement_audit": "passed",
+      "promotion_traffic_audit": "passed",
+      "workstation_consistency_audit": "verified; release block",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "all_workflows": {
+    "new_integrity_methods_passed": 7,
+    "actual_linux_model_symlink_refusal": "passed",
+    "tested_merge_verified_in_all_logs": true
+  },
+  "native": {
+    "environment": "Windows Python 3.14.8",
+    "tests": 85,
+    "seconds": 22.41,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2,
+    "parent_false_acceptances_reproduced": 4,
+    "candidate_corruption_controls_blocked": 4,
+    "positive_declared_logical_restore": "passed",
+    "backup_publisher_refusal": "passed before publication for all four critical controls",
+    "collector_cli_failure": "passed despite every synthetic identity flag true",
+    "source_release_state_and_audit_unchanged": true,
+    "measured_git_revision": null,
+    "tested_lf_hashes_match_committed_blobs": true,
+    "checkout_clean": true
+  },
+  "comparison": {
+    "scope": "declared-schema-typed-visible-rows-and-autoincrement",
+    "max_user_tables": 128,
+    "max_aggregate_rows_per_copy": 100000,
+    "raw_row_values_exported": false,
+    "content_digests_exported": false,
+    "limit_exceeded": "raises; no partial acceptance"
+  },
+  "preservation": {
+    "prior_artifacts": 251,
+    "protected_input_maps": 3,
+    "original_checkout_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49"
+  },
+  "documentation": {
+    "source_files": 129,
+    "checked_local_links": 1701,
+    "external_urls_skipped": 186,
+    "errors": 0
+  },
+  "limitations": [
+    "Physical layout, hidden/implicit rowids and optimizer statistics excluded",
+    "First snapshot/SQLite implementation trusted; no independent source authenticity or intended-state acceptance",
+    "Counts caps do not bound bytes, SQL sort resources, query wall time or filesystem stalls; copy budget excludes comparison",
+    "Native Windows symlink privilege and pre-existing POSIX archive durability skipped; Linux actual refusal passed",
+    "Windows ACL/directory durability, power-loss, representative/off-host recovery and private staging remain unaccepted",
+    "Review pending 0/30; final inference paused; overall release blocked",
+    "No new model/GPU/WSL startup or quality/serving/GPU-memory/service-recovery/cost measurement",
+    "No existing service/settings/credential/shared-state change, paid provisioning, external deployment, merge or unchanged failed CI retry"
+  ]
+}
