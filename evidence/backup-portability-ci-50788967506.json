@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "source_revision": "8daf303f7801922f79a5759989efa6fef4d8e5a5",
+  "tested_merge_revision": "dda8f3ea7c5a57a19ebc8dddb936fd11f83eb90e",
+  "scope": "Backup publication portability and software/CPU/PostgreSQL/Kubernetes fixtures; Windows functional copy is not directory/ACL/power-loss acceptance",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50788967506,
+      "conclusion": "success",
+      "tests": 1129,
+      "seconds": 81.582,
+      "skipped": 4,
+      "coverage_percent": 80,
+      "new_backup_methods": 8,
+      "manifest_hashing": "passed",
+      "actual_model_symlink_refusal": "passed on Linux",
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50788967446,
+      "conclusion": "success",
+      "tests": 1129,
+      "seconds": 87.843,
+      "skipped": 4,
+      "new_backup_methods": 8,
+      "manifest_hashing": "passed",
+      "actual_model_symlink_refusal": "passed on Linux",
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.369,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback_audit_fault",
+          "tests": 2,
+          "seconds": 0.415,
+          "skipped": 0
+        },
+        {
+          "scope": "evidence_revocation_and_primary_intent",
+          "tests": 2,
+          "seconds": 0.42,
+          "skipped": 0
+        }
+      ],
+      "restore_fixture": "passed",
+      "gateway_crash_fixture": "passed"
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50788967472,
+      "conclusion": "success",
+      "tests": 1129,
+      "seconds": 89.424,
+      "skipped": 7,
+      "new_backup_methods": 8,
+      "manifest_hashing": "passed",
+      "actual_model_symlink_refusal": "passed on Linux",
+      "kubernetes_fixture": "passed",
+      "isolated_caller_audit": "passed",
+      "replacement_audit": "passed",
+      "promotion_traffic_audit": "passed",
+      "workstation_consistency_audit": "verified; release blocked",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "native_verification": {
+    "environment": "Windows Python 3.14.8",
+    "parent_tests": 2,
+    "parent_seconds": 0.225,
+    "parent_errors": 2,
+    "final_tests": 58,
+    "final_seconds": 27.737,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2,
+    "skip_reasons": [
+      "actual Windows symlink creation privilege unavailable; hashing ran separately",
+      "existing archive durability requires POSIX directory fsync"
+    ],
+    "new_backup_methods": 8,
+    "published_source_matches_tested_lf_hashes": true,
+    "production_manifest_implementation_unchanged": true,
+    "checkout_clean": true
+  },
+  "native_probe": {
+    "read_only_file_fsync": {
+      "result": "error",
+      "errno": 9
+    },
+    "read_write_file_fsync": "completed",
+    "posix_style_directory_open": {
+      "result": "error",
+      "errno": 13
+    }
+  },
+  "receipt_limits": {
+    "windows_directory_sync": "not-supported-by-this-implementation",
+    "windows_acl_verified": false,
+    "power_loss_tested": false,
+    "posix_directory_sync_failure": "raises; known published snapshot retained; CLI exit 3"
+  },
+  "documentation": {
+    "source_files": 126,
+    "checked_local_links": 1647,
+    "external_urls_skipped": 181,
+    "errors": 0
+  },
+  "preservation": {
+    "prior_artifacts": 242,
+    "protected_input_maps": 3,
+    "independent_review": "pending 0/30",
+    "final_inference": "paused",
+    "original_checkout_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49"
+  },
+  "limitations": [
+    "No live backup/restore or source database mutation; fixtures preserve pending approval/canary/audit state",
+    "Windows functional file-flushed publication does not establish directory durability or private ACL acceptance",
+    "Native real-symlink case remains unexecuted without privilege; Linux counterparts passed",
+    "No power-loss, malicious-filesystem, off-host restore, RPO/RTO or private-staging acceptance",
+    "No new model/GPU/WSL startup, bilingual score, load/GPU-memory/recovery/cost measurement",
+    "Review 0/30, final inference paused and overall release blocked; protected model/prompt/data/thresholds unchanged",
+    "No existing service/settings/credential/shared-state change, external deployment, paid provisioning, merge or unchanged failed CI retry"
+  ]
+}

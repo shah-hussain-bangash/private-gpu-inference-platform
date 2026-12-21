@@ -294,3 +294,5 @@ Dashboard bilingual report imports now require explicit operator language criter
 
 
 [Approval ownership in operations and handover](APPROVAL-POLICY-VISIBILITY.md) now uses the running gateway assessment alongside persisted state. Foreign/inherited/unavailable ownership holds relevant controls and labels stored canaries accurately; default persistent limitations and all server gates remain. No policy was enabled or distributed durability/production acceptance claimed.
+
+[SQLite backup copy budgets](BACKUP-COPY-BUDGET.md) use monotonic progress checks around 256-page backup steps and lock retries, with a read-only source and isolated candidate. Expiry prevents candidate publication and releases owned resources. Successful receipts explicitly deny a hard wall-clock bound; downstream validation/publication and the separate restore tool are unchanged.

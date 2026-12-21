@@ -342,3 +342,6 @@
 /evidence/backup-portability-provenance-2026-12-21.json -text
 /evidence/backup-fsync-native-2026-12-21.json -text
 /evidence/durable-replay-intent-ci-50785377635.json -text
+/evidence/backup-copy-budget-provenance-2026-12-21.json -text
+/evidence/backup-copy-budget-probe-2026-12-21.json -text
+/evidence/backup-portability-ci-50788967506.json -text

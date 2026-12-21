@@ -69,3 +69,5 @@ The engineering discussion is about per-language/category evidence, retained reg
 
 
 [17 December acceptance checkpoint](ACCEPTANCE-CHECKPOINT-2026-12-17.md) consolidates source `2d7710f49375ff9969f697fa324e88690434eaf0`: three passing 990-test CI suites, exact skips and read-only gate replays. Internal historical consistency is verified while release remains blocked. Review stays 0/30 and final inference paused; no new model/serving/recovery acceptance is claimed.
+
+The [backup contention investigation](BACKUP-COPY-BUDGET.md) reproduced a wait beyond the connection timeout, then added monotonic SQLite backup-progress checks and controlled cleanup. An actual temporary exclusive lock and deterministic multi-page/DONE cases distinguish contention handling from hard I/O deadlines. Successful local retry after unlocking establishes fixture correctness, not service recovery or production backup acceptance.

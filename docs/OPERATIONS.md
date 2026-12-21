@@ -311,3 +311,5 @@ Dashboard bilingual report imports now require explicit operator language criter
 
 
 [Approval ownership in operations and handover](APPROVAL-POLICY-VISIBILITY.md) now uses the running gateway assessment alongside persisted state. Foreign/inherited/unavailable ownership holds relevant controls and labels stored canaries accurately; default persistent limitations and all server gates remain. No policy was enabled or distributed durability/production acceptance claimed.
+
+[Cooperative backup copy budget](BACKUP-COPY-BUDGET.md): `python -m rehearsal.state_backup --source APPROVED.sqlite --destination NEW-SNAPSHOT.sqlite --copy-timeout-seconds 30`. Default 30 seconds, finite range `(0, 300]`; timeout exits 1, invalid CLI input exits 2. Resolve contention and inspect state/destination before an explicit retry. Restore validation, flush/publication and OS stalls are outside the copy budget; overall supervision and recovery acceptance remain separate.

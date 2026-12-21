@@ -1,0 +1,43 @@
+{
+  "scope": "owned temporary SQLite read-blocking exclusive lock; direct call, no model or service",
+  "copy_budget_seconds": 0.15,
+  "timeout_observed_seconds": 0.205494,
+  "destination_published": false,
+  "candidate_directories_remaining": 0,
+  "source_release_state_and_audit_unchanged": true,
+  "explicit_retry_after_unlock": "passed; exact release state and audit preserved",
+  "retry_receipt": {
+    "integrity_ok": true,
+    "foreign_keys_ok": true,
+    "release_state_preserved": true,
+    "generation": 2,
+    "table_counts": {
+      "revisions": 3,
+      "release_state": 1,
+      "release_events": 2,
+      "inference_observations": 0,
+      "benchmark_reports": 0,
+      "operation_incidents": 0
+    },
+    "sha256": "c79a4ce7c66727118b17206ceabe48e1d80090386f29af3b24160c3dc774c97f",
+    "schema_version": 1,
+    "scope": "local-sqlite-snapshot-and-no-overwrite-publication",
+    "snapshot_copy": {
+      "timeout_seconds": 2.0,
+      "elapsed_seconds": 0.011331499999869266,
+      "scope": "sqlite-backup-progress",
+      "hard_wall_clock_bound": false
+    },
+    "publication": {
+      "method": "exclusive-hard-link",
+      "file_sync": "completed",
+      "directory_sync": "not-supported-by-this-implementation",
+      "power_loss_tested": false
+    },
+    "permissions": {
+      "scope": "inherited-windows-acl",
+      "posix_mode": null,
+      "windows_acl_verified": false
+    }
+  }
+}

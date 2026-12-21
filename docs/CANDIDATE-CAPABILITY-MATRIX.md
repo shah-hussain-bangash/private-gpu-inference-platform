@@ -138,3 +138,5 @@ Recovery evidence now requires a completed, correct baseline and post-outage pro
 
 
 [Startup pipe cleanup](STARTUP-PIPE-CLEANUP.md) independently attempts remaining descriptors, preserves primary failure/cancellation and avoids retrying an uncertain write close by number. Unconfirmed closure retains the claim. Two pre-fix failures are retained; Windows selection passes 144 tests with 32 platform skips. New cases use simulated descriptors/factories, not real pipes or kernel/model acceptance.
+
+[Backup copy-budget evidence](BACKUP-COPY-BUDGET.md) closes the reproduced SQLite lock-retry wait with cooperative progress checks and isolated cleanup/retry controls. Verified locally with 64 related tests and two explicit capability skips. Hard I/O deadlines, live/off-host restore, model quality and staging acceptance remain unverified.

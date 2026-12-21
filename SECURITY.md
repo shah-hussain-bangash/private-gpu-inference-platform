@@ -287,3 +287,5 @@ Dashboard bilingual report imports now require explicit operator language criter
 
 
 [Startup pipe cleanup](docs/STARTUP-PIPE-CLEANUP.md) records only fixed descriptor roles and exception classes, never descriptor numbers or raw exception messages. Uncertain close is not automatically retried by number and blocks confirmed cleanup/claim removal. This is trusted local resource accounting, not exhaustive FD ownership, crash durability or kernel/model acceptance.
+
+[Backup copy budgets](docs/BACKUP-COPY-BUDGET.md) prevent indefinite SQLite lock-retry loops at progress boundaries. Invalid budgets fail before I/O; timeout errors expose no source paths or raw exception text. This is cooperative process behavior, not a hard filesystem deadline or Windows ACL acceptance.

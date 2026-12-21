@@ -229,3 +229,5 @@ Recovery evidence now requires a completed, correct baseline and post-outage pro
 [Restore manifest record validation](RESTORE-MANIFEST-VALIDATION.md) requires strict JSON shapes/types before source/restored content can support archive publication. Local mocked checks, disposable PostgreSQL CI and live/off-host restore acceptance remain distinct.
 
 [Dashboard restore intake consistency](RESTORE-INTAKE-CONSISTENCY.md) requires schema-2 verifier flags/content evidence and explicit target binding; failure reports cannot become passed checks from row counts alone. Environment and data-loss claims still require independent acceptance.
+
+[Cooperative backup-copy limits](BACKUP-COPY-BUDGET.md) now bound SQLite retry/page progress, with measured local timeout/cleanup and explicit receipts. This does not bound filesystem stalls, the full restore/publication sequence or full-service recovery. Intended-environment external supervision, reconciliation and representative RPO/RTO evidence remain prerequisites.

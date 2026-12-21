@@ -314,3 +314,5 @@ Recovery evidence now requires a completed, correct baseline and post-outage pro
 
 
 [Startup pipe cleanup](STARTUP-PIPE-CLEANUP.md) independently attempts remaining descriptors, preserves primary failure/cancellation and avoids retrying an uncertain write close by number. Unconfirmed closure retains the claim. Two pre-fix failures are retained; Windows selection passes 144 tests with 32 platform skips. New cases use simulated descriptors/factories, not real pipes or kernel/model acceptance.
+
+[Cooperative SQLite backup-copy budget](BACKUP-COPY-BUDGET.md), [native lock/retry probe](../evidence/backup-copy-budget-probe-2026-12-21.json), [source/preservation ledger](../evidence/backup-copy-budget-provenance-2026-12-21.json) and [parent portability CI](../evidence/backup-portability-ci-50788967506.json) retain the five-second parent wait, candidate timeout/cleanup and scope limits. These are owned temporary SQLite observations, separate from model and full-service recovery.

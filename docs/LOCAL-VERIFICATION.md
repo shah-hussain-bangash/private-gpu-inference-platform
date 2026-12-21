@@ -415,3 +415,5 @@ Run `python -m rehearsal.documentation_links` from the repository root. Engineer
 
 
 [Startup pipe cleanup](STARTUP-PIPE-CLEANUP.md) independently attempts remaining descriptors, preserves primary failure/cancellation and avoids retrying an uncertain write close by number. Unconfirmed closure retains the claim. Two pre-fix failures are retained; Windows selection passes 144 tests with 32 platform skips. New cases use simulated descriptors/factories, not real pipes or kernel/model acceptance.
+
+[Cooperative backup copy deadline](BACKUP-COPY-BUDGET.md): unchanged parent remained blocked at the owned five-second watchdog; candidate direct-call timeout observed at 0.205494 s for a 0.15-second budget, with no destination or candidate residue and source state/audit unchanged. Explicit post-unlock retry passed. Related native selection: 64 tests / 24.125 s / two existing capability skips / no failures/errors. Six added methods cover actual contention and controlled-clock copy boundaries. Native ruff was unavailable (`No module named ruff`); configured lint remains a remote CI check. [Exact provenance](../evidence/backup-copy-budget-provenance-2026-12-21.json).
