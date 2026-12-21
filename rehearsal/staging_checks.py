@@ -18,6 +18,7 @@ from platform_local.production_evidence import Deployment, GitSHA, TABLES
 from platform_local.vllm_backend import validated_origin
 from pydantic import TypeAdapter
 from rehearsal.sqlite_copy_budget import copy_timeout_seconds
+from rehearsal.sqlite_restore_integrity import compare_restore
 
 
 async def check_identity(client: httpx.AsyncClient, application: str, operator: str) -> dict:
@@ -80,8 +81,14 @@ def snapshot_restore(source: Path, *, copy_timeout: float = 30.0) -> dict:
             }
             saved = backup.execute("SELECT generation, active, previous FROM release_state WHERE id = 1").fetchone()
             restored = replica.execute("SELECT generation, active, previous FROM release_state WHERE id = 1").fetchone()
+            content = compare_restore(backup, replica)
     return {
-        "integrity_ok": integrity, "foreign_keys_ok": foreign_keys, "release_state_preserved": restored is not None and restored == saved,
+        # Keep the legacy gate conservative for existing publisher/collector consumers.
+        "integrity_ok": integrity, "foreign_keys_ok": foreign_keys,
+        "release_state_preserved": restored is not None and restored == saved
+                                   and all(content[name] for name in
+                                           ("schema_preserved", "logical_content_preserved", "sequences_preserved")),
+        **content,
         "generation": restored[0] if restored else None, "table_counts": counts,
         "restore_copy": {"timeout_seconds": copy_timeout, "elapsed_seconds": copy_elapsed,
                          "scope": "sqlite-backup-progress-two-copies", "copy_stages": 2,

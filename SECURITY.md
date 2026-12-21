@@ -291,3 +291,5 @@ Dashboard bilingual report imports now require explicit operator language criter
 [Backup copy budgets](docs/BACKUP-COPY-BUDGET.md) prevent indefinite SQLite lock-retry loops at progress boundaries. Invalid budgets fail before I/O; timeout errors expose no source paths or raw exception text. This is cooperative process behavior, not a hard filesystem deadline or Windows ACL acceptance.
 
 [Restore copy budgets](docs/RESTORE-COPY-BUDGET.md) reject invalid settings before source/network work, stop cooperative SQLite retries without publishing acceptance, and retain sanitized CLI errors. They do not establish hard I/O interruption, private ACLs or intended-environment recovery.
+
+[SQLite logical restore comparison](docs/SQLITE-RESTORE-INTEGRITY.md) checks declared schema, typed visible rows and AUTOINCREMENT state without exporting row values or content digests. Changed approval/canary/audit/fingerprint values block the legacy restore gate and backup publication. Trusted-copy input limits are not malicious-database sandboxing, hard memory/I/O bounds or independent source authenticity.

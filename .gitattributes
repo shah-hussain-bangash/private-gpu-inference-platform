@@ -348,3 +348,6 @@
 /evidence/restore-copy-budget-probe-2026-12-21.json -text
 /evidence/restore-copy-budget-provenance-2026-12-21.json -text
 /evidence/backup-copy-budget-ci-50792250703.json -text
+/evidence/sqlite-restore-integrity-probe-2026-12-21.json -text
+/evidence/sqlite-restore-integrity-provenance-2026-12-21.json -text
+/evidence/restore-copy-budget-ci-50796397201.json -text
