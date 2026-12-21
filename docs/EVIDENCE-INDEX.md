@@ -285,3 +285,6 @@ Recovery evidence now requires a completed, correct baseline and post-outage pro
 
 
 [Interrupted helper scope validation](BRIDGE-SCOPE-DRAIN.md) applies normal scope checks while draining pending replies. Late preparation binds cleanup to the same scope; invalid or changed identities remain unconfirmed. Five pre-fix failures are retained; native Windows verification passes 77 tests with ten Linux-only skips. No real-model or kernel-containment acceptance is implied.
+
+
+[Cancellation during owned-scope abort](CGROUP-ABORT-CANCELLATION.md) now attempts owned-scope cleanup after handled child-cleanup cancellation, retains uncertain receipts/claims and re-raises the original interrupt after releasing the lock. Two pre-fix failures are preserved; native Windows verification passes 101 tests with 30 Linux-only skips. Actual delegated containment and real-model supervision remain unaccepted.

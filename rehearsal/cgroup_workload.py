@@ -192,6 +192,7 @@ class OwnedCgroupWorkload:
         if not self._lock.acquire(blocking=False):
             raise RuntimeError('Workload lifecycle operation already in progress.')
         result = dict(status='unconfirmed',child_wait=False,scope_empty=False,failures={})
+        original_cancel = None
         try:
             if self.state in ('new','confirmed'):
                 raise RuntimeError('No retained attempt to clean.')
@@ -214,8 +215,10 @@ class OwnedCgroupWorkload:
                     result['child_wait'] = True
                     if child.stdin is not None and not child.stdin.closed:
                         child.stdin.close()
-                except Exception as error:
+                except (Exception,KeyboardInterrupt,SystemExit) as error:
                     result['failures']['child'] = type(error).__name__
+                    if isinstance(error,(KeyboardInterrupt,SystemExit)):
+                        original_cancel = error
             elif not self.spawn_uncertain:
                 result['child_wait'] = True  # No factory invocation / child existed.
             if self.group_owned:
@@ -235,8 +238,10 @@ class OwnedCgroupWorkload:
                         if monotonic()>=deadline:
                             raise TimeoutError('Owned cgroup remains populated.')
                         sleep(.02)
-                except Exception as error:
+                except (Exception,KeyboardInterrupt,SystemExit) as error:
                     result['failures']['scope'] = type(error).__name__
+                    if isinstance(error,(KeyboardInterrupt,SystemExit)):
+                        original_cancel = original_cancel or error
             else:
                 result['scope_empty'] = True
             if self.spawn_uncertain:
@@ -260,8 +265,12 @@ class OwnedCgroupWorkload:
             self.process = None
             result['status'] = 'confirmed'
             return result
-        except Exception as error:
+        except (Exception,KeyboardInterrupt,SystemExit) as error:
             result['failures']['finalization'] = type(error).__name__
+            if isinstance(error,(KeyboardInterrupt,SystemExit)):
+                original_cancel = original_cancel or error
             return result
         finally:
             self._lock.release()
+            if original_cancel is not None:
+                raise original_cancel

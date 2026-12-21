@@ -258,3 +258,6 @@ Dashboard bilingual report imports now require explicit operator language criter
 
 
 [Interrupted helper scope validation](docs/BRIDGE-SCOPE-DRAIN.md) uses the same scope checks for normal and drained replies. Invalid drains prevent subsequent RPCs and cannot confirm cleanup; the existing claim hold remains. Private-pipe identities are consistency metadata, not execution authentication or proof of kernel containment.
+
+
+[Cancellation during owned-scope abort](docs/CGROUP-ABORT-CANCELLATION.md) retains handled child/scope cancellation while attempting remaining owned-scope cleanup. Failed receipts keep the claim; journal records exclude raw exception text. Signals remain limited to the retained new handle and exclusively owned scope. Abrupt loss, native stalls and actual delegated containment remain outside this evidence.
