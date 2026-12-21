@@ -261,3 +261,6 @@ Dashboard bilingual report imports now require explicit operator language criter
 
 
 [Cancellation during owned-scope abort](docs/CGROUP-ABORT-CANCELLATION.md) retains handled child/scope cancellation while attempting remaining owned-scope cleanup. Failed receipts keep the claim; journal records exclude raw exception text. Signals remain limited to the retained new handle and exclusively owned scope. Abrupt loss, native stalls and actual delegated containment remain outside this evidence.
+
+
+[CPU bridge cleanup cancellation](docs/BRIDGE-CLEANUP-CANCELLATION.md) preserves the original interrupt while attempting remaining owned launcher/pipe cleanup. Only the retained new handle is signalled; launcher wait is not remote-scope proof. Fixed-role exception classes exclude raw messages, and uncertain/cancelled cleanup is not cached as success. Abrupt loss/native stalls remain outside these checks.

@@ -144,6 +144,13 @@ class OwnedCpuBridge:
         if self.last_cleanup is not None:
             return self.last_cleanup
         result={'status':'unconfirmed','remote_scope_confirmed':False,'helper_wait':False,'failures':{}}
+        original_cancel=None
+        def failure(role,error):
+            nonlocal original_cancel
+            result['status']='unconfirmed'
+            result['failures'][role]=type(error).__name__
+            if isinstance(error,(KeyboardInterrupt,SystemExit)) and original_cancel is None:
+                original_cancel=error
         try:
             if self.process is None:
                 if not self.spawn_uncertain:
@@ -174,29 +181,34 @@ class OwnedCpuBridge:
                 raise BridgeError('Helper response reader did not stop.')
             self.process.stdout.close()
             result['status']='confirmed'
-        except Exception as error:
-            result['failures']['bridge']=type(error).__name__
+        except (Exception,KeyboardInterrupt,SystemExit) as error:
+            failure('bridge',error)
             # Termination/wait of the launcher alone never proves remote workload cleanup.
-            try:
-                if self.process is not None:
+            if self.process is not None:
+                try:
                     if self.process.poll() is None:
                         self.process.terminate()
+                except (Exception,KeyboardInterrupt,SystemExit) as error:
+                    failure('launcher_signal',error)
+                try:
                     try:
                         self.process.wait(timeout=2)
                     except subprocess.TimeoutExpired:
                         self.process.kill();self.process.wait(timeout=2)
                     result['helper_wait']=True
-            except Exception as failure:
-                result['failures']['launcher_wait']=type(failure).__name__
+                except (Exception,KeyboardInterrupt,SystemExit) as error:
+                    failure('launcher_wait',error)
         finally:
             if self.process is not None and result['helper_wait']:
-                for stream in (self.process.stdin,self.process.stdout):
+                for name,stream in [('stdin',self.process.stdin),('stdout',self.process.stdout)]:
                     try:
                         if stream is not None and not stream.closed:
                             stream.close()
-                    except Exception:
-                        result['status']='unconfirmed'
-                        result['failures']['pipe_close']='OSError'
-            if result['status']=='confirmed':
+                    except (Exception,KeyboardInterrupt,SystemExit) as error:
+                        failure('pipe_close',error)
+                        result.setdefault('pipe_close_errors',{})[name]=type(error).__name__
+            if result['status']=='confirmed' and original_cancel is None:
                 self.last_cleanup=result
+            if original_cancel is not None:
+                raise original_cancel
         return result
