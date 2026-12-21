@@ -5,6 +5,7 @@ import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 from time import time
+from uuid import uuid4
 
 from platform_local.canary import CanaryPolicy
 
@@ -179,6 +180,39 @@ class ReleaseStore:
             state["approval"] = detail if detail.get("passed") is True else None
             return self.save(db, state, action="validate", actor=actor, revision=detail["revision"], detail=detail)
 
+    def begin_evidence_check(self, expected: int) -> str | None:
+        """Commit a fail-closed replay intent before reading mutable evidence."""
+        with self.write() as db:
+            state = self.read(db)
+            self.expect_generation(state, expected)
+            approval = state["approval"]
+            if not isinstance(approval, dict) or approval.get("passed") is not True:
+                raise ReleaseConflict("candidate_requires_validation")
+            if "evidence_check_pending" in approval:
+                return None
+            ticket = uuid4().hex
+            approval["evidence_check_pending"] = ticket
+            db.execute("UPDATE release_state SET approval = ? WHERE id = 1", (json.dumps(approval),))
+        return ticket
+
+    @staticmethod
+    def complete_evidence_check(db, state: dict, ticket: str) -> None:
+        """Consume only this replay's intent inside the caller's transaction."""
+        if (type(ticket) is not str or len(ticket) != 32
+                or any(char not in "0123456789abcdef" for char in ticket)):
+            raise ReleaseConflict("evidence_check_receipt_conflict")
+        approval = state["approval"]
+        if not isinstance(approval, dict) or approval.get("evidence_check_pending") != ticket:
+            raise ReleaseConflict("evidence_check_receipt_conflict")
+        del approval["evidence_check_pending"]
+        db.execute("UPDATE release_state SET approval = ? WHERE id = 1", (json.dumps(approval),))
+
+    def finish_evidence_check(self, expected: int, ticket: str) -> None:
+        with self.write() as db:
+            state = self.read(db)
+            self.expect_generation(state, expected)
+            self.complete_evidence_check(db, state, ticket)
+
     def invalidate_evidence(self, expected: int, *, actor: str) -> dict:
         """Atomically revoke observed stale approval/canary, preserving active/previous."""
         with self.write() as db:
@@ -195,6 +229,8 @@ class ReleaseStore:
 
     def require_approval(self, state, revision, policy, ttl, now):
         approval = state["approval"]
+        if isinstance(approval, dict) and "evidence_check_pending" in approval:
+            raise ReleaseConflict("candidate_evidence_check_pending")
         if (
             not approval or approval.get('passed') is not True or approval["revision"] != revision or approval["policy"] != policy
             or approval["fingerprint"] != self.revisions[revision]
@@ -212,10 +248,12 @@ class ReleaseStore:
                     "expired": bool(state["canary"] and state["canary"]["expires_at"] <= self.clock(db))}
 
     def set_canary(self, expected: int, *, actor: str, revision: str, percent: int, policy: str,
-                   ttl: int, limits: CanaryPolicy) -> dict:
+                   ttl: int, limits: CanaryPolicy, evidence_ticket: str | None = None) -> dict:
         with self.write() as db:
             state = self.read(db)
             self.expect_generation(state, expected)
+            if evidence_ticket is not None:
+                self.complete_evidence_check(db, state, evidence_ticket)
             now = int(self.clock(db))
             approval = self.require_approval(state, revision, policy, ttl, now)
             current = state["canary"]
@@ -268,12 +306,14 @@ class ReleaseStore:
                              detail={"reason": reason, "percent": current["percent"], "evidence": evidence})
 
     def switch(self, expected: int, *, action: str, actor: str, revision: str, policy: str, ttl: int,
-               limits: CanaryPolicy | None = None) -> dict:
+               limits: CanaryPolicy | None = None, evidence_ticket: str | None = None) -> dict:
         with self.write() as db:
             state = self.read(db)
             self.expect_generation(state, expected)
             evidence = None
             if action == "promote":
+                if evidence_ticket is not None:
+                    self.complete_evidence_check(db, state, evidence_ticket)
                 now = int(self.clock(db))
                 self.require_approval(state, revision, policy, ttl, now)
                 if state["canary"] or (limits and limits.max_percent):

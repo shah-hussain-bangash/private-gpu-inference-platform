@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "source_revision": "feaa94070a008117da2bcfe1ad3c175d3b2322fb",
+  "tested_merge_revision": "08e71a820cb1371d8e17d5fc35902402e2365e95",
+  "scope": "Software/controlled readiness callbacks, CPU/PostgreSQL/Kubernetes fixtures; no actual GPU/model or private-staging acceptance",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50761680045,
+      "conclusion": "success",
+      "tests": 1101,
+      "seconds": 89.638,
+      "skipped": 4,
+      "coverage_percent": 80,
+      "new_basic_readiness_methods_passed": 6,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50761680014,
+      "conclusion": "success",
+      "tests": 1101,
+      "seconds": 75.213,
+      "skipped": 4,
+      "new_basic_readiness_methods_passed": 6,
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.394,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback_audit_fault",
+          "tests": 2,
+          "seconds": 0.353,
+          "skipped": 0
+        },
+        {
+          "scope": "evidence_revocation",
+          "tests": 2,
+          "seconds": 0.288,
+          "skipped": 0
+        }
+      ],
+      "restore_fixture": "passed",
+      "gateway_crash_fixture": "passed"
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50761680053,
+      "conclusion": "success",
+      "tests": 1101,
+      "seconds": 68.683,
+      "skipped": 7,
+      "new_basic_readiness_methods_passed": 6,
+      "kubernetes_fixture": "passed",
+      "isolated_caller_audit": "passed",
+      "replacement_audit": "passed",
+      "promotion_traffic_audit": "passed",
+      "workstation_consistency_audit": "verified; release blocked",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "native_verification": {
+    "scope": "Native Windows Python 3.14.8; controlled callbacks/ASGI/SQLite fixtures",
+    "parent_tests": 1,
+    "parent_seconds": 0.035,
+    "parent_failed_subtests": 5,
+    "parent_invalid_result_http_status": 200,
+    "final_tests": 36,
+    "final_seconds": 5.366,
+    "final_skipped": 1,
+    "skip_reason": "optional OpenAI SDK unavailable",
+    "failures": 0,
+    "errors": 0,
+    "new_basic_readiness_methods": 6,
+    "invalid_result_http_status": 503,
+    "local_ruff": "unavailable; same-head remote lint passed",
+    "published_source_matches_tested_lf_hashes": true,
+    "checkout_clean": true
+  },
+  "documentation": {
+    "source_files": 124,
+    "checked_local_links": 1611,
+    "external_urls_skipped": 177,
+    "errors": 0
+  },
+  "preservation": {
+    "prior_artifacts": 238,
+    "protected_input_maps": 3,
+    "final_heldout_review": "pending 0/30; owner reconfirmed pending",
+    "final_inference": "paused",
+    "original_checkout_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49"
+  },
+  "limitations": [
+    "Callback declarations do not establish actual loaded-artifact, GPU-fit, generation or quality readiness",
+    "No new model quality/load/GPU-memory/recovery/cost measurements",
+    "Independent review, final-run resumption and contained startup remain pending",
+    "Default persistent-approval dual-write/restart gap remains open",
+    "No real private staging, ingress/off-host/full-service or production acceptance",
+    "Historical TCP and startup failures retained; no unchanged failed workflow retried",
+    "No existing service/settings/credential/shared-state change, deployment, provisioning or merge"
+  ]
+}

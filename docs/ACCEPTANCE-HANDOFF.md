@@ -1,5 +1,7 @@
 # Acceptance handoff
 
+Current software update: [durable primary replay intents](DURABLE-EVIDENCE-CHECKS.md) close the tested default reconstruction/dual-revocation-write gap by committing a hold before evidence reads. Earlier default-gap observations below remain historical evidence; optional fence/process scopes are preserved. Intended rollout, storage restore/power-loss, real-model and private-staging acceptance remain open.
+
 [Current capability classification and acceptance backlog](DEVELOPMENT-STATUS.md) keeps environment/human dependencies separate from independent engineering. The [bounded stream-delivery fix](STREAM-DELIVERY-DEADLINE.md) is a software milestone only; final held-out inference, model startup and private staging stay pending.
 
 ## Software verification checkpoint — 16 December 2026

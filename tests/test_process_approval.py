@@ -178,7 +178,7 @@ class ProcessGatewayTests(unittest.IsolatedAsyncioTestCase):
         self.dataset.write_bytes(self.original + b"\n"); await self.release("promote")
         self.dataset.write_bytes(self.original)
         result = await self.child("promote")
-        self.assertEqual(result["http_status"], 503)
+        self.assertEqual(result["http_status"], 409)
         self.assertTrue(result["approval_present"])
         self.assertEqual(result["candidate_readiness_calls"], 0)
         self.assertEqual(result["candidate_generations"], 0)

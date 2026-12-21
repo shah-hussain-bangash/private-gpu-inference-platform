@@ -1,5 +1,7 @@
 # Process-owned candidate approvals
 
+Current software update: [durable primary replay intents](DURABLE-EVIDENCE-CHECKS.md) close the tested default reconstruction/dual-revocation-write gap by committing a hold before evidence reads. Earlier default-gap observations below remain historical evidence; optional fence/process scopes are preserved. Intended rollout, storage restore/power-loss, real-model and private-staging acceptance remain open.
+
 The [local fence](LOCAL-EVIDENCE-FENCE.md) demonstrated that simultaneous journal and primary audit-write failure can lose an observed hold across gateway reconstruction. A new optional policy, `approval_scope: "gateway-process"`, rejects candidate approvals issued by a different gateway instance, even when neither revocation write succeeds. It requires fresh validation after every reconstruction, including a healthy one. The default `persistent-evidence` scope retains its documented behavior and failure boundary; no running service was reconfigured.
 
 ## Ownership and state contract

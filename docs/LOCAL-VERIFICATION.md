@@ -1,5 +1,7 @@
 # Verification evidence and revision history
 
+[Durable evidence-check verification](DURABLE-EVIDENCE-CHECKS.md): parent 3 / 2.616 s / 3 failures; final native selection 92 / 44.465 s / 3 capability/integration skips, no failures/errors. A separate development run of 39 had two unresolved Windows backup/manifest errors; it is not relabelled as passing. [Exact source and retained phases](../evidence/durable-replay-intent-provenance-2026-12-21.json).
+
 [Basic readiness consistency](READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026): parent one test / 0.035 s / five failed subtests (HTTP 200 for malformed truthy values); final related native Windows selection 36 / 5.366 s / one optional SDK skip, no failures/errors. [Exact source/preservation ledger](../evidence/basic-readiness-provenance-2026-12-21.json).
 
 [Stream delivery regression evidence](STREAM-DELIVERY-DEADLINE.md): parent 2 tests / 13.096 s / 2 failures; final related Windows selection 81 / 32.480 s / one optional SDK skip, no failures/errors. Five new delivery controls passed. Local Ruff unavailable; same-head remote checks are required. [Sanitized source/preservation ledger](../evidence/delivery-deadline-provenance-2026-12-21.json).

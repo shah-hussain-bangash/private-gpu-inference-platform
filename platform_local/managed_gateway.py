@@ -213,6 +213,7 @@ def build_managed_gateway(
     minima = {"en": parse_threshold(config.minimum_en), "ar": parse_threshold(config.minimum_ar)}
     policy_inputs = {
         "code": config.code_revision, "dataset": dataset_digest,
+        "evidence_check_protocol": "durable-primary-intent-v1",
         "minimum_en": config.minimum_en, "minimum_ar": config.minimum_ar,
         "max_output_tokens": config.max_output_tokens, "request_timeout": float(config.request_timeout_seconds),
         "public_model": config.public_model, "context_window_tokens": config.context_window_tokens,
@@ -455,8 +456,11 @@ def build_managed_gateway(
             assessment = process_approval.summary(state['approval'], state['canary'])
             ownership = dict(approval_scope=assessment['scope'], approval_owner_matches=assessment['owner_matches'],
                              candidate_routing_paused_by_owner=assessment['candidate_routing_paused_by_owner'])
+        pending = isinstance(state["approval"], dict) and "evidence_check_pending" in state["approval"]
+        checkpoint = (dict(candidate_evidence_check_pending=True,
+                           candidate_routing_paused_by_evidence_check=bool(state["canary"])) if pending else {})
         return {
-            **state, **ownership,
+            **state, **ownership, **checkpoint,
             "configured_revisions": sorted(revisions),
             "policy": policy,
             "release_quality_mode": config.release_quality_mode,
@@ -534,17 +538,31 @@ def build_managed_gateway(
             minima=minima,category_minima=category_minima)
         if result['decision']!='allow':raise ReleaseEvidenceChanged('Retained evaluation does not pass.')
 
-    async def evidence_current(state,name,*,routing=False):
+    async def evidence_current(state,name,*,routing=False,reserve=False):
         nonlocal evidence_hold_generation
         if not state['approval'] and not state['canary']:
             if frozen_admission is not None:
                 raise ReleaseConflict('candidate_requires_frozen_validation')
             if process_approval.enabled:
                 raise ReleaseConflict('candidate_requires_current_gateway_validation')
+            if reserve:
+                raise ReleaseConflict("candidate_requires_validation")
             return True  # The store still refuses promotion without approval.
+        ticket = None
+        if state["generation"] > evidence_hold_generation:
+            try:
+                ticket = await asyncio.to_thread(store.begin_evidence_check, state["generation"])
+            except (sqlite3.Error, SharedStateUnavailable, ReleaseConflict):
+                LOG.warning("Evidence replay intent unavailable; candidate held")
+                if not routing:
+                    raise
+                return False
+            if ticket is None:
+                if not routing:
+                    raise ReleaseConflict("candidate_evidence_check_pending")
+                return False
         try:
             await asyncio.to_thread(replay_approval,state,name)
-            return True
         except (ValueError,KeyError,TypeError,OSError,AttributeError,sqlite3.Error):
             evidence_hold_generation=max(evidence_hold_generation,state['generation'])
             if fence is not None:
@@ -558,7 +576,30 @@ def build_managed_gateway(
                 LOG.warning('Release evidence revocation could not be persisted (%s)',type(error).__name__)
                 if not routing:raise
             if not routing:raise ReleaseConflict('release_evidence_changed') from None
-            return False  # Never route to a stale candidate, even after failed audit persistence.
+            return False  # The committed intent survives both failed revocation writes.
+        if reserve:
+            return ticket  # Consumed with the state change and its audit in one transaction.
+        try:
+            await asyncio.to_thread(store.finish_evidence_check, state["generation"], ticket)
+        except (sqlite3.Error, SharedStateUnavailable, ReleaseConflict):
+            LOG.warning("Evidence replay completion unavailable; candidate held")
+            if not routing:
+                raise
+            return False
+        return True
+
+    async def checked_transition(method, generation, ticket, **kwargs):
+        try:
+            return await asyncio.to_thread(method, generation, evidence_ticket=ticket, **kwargs)
+        except ReleaseConflict:
+            # A confirmed gate rejection must not strand an otherwise valid canary.
+            # Persistence/commit errors and cancellation deliberately retain the hold.
+            if ticket is not None:
+                try:
+                    await asyncio.to_thread(store.finish_evidence_check, generation, ticket)
+                except (sqlite3.Error, SharedStateUnavailable, ReleaseConflict):
+                    LOG.warning("Rejected release check remains held; completion unavailable")
+            raise
 
     def validation_detail(name, subject, result):
         detail = {
@@ -603,9 +644,9 @@ def build_managed_gateway(
                 raise HTTPException(403, "independent_promoter_required")
         if not await healthy(selection.revision):
             raise HTTPException(503, "target_unready")
-        await evidence_current(state,selection.revision)
-        return await asyncio.to_thread(
-            store.set_canary, generation, actor=subject, revision=selection.revision,
+        ticket = await evidence_current(state,selection.revision,reserve=True)
+        return await checked_transition(
+            store.set_canary, generation, ticket, actor=subject, revision=selection.revision,
             percent=selection.percent, policy=policy, ttl=config.approval_ttl_seconds, limits=config.canary,
         )
 
@@ -672,9 +713,9 @@ def build_managed_gateway(
             if action == 'promote':await evidence_current(state,name)
             if not await healthy(name):
                 raise HTTPException(503, "target_unready")
-            if action == 'promote':await evidence_current(state,name)
-            return await asyncio.to_thread(
-                store.switch, generation, action=action, actor=subject, revision=name, policy=policy,
+            ticket = await evidence_current(state,name,reserve=True) if action == 'promote' else None
+            return await checked_transition(
+                store.switch, generation, ticket, action=action, actor=subject, revision=name, policy=policy,
                 ttl=config.approval_ttl_seconds, limits=config.canary,
             )
 

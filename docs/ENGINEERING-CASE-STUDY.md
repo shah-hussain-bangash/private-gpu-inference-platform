@@ -1,5 +1,7 @@
 # Engineering case study: bilingual quality and private-inference release controls
 
+The [durable replay-intent change](DURABLE-EVIDENCE-CHECKS.md) addresses a reproduced default restart gap without relying on a second revocation write. It preserves interrupted checks and couples promotion receipt consumption to the existing audit transaction. The trade-off is extra primary writes and conservative candidate fallback under contention; no throughput or production-availability gain is claimed.
+
 A later [serving correctness investigation](STREAM-DELIVERY-DEADLINE.md) reproduced stalled clients retaining the only admission slot in two local limiter modes. Applying the existing response budget to all streams passes the five delivery controls and related serving selection. These are controlled ASGI faults; inference completion still does not prove client delivery. [Current remaining work](DEVELOPMENT-STATUS.md).
 
 **Local portfolio prototype with historical real-GPU evidence; release and production acceptance remain blocked.** This case study describes recorded work, including unsuccessful results. It does not describe an accepted client deployment.

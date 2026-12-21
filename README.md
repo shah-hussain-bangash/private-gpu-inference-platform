@@ -1,6 +1,6 @@
 # Private GPU Inference & Reliability Platform
 
-[Current development status and prioritized acceptance backlog](docs/DEVELOPMENT-STATUS.md) distinguish verified software, simulations, historical model evidence and pending acceptance. Recent serving fixes: [bounded stalled-client delivery](docs/STREAM-DELIVERY-DEADLINE.md) and [strict basic-gateway readiness](docs/READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026).
+[Current development status and prioritized acceptance backlog](docs/DEVELOPMENT-STATUS.md) distinguish verified software, simulations, historical model evidence and pending acceptance. Recent serving/release fixes: [durable primary replay intents](docs/DURABLE-EVIDENCE-CHECKS.md), [bounded stalled-client delivery](docs/STREAM-DELIVERY-DEADLINE.md) and [strict basic-gateway readiness](docs/READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026).
 
 Private document inference needs correct answers and reliable serving. I built an authenticated gateway, English–Arabic evaluation, durable release controls and an operations console to make both measurable.
 
@@ -105,7 +105,7 @@ Expected exit **0**; missing targets/Markdown anchors return **1**. External URL
 | Area | Reviewable evidence | Remaining boundary |
 | --- | --- | --- |
 | Evaluation | [Frozen admission](docs/FROZEN-RELEASE-ADMISSION.md), [sampler validation](docs/SAMPLER-EVIDENCE-INTEGRITY.md) | Independent labels, fresh final run and intended-deployment enforcement |
-| Releases | [Bound approvals](docs/RELEASE-EVIDENCE-BINDING.md), [process-owned approvals](docs/PROCESS-OWNED-APPROVALS.md), [local smoke](docs/LOCAL-SMOKE-COMPLETION.md) | Documented persistent-mode restart gap; real-model promotion/rollback pending |
+| Releases | [Bound approvals](docs/RELEASE-EVIDENCE-BINDING.md), [process-owned approvals](docs/PROCESS-OWNED-APPROVALS.md), [local smoke](docs/LOCAL-SMOKE-COMPLETION.md) | Primary replay-intent controls tested locally; intended rollout, storage-failure-domain and real-model promotion/rollback acceptance pending |
 | Serving | [Stream contract](docs/UPSTREAM-STREAM-CONTRACT.md), [usage integrity](docs/USAGE-ACCOUNTING-INTEGRITY.md), [idempotent cleanup](docs/WORKLOAD-COMPLETION-OWNERSHIP.md) | Live worker compatibility, loaded identity and intended workload acceptance |
 | Documents | [Known-task contract](docs/KNOWN-TASK-CONTRACT.md), [synthetic journey](docs/SYNTHETIC-DOCUMENT-JOURNEY.md), [completion](docs/DOCUMENT-COMPLETION-ENVELOPE.md), [failure correlation](docs/DOCUMENT-FAILURE-CORRELATION.md) | Authorized real sources, external IAM, model/task quality and independent review |
 | Supervision and recovery | [CPU watchdog](docs/EXTERNAL-WATCHDOG-BRIDGE.md), [recovery deadlines](docs/RECOVERY-DEADLINE-ACCOUNTING.md), [gateway fixture](docs/GATEWAY-CRASH-REHEARSAL.md), [database restore fixture](docs/POSTGRES-RESTORE-REHEARSAL.md) | Real-model supervision, ingress/off-host/full-service recovery pending |

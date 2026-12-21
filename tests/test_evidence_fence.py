@@ -59,6 +59,7 @@ def fresh_process_probe(root_text, action):
                         "model": "local-test", "messages": [{"role": "user", "content": "synthetic probe"}], "max_tokens": 1})
             final = app.state.release_store.status()
             print(json.dumps(dict(http_status=response.status_code, response_revision=response.headers.get("X-Model-Revision"),
+                error_category=response.json().get("error",{}).get("category"),
                 active=final["active"], generation=final["generation"], approval_present=final["approval"] is not None,
                 canary_present=final["canary"] is not None, candidate_readiness_calls=backends["candidate"].ready_calls,
                 candidate_generations=backends["candidate"].generations, policy_matches=reference.get("policy")==current_policy,
@@ -223,11 +224,14 @@ class FenceGatewayTests(unittest.IsolatedAsyncioTestCase):
         before = self.store.status()
         self.dataset.write_bytes(self.original + b"\n")
         self.assertEqual((await self.release("promote")).status_code, 503)
-        self.assertEqual(self.store.status(), before)
+        pending = self.store.status()
+        self.assertIn("evidence_check_pending", pending["approval"])
+        self.assertEqual({**pending, "approval": before["approval"]}, before)
         self.assertEqual(self.fence.ceiling(), 1)
         self.dataset.write_bytes(self.original)
         result = await self.child("promote")
-        self.assertEqual(result["http_status"], 503)
+        self.assertEqual(result["http_status"], 409)
+        self.assertEqual(result["error_category"], "candidate_evidence_check_pending")
         self.assertEqual(result["active"], "stable")
         self.assertEqual(result["candidate_readiness_calls"], 0)
         self.assertEqual(result["candidate_generations"], 0)
@@ -262,15 +266,15 @@ class FenceGatewayTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.store.status()["active"], "stable")
         self.assertEqual(self.store.status()["generation"], 5)
 
-    async def test_unconfigured_compatibility_does_not_gain_restart_protection(self):
+    async def test_default_primary_intent_blocks_restart_without_independent_fence(self):
         self.build(fenced=False); await self.approve(); self.fault()
         self.dataset.write_bytes(self.original + b"\n"); await self.release("promote")
         self.dataset.write_bytes(self.original)
         result = await self.child("promote")
-        self.assertEqual(result["http_status"], 200, result)
-        self.assertEqual(result["active"], "candidate")
+        self.assertEqual(result["http_status"], 409, result)
+        self.assertEqual(result["active"], "stable")
 
-    async def test_simultaneous_fence_and_audit_failure_remains_unprotected_after_restart(self):
+    async def test_simultaneous_fence_and_audit_failure_retains_primary_intent_after_restart(self):
         self.build(canary={"max_percent": 25, "minimum_samples": 5}); await self.approve()
         (await self.release("canary", percent=5)).raise_for_status(); self.fault(journal=True)
         self.dataset.write_bytes(self.original + b"\n")
@@ -279,8 +283,8 @@ class FenceGatewayTests(unittest.IsolatedAsyncioTestCase):
         self.dataset.write_bytes(self.original)
         self.assertEqual((await self.infer()).headers["X-Model-Revision"], "stable")
         result = await self.child("infer")
-        self.assertEqual(result["response_revision"], "candidate", result)
-        self.assertEqual(result["candidate_generations"], 1)
+        self.assertEqual(result["response_revision"], "stable", result)
+        self.assertEqual(result["candidate_generations"], 0)
 
     async def test_missing_fence_refuses_startup_without_creating_state_and_shared_mode_refused(self):
         self.path.unlink()

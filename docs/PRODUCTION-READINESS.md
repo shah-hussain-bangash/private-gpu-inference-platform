@@ -1,5 +1,7 @@
 # Production readiness workflow
 
+Current software update: [durable primary replay intents](DURABLE-EVIDENCE-CHECKS.md) close the tested default reconstruction/dual-revocation-write gap by committing a hold before evidence reads. Earlier default-gap observations below remain historical evidence; optional fence/process scopes are preserved. Intended rollout, storage restore/power-loss, real-model and private-staging acceptance remain open.
+
 [Stream completion controls](UPSTREAM-STREAM-CONTRACT.md) have source-bound before/after malformed-fixture evidence and synthetic native HTTP checks. Real vLLM/runtime compatibility, valid provider usage, loaded identity and model quality remain required. A well-formed stream does not accept bilingual answers or close staging/recovery gates.
 
 [Opt-in process-owned approval](PROCESS-OWNED-APPROVALS.md) blocks pending candidate reuse under the demonstrated dual-write failure in local fixtures. It trades restart convenience for fresh validation; persistent/default mode still has the old gap. This is not shared/distributed, real-model, full recovery or intended-staging acceptance.

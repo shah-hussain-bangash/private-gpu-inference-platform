@@ -58,6 +58,14 @@ class PostgresEvidenceTests(unittest.TestCase):
             with self.assertRaises(ReleaseConflict):store.invalidate_evidence(1,actor='fixture-guard')
             self.assertEqual(store.status(),before)
             report['checks']['stale_generation_preserves_state']=True
+            ticket=store.begin_evidence_check(2)
+            self.assertIsNone(PostgresReleaseStore(dsn,'stable',revisions).begin_evidence_check(2))
+            with self.assertRaisesRegex(ReleaseConflict,'candidate_evidence_check_pending'):
+                store.switch(2,action='promote',actor='fixture-promoter',revision='candidate',
+                             policy='synthetic-policy',ttl=600,limits=CanaryPolicy(max_percent=25,minimum_samples=5))
+            before=store.status()
+            self.assertEqual(before['approval']['evidence_check_pending'],ticket)
+            report['checks']['committed_primary_intent_blocks_peer_promotion']=True
             def drop_fault():
                 with store.write() as db:
                     db.execute('DROP TRIGGER IF EXISTS reject_evidence_event ON release_events')
@@ -75,6 +83,8 @@ class PostgresEvidenceTests(unittest.TestCase):
             reopened=PostgresReleaseStore(dsn,'stable',revisions)
             self.assertEqual(reopened.status(),before);self.assertEqual(reopened.history(0,20),history)
             report['checks']['audit_fault_preserves_approval_canary_generation_and_history']=True
+            self.assertEqual(reopened.status()['approval']['evidence_check_pending'],ticket)
+            report['checks']['primary_intent_survives_failed_revocation_and_reopen']=True
             drop_fault();revoked=store.invalidate_evidence(2,actor='fixture-guard')
             self.assertEqual(revoked,dict(generation=3,active='stable',previous=None,approval=None,canary=None))
             final=PostgresReleaseStore(dsn,'stable',revisions)

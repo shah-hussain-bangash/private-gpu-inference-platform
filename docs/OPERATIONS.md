@@ -1,5 +1,7 @@
 # Security and operations
 
+[Pending evidence checks](DURABLE-EVIDENCE-CHECKS.md#operator-handling) hold candidate use and expose protected status flags. Preserve the intent and operation history; repair persistence and use audited canary stop/fresh validation when required. Do not hand-edit a hold or blindly retry an operation with unknown commit outcome. Wider Windows backup fsync and symlink-control errors remain documented, separate from Linux CI.
+
 For [basic gateway readiness](READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026), a non-boolean callback result is an integration fault and returns 503. Correct the probe contract; do not coerce a dictionary/string into readiness. A boolean-true declaration is not model-quality, loaded-artifact or GPU-capacity acceptance.
 
 For a stalled response consumer, the [stream delivery deadline](STREAM-DELIVERY-DEADLINE.md) closes cooperative response work and releases the owned gateway slot. Missing terminal delivery remains incomplete/unknown; do not automatically replay it. A completed inference metric does not prove receipt. Preserve request correlation and follow the separate worker/service incident runbook.
