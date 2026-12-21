@@ -41,9 +41,12 @@ class CpuSession:
         self.owner = None
         self.failed = False
         self.cleanup = None
+        self.cleanup_started = False
         self.task = None
 
     def clean(self):
+        # Cleanup is terminal for new preparation/release, including failed or interrupted cleanup.
+        self.cleanup_started = True
         if self.cleanup and self.cleanup['status']=='confirmed':
             return self.cleanup
         if self.owner is None or self.owner.state=='new':
@@ -69,7 +72,7 @@ class CpuSession:
                 task = request['task']
                 if (not isinstance(task,str) or task not in TASKS or type(request['duration_seconds']) is not int
                         or not (2 if task=='cpu-descendant-v1' else 1)<=request['duration_seconds']<=30
-                        or self.owner is not None or self.failed):
+                        or self.owner is not None or self.failed or self.cleanup_started):
                     raise ValueError('Only one fixed bounded CPU fixture is supported.')
                 if (type(request['memory_bytes']) is not int or not 64*1024**2<=request['memory_bytes']<=2*1024**3
                         or type(request['pids']) is not int or not 2<=request['pids']<=32):
@@ -83,8 +86,8 @@ class CpuSession:
                 if set(request)!=base:
                     raise ValueError('Unexpected protocol fields.')
                 if op=='release':
-                    if self.failed or self.owner is None:
-                        raise ValueError('Preparation required.')
+                    if self.failed or self.owner is None or self.cleanup_started:
+                        raise ValueError('Preparation required before cleanup starts.')
                     self.owner.release()
                 elif op in {'abort','exit'}:
                     result['cleanup'] = self.clean()

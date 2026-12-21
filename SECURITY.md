@@ -267,3 +267,6 @@ Dashboard bilingual report imports now require explicit operator language criter
 
 
 [Observer stop correctness](docs/OBSERVER-STOP-CORRECTNESS.md) targets only its newly owned handle, closes the parent log independently and preserves failed receipts/cancellation. Parent-log closure cannot establish child exit. Native evidence exports hashes/counts and fixed guard reasons, excluding raw memory journals/host paths/PIDs. The fixed Windows harness creates only read-only observers; no model, WSL, arbitrary command or existing-PID selector.
+
+
+[CPU helper cleanup lifecycle](docs/HELPER-CLEANUP-LIFECYCLE.md) uses a server-owned monotonic cleanup-started flag so an empty/stale cleanup receipt cannot coexist with later workload preparation/release. Request fields cannot reset it. This is trusted private-session consistency, not authentication, durable global coordination or kernel/model acceptance; fixed claim ownership and reconciliation remain required.

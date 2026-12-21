@@ -294,3 +294,6 @@ Recovery evidence now requires a completed, correct baseline and post-outage pro
 
 
 [Native observer stop correctness](OBSERVER-STOP-CORRECTNESS.md) separates signal, wait and parent-log cleanup while preserving uncertainty/cancellation. Three pre-fix failures are retained; Windows selection passes 118 tests with 30 Linux-only skips. Two real owned read-only observers stopped in 0.002707 s normally and 3.012577 s with injected cancellation/timeout/kill. These are observer intervals, not model or service recovery acceptance.
+
+
+[CPU helper cleanup lifecycle](HELPER-CLEANUP-LIFECYCLE.md) refuses prepare/release after cleanup starts, even if cleanup is empty, unconfirmed, failed or interrupted. Abort/exit receipt handling and explicit cleanup retry remain available. Two pre-fix failures are preserved; Windows selection passes 124 tests with 31 platform skips. Linux pipe/CI results are separately source-bound; no model or kernel acceptance is implied.
