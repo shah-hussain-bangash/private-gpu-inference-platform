@@ -264,3 +264,6 @@ Dashboard bilingual report imports now require explicit operator language criter
 
 
 [CPU bridge cleanup cancellation](docs/BRIDGE-CLEANUP-CANCELLATION.md) preserves the original interrupt while attempting remaining owned launcher/pipe cleanup. Only the retained new handle is signalled; launcher wait is not remote-scope proof. Fixed-role exception classes exclude raw messages, and uncertain/cancelled cleanup is not cached as success. Abrupt loss/native stalls remain outside these checks.
+
+
+[Observer stop correctness](docs/OBSERVER-STOP-CORRECTNESS.md) targets only its newly owned handle, closes the parent log independently and preserves failed receipts/cancellation. Parent-log closure cannot establish child exit. Native evidence exports hashes/counts and fixed guard reasons, excluding raw memory journals/host paths/PIDs. The fixed Windows harness creates only read-only observers; no model, WSL, arbitrary command or existing-PID selector.

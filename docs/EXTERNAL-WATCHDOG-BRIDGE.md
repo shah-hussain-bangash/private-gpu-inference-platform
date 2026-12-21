@@ -81,3 +81,6 @@ Model support/admission is deliberately absent. It needs reviewed host/GPU budge
 
 
 [Cancellation during CPU bridge cleanup](BRIDGE-CLEANUP-CANCELLATION.md) now attempts owned launcher wait and independent pipe closure after handled cancellation, preserves the first interrupt and never caches cancelled cleanup as success. Two pre-fix failures are retained; native Windows verification passes 109 tests with 30 Linux-only skips. Actual remote-scope/model acceptance remains pending.
+
+
+[Native observer stop correctness](OBSERVER-STOP-CORRECTNESS.md) separates signal, wait and parent-log cleanup while preserving uncertainty/cancellation. Three pre-fix failures are retained; Windows selection passes 118 tests with 30 Linux-only skips. Two real owned read-only observers stopped in 0.002707 s normally and 3.012577 s with injected cancellation/timeout/kill. These are observer intervals, not model or service recovery acceptance.

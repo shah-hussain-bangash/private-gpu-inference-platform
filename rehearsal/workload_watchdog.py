@@ -70,26 +70,48 @@ class NativeHostObserver:
 
     def stop(self):
         result={'status':'unconfirmed','wait_receipt':False,'failures':{}}
-        try:
-            if self.process is not None:
+        original_cancel=None
+        def failure(role,error):
+            nonlocal original_cancel
+            result['failures'].setdefault('observer',type(error).__name__)
+            result['failures'][role]=type(error).__name__
+            if isinstance(error,(KeyboardInterrupt,SystemExit)) and original_cancel is None:
+                original_cancel=error
+        if self.process is not None:
+            try:
                 if self.process.poll() is None:
                     try:
                         self.process.terminate()
                     except ProcessLookupError:
                         pass
+            except (Exception,KeyboardInterrupt,SystemExit) as error:
+                failure('signal',error)
+            try:
                 try:
                     self.process.wait(timeout=3)
                 except subprocess.TimeoutExpired:
-                    self.process.kill();self.process.wait(timeout=3)
+                    try:
+                        self.process.kill()
+                    except ProcessLookupError:
+                        pass  # Disappearance still requires the subsequent wait receipt.
+                    self.process.wait(timeout=3)
                 result['wait_receipt']=True
-            elif not self.spawn_uncertain:
-                result['wait_receipt']=True
-            if result['wait_receipt']:
-                if self.log is not None:
-                    self.log.close()
-                result['status']='confirmed'
-        except Exception as error:
-            result['failures']['observer']=type(error).__name__
+            except (Exception,KeyboardInterrupt,SystemExit) as error:
+                failure('wait',error)
+        elif not self.spawn_uncertain:
+            result['wait_receipt']=True
+        else:
+            result['failures']['spawn']='UnconfirmedCreation'
+        # Closing our parent copy of stderr neither proves nor substitutes for child exit.
+        try:
+            if self.log is not None:
+                self.log.close()
+        except (Exception,KeyboardInterrupt,SystemExit) as error:
+            failure('log_close',error)
+        if result['wait_receipt'] and not result['failures']:
+            result['status']='confirmed'
+        if original_cancel is not None:
+            raise original_cancel
         return result
 
 

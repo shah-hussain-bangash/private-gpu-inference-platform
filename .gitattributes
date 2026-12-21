@@ -313,3 +313,7 @@
 
 /evidence/bridge-cleanup-cancellation-provenance-2026-12-21.json -text
 /evidence/cgroup-abort-cancellation-ci-50741419681.json -text
+/evidence/observer-stop-provenance-2026-12-21.json -text
+/evidence/observer-stop-native-2026-12-21.json -text
+/evidence/observer-stop-native-harness-2026-12-21.py -text
+/evidence/bridge-cleanup-cancellation-ci-50743118560.json -text
