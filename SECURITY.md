@@ -255,3 +255,6 @@ Dashboard bilingual report imports now require explicit operator language criter
 
 
 [Approval ownership in operations and handover](docs/APPROVAL-POLICY-VISIBILITY.md) now uses the running gateway assessment alongside persisted state. Foreign/inherited/unavailable ownership holds relevant controls and labels stored canaries accurately; default persistent limitations and all server gates remain. No policy was enabled or distributed durability/production acceptance claimed.
+
+
+[Interrupted helper scope validation](docs/BRIDGE-SCOPE-DRAIN.md) uses the same scope checks for normal and drained replies. Invalid drains prevent subsequent RPCs and cannot confirm cleanup; the existing claim hold remains. Private-pipe identities are consistency metadata, not execution authentication or proof of kernel containment.

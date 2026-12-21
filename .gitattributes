@@ -304,3 +304,6 @@
 
 /evidence/watchdog-finalization-provenance-2026-12-21.json -text
 /evidence/windows-fault-cleanup-ci-50734688687.json -text
+
+/evidence/bridge-scope-drain-provenance-2026-12-21.json -text
+/evidence/watchdog-finalization-ci-50738202319.json -text

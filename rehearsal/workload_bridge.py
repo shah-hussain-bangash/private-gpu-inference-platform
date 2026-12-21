@@ -121,6 +121,12 @@ class OwnedCpuBridge:
         self.process.stdin.write(raw)
         self.process.stdin.flush()
         value=self._receive(self.sequence,op,timeout,tick)
+        self._accept_scope(op,value)
+        self.pending=None
+        return value
+
+    def _accept_scope(self,op,value):
+        """Normal and drained responses must preserve the same owned scope."""
         scope=value.get('scope_run_id')
         if op=='prepare' and value.get('ok') is True and scope is None:
             self.protocol_failed=True
@@ -133,8 +139,6 @@ class OwnedCpuBridge:
         elif self.scope_run_id is not None and scope!=self.scope_run_id:
             self.protocol_failed=True
             raise BridgeError('Helper changed owned scope identity.')
-        self.pending=None
-        return value
 
     def cleanup(self):
         if self.last_cleanup is not None:
@@ -148,7 +152,8 @@ class OwnedCpuBridge:
             if not self.hello_confirmed:
                 self.hello(timeout=4)
             if self.pending is not None and not self.protocol_failed:
-                self._receive(*self.pending,timeout=4)
+                value=self._receive(*self.pending,timeout=4)
+                self._accept_scope(self.pending[1],value)
                 self.pending=None
             aborted=self.request('abort',timeout=4)
             cleanup=aborted.get('cleanup')
