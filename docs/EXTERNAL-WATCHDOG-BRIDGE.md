@@ -69,3 +69,6 @@ Do not overwrite an earlier journal or clear an uncertain claim to rerun. An una
 The [fixed session-changing descendant scenario](CPU-DESCENDANT-SCENARIO.md) is implemented and has local CPU/simulated receipt evidence. Next run the [delegated Phase A trial](BOUNDED-STARTUP-EXPERIMENT.md) with an authorized operator-provided hierarchy. Native process lifetime and simulated cleanup cannot substitute for that kernel proof. Kernel membership/abort, loss under an actual workload and WSL-failure-domain recovery remain unaccepted.
 
 Model support/admission is deliberately absent. It needs reviewed host/GPU budgets, pinned model/runtime identities, verified kernel containment, interruption reconciliation and a separately reviewed bounded startup. Independent labels/final held-out inference remain pending at the owner's instruction. Routing/NAWA, actual release enforcement/recovery, private staging and matched cost acceptance remain open in the [capability matrix](CANDIDATE-CAPABILITY-MATRIX.md).
+
+
+[CPU watchdog finalization](WATCHDOG-FINALIZATION.md) now attempts every owned file close after journal/write/close failure or cancellation while retaining the blocking claim on uncertainty. Three pre-fix failures are retained; native Windows verification passes 68 tests with ten Linux-only skips. This does not accept real-model supervision or staging.

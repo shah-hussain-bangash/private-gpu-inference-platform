@@ -282,23 +282,42 @@ class CpuWatchdog:
                         report['execution_status']='cancelled'
             report['cleanups']=cleanups
             confirmed=all(x.get('status')=='confirmed' for x in cleanups.values())
+            finalization_ok=True
             try:
-                if self.error_log:
-                    self.error_log.close()
                 self._emit('cleanup-observed',execution_status=report['execution_status'],cleanups=cleanups,
                            authority='not final acceptance; fixed claim receipt required')
-                self.journal.close();self.claim.close()
-                if confirmed:
+            except BaseException as error:
+                finalization_ok=False
+                report['finalization_error_type']=type(error).__name__
+                if isinstance(error,(KeyboardInterrupt,SystemExit)):
+                    original_cancel=original_cancel or error
+                    report['execution_status']='cancelled'
+            # Retaining the claim is independent of closing every owned handle.
+            # A failed write/close must neither leak the remaining files nor permit overlap.
+            for name,stream in [('helper_stderr',self.error_log),('journal',self.journal),('claim',self.claim)]:
+                if stream is None:
+                    continue
+                try:
+                    stream.close()
+                except BaseException as error:
+                    finalization_ok=False
+                    report.setdefault('file_close_errors',{})[name]=type(error).__name__
+                    report.setdefault('finalization_error_type',type(error).__name__)
+                    if isinstance(error,(KeyboardInterrupt,SystemExit)):
+                        original_cancel=original_cancel or error
+                        report['execution_status']='cancelled'
+            if confirmed and finalization_ok:
+                try:
                     if Path(c.claim).read_text()!=self.run_id:
                         raise ValueError('Fixed claim changed identity.')
                     Path(c.claim).unlink()
                     report['cleanup_status']='confirmed'
                     self.state='confirmed'
-            except BaseException as error:
-                report['finalization_error_type']=type(error).__name__
-                if isinstance(error,(KeyboardInterrupt,SystemExit)):
-                    original_cancel=original_cancel or error
-                    report['execution_status']='cancelled'
+                except BaseException as error:
+                    report['finalization_error_type']=type(error).__name__
+                    if isinstance(error,(KeyboardInterrupt,SystemExit)):
+                        original_cancel=original_cancel or error
+                        report['execution_status']='cancelled'
             if report['execution_status'] in ('completed','aborted-by-design') and report['cleanup_status']!='confirmed':
                 report['execution_status']='failed'
             if report['execution_status'] in ('completed','aborted-by-design') and report['cleanup_status']=='confirmed':

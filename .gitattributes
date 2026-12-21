@@ -301,3 +301,6 @@
 
 /evidence/windows-fault-cleanup-provenance-2026-12-21.json -text
 /evidence/approval-policy-visibility-ci-50056179908.json -text
+
+/evidence/watchdog-finalization-provenance-2026-12-21.json -text
+/evidence/windows-fault-cleanup-ci-50734688687.json -text

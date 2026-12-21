@@ -429,7 +429,54 @@ class CoordinatorTests(unittest.TestCase):
         self.assertEqual(report['execution_status'],'failed')
         self.assertEqual(report['finalization_error_type'],'OSError')
         self.assertTrue(report['claim_retained'])
+        self.assertTrue(self.owner.journal.closed)
+        self.assertTrue(self.owner.claim.closed)
         self.assertNotIn('PRIVATE',json.dumps(report))
+
+    def test_journal_open_failure_closes_claim_without_removing_existing_evidence(self):
+        self.config.journal.write_text('PRIVATE')
+        report=self.execute()
+        self.assertEqual(report['execution_status'],'failed')
+        self.assertEqual(report['error_type'],'FileExistsError')
+        self.assertTrue(report['claim_retained'])
+        self.assertTrue(self.owner.claim.closed)
+        self.assertEqual(self.config.journal.read_text(),'PRIVATE')
+        self.observer.start.assert_not_called()
+        self.assertNotIn('PRIVATE',json.dumps(report))
+
+    def test_one_file_close_failure_still_closes_other_handles_and_retains_claim(self):
+        stream=BytesIO();self.addCleanup(stream.close)
+        self.owner.error_log=Mock(wraps=stream)
+        self.owner.error_log.close.side_effect=OSError('PRIVATE')
+        report=self.execute()
+        self.assertEqual(report['execution_status'],'failed')
+        self.assertEqual(report['cleanup_status'],'unconfirmed')
+        self.assertTrue(report['claim_retained'])
+        self.assertTrue(self.owner.journal.closed)
+        self.assertTrue(self.owner.claim.closed)
+        self.assertEqual(report['file_close_errors'],{'helper_stderr':'OSError'})
+        self.assertNotIn('PRIVATE',json.dumps(report))
+
+    def test_close_cancellation_still_closes_claim_and_is_reraised(self):
+        emit=self.owner._emit
+        error=KeyboardInterrupt()
+        def interrupt(event,**fields):
+            emit(event,**fields)
+            if event=='cleanup-observed':
+                stream=self.owner.journal
+                self.addCleanup(stream.close)
+                self.owner.journal=Mock(wraps=stream)
+                self.owner.journal.close.side_effect=error
+        with patch.object(self.owner,'_emit',side_effect=interrupt):
+            with self.assertRaises(KeyboardInterrupt) as raised:
+                self.execute()
+        self.assertIs(raised.exception,error)
+        self.assertTrue(self.owner.claim.closed)
+        report=self.owner.last_report
+        self.assertTrue(report['claim_retained'])
+        self.assertEqual(report['execution_status'],'cancelled')
+        self.assertEqual(report['cleanup_status'],'unconfirmed')
+        self.assertEqual(report['file_close_errors'],{'journal':'KeyboardInterrupt'})
 
 
 if __name__=='__main__':
