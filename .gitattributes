@@ -320,3 +320,6 @@
 
 /evidence/helper-cleanup-lifecycle-provenance-2026-12-21.json -text
 /evidence/observer-stop-ci-50745150326.json -text
+
+/evidence/helper-finalization-provenance-2026-12-21.json -text
+/evidence/helper-cleanup-lifecycle-ci-50746973501.json -text

@@ -270,3 +270,6 @@ Dashboard bilingual report imports now require explicit operator language criter
 
 
 [CPU helper cleanup lifecycle](docs/HELPER-CLEANUP-LIFECYCLE.md) uses a server-owned monotonic cleanup-started flag so an empty/stale cleanup receipt cannot coexist with later workload preparation/release. Request fields cannot reset it. This is trusted private-session consistency, not authentication, durable global coordination or kernel/model acceptance; fixed claim ownership and reconciliation remain required.
+
+
+[Guarded helper finalization](docs/HELPER-FINALIZATION.md) emits fixed cleanup-failure metadata without raw exception text or returned cleanup objects and forces nonzero exit after final cleanup failure. Earlier error categories remain explicit where captured. Reporting is best effort; unavailable pipes, argument parsing, native stalls and abrupt loss are not made safe by this boundary. No confirmed remote cleanup or model attestation follows.

@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "source_revision": "a948ebcdf8793247d85e6f80b60c42b36fda5904",
+  "tested_merge_revision": "f5c2e351a25eb9bebd63aab4eb0eaac6fd6c9a3c",
+  "scope": "Software/CPU/PostgreSQL/Kubernetes fixtures and native Linux no-workload private-pipe check; no model/staging acceptance",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50746973501,
+      "conclusion": "success",
+      "tests": 1070,
+      "seconds": 84.666,
+      "skipped": 4,
+      "coverage_percent": 79,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed",
+      "new_native_linux_pipe_test": "passed"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50746973571,
+      "conclusion": "success",
+      "tests": 1070,
+      "seconds": 73.629,
+      "skipped": 4,
+      "new_native_linux_pipe_test": "passed",
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.281,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback",
+          "tests": 2,
+          "seconds": 0.323,
+          "skipped": 0
+        },
+        {
+          "scope": "revocation",
+          "tests": 2,
+          "seconds": 0.3,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50746973572,
+      "conclusion": "success",
+      "tests": 1070,
+      "seconds": 64.579,
+      "skipped": 7,
+      "new_native_linux_pipe_test": "passed",
+      "kubernetes_rehearsal": "passed",
+      "followup_audits": {
+        "isolated": "passed",
+        "replacement": "passed",
+        "promotion_traffic": "passed"
+      },
+      "historical_workstation_audit_step": "passed",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "native_windows_units": {
+    "before": {
+      "tests": 2,
+      "seconds": 0.003,
+      "failures": 2,
+      "skipped": 0
+    },
+    "after": {
+      "tests": 124,
+      "seconds": 0.845,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 31
+    },
+    "classification": "mocked helper owners and prior unit fixtures; new Linux helper process check skipped locally"
+  },
+  "documentation": {
+    "source_files": 119,
+    "local_links": 1534,
+    "external_skipped": 169,
+    "errors": 0
+  },
+  "preserved_prior_artifacts": 228,
+  "heldout_review": "pending 0/30",
+  "final_inference": "paused",
+  "release_decision": "block",
+  "new_real_model_measurements": false,
+  "limitations": [
+    "Native pipe check starts a new CPU-only helper but never prepares a cgroup/workload",
+    "No new observer, GPU/model quality, serving, worker-recovery or cost measurement; earlier observer trials remain historical",
+    "Actual kernel containment and real-model supervision remain pending",
+    "Historical network failure cause and persistent approval restart/dual-write limitation unchanged",
+    "Private staging unavailable; PR draft and unmerged"
+  ]
+}

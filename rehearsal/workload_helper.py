@@ -121,6 +121,52 @@ def write_response(value):
     sys.stdout.buffer.flush()
 
 
+def _serve(session,args):
+    write_response(dict(schema_version=1,run_id=args.run_id,seq=0,op='hello',ok=True,
+                        cpu_only=True,bundle_sha256=args.bundle_sha256,python_version=list(sys.version_info[:3])))
+    deadline=monotonic()+45
+    # Unbuffered reads prevent buffered pipelined bytes from bypassing select/lease checks.
+    pending=bytearray()
+    last=monotonic()
+    while monotonic()<deadline:
+        remaining=min(deadline-monotonic(),args.lease_seconds-(monotonic()-last))
+        if remaining<=0 or not select.select([sys.stdin.buffer],[],[],remaining)[0]:
+            break
+        import os
+        block=os.read(sys.stdin.fileno(),MAX_LINE+1)
+        if not block:
+            break
+        pending.extend(block)
+        if len(pending)>MAX_LINE or pending.count(b'\n')>1:
+            raise ValueError('Oversized or pipelined request.')
+        if not pending.endswith(b'\n'):
+            continue
+        request=strict_loads(bytes(pending));pending.clear()
+        response=session.dispatch(request)
+        write_response(response)
+        last=monotonic()
+        if request['op']=='exit':
+            return 0 if response.get('cleanup',{}).get('status')=='confirmed' else 2
+    write_response(dict(schema_version=1,run_id=args.run_id,seq=session.seq,op='lease-ended',ok=False,
+                        cleanup=session.clean()))
+    return 2
+
+
+def _report_failure(args,session,error_type,*,cleanup=False,primary_error_type=None):
+    """Best-effort bounded protocol failure; never echo exception text or a cleanup object."""
+    try:
+        nonce=args.run_id if re.fullmatch('[0-9a-f]{32}',args.run_id) else None
+        frame=dict(schema_version=1,run_id=nonce,seq=session.seq if session else 0,
+                   op='failed',ok=False,error_type=error_type)
+        if cleanup:
+            frame.update(phase='cleanup',cleanup={'status':'unconfirmed'})
+        if primary_error_type is not None:
+            frame['primary_error_type']=primary_error_type
+        write_response(frame)
+    except (Exception,KeyboardInterrupt,SystemExit):
+        pass  # A broken/interrupted pipe cannot prevent the final owned cleanup attempt.
+
+
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run-id',required=True)
@@ -128,6 +174,8 @@ def main(argv=None):
     parser.add_argument('--lease-seconds',type=float,default=3)
     args=parser.parse_args(argv)
     session=None
+    exit_code=2
+    primary_error_type=None
     try:
         if (sys.platform!='linux' or not .5<=args.lease_seconds<=5
                 or not re.fullmatch('[0-9a-f]{64}',args.bundle_sha256)
@@ -138,45 +186,24 @@ def main(argv=None):
             raise KeyboardInterrupt()
         signal.signal(signal.SIGTERM,cancel)
         signal.signal(signal.SIGINT,cancel)
-        write_response(dict(schema_version=1,run_id=args.run_id,seq=0,op='hello',ok=True,
-                            cpu_only=True,bundle_sha256=args.bundle_sha256,python_version=list(sys.version_info[:3])))
-        deadline=monotonic()+45
-        # Unbuffered reads prevent buffered pipelined bytes from bypassing select/lease checks.
-        pending=bytearray()
-        last=monotonic()
-        while monotonic()<deadline:
-            remaining=min(deadline-monotonic(),args.lease_seconds-(monotonic()-last))
-            if remaining<=0 or not select.select([sys.stdin.buffer],[],[],remaining)[0]:
-                break
-            import os
-            block=os.read(sys.stdin.fileno(),MAX_LINE+1)
-            if not block:
-                break
-            pending.extend(block)
-            if len(pending)>MAX_LINE or pending.count(b'\n')>1:
-                raise ValueError('Oversized or pipelined request.')
-            if not pending.endswith(b'\n'):
-                continue
-            request=strict_loads(bytes(pending));pending.clear()
-            response=session.dispatch(request)
-            write_response(response)
-            last=monotonic()
-            if request['op']=='exit':
-                return 0 if response.get('cleanup',{}).get('status')=='confirmed' else 2
-        write_response(dict(schema_version=1,run_id=args.run_id,seq=session.seq,op='lease-ended',ok=False,
-                            cleanup=session.clean()))
-        return 2
-    except (Exception,KeyboardInterrupt) as error:
-        try:
-            nonce=args.run_id if re.fullmatch('[0-9a-f]{32}',args.run_id) else None
-            write_response(dict(schema_version=1,run_id=nonce,seq=session.seq if session else 0,
-                                op='failed',ok=False,error_type=category(error)))
-        except Exception:
-            pass
-        return 2
+        exit_code=_serve(session,args)
+    except (Exception,KeyboardInterrupt,SystemExit) as error:
+        exit_code=2
+        primary_error_type=category(error)
+        _report_failure(args,session,primary_error_type)
     finally:
         if session is not None:
-            session.clean()  # EOF/lease expiry never grants workload continuation or clears uncertain claims.
+            try:
+                cleanup=session.clean()
+                if not isinstance(cleanup,dict) or cleanup.get('status')!='confirmed':
+                    exit_code=2
+                    _report_failure(args,session,'CleanupUnconfirmed',cleanup=True,
+                                    primary_error_type=primary_error_type)
+            except (Exception,KeyboardInterrupt,SystemExit) as error:
+                exit_code=2
+                _report_failure(args,session,category(error),cleanup=True,
+                                primary_error_type=primary_error_type)
+    return exit_code
 
 
 if __name__=='__main__':
