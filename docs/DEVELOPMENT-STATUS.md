@@ -1,8 +1,8 @@
 # Current development status and acceptance backlog
 
-Inspected starting source: `c4202846ffb2d468c8c9beb4acd41965863353ba`, branch `quality/bilingual-evidence`, draft [PR #19](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19). Remote main remains `a6f175441ddb88dfa6e347464268d6a886499188`. Open PRs #3/#4/#12 retain the same historical heads recorded in the [capability matrix](CANDIDATE-CAPABILITY-MATRIX.md); #12's failed procurement prompt is not selected. No branches were merged or overwritten.
+Inspected starting source: `93ea7a20c73f20ae64a2393fb2472304360953be`, branch `quality/bilingual-evidence`, draft [PR #19](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19). Remote main remains `a6f175441ddb88dfa6e347464268d6a886499188`. Open PRs #3/#4/#12 retain the same historical heads recorded in the [capability matrix](CANDIDATE-CAPABILITY-MATRIX.md); #12's failed procurement prompt is not selected. No branches were merged or overwritten.
 
-Parent CI passed all three workflows (1,090 tests each; 4/4/7 skips); [exact parent source/merge/results](../evidence/startup-pipe-ci-50755040071.json). Current publication results belong to PR #19, rather than those historical counts. Overall release is blocked. An empty GitHub review timeline does not exclude review elsewhere, but the actual review manifest remains pending 0/30.
+Parent CI passed all three workflows (1,095 tests each; 4/4/7 skips); [exact parent source/merge/results](../evidence/delivery-deadline-ci-50759285317.json). Current publication results belong to PR #19, rather than those historical counts. Overall release is blocked. An empty GitHub review timeline does not exclude review elsewhere, but the actual review manifest remains pending 0/30.
 
 ## Capability classification
 
@@ -37,6 +37,7 @@ The [llama.cpp server](https://github.com/ggml-org/llama.cpp/blob/master/tools/s
 
 | Priority | Deliverable | Acceptance criterion / dependency |
 | --- | --- | --- |
+| P0, completed software milestone | [Require boolean-true basic readiness](READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026) | Five truthy malformed callback values return 503; six new controls and related tests pass; software CI only, no GPU acceptance |
 | P0, completed software milestone | Bound stalled streaming delivery in every limiter mode | Two parent regressions fail; final five delivery controls and related tests pass; publish same-head CI. [Evidence](STREAM-DELIVERY-DEADLINE.md) |
 | P0, environment blocked | CPU-only delegated containment trial | Operator-provided dedicated writable cgroup-v2 scope; one bounded fixed descendant scenario; direct wait, empty/removal receipts, durable final journal and claim clearance; uncertainty blocks overlap |
 | P0, missing real-model integration | Reviewed model admission/readiness/supervision | After CPU acceptance: pinned artifacts/license, fresh external monitoring, justified budgets, owned descendants, unique endpoint and explicit abort/cleanup. One startup-only trial; no quality requests or automatic retry |

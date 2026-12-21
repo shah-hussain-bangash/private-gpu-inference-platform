@@ -222,8 +222,11 @@ def create_app(
         if readiness_check is None:
             return {"status": "local-test-backend"}
         try:
-            if await asyncio.wait_for(readiness_check(), timeout_seconds):
+            result = await asyncio.wait_for(readiness_check(), timeout_seconds)
+            if result is True:
                 return {"status": "upstream-healthy"}
+            if type(result) is not bool:
+                LOG.warning("upstream readiness check returned non-boolean")
         except Exception:
             LOG.warning("upstream readiness check failed")
         return JSONResponse({"status": "upstream-unavailable"}, status_code=503)

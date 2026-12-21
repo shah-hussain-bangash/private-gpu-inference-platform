@@ -1,5 +1,7 @@
 # Verification evidence and revision history
 
+[Basic readiness consistency](READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026): parent one test / 0.035 s / five failed subtests (HTTP 200 for malformed truthy values); final related native Windows selection 36 / 5.366 s / one optional SDK skip, no failures/errors. [Exact source/preservation ledger](../evidence/basic-readiness-provenance-2026-12-21.json).
+
 [Stream delivery regression evidence](STREAM-DELIVERY-DEADLINE.md): parent 2 tests / 13.096 s / 2 failures; final related Windows selection 81 / 32.480 s / one optional SDK skip, no failures/errors. Five new delivery controls passed. Local Ruff unavailable; same-head remote checks are required. [Sanitized source/preservation ledger](../evidence/delivery-deadline-provenance-2026-12-21.json).
 
 ## Software verification checkpoint — 16 December 2026

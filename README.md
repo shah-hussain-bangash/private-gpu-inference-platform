@@ -1,6 +1,6 @@
 # Private GPU Inference & Reliability Platform
 
-[Current development status and prioritized acceptance backlog](docs/DEVELOPMENT-STATUS.md) distinguish verified software, simulations, historical model evidence and pending acceptance. Latest serving fix: [bound stalled-client streaming delivery](docs/STREAM-DELIVERY-DEADLINE.md).
+[Current development status and prioritized acceptance backlog](docs/DEVELOPMENT-STATUS.md) distinguish verified software, simulations, historical model evidence and pending acceptance. Recent serving fixes: [bounded stalled-client delivery](docs/STREAM-DELIVERY-DEADLINE.md) and [strict basic-gateway readiness](docs/READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026).
 
 Private document inference needs correct answers and reliable serving. I built an authenticated gateway, English–Arabic evaluation, durable release controls and an operations console to make both measurable.
 

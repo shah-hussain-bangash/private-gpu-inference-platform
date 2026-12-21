@@ -38,3 +38,24 @@ ruff check --target-version py311 --select E9,F63,F7,F82 platform_local rehearsa
 The fixtures inject callback faults and use synthetic model aliases. They do not measure a real-model failure, GPU crash, service RTO/RPO, request-loss rate or private-staging recovery. Probe handling is not atomic workload admission or in-flight drain; stopping still needs a current matching rollout and successful shared-state write. Other guard/store faults are outside this change. Warning-message tests do not authenticate the backend or guarantee every external logging formatter excludes private context.
 
 Independent labels/final held-out inference remain pending, GPU startup remains unresolved and overall release remains blocked. [Acceptance handoff](ACCEPTANCE-HANDOFF.md) · [Separate persisted-canary startup rule](CANARY-RESTART-CONSISTENCY.md).
+
+
+## Basic gateway readiness — 21 December 2026
+
+A separate inspection at source `93ea7a20c73f20ae64a2393fb2472304360953be` found that the basic `create_app` readiness route still used Python truthiness directly. The managed helper fixed above already required boolean True; that earlier change did not cover a callback supplied directly to the basic factory. Five truthy malformed values (dictionary, string, integer, float and list) each returned HTTP 200. This was a false-positive readiness defect, unlike the older managed exception-warning control.
+
+The basic route now accepts only `result is True`. Other values return 503; non-booleans produce a fixed warning without the returned payload. Boolean False remains quietly unready. Ordinary callback faults remain sanitized 503 responses, and external cancellation still propagates. No callback retains the explicit `local-test-backend` demonstration status; it does not claim a healthy model.
+
+The identical regression method ran before changing gateway code: **one test / 0.035 s / five failed subtests**, all caused by HTTP 200 instead of 503. Final native Windows Python 3.14.8 selection: **36 tests / 5.366 s / no failures or errors / one optional OpenAI SDK skip**. Six new methods cover five truthy invalid forms, boolean results/liveness, five falsey invalid forms, sanitized ordinary faults followed by a valid callback, timeout versus external-cancellation finalization, and fixture-only status without a callback. Related managed readiness, gateway, adapter and client controls passed. These are software callback/ASGI checks, with no listening socket or model and no recovery timing claim.
+
+```powershell
+$env:PYTHONPATH='tests'
+python -m unittest test_basic_readiness test_gateway test_vllm_backend test_readiness_guard test_inference_capabilities -v
+python -m rehearsal.documentation_links
+python -m rehearsal.workstation_audit
+# Audit exit 1 is the expected verified/blocked historical consistency result.
+```
+
+[Source and preservation ledger](../evidence/basic-readiness-provenance-2026-12-21.json) binds the tested code/test hashes; native measurements preceded publication and do not invent a measured commit. All **238 prior artifacts** and protected input maps remain byte-identical. [Parent delivery-fix CI](../evidence/delivery-deadline-ci-50759285317.json) is historical; current source/merge, lint/browser/image/full-suite results and skips are recorded in [draft PR #19](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19). Local Ruff remains unavailable; remote lint is required.
+
+This closes a software readiness-contract inconsistency. A boolean-true callback is still a declaration, not proof of current loaded artifacts, GPU fit, successful generation, admission, model quality or production availability. No live service, configuration, credential or database was changed. The owner reconfirmed that independent labels remain pending; final inference stays paused. Delegated containment, supervised model startup, independent bilingual acceptance and private staging remain blocked.

@@ -1,5 +1,7 @@
 # Security and operations
 
+For [basic gateway readiness](READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026), a non-boolean callback result is an integration fault and returns 503. Correct the probe contract; do not coerce a dictionary/string into readiness. A boolean-true declaration is not model-quality, loaded-artifact or GPU-capacity acceptance.
+
 For a stalled response consumer, the [stream delivery deadline](STREAM-DELIVERY-DEADLINE.md) closes cooperative response work and releases the owned gateway slot. Missing terminal delivery remains incomplete/unknown; do not automatically replay it. A completed inference metric does not prove receipt. Preserve request correlation and follow the separate worker/service incident runbook.
 
 [Upstream stream contract and reproduction](UPSTREAM-STREAM-CONTRACT.md#reproduce): validate actual worker framing/served alias and one aggregate usage before rollout. Repeated/continuous non-null usage now fails the text-completion contract. Treat partial SSE followed by error as failed, even if HTTP headers were 200. No timeout, retry, generation setting or existing service was changed.

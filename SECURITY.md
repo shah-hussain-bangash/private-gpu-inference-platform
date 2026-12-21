@@ -1,5 +1,7 @@
 # Security policy
 
+[Strict basic readiness](docs/READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026) rejects malformed callback values without logging their payloads or exception messages. Readiness declarations do not establish authentication, artifact attestation or workload admission.
+
 [Bounded stream delivery](docs/STREAM-DELIVERY-DEADLINE.md) limits stalled-consumer admission-slot retention in every workload mode. It adds no prompt/body logging or automatic retries, and does not prove remote abort or delivery. Non-cooperative/native cleanup remains an operational boundary.
 
 [Upstream stream validation](docs/UPSTREAM-STREAM-CONTRACT.md) rejects post-finish choices, conflicting declarations and ambiguous JSON/usage before accepting a completion. Metadata is committed only after the valid terminal marker. Earlier streamed text may already be visible; failures have no success terminal. Reported identity remains self-declared and actual worker compatibility is pending.

@@ -1,5 +1,7 @@
 # System and data architecture
 
+The [basic-gateway readiness boundary](READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026) now matches the managed boolean-true contract. Invalid callback values return 503 with fixed warnings. Liveness, fixture-only status, cancellation, frozen quality and actual worker acceptance stay separate.
+
 [Stream delivery budgets](STREAM-DELIVERY-DEADLINE.md) now apply the existing outer response deadline to local, memory and shared workload modes. Generation completion and confirmed client receipt remain distinct. [Current capability classification and acceptance backlog](DEVELOPMENT-STATUS.md).
 
 [Per-response stream state](UPSTREAM-STREAM-CONTRACT.md) now validates frames before exposing their text, enforces a single completion/finish and one aggregate usage, and commits metadata only after valid [DONE]. Optional missing identity metadata stays compatible; reported values are checked, not attested. Buffered and streaming error semantics remain distinct.

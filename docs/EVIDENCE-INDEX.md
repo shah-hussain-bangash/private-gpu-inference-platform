@@ -1,5 +1,7 @@
 # Evidence and release-gate index
 
+[Basic readiness consistency](READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026), [source/preservation ledger](../evidence/basic-readiness-provenance-2026-12-21.json) and [prior delivery-fix CI](../evidence/delivery-deadline-ci-50759285317.json) retain five parent subtest failures and six new controls. These are callback/ASGI fixtures, not real model readiness, recovery or independent quality acceptance.
+
 [Bounded stream-delivery evidence](STREAM-DELIVERY-DEADLINE.md): two retained parent failures, five final delivery controls and 81 related Windows checks (one SDK skip). [Source/preservation ledger](../evidence/delivery-deadline-provenance-2026-12-21.json), [parent CI](../evidence/startup-pipe-ci-50755040071.json), [current capability/backlog classification](DEVELOPMENT-STATUS.md). Current publication CI belongs to draft PR #19; no new model or staging acceptance.
 
 ## Software verification checkpoint — 16 December 2026

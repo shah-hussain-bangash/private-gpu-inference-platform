@@ -1,6 +1,6 @@
 # Candidate and capability matrix
 
-[Current concise capability classification and prioritized acceptance backlog](DEVELOPMENT-STATUS.md) starts from inspected source c420284 and unchanged main/PR heads. The latest [stream-delivery correctness milestone](STREAM-DELIVERY-DEADLINE.md) closes the demonstrated local/memory stalled-consumer gap; model/human/staging acceptance remains open. Earlier checkpoint counts below are historical.
+[Current concise capability classification and prioritized acceptance backlog](DEVELOPMENT-STATUS.md) starts from inspected source 93ea7a2 and unchanged main/older PR heads. The [basic readiness fix](READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026) requires boolean True, alongside the prior [stream-delivery fix](STREAM-DELIVERY-DEADLINE.md); model/human/staging acceptance remains open. Earlier checkpoint counts below are historical.
 
 ## Software verification checkpoint — 16 December 2026
 
