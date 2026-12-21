@@ -1,5 +1,7 @@
 # Evidence and release-gate index
 
+[Backup publication portability](BACKUP-PUBLICATION-PORTABILITY.md), [source/preservation ledger](../evidence/backup-portability-provenance-2026-12-21.json), [native file-flush probe](../evidence/backup-fsync-native-2026-12-21.json), and [parent durable-intent CI](../evidence/durable-replay-intent-ci-50785377635.json) retain the two old Windows errors and explicit capability limits. Functional Windows copy and hashing pass; directory persistence, ACLs and real native symlink acceptance remain separate.
+
 [Durable primary replay intent](DURABLE-EVIDENCE-CHECKS.md), [source/preservation ledger](../evidence/durable-replay-intent-provenance-2026-12-21.json), and [prior readiness CI](../evidence/basic-readiness-ci-50761680045.json) distinguish three parent failures, retained development failures and final 92-test native success. Nineteen new controls close the tested default reconstruction/dual-revocation-write gap; model, storage-failure-domain and staging acceptance remain pending.
 
 [Basic readiness consistency](READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026), [source/preservation ledger](../evidence/basic-readiness-provenance-2026-12-21.json) and [prior delivery-fix CI](../evidence/delivery-deadline-ci-50759285317.json) retain five parent subtest failures and six new controls. These are callback/ASGI fixtures, not real model readiness, recovery or independent quality acceptance.

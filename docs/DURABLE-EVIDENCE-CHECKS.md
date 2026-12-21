@@ -1,5 +1,7 @@
 # Durable evidence checks before candidate use
 
+Subsequent [backup portability work](BACKUP-PUBLICATION-PORTABILITY.md) addresses the Windows file-flush error recorded below and separates manifest hashing from unavailable symlink privilege. Those older 39-test/two-error observations remain historical; Windows directory durability and ACL acceptance are still unverified.
+
 The default persistent-evidence path now commits a replay intent before inspecting mutable release evidence. If a check fails or is interrupted, the pending intent survives gateway reconstruction even when the later primary revocation audit and optional independent fence both fail. This addresses the default restart/dual-write gap reproduced at parent `feaa94070a008117da2bcfe1ad3c175d3b2322fb`.
 
 This is software/fixture evidence. Overall release remains blocked by independent labels, authorized final inference, supervised GPU feasibility, loaded identity and intended-environment acceptance.

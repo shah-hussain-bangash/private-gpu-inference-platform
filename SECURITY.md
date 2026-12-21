@@ -1,5 +1,7 @@
 # Security policy
 
+[Backup permission and publication scope](docs/BACKUP-PUBLICATION-PORTABILITY.md) preserves exclusive no-overwrite publication and POSIX mode checks. Windows receipts do not claim POSIX mode enforcement or reviewed ACL privacy; use a trusted private parent and obtain environment-specific permission acceptance. No ACL, user privilege or live database was changed by the verification.
+
 [Primary replay-intent fencing](docs/DURABLE-EVIDENCE-CHECKS.md) uses server-owned consistency receipts, expected generations and existing primary transactions. Missing/failed persistence refuses candidate replay; busy peers cannot clear another intent. No public clear endpoint, new credential, cryptographic primitive or live-state migration is added. Mixed-version deployment and privileged state restoration/tampering remain outside these checks.
 
 [Strict basic readiness](docs/READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026) rejects malformed callback values without logging their payloads or exception messages. Readiness declarations do not establish authentication, artifact attestation or workload admission.

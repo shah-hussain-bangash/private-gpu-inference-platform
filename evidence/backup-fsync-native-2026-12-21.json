@@ -1,0 +1,16 @@
+{
+  "scope": "Native owned temporary file/directory flush observations; no live database or settings",
+  "rb": {
+    "result": "error",
+    "type": "OSError",
+    "errno": 9
+  },
+  "r+b": {
+    "result": "completed"
+  },
+  "directory": {
+    "result": "error",
+    "type": "PermissionError",
+    "errno": 13
+  }
+}

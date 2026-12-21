@@ -1,5 +1,7 @@
 # System and data architecture
 
+[Backup publication portability](BACKUP-PUBLICATION-PORTABILITY.md) separates consistent snapshot/file-flush/no-overwrite receipts from directory durability and permission acceptance. Windows returns explicit unsupported/unverified capabilities; POSIX directory-sync failure remains an error. Backup copying preserves pending release intents without clearing them.
+
 [Durable primary replay intents](DURABLE-EVIDENCE-CHECKS.md) now precede candidate evidence reads. Successful promotion/canary transitions consume their matching intent with the existing state/audit transaction; failed or interrupted checks hold candidate use across reconstruction. This changes policy identity without a schema migration. Contention and intended-environment acceptance remain separate.
 
 The [basic-gateway readiness boundary](READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026) now matches the managed boolean-true contract. Invalid callback values return 503 with fixed warnings. Liveness, fixture-only status, cancellation, frozen quality and actual worker acceptance stay separate.

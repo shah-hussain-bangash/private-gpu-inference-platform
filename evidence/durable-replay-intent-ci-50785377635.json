@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "source_revision": "551c77ca5af2a069fdb2ed308f33d8e2eacfb5a7",
+  "tested_merge_revision": "85c1bfedcc7971ab105fb4bb986ebad113a86083",
+  "scope": "Software/CPU/PostgreSQL/Kubernetes fixtures; durable primary replay-intent protocol, not real-model or production acceptance",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50785377635,
+      "conclusion": "success",
+      "tests": 1120,
+      "seconds": 100.819,
+      "skipped": 4,
+      "coverage_percent": 80,
+      "new_durable_check_methods": 19,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed",
+      "linux_backup_and_manifest_controls": "passed; Windows errors remain separate"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50785377605,
+      "conclusion": "success",
+      "tests": 1120,
+      "seconds": 80.151,
+      "skipped": 4,
+      "new_durable_check_methods": 19,
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.315,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback_audit_fault",
+          "tests": 2,
+          "seconds": 0.365,
+          "skipped": 0
+        },
+        {
+          "scope": "evidence_revocation_and_primary_intent",
+          "tests": 2,
+          "seconds": 0.375,
+          "skipped": 0
+        }
+      ],
+      "primary_intent_checks": {
+        "audit_fault_preserves_approval_canary_generation_and_history": true,
+        "committed_primary_intent_blocks_peer_promotion": true,
+        "empty_target_before_initialization": true,
+        "primary_intent_survives_failed_revocation_and_reopen": true,
+        "retry_persists_revocation_and_single_audit_event": true,
+        "stale_generation_preserves_state": true,
+        "stale_retry_preserves_final_state": true,
+        "verified_tls_connection": true
+      },
+      "driver_fault": {
+        "application_exception": "SharedStateUnavailable",
+        "driver_sqlstate": "P0001"
+      },
+      "server_version_num": 160016,
+      "restore_fixture": "passed",
+      "gateway_crash_fixture": "passed"
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50785377748,
+      "conclusion": "success",
+      "tests": 1120,
+      "seconds": 65.975,
+      "skipped": 7,
+      "new_durable_check_methods": 19,
+      "kubernetes_fixture": "passed",
+      "isolated_caller_audit": "passed",
+      "replacement_audit": "passed",
+      "promotion_traffic_audit": "passed",
+      "workstation_consistency_audit": "verified; release blocked",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "native_verification": {
+    "environment": "Windows Python 3.14.8",
+    "parent_tests": 3,
+    "parent_seconds": 2.616,
+    "parent_failures": 3,
+    "initial_after": {
+      "tests": 83,
+      "seconds": 30.17,
+      "failures": 3,
+      "skips": 3
+    },
+    "expanded_after": {
+      "tests": 88,
+      "seconds": 74.579,
+      "skips": 3
+    },
+    "first_atomic": {
+      "tests": 91,
+      "seconds": 39.912,
+      "skips": 3
+    },
+    "final_tests": 92,
+    "final_seconds": 44.465,
+    "final_skipped": 3,
+    "new_methods": 19,
+    "failures": 0,
+    "errors": 0,
+    "skip_reasons": [
+      "symlink privilege unavailable",
+      "POSIX fork unavailable",
+      "dedicated PostgreSQL unavailable locally"
+    ],
+    "published_source_matches_tested_lf_hashes": true,
+    "checkout_clean": true
+  },
+  "retained_wider_windows_development": {
+    "tests": 39,
+    "seconds": 9.977,
+    "errors": 2,
+    "before_atomic_transition_refinement": true,
+    "open_errors": [
+      "backup fsync bad file descriptor",
+      "manifest symlink privilege unavailable"
+    ],
+    "not_relabelled_as_passing": true
+  },
+  "documentation": {
+    "source_files": 125,
+    "checked_local_links": 1628,
+    "external_urls_skipped": 178,
+    "errors": 0
+  },
+  "preservation": {
+    "prior_artifacts": 240,
+    "protected_input_maps": 3,
+    "independent_review": "pending 0/30",
+    "final_inference": "paused",
+    "original_checkout_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49"
+  },
+  "limitations": [
+    "Requires a confirmed primary intent before replay; failed or interrupted checks hold candidate use",
+    "Promotion/canary consume intent atomically with state and audit; ordinary confirmed policy rejection does not strand valid canary",
+    "No new schema or live migration; mixed-version deployments not accepted; policy identity changes",
+    "Extra primary writes and stable fallback under contention; no measured throughput/availability improvement",
+    "Actual durable storage, corrupt/restored state, power loss, partition and intended multi-host/model acceptance remain unverified",
+    "No new GPU/model/WSL startup or quality/load/GPU-memory/recovery/cost measurement; overall release blocked",
+    "Native Windows backup/manifest errors remain unresolved despite passing Linux counterparts",
+    "No existing service/settings/credential/shared-state change, deployment, provisioning, merge or unchanged failed CI retry"
+  ]
+}

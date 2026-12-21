@@ -1,5 +1,7 @@
 # Verification evidence and revision history
 
+[Windows backup/manifest portability](BACKUP-PUBLICATION-PORTABILITY.md): unchanged parent 2 / 0.225 s / 2 errors; candidate related native selection 58 / 27.737 s / 2 explicit capability skips, no failures/errors. Eight new backup methods include pending release/canary/audit copying and publication faults. Hashing ran independently of the skipped real-symlink case. [Exact source and native probe](../evidence/backup-portability-provenance-2026-12-21.json).
+
 [Durable evidence-check verification](DURABLE-EVIDENCE-CHECKS.md): parent 3 / 2.616 s / 3 failures; final native selection 92 / 44.465 s / 3 capability/integration skips, no failures/errors. A separate development run of 39 had two unresolved Windows backup/manifest errors; it is not relabelled as passing. [Exact source and retained phases](../evidence/durable-replay-intent-provenance-2026-12-21.json).
 
 [Basic readiness consistency](READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026): parent one test / 0.035 s / five failed subtests (HTTP 200 for malformed truthy values); final related native Windows selection 36 / 5.366 s / one optional SDK skip, no failures/errors. [Exact source/preservation ledger](../evidence/basic-readiness-provenance-2026-12-21.json).

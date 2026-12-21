@@ -1,5 +1,7 @@
 # Production readiness workflow
 
+[Platform-specific backup receipts](BACKUP-PUBLICATION-PORTABILITY.md) now identify Windows directory-sync and ACL limits explicitly. Functional temporary-snapshot verification is not production backup, off-host restore or power-loss acceptance; required durability/permission gates remain pending in the intended environment.
+
 Current software update: [durable primary replay intents](DURABLE-EVIDENCE-CHECKS.md) close the tested default reconstruction/dual-revocation-write gap by committing a hold before evidence reads. Earlier default-gap observations below remain historical evidence; optional fence/process scopes are preserved. Intended rollout, storage restore/power-loss, real-model and private-staging acceptance remain open.
 
 [Stream completion controls](UPSTREAM-STREAM-CONTRACT.md) have source-bound before/after malformed-fixture evidence and synthetic native HTTP checks. Real vLLM/runtime compatibility, valid provider usage, loaded identity and model quality remain required. A well-formed stream does not accept bilingual answers or close staging/recovery gates.

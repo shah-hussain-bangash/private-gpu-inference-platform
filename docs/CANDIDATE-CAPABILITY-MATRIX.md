@@ -1,6 +1,8 @@
 # Candidate and capability matrix
 
-[Current concise capability classification and prioritized acceptance backlog](DEVELOPMENT-STATUS.md) starts from inspected source feaa940 and unchanged main/older PR heads. The [durable replay-intent change](DURABLE-EVIDENCE-CHECKS.md) closes the tested default restart/dual-write gap, alongside strict readiness and bounded stream delivery; model/human/staging acceptance remains open. Earlier checkpoint counts below are historical.
+[Backup portability evidence](BACKUP-PUBLICATION-PORTABILITY.md) supersedes the two functional Windows errors with a passing 58-test selection and explicit directory-sync/ACL/symlink limitations. It does not change real-model, human-review or staging acceptance.
+
+[Current concise capability classification and prioritized acceptance backlog](DEVELOPMENT-STATUS.md) starts from inspected source 551c77c and unchanged main/older PR heads. The [durable replay-intent change](DURABLE-EVIDENCE-CHECKS.md) closes the tested default restart/dual-write gap, alongside strict readiness and bounded stream delivery; model/human/staging acceptance remains open. Earlier checkpoint counts below are historical.
 
 ## Software verification checkpoint — 16 December 2026
 
