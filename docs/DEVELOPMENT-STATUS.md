@@ -54,3 +54,5 @@ The [llama.cpp server](https://github.com/ggml-org/llama.cpp/blob/master/tools/s
 Independent serving correctness work can continue while review/environment prerequisites are pending. Additional tests must target an observed failure or a concrete acceptance gap; repeated green checks and decorative UI do not close these gates. [Existing staging/access checklist](PRODUCTION-READINESS.md#pending-private-staging-acceptance).
 
 Latest backup milestone: [cooperative copy budget](BACKUP-COPY-BUDGET.md) reproduces the parent SQLite lock wait and verifies timeout/cleanup without publishing a partial snapshot. Related native selection passes 64 tests with two capability skips; full-command I/O bounds, intended storage and staging acceptance remain open.
+
+Latest recovery-tool milestone: [shared restore-copy budget](RESTORE-COPY-BUDGET.md) bounds both isolated SQLite copies and propagates collector timeout without a successful report. Native verification: 78 tests / two capability skips / no failures or errors. This closes a local retry-loop gap; intended recovery, model and human acceptance remain pending.

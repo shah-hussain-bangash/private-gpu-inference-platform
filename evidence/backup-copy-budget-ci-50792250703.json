@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "source_revision": "8233c13cdec511f3321f9f3bb6ce5b47ee872f0f",
+  "tested_merge_revision": "78e678bbf6006d3e2b64dac5881a6d1b946df84d",
+  "scope": "Cooperative SQLite backup-copy progress budget; owned temporary databases and software/CPU/PostgreSQL/Kubernetes fixtures",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50792250703,
+      "conclusion": "success",
+      "tests": 1135,
+      "seconds": 90.811,
+      "skipped": 4,
+      "coverage_percent": 80,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50792250754,
+      "conclusion": "success",
+      "tests": 1135,
+      "seconds": 86.39,
+      "skipped": 4,
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.367,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback_audit_fault",
+          "tests": 2,
+          "seconds": 0.44,
+          "skipped": 0
+        },
+        {
+          "scope": "evidence_revocation_and_primary_intent",
+          "tests": 2,
+          "seconds": 0.441,
+          "skipped": 0
+        }
+      ],
+      "restore_fixture": "passed",
+      "gateway_crash_fixture": "passed"
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50792250864,
+      "conclusion": "success",
+      "tests": 1135,
+      "seconds": 89.549,
+      "skipped": 7,
+      "kubernetes_fixture": "passed",
+      "isolated_caller_audit": "passed",
+      "replacement_audit": "passed",
+      "promotion_traffic_audit": "passed",
+      "workstation_consistency_audit": "verified; release blocked",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "all_workflows": {
+    "new_copy_budget_methods": 6,
+    "actual_locked_source_timeout_cleanup_retry": "passed",
+    "actual_model_symlink_refusal": "passed on Linux",
+    "tested_merge_confirmed_in_logs": true
+  },
+  "native": {
+    "environment": "Windows Python 3.14.8",
+    "tests": 64,
+    "seconds": 24.125,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2,
+    "copy_budget_seconds": 0.15,
+    "observed_direct_timeout_seconds": 0.205494,
+    "destination_published": false,
+    "candidate_directories_remaining": 0,
+    "source_release_state_and_audit_unchanged": true,
+    "explicit_retry_after_unlock": "passed",
+    "local_lint": "ruff absent; configured remote lint passed",
+    "measured_git_revision": null,
+    "tested_lf_hashes_match_committed_blobs": true,
+    "checkout_clean": true
+  },
+  "preservation": {
+    "prior_artifacts": 245,
+    "protected_input_maps": 3,
+    "original_checkout_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49"
+  },
+  "documentation": {
+    "source_files": 127,
+    "checked_local_links": 1665,
+    "external_urls_skipped": 183,
+    "errors": 0
+  },
+  "limitations": [
+    "Cooperative copy-progress deadline; not a hard OS/I/O/whole-command bound; separate restore utility unchanged",
+    "Parent watchdog timing includes child startup/cleanup, candidate timing surrounds direct call; not a speed/RTO comparison",
+    "Windows directory sync/private ACLs, power loss, off-host restore and representative RPO/RTO not accepted",
+    "CI staging-named workflow is disposable fixture verification, not private staging acceptance",
+    "Independent review pending 0/30; final inference paused; overall release blocked",
+    "No new model/GPU/WSL startup or quality/serving/GPU-memory/service-recovery/cost measurement",
+    "No existing services/settings/credentials/shared-state changes, provisioning, deployment, merge or unchanged failed CI retry"
+  ]
+}

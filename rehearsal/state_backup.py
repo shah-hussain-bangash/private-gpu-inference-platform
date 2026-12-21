@@ -4,7 +4,6 @@ import argparse
 from contextlib import closing
 from hashlib import file_digest
 import json
-import math
 import os
 from pathlib import Path
 import sqlite3
@@ -12,6 +11,7 @@ import stat
 import tempfile
 from time import monotonic
 
+from rehearsal.sqlite_copy_budget import copy_timeout_seconds
 from rehearsal.staging_checks import snapshot_restore
 
 
@@ -30,17 +30,6 @@ def sync_parent(directory: Path) -> str:
     finally:
         os.close(directory_fd)
     return "completed"
-
-
-def copy_timeout_seconds(value) -> float:
-    """Validate the cooperative copy budget before opening any database."""
-    try:
-        seconds = float(value)
-    except (TypeError, ValueError, OverflowError):
-        raise ValueError("Copy timeout must be finite and greater than zero, at most 300 seconds.") from None
-    if isinstance(value, bool) or not math.isfinite(seconds) or not 0 < seconds <= 300:
-        raise ValueError("Copy timeout must be finite and greater than zero, at most 300 seconds.")
-    return seconds
 
 
 def backup_state(source: Path, destination: Path, *, copy_timeout: float = 30.0) -> dict:

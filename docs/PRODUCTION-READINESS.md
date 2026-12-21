@@ -231,3 +231,5 @@ Recovery evidence now requires a completed, correct baseline and post-outage pro
 [Dashboard restore intake consistency](RESTORE-INTAKE-CONSISTENCY.md) requires schema-2 verifier flags/content evidence and explicit target binding; failure reports cannot become passed checks from row counts alone. Environment and data-loss claims still require independent acceptance.
 
 [Cooperative backup-copy limits](BACKUP-COPY-BUDGET.md) now bound SQLite retry/page progress, with measured local timeout/cleanup and explicit receipts. This does not bound filesystem stalls, the full restore/publication sequence or full-service recovery. Intended-environment external supervision, reconciliation and representative RPO/RTO evidence remain prerequisites.
+
+[Restore-copy progress budget](RESTORE-COPY-BUDGET.md) now covers both isolated SQLite copies under one allowance. It does not bound identity requests, SQL integrity checks, filesystem stalls or asynchronous thread termination. External supervision, representative restoration, off-host/RPO/RTO and named private-staging acceptance are still required.

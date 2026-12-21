@@ -345,3 +345,6 @@
 /evidence/backup-copy-budget-provenance-2026-12-21.json -text
 /evidence/backup-copy-budget-probe-2026-12-21.json -text
 /evidence/backup-portability-ci-50788967506.json -text
+/evidence/restore-copy-budget-probe-2026-12-21.json -text
+/evidence/restore-copy-budget-provenance-2026-12-21.json -text
+/evidence/backup-copy-budget-ci-50792250703.json -text
