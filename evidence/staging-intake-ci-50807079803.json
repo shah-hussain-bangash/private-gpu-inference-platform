@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "source_revision": "5fec9401c68d7f4efc857cc8fefa41e716e39772",
+  "tested_merge_revision": "d8db4415c8e0e7e9cf186926abd39054b7e1a6a5",
+  "scope": "Advisory staging intake software verification plus a failed synthetic Kubernetes switchback; no model/private-staging acceptance",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50807079803,
+      "conclusion": "success",
+      "tests": 1165,
+      "seconds": 82.792,
+      "skipped": 4,
+      "coverage_percent": 80,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50807079491,
+      "conclusion": "success",
+      "tests": 1165,
+      "seconds": 81.331,
+      "skipped": 4,
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.29,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback_audit_fault",
+          "tests": 2,
+          "seconds": 0.319,
+          "skipped": 0
+        },
+        {
+          "scope": "evidence_revocation_and_primary_intent",
+          "tests": 2,
+          "seconds": 0.35,
+          "skipped": 0
+        }
+      ],
+      "restore_fixture": "passed",
+      "gateway_crash_fixture": "passed"
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50807079501,
+      "conclusion": "failure",
+      "unit_tests": "passed",
+      "tests": 1165,
+      "seconds": 71.568,
+      "skipped": 7,
+      "kubernetes_fixture": "failed at promotion-restored gate",
+      "isolated_caller_audit": "passed",
+      "replacement_audit": "passed",
+      "promotion_traffic_audit": "blocked; invalid_or_unavailable_promotion_input; exit 2",
+      "workstation_consistency_audit": "verified; release block",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "all_workflows": {
+    "new_intake_methods_passed": 8,
+    "actual_linux_model_symlink_refusal": "passed",
+    "tested_merge_verified_in_all_logs": true
+  },
+  "native": {
+    "environment": "Windows Python 3.14.8",
+    "tests": 100,
+    "seconds": 24.305,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2,
+    "parent_false_classifications": 11,
+    "parent_malformed_crashes": 2,
+    "candidate_failed_checks": 7,
+    "candidate_invalid_inputs": 6,
+    "measured_git_revision": null,
+    "tested_lf_hashes_match_committed_blobs": true,
+    "implementation_checkout_clean": true
+  },
+  "failure": {
+    "stage": "promotion-restored",
+    "preflight": {
+      "attempted": 24,
+      "completed": 24,
+      "decision": "allow"
+    },
+    "live_route": {
+      "attempted": 24,
+      "completed": 24,
+      "decision": "allow"
+    },
+    "restored_route": {
+      "attempted": 24,
+      "completed": 23,
+      "en": {
+        "attempted": 12,
+        "completed": 11,
+        "matched": 11
+      },
+      "ar": {
+        "attempted": 12,
+        "completed": 12,
+        "matched": 12
+      },
+      "decision": "block"
+    },
+    "case_id": "holdout-uncertainty-03-en",
+    "category": "abstention",
+    "outcome": "client_timeout",
+    "probe_id": "c31c86a5203e4cadbbf13110bb5d14a1",
+    "exception_type": "ConnectTimeout",
+    "elapsed_ms": 5003.9651,
+    "trace_boundary": "caller TCP connect started then failed, before headers",
+    "network_cause": "not established",
+    "route_metadata_restored": "service UID, selector, deployment revision and ready Pod UID match origin",
+    "full_serving_recovery": "not accepted; one post-restoration probe failed",
+    "later_continuous_promotion_capture": "not reached; traffic gate blocked missing input",
+    "network_denial_probe": "promotion-regular-client-before-gate unreachable is EXPECTED, not the failure"
+  },
+  "artifact": {
+    "artifact_id": 17438489972,
+    "run_id": 50807079501,
+    "archive_sha256": "64ec2c3c56670a23739e492d2d95a1db1172c54dabff4fd99a702e4dee485509",
+    "archive_bytes": 316346,
+    "entries": 92,
+    "uncompressed_bytes": 3759040
+  },
+  "documentation_at_implementation": {
+    "source_files": 131,
+    "checked_local_links": 1738,
+    "external_urls_skipped": 188,
+    "errors": 0
+  },
+  "preservation": {
+    "implementation_prior_artifacts": 257,
+    "protected_input_maps": 3,
+    "original_checkout_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49"
+  },
+  "limitations": [
+    "Synthetic CPU aliases and repeated exposed cases; no new independently reviewed or real-model quality evidence",
+    "Passing isolated/replacement audits do not override failed restored-route serving or diagnose timeout cause",
+    "Caller timeout does not establish zero loss, no server receipt, zero downtime or accepted full recovery",
+    "No unchanged failed CI retry, timeout/threshold change or claimed network-cause fix",
+    "Evidence-only follow-up marked skip ci; runtime/workflow/test trees unchanged; required acceptance remains blocked",
+    "Review pending 0/30; final inference paused; private staging unaccepted",
+    "No existing service/settings/credential/shared-state change, GPU/model/WSL startup, paid provisioning, deployment or merge"
+  ]
+}

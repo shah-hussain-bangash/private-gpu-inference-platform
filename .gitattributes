@@ -357,3 +357,7 @@
 /evidence/staging-intake-probe-2026-12-21.json -text
 /evidence/staging-intake-provenance-2026-12-21.json -text
 /evidence/staging-response-contract-ci-50803297558.json -text
+/evidence/kubernetes-admission-failure-50807079501.zip -text
+/evidence/kubernetes-admission-failure-50807079501.audit.json -text
+/evidence/kubernetes-admission-failure-50807079501.provenance.json -text
+/evidence/staging-intake-ci-50807079803.json -text
