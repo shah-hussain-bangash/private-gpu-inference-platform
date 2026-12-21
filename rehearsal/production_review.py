@@ -14,13 +14,7 @@ from rehearsal.compare_hosting import canonical_decimal, compare, inspect_side, 
 from rehearsal.evaluate import DATASETS, parse_threshold
 from rehearsal.release_gate import add_category_threshold_options, assess, configured_category_minima
 from rehearsal.evidence_json import strict_loads
-
-
-IDENTITY_CHECKS = {
-    "upstream_ready", "application_identity_served", "operator_identity_can_read_release",
-    "anonymous_denied", "invalid_identity_denied", "application_release_denied", "operator_inference_denied",
-}
-RESTORE_CHECKS = {"integrity_ok", "foreign_keys_ok", "release_state_preserved"}
+from rehearsal.staging_evidence import IDENTITY_CHECKS, RESTORE_CHECKS, assess_staging
 
 
 def read_file(path: Path | None):
@@ -227,15 +221,15 @@ def compile_review(args, *, private=None, quality=None, managed=None, managed_qu
 
     if staging:
         report, digest = staging
+        if not isinstance(report, dict):
+            raise ValueError("Invalid staging evidence record.")
         bound(report, args)
         if report.get("environment") != "operator-approved-staging":
             raise ValueError("CPU fixture reports cannot satisfy staging.")
-        identity = report["identity"]
-        restore = report["restore"]
-        metric(checks, "Staging identity", all(identity.get(key) is True for key in IDENTITY_CHECKS),
-               "Gateway authentication, denied callers, operator scope, and upstream readiness checked.", digest)
-        metric(checks, "State backup and restore", all(restore.get(key) is True for key in RESTORE_CHECKS),
-               f"Separate SQLite restore checked · release generation {restore.get('generation')}.", digest)
+        identity_passed, restore_passed, restore_detail = assess_staging(report)
+        metric(checks, "Staging identity", identity_passed,
+               "Reported role/readiness flags; intended environment and endpoint provenance require acceptance.", digest)
+        metric(checks, "State backup and restore", restore_passed, restore_detail, digest)
 
     if attestations:
         report, digest = attestations

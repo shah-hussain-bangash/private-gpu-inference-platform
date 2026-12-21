@@ -354,3 +354,6 @@
 /evidence/staging-response-contract-probe-2026-12-21.json -text
 /evidence/staging-response-contract-provenance-2026-12-21.json -text
 /evidence/sqlite-restore-integrity-ci-50800193539.json -text
+/evidence/staging-intake-probe-2026-12-21.json -text
+/evidence/staging-intake-provenance-2026-12-21.json -text
+/evidence/staging-response-contract-ci-50803297558.json -text

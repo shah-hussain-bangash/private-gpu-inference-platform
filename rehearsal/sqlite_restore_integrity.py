@@ -4,6 +4,7 @@ Only isolated trusted copies are read. No row values or content digests are expo
 """
 import sqlite3
 
+COMPARISON_SCOPE = "declared-schema-typed-visible-rows-and-autoincrement"
 MAX_TABLES = 128
 MAX_ROWS = 100_000
 
@@ -34,7 +35,7 @@ def same_rows(expected: sqlite3.Connection, restored: sqlite3.Connection, table:
 
 
 def compare_restore(expected: sqlite3.Connection, restored: sqlite3.Connection) -> dict:
-    scope = {"comparison_scope": "declared-schema-typed-visible-rows-and-autoincrement",
+    scope = {"comparison_scope": COMPARISON_SCOPE,
              "comparison_max_tables": MAX_TABLES, "comparison_max_rows": MAX_ROWS}
     original_schema, restored_schema = schema(expected), schema(restored)
     tables = [row[1] for row in original_schema if row[0] == "table"]

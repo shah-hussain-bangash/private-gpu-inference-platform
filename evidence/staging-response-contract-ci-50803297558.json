@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "source_revision": "fde9bb506b4316ef18131afded8d5876a0e92552",
+  "tested_merge_revision": "465c4630b96ea66a79047562a3e780dfc08fe186",
+  "scope": "Strict staging response observations; synthetic MockTransport/ASGI and owned temporary SQLite, not live private identity or model acceptance",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50803297558,
+      "conclusion": "success",
+      "tests": 1157,
+      "seconds": 75.881,
+      "skipped": 4,
+      "coverage_percent": 80,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50803297164,
+      "conclusion": "success",
+      "tests": 1157,
+      "seconds": 81.04,
+      "skipped": 4,
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.292,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback_audit_fault",
+          "tests": 2,
+          "seconds": 0.525,
+          "skipped": 0
+        },
+        {
+          "scope": "evidence_revocation_and_primary_intent",
+          "tests": 2,
+          "seconds": 0.49,
+          "skipped": 0
+        }
+      ],
+      "restore_fixture": "passed",
+      "gateway_crash_fixture": "passed"
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50803297132,
+      "conclusion": "success",
+      "tests": 1157,
+      "seconds": 70.389,
+      "skipped": 7,
+      "kubernetes_fixture": "passed",
+      "isolated_caller_audit": "passed",
+      "replacement_audit": "passed",
+      "promotion_traffic_audit": "passed",
+      "workstation_consistency_audit": "verified; release block",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "all_workflows": {
+    "new_contract_methods_passed": 7,
+    "actual_linux_model_symlink_refusal": "passed",
+    "tested_merge_verified_in_all_logs": true
+  },
+  "native": {
+    "environment": "Windows Python 3.14.8",
+    "tests": 92,
+    "seconds": 22.995,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2,
+    "parent_false_observations": 9,
+    "parent_nonobject_crashes": 3,
+    "candidate_failed_target_flags_without_crashes": 12,
+    "role_requests_per_check": 7,
+    "retries": 0,
+    "alias_and_wrong_answer_protocol_control": "passed; quality remains separate",
+    "cli_invalid_app_and_valid_restore": "failed overall as required",
+    "initial_fixture_run": {
+      "tests": 13,
+      "seconds": 0.712,
+      "failures": 0,
+      "errors": 4,
+      "cause": "HTTPX serializer rejected deliberate unpaired Unicode before collector",
+      "correction": "escaped JSON bytes; no runtime relaxation"
+    },
+    "measured_git_revision": null,
+    "tested_lf_hashes_match_committed_blobs": true,
+    "checkout_clean": true
+  },
+  "preservation": {
+    "prior_artifacts": 254,
+    "protected_input_maps": 3,
+    "original_checkout_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49"
+  },
+  "documentation": {
+    "source_files": 130,
+    "checked_local_links": 1720,
+    "external_urls_skipped": 187,
+    "errors": 0
+  },
+  "limitations": [
+    "Protocol observations and server-declared correlation are not independent private identity or loaded-model proof",
+    "Coherent wrong answers intentionally remain separate semantic quality failures; frozen criteria unchanged",
+    "Seven role requests with existing per-request timeouts/buffering; no whole-command/body-memory bound or automatic retry",
+    "Native Windows real symlink privilege and pre-existing POSIX archive durability skipped; actual Linux refusal passed",
+    "No live endpoint, model/GPU/WSL startup or new quality/serving/GPU-memory/recovery/cost measurement",
+    "Review pending 0/30; final inference paused; overall release blocked; private staging unaccepted",
+    "No existing service/settings/credential/shared-state change, paid provisioning, external deployment, merge or unchanged failed CI retry"
+  ]
+}

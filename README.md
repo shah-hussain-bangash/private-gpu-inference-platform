@@ -1,6 +1,6 @@
 # Private GPU Inference & Reliability Platform
 
-[Current development status and prioritized acceptance backlog](docs/DEVELOPMENT-STATUS.md) distinguish verified software, simulations, historical model evidence and pending acceptance. Recent serving/release/operations fixes: [strict staging response observations](docs/STAGING-RESPONSE-CONTRACT.md), [logical restore checks and bounded copy tools](docs/SQLITE-RESTORE-INTEGRITY.md), [durable primary replay intents](docs/DURABLE-EVIDENCE-CHECKS.md), [bounded stalled-client delivery](docs/STREAM-DELIVERY-DEADLINE.md) and [strict basic-gateway readiness](docs/READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026).
+[Current development status and prioritized acceptance backlog](docs/DEVELOPMENT-STATUS.md) distinguish verified software, simulations, historical model evidence and pending acceptance. Recent serving/release/operations fixes: [validated staging observations and evidence intake](docs/STAGING-EVIDENCE-INTAKE.md), [logical restore checks and bounded copy tools](docs/SQLITE-RESTORE-INTEGRITY.md), [durable primary replay intents](docs/DURABLE-EVIDENCE-CHECKS.md), [bounded stalled-client delivery](docs/STREAM-DELIVERY-DEADLINE.md) and [strict basic-gateway readiness](docs/READINESS-PROBE-FAILURES.md#basic-gateway-readiness--21-december-2026).
 
 Private document inference needs correct answers and reliable serving. I built an authenticated gateway, English–Arabic evaluation, durable release controls and an operations console to make both measurable.
 
