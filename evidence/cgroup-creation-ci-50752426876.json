@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "source_revision": "5324de984674bb65b90504a65eb21a1b312248e0",
+  "tested_merge_revision": "3059ca1a9879a323e9d3351beaefe3af29352aac",
+  "scope": "Software/CPU/PostgreSQL/Kubernetes fixtures; new creation uncertainty cases use ordinary temporary files, no new kernel scope or child",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50752426876,
+      "conclusion": "success",
+      "tests": 1083,
+      "seconds": 74.138,
+      "skipped": 4,
+      "coverage_percent": 80,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed",
+      "new_creation_uncertainty_cases_passed": 6
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50752426880,
+      "conclusion": "success",
+      "tests": 1083,
+      "seconds": 54.891,
+      "skipped": 4,
+      "new_creation_uncertainty_cases_passed": 6,
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.239,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback",
+          "tests": 2,
+          "seconds": 0.275,
+          "skipped": 0
+        },
+        {
+          "scope": "revocation",
+          "tests": 2,
+          "seconds": 0.247,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50752426865,
+      "conclusion": "success",
+      "tests": 1083,
+      "seconds": 57.543,
+      "skipped": 7,
+      "new_creation_uncertainty_cases_passed": 6,
+      "kubernetes_rehearsal": "passed",
+      "followup_audits": {
+        "isolated": "passed",
+        "replacement": "passed",
+        "promotion_traffic": "passed"
+      },
+      "historical_workstation_audit_step": "passed",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "native_windows_units": {
+    "before": {
+      "tests": 2,
+      "seconds": 0.035,
+      "failures": 2,
+      "skipped": 0,
+      "note": "Injected error/cancellation after ordinary directory creation, not an observed cgroup/kernel interruption"
+    },
+    "after": {
+      "tests": 137,
+      "seconds": 0.971,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 32
+    },
+    "classification": "ordinary temporary filesystem interfaces and mocked child creation; no new workload/cgroup"
+  },
+  "documentation": {
+    "source_files": 121,
+    "local_links": 1553,
+    "external_skipped": 171,
+    "errors": 0
+  },
+  "preserved_prior_artifacts": 232,
+  "heldout_review": "pending 0/30",
+  "final_inference": "paused",
+  "release_decision": "block",
+  "new_real_model_measurements": false,
+  "limitations": [
+    "Marker is in-memory state, not crash durability or hostile-filesystem protection",
+    "Generic creation failures can retain a claim even when no directory was created; manual reconciliation remains required",
+    "No new GPU/model quality, serving, worker-recovery or cost measurement",
+    "Actual kernel containment/model supervision, historical network cause and persistent approval restart/dual-write limitation remain open",
+    "Private staging unavailable; PR draft and unmerged"
+  ]
+}

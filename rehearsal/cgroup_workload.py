@@ -71,6 +71,7 @@ class OwnedCgroupWorkload:
         self.spawn_uncertain = False
         self.group_owned = False
         self.group_creation_uncertain = False
+        self.pipe_close_errors = {}
         self.state = 'new'
         self._lock = threading.Lock()
 
@@ -102,8 +103,19 @@ class OwnedCgroupWorkload:
         if not (self.group/'cgroup.kill').exists():
             raise ValueError('Owned scope must support cgroup.kill.')
 
+    def _close_pipe_fd(self,fd,role):
+        self.pipe_close_errors[role] = 'UnconfirmedClose'
+        try:
+            os.close(fd)
+        except (Exception,KeyboardInterrupt,SystemExit) as error:
+            self.pipe_close_errors[role] = type(error).__name__
+            raise
+        else:
+            self.pipe_close_errors.pop(role,None)
+
     def _spawn_paused(self,argv,timeout):
         read_fd,write_fd = os.pipe()
+        primary_error = None
         try:
             self.spawn_uncertain = True
             self.process = subprocess.Popen(
@@ -111,8 +123,10 @@ class OwnedCgroupWorkload:
                  str(write_fd),self.run_id,*argv],stdin=subprocess.PIPE,stdout=self.log,
                 stderr=self.log,pass_fds=(write_fd,),start_new_session=True)
             self.spawn_uncertain = False
-            os.close(write_fd)
-            write_fd = None
+            closing_write_fd = write_fd
+            self.pipe_close_errors['write'] = 'UnconfirmedClose'
+            write_fd = None  # Never automatically retry an uncertain close by descriptor number.
+            self._close_pipe_fd(closing_write_fd,'write')
             deadline = monotonic()+timeout
             receipt = b''
             while len(receipt)<32:
@@ -128,10 +142,24 @@ class OwnedCgroupWorkload:
             members = (self.group/'cgroup.procs').read_text().split()
             if members != [str(self.process.pid)]:
                 raise ValueError('Paused new child is not the sole owned scope member.')
+        except BaseException as error:
+            primary_error = error
+            raise
         finally:
-            os.close(read_fd)
-            if write_fd is not None:
-                os.close(write_fd)
+            close_errors = []
+            for role,fd in [('read',read_fd),('write',write_fd)]:
+                if fd is None:
+                    continue
+                try:
+                    self._close_pipe_fd(fd,role)
+                except (Exception,KeyboardInterrupt,SystemExit) as error:
+                    close_errors.append(error)
+            cancellation = next((error for error in [primary_error,*close_errors]
+                                 if isinstance(error,(KeyboardInterrupt,SystemExit))),None)
+            if cancellation is not None and cancellation is not primary_error:
+                raise cancellation
+            if primary_error is None and close_errors:
+                raise close_errors[0]
 
     def prepare(self,argv,*,memory_bytes,pids,handshake_seconds=5):
         bounded_wait(handshake_seconds)
@@ -255,6 +283,9 @@ class OwnedCgroupWorkload:
                 result['failures']['scope_creation'] = 'UnconfirmedCreation'
             if self.spawn_uncertain:
                 result['failures']['spawn'] = 'UnconfirmedCreation'
+            if self.pipe_close_errors:
+                result['failures']['pipes'] = 'UnconfirmedClosure'
+                result['pipe_close_errors'] = dict(self.pipe_close_errors)
             if result['failures'] or not result['child_wait'] or not result['scope_empty']:
                 if self.journal:
                     self._emit('cleanup-unconfirmed',**result)

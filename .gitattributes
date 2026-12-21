@@ -326,3 +326,6 @@
 
 /evidence/cgroup-creation-provenance-2026-12-21.json -text
 /evidence/helper-finalization-ci-50749385820.json -text
+
+/evidence/startup-pipe-provenance-2026-12-21.json -text
+/evidence/cgroup-creation-ci-50752426876.json -text

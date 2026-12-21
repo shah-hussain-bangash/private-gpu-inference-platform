@@ -276,3 +276,6 @@ Dashboard bilingual report imports now require explicit operator language criter
 
 
 [Cgroup creation uncertainty](docs/CGROUP-CREATION-UNCERTAINTY.md) records uncertainty before exclusive mkdir and retains the claim if ownership cannot be confirmed. An uncertain unowned directory is never adopted, signalled or removed. Known FileExistsError refusal remains non-adoption. The in-memory marker is not crash durability, hostile-filesystem protection, kernel-containment or model acceptance.
+
+
+[Startup pipe cleanup](docs/STARTUP-PIPE-CLEANUP.md) records only fixed descriptor roles and exception classes, never descriptor numbers or raw exception messages. Uncertain close is not automatically retried by number and blocks confirmed cleanup/claim removal. This is trusted local resource accounting, not exhaustive FD ownership, crash durability or kernel/model acceptance.
