@@ -1,5 +1,7 @@
 # System and data architecture
 
+[Stream delivery budgets](STREAM-DELIVERY-DEADLINE.md) now apply the existing outer response deadline to local, memory and shared workload modes. Generation completion and confirmed client receipt remain distinct. [Current capability classification and acceptance backlog](DEVELOPMENT-STATUS.md).
+
 [Per-response stream state](UPSTREAM-STREAM-CONTRACT.md) now validates frames before exposing their text, enforces a single completion/finish and one aggregate usage, and commits metadata only after valid [DONE]. Optional missing identity metadata stays compatible; reported values are checked, not attested. Buffered and streaming error semantics remain distinct.
 
 [Process-owned approval scope](PROCESS-OWNED-APPROVALS.md) adds an optional in-memory instance/creator-process check before existing candidate evidence replay and stamps only existing approval JSON. Saved pending state survives construction but cannot imply current ownership; normal audited revocation still runs. No shared schema was migrated, and the mode rejects shared PostgreSQL.

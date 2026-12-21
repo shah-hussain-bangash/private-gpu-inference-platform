@@ -1,5 +1,7 @@
 # Security policy
 
+[Bounded stream delivery](docs/STREAM-DELIVERY-DEADLINE.md) limits stalled-consumer admission-slot retention in every workload mode. It adds no prompt/body logging or automatic retries, and does not prove remote abort or delivery. Non-cooperative/native cleanup remains an operational boundary.
+
 [Upstream stream validation](docs/UPSTREAM-STREAM-CONTRACT.md) rejects post-finish choices, conflicting declarations and ambiguous JSON/usage before accepting a completion. Metadata is committed only after the valid terminal marker. Earlier streamed text may already be visible; failures have no success terminal. Reported identity remains self-declared and actual worker compatibility is pending.
 
 [Optional process-owned approvals](docs/PROCESS-OWNED-APPROVALS.md) require candidate validation by the current gateway instance and creator process. The new scope blocks foreign saved approvals despite failed revocation writes, while the persistent default retains its documented gap. Context metadata is not authentication or runtime attestation; shared/multi-instance coordination remains unaccepted.

@@ -1,5 +1,7 @@
 # Candidate and capability matrix
 
+[Current concise capability classification and prioritized acceptance backlog](DEVELOPMENT-STATUS.md) starts from inspected source c420284 and unchanged main/PR heads. The latest [stream-delivery correctness milestone](STREAM-DELIVERY-DEADLINE.md) closes the demonstrated local/memory stalled-consumer gap; model/human/staging acceptance remains open. Earlier checkpoint counts below are historical.
+
 ## Software verification checkpoint — 16 December 2026
 
 Source `15a5605a99dfdb29ab2bc520df9bd673590b1fb9`, tested merge `bb9aaf3453efd908d42eaaa95d4edbb4bb102ba8`: engineering, PostgreSQL and CPU CI passed 803 tests each, skips 4/4/7, coverage 77%. [Complete aggregate](../evidence/failure-path-audits-ci-49735454895.json) binds the actual reports and three separate audit steps. Its successful rehearsal does not demonstrate scheduling after an actual new failure. [Archived preceding failure](FAILED-REHEARSAL-AUDITS.md) remains blocked and unresolved. No independent/model/staging acceptance follows from these passes.

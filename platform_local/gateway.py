@@ -15,7 +15,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, PrivateAttr, ValidationError
 
-from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter
+from platform_local.workloads import WorkloadLimiter
 from platform_local.usage_integrity import validated_usage
 from platform_local.task_contract import CLARIFICATIONS, CONTRACT_DIGEST, CONTRACT_VERSION, TaskCompletionRequest
 
@@ -549,7 +549,7 @@ def create_app(
 
             return AdmittedStream(
                 stream(), release, media_type="text/event-stream", headers=response_headers,
-                delivery_timeout=timeout_seconds + 5 if isinstance(workloads, SharedWorkloadLimiter) else None,
+                delivery_timeout=timeout_seconds + 5,
             )
 
         deltas = []

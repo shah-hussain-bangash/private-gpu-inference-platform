@@ -329,3 +329,6 @@
 
 /evidence/startup-pipe-provenance-2026-12-21.json -text
 /evidence/cgroup-creation-ci-50752426876.json -text
+
+/evidence/delivery-deadline-provenance-2026-12-21.json -text
+/evidence/startup-pipe-ci-50755040071.json -text

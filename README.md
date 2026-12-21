@@ -1,5 +1,7 @@
 # Private GPU Inference & Reliability Platform
 
+[Current development status and prioritized acceptance backlog](docs/DEVELOPMENT-STATUS.md) distinguish verified software, simulations, historical model evidence and pending acceptance. Latest serving fix: [bound stalled-client streaming delivery](docs/STREAM-DELIVERY-DEADLINE.md).
+
 Private document inference needs correct answers and reliable serving. I built an authenticated gateway, English–Arabic evaluation, durable release controls and an operations console to make both measurable.
 
 **Local portfolio demonstration; quality release blocked.** The frozen candidate improves the exposed challenge but retains an unsafe Arabic abstention regression. Independent label review is pending (0/30 pairs), final held-out inference is paused, GPU startup feasibility is unresolved, and private staging/enterprise acceptance are unproven.
