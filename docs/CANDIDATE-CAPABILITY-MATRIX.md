@@ -104,3 +104,6 @@ Recovery evidence now requires a completed, correct baseline and post-outage pro
 
 
 [Approval ownership in operations and handover](APPROVAL-POLICY-VISIBILITY.md) now uses the running gateway assessment alongside persisted state. Foreign/inherited/unavailable ownership holds relevant controls and labels stored canaries accurately; default persistent limitations and all server gates remain. No policy was enabled or distributed durability/production acceptance claimed.
+
+
+[Windows fault-fixture cleanup](WINDOWS-FAULT-FIXTURE-CLEANUP.md) closes six test-only SQLite handles explicitly while preserving transaction and fault assertions. The previously failing 38-test selection now has zero errors; runtime durability and acceptance dependencies remain open.

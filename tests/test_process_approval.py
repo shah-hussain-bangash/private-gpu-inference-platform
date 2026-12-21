@@ -1,5 +1,6 @@
 """Fresh-process candidate isolation, including failed journal and primary writes."""
 import asyncio
+from contextlib import closing
 import json
 import os
 from pathlib import Path
@@ -187,7 +188,7 @@ class ProcessGatewayTests(unittest.IsolatedAsyncioTestCase):
         self.dataset.write_bytes(self.original + b"\n"); await self.release("promote")
         self.dataset.write_bytes(self.original)
         with self.store.write() as db: db.execute("DROP TRIGGER audit_fault")
-        with sqlite3.connect(self.path) as db: db.execute("DROP TRIGGER fence_fault")
+        with closing(sqlite3.connect(self.path)) as db, db: db.execute("DROP TRIGGER fence_fault")
         result = await self.child("revalidate")
         self.assertEqual(result["old_promotion_status"], 409)
         self.assertEqual(result["validation_status"], 200)

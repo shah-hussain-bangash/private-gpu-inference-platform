@@ -1,7 +1,7 @@
 """Single-store independent fence with real SQLite faults; all inference is fixture-only."""
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import redirect_stdout
+from contextlib import closing, redirect_stdout
 import io
 import json
 from pathlib import Path
@@ -91,23 +91,23 @@ class FenceJournalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.fence.assert_allowed(7)
         self.fence.assert_allowed(8)
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM fence_events").fetchone()[0], 4)
         for value in (True, -1, 2**63, "8"):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 self.fence.block(value)
 
     def test_fence_event_fault_rolls_back_ceiling_and_retry_persists(self):
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("CREATE TRIGGER fault BEFORE INSERT ON fence_events BEGIN SELECT RAISE(ABORT,'fixture'); END")
         with self.assertRaises(sqlite3.IntegrityError):
             self.fence.block(4)
         self.assertEqual(LocalEvidenceFence(self.path, self.state).ceiling(), -1)
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("DROP TRIGGER fault")
         self.fence.block(4); self.fence.block(4)
         self.assertEqual(LocalEvidenceFence(self.path, self.state).ceiling(), 4)
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM fence_events").fetchone()[0], 1)
 
     def test_missing_corrupt_relative_and_checkout_paths_refused_without_reset(self):
@@ -193,7 +193,7 @@ class FenceGatewayTests(unittest.IsolatedAsyncioTestCase):
             db.execute("CREATE TRIGGER audit_fault BEFORE INSERT ON release_events WHEN NEW.action='evidence_invalidated' "
                        "BEGIN SELECT RAISE(ABORT,'fixture audit failure'); END")
         if journal:
-            with sqlite3.connect(self.path) as db:
+            with closing(sqlite3.connect(self.path)) as db, db:
                 db.execute("CREATE TRIGGER fence_fault BEFORE INSERT ON fence_events BEGIN SELECT RAISE(ABORT,'fixture'); END")
 
     async def child(self, action):
