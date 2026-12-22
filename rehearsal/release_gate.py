@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from rehearsal.evaluate import CATEGORIES, DATASETS, load_dataset, parse_threshold
+from rehearsal.evaluate import CATEGORIES, DATASETS, load_dataset, meets_quality_threshold, parse_threshold
 
 
 def score_threshold(tally, minimum):
@@ -15,7 +15,7 @@ def score_threshold(tally, minimum):
         "minimum_exact_match": str(minimum) if minimum is not None else None,
         "all_requests_completed": tally["attempted"] == tally["completed"],
         "accuracy_threshold_met": (
-            tally["matched"] >= minimum * tally["attempted"] if minimum is not None else None
+            meets_quality_threshold(tally["matched"], tally["attempted"], minimum) if minimum is not None else None
         ),
     }
 
