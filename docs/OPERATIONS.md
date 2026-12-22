@@ -41,3 +41,5 @@ Develop locally first. Budget one short GPU rehearsal and prepare images, fixtur
 Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual-machines/states-billing)
 
 For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).
+
+[Readiness fault handling](STRICT-READINESS-CONTRACT.md): inspect fixed non-boolean warnings or exception classes when a probe is unready. Existing candidate_unready guard actions retain stable and clear the canary/approval; an owned fixture verifies the same guard handles a later rollout. Do not infer real-worker recovery or restart an existing service from these synthetic results.
