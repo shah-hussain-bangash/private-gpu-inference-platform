@@ -123,6 +123,7 @@ def apply_canary_during_refresh(page, review) -> None:
         window.fetch = (...args) => {
             if (!gate.held && String(args[0]).includes("/internal/operations/benchmarks")) {
                 gate.held = true;
+                document.documentElement.dataset.canaryRefreshHeld = "true";
                 return new Promise(resolve => {
                     gate.release = () => {
                         gate.release = undefined;
@@ -135,7 +136,7 @@ def apply_canary_during_refresh(page, review) -> None:
         gate.pending = refresh();
     }""")
     try:
-        page.wait_for_function("window.__canaryRefreshGate.held", timeout=5000)
+        expect(page.locator("html")).to_have_attribute("data-canary-refresh-held", "true")
         # Exercise repeated refresh requests while only one snapshot is in flight.
         page.evaluate("() => { void refresh(); void refresh(); }")
         with page.expect_response(
@@ -159,6 +160,7 @@ def apply_canary_during_refresh(page, review) -> None:
                 window.fetch = gate.original;
                 if (gate.release) gate.release();
                 delete window.__canaryRefreshGate;
+                delete document.documentElement.dataset.canaryRefreshHeld;
             }
         }""")
 
