@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "scope": "Verification-only composition of nine focused PRs; no merge or deployment authorization",
+  "base_revision": "a6f175441ddb88dfa6e347464268d6a886499188",
+  "prior_verified_source": "97b0b10d2c6ff3d47f5be92d1d18ce254b12e0e4",
+  "prior_verified_tree": "6e40611a999ede39d7f27bfa2d0c46286f8bb1b6",
+  "prior_ledger": "evidence/focused-fixes-20-26-integration-inputs.json",
+  "source_pull_requests": [
+    {
+      "number": 20,
+      "revision": "ca275ecc89ee297c13f6f2a7cf76961d4e31f516"
+    },
+    {
+      "number": 21,
+      "revision": "10a9b6f900c10d7175d8b61a26c3b4e46860a5aa"
+    },
+    {
+      "number": 23,
+      "revision": "6a344da166b9c83afbb0c16703023ce8514bc30b"
+    },
+    {
+      "number": 24,
+      "revision": "81656d80a7dea2f58ce2f9c332f49fe1f9b0e790"
+    },
+    {
+      "number": 25,
+      "revision": "17e25bfd9f0a12b121349a6af9bcd2d1c76c4f99"
+    },
+    {
+      "number": 26,
+      "revision": "98be25453b7b607e8a0df3f4319d744149694c41"
+    },
+    {
+      "number": 28,
+      "revision": "85ee562d180b58b8db2693955e113ca502eff74a"
+    },
+    {
+      "number": 29,
+      "revision": "82738cc3ce94c28124ba4f641ad94839c89644a2"
+    },
+    {
+      "number": 30,
+      "revision": "8b41522ea88ad60a3dfd7d427c8cb145256a3ef1"
+    }
+  ],
+  "copied_additional_files": [
+    {
+      "pr": 28,
+      "path": "platform_local/vllm_backend.py",
+      "blob": "463865c5bfc375c5819ce3bf26454809af96e515",
+      "mode": "100644"
+    },
+    {
+      "pr": 28,
+      "path": "tests/test_upstream_finish.py",
+      "blob": "d61c77d083e0d979c20f63644b85e671a4d7f536",
+      "mode": "100644"
+    },
+    {
+      "pr": 28,
+      "path": "docs/VLLM-FINISH-STATE.md",
+      "blob": "b6d0d77ac6915c274b419b336e195c006839ce7a",
+      "mode": "100644"
+    },
+    {
+      "pr": 29,
+      "path": "platform_local/recovery.py",
+      "blob": "28f5fbd290ebc0f4ae8f478ded9b2a86fb41530c",
+      "mode": "100644"
+    },
+    {
+      "pr": 29,
+      "path": "tests/test_recovery_correctness.py",
+      "blob": "f948bbe9771d8fd53f7454ec895a1cd0845b401e",
+      "mode": "100644"
+    },
+    {
+      "pr": 29,
+      "path": "tests/test_recovery_deadlines.py",
+      "blob": "e083a35208391c3afef45a47ffee9abf9ac49b7d",
+      "mode": "100644"
+    },
+    {
+      "pr": 29,
+      "path": "docs/CORRECT-ANSWER-RECOVERY.md",
+      "blob": "e2c51740e20f04a605c6d7672b9580d192d603e3",
+      "mode": "100644"
+    },
+    {
+      "pr": 30,
+      "path": "rehearsal/evidence_json.py",
+      "blob": "4eac3dcf258ef1a6aa35fc8ada4f70dd0bd914eb",
+      "mode": "100644"
+    },
+    {
+      "pr": 30,
+      "path": "tests/test_release_json.py",
+      "blob": "204c72aa5815b98bc1dc7beb5e033c5547821919",
+      "mode": "100644"
+    },
+    {
+      "pr": 30,
+      "path": "docs/STRICT-RELEASE-JSON.md",
+      "blob": "5d737aa67c3cba61c3b5bec9c9d3f2c907fa749d",
+      "mode": "100644"
+    }
+  ],
+  "composed_release_gate": {
+    "base_pr": 26,
+    "base_blob": "11b9ba08b73b8a570f469d4d62a9245eb6cee40c",
+    "patch_pr": 30,
+    "patch_blob": "34ccf8321509f1beb68cfbe8046e68b4e464b740",
+    "changes": [
+      "strict_loads import",
+      "strict_loads(raw) at CLI boundary",
+      "generic invalid-input error"
+    ],
+    "verification": "Reverse JSON edits exactly restores PR26; reverse precision edits exactly restores PR30"
+  },
+  "shared_documents": [
+    "SECURITY.md",
+    "docs/ARCHITECTURE.md",
+    "docs/OPERATIONS.md",
+    "docs/LOCAL-VERIFICATION.md",
+    "docs/BILINGUAL-EVALUATION.md"
+  ],
+  "document_composition": "Prior six-fix document prefixes retained; append original PR28/29/30 notes in numeric order; bilingual document preserves PR26 plus PR30 note",
+  "expected_tests": {
+    "main": 125,
+    "prior_added": 36,
+    "pr28": 6,
+    "pr29": 12,
+    "pr30": 8,
+    "total": 187,
+    "additional_unit_methods": 62,
+    "browser": "Separate unchanged PR21 Chromium overlap regression"
+  },
+  "unchanged_evaluation_tree": "2af21341431bdcfed59711eec37ab6132468027c",
+  "constraints": [
+    "Original branches, draft/ready states and main unchanged",
+    "No workflows, test assertions, prompts, models, datasets or thresholds changed for verification",
+    "No local/workstation or GPU verification",
+    "Independent labels pending 0/30; final held-out run paused",
+    "Private staging, intended NAWA access and full-service recovery unaccepted",
+    "#19 distinct timeout remains unresolved"
+  ],
+  "result_location": "Verification PR body; CI counts/skips must come from observed logs"
+}

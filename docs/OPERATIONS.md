@@ -41,3 +41,27 @@ Develop locally first. Budget one short GPU rehearsal and prepare images, fixtur
 Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual-machines/states-billing)
 
 For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).
+
+[Gateway setting validation](FINITE-GATEWAY-SETTINGS.md): provide a positive integer max_concurrent and finite positive numeric timeout_seconds. Infinity, NaN, booleans, string/None values and fractional concurrency fail startup; finite fractional timeout seconds remain supported. Reconcile configuration rather than bypassing the guard. No existing service was restarted.
+
+[Release-action display refresh](RELEASE-REFRESH-COALESCING.md) preserves a refresh requested during another snapshot load. Verify the server's command receipt and refreshed revision/generation before acting again. This closes a stale-view schedule; it does not bypass a failed release gate or guarantee a deadline for a stalled panel fetch.
+
+[Readiness fault handling](STRICT-READINESS-CONTRACT.md): inspect fixed non-boolean warnings or exception classes when a probe is unready. Existing candidate_unready guard actions retain stable and clear the canary/approval; an owned fixture verifies the same guard handles a later rollout. Do not infer real-worker recovery or restart an existing service from these synthetic results.
+
+[Stalled delivery behavior](STREAM-DELIVERY-BOUND.md): with valid finite settings and cooperative operations, the existing timeout_seconds + 5 allowance closes stalled streams and runs admission cleanup in local/memory modes too. Treat partial output or a missing successful terminal frame as incomplete/unknown; do not automatically replay it. Real-worker/network acceptance remains open.
+
+[Memory cleanup accounting](MEMORY-REQUEST-OWNERSHIP.md): pair limiter admission/completion using the same workload and fresh request ID. Repeated or unowned cleanup does not release capacity; normal completion preserves arrival-rate usage. Direct counter methods, reused IDs, restarts and distributed deduplication are outside this fix.
+
+[Exact quality floors](EXACT-BILINGUAL-THRESHOLDS.md): retain the exact agreed decimal strings and run evaluation/release checks from the intended tested revision. The correction prevents rounded false acceptance; it does not revise historical reports or approvals. Final bilingual review and real-model execution remain pending.
+
+## Invalid upstream completion sequences
+
+Post-finish choices or invalid choice/finish fields produce the existing backend_failure outcome. Buffered callers receive 502; streaming callers must inspect the terminal event even when HTTP status is 200. Partial earlier text is not a successful answer. See [finish-state checks and reproduction](VLLM-FINISH-STATE.md); no timeout or quality gate is relaxed.
+
+## Correct-answer recovery observations
+
+Do not treat recovered readiness or a completed wrong answer as restored inference. The observer now requires correct baseline and post-outage answers, retains attempt/failure/inexact counts and identifies a pending request interrupted by its own deadline. External cancellation propagates. Historical reports missing correct-baseline evidence remain unaccepted; see [commands, fields and limits](CORRECT-ANSWER-RECOVERY.md).
+
+## Ambiguous release reports
+
+The direct release CLI returns exit 2 with no decision for duplicate-key, non-finite or otherwise invalid evidence. A valid quality failure still returns block/exit 1. Preserve original report bytes for investigation; do not normalize contradictory input into a passing report. See [commands and limits](STRICT-RELEASE-JSON.md).

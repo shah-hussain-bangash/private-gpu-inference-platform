@@ -44,3 +44,27 @@ A frozen synthetic Arabic–English dataset, evaluation rules and load profile p
 | Availability | One GPU is the test scope. Production node-loss recovery needs a replacement-capacity plan or redundant capacity, with the chosen design justified against the required recovery objective. |
 
 References · [vLLM serving](https://docs.vllm.ai/en/latest/serving/online_serving/) · [Kubernetes probe behavior](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
+
+[Gateway configuration invariants](FINITE-GATEWAY-SETTINGS.md) require positive integer capacity and finite positive integer/float timeout seconds. Validation occurs at factory construction; existing admission, generation/delivery deadlines and cleanup retain their behavior for supported settings.
+
+[Coalesced operations refreshes](RELEASE-REFRESH-COALESCING.md) use one shared promise and one pending flag, preserving requests made during an active snapshot batch. A follow-up snapshot lets release-action callers await updated display state. Network operations remain cooperative; release authority stays in the server.
+
+[Readiness contract extraction](STRICT-READINESS-CONTRACT.md) requires boolean True at the basic route and a boolean result in the managed helper. Ordinary unexpected callback faults no longer terminate the canary guard; existing generation/policy stop transactions handle candidate_unready. Liveness, admission and model acceptance remain distinct.
+
+[Uniform streaming delivery allowance](STREAM-DELIVERY-BOUND.md) covers ASGI headers/body sends and backend iteration for every workload mode. Generation completion and confirmed client delivery remain distinct. The extraction changes the delivery-timeout selection, retaining the existing release and accounting paths.
+
+[Memory limiter ownership](MEMORY-REQUEST-OWNERSHIP.md) tracks only active IDs per workload and releases one admitted owner once. Duplicate active admission is rejected before another slot/arrival entry. Shared storage and policy limits remain unchanged; fresh IDs and paired limiter APIs are required.
+
+[Shared exact quality comparison](EXACT-BILINGUAL-THRESHOLDS.md) places one private-context Decimal product helper in the evaluator for reuse by evaluator status and release_gate scoring. Case counting, schema and policy inputs remain unchanged; intended revision binding and approval persistence stay separate.
+
+## Upstream finish-state boundary
+
+A vLLM request supports one text choice, one supported finish signal and a required DONE marker. Frame validation precedes text exposure, and post-finish choices fail the request. This transport contract is separate from semantic answer quality and loaded-model identity; see [scope and compatibility](VLLM-FINISH-STATE.md).
+
+## Recovery observer acceptance boundary
+
+The single-English-fixture observer requires correct baseline and post-outage inference around observed upstream unready while gateway health is alive. Attempt/deadline records do not prove a model restart, gateway failover or database/full-service recovery. See [correct-answer recovery](CORRECT-ANSWER-RECOVERY.md).
+
+## Release evidence representation
+
+Release-report bytes pass through the strict JSON decoder before the existing case/summary and policy assessment. Duplicate decoded keys and non-finite values fail input validation; valid allow/block semantics and exact-byte input digests remain. See [contract and caller boundary](STRICT-RELEASE-JSON.md).
