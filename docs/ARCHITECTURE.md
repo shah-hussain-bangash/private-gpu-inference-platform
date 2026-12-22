@@ -44,3 +44,7 @@ A frozen synthetic Arabic–English dataset, evaluation rules and load profile p
 | Availability | One GPU is the test scope. Production node-loss recovery needs a replacement-capacity plan or redundant capacity, with the chosen design justified against the required recovery objective. |
 
 References · [vLLM serving](https://docs.vllm.ai/en/latest/serving/online_serving/) · [Kubernetes probe behavior](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
+
+## Release evidence representation
+
+Release-report bytes pass through the strict JSON decoder before the existing case/summary and policy assessment. Duplicate decoded keys and non-finite values fail input validation; valid allow/block semantics and exact-byte input digests remain. See [contract and caller boundary](STRICT-RELEASE-JSON.md).
