@@ -5,3 +5,5 @@ Use **Security → Report a vulnerability** for private GitHub reporting if the 
 Include the affected commit, gateway or console component, expected and observed behavior, impact, and minimal reproduction steps using synthetic values. Omit credentials, inference prompts, customer records and private deployment details.
 
 Use a checkout or environment you control for reproduction. The CPU operations demo uses synthetic fixtures, and the [operations guide](docs/OPERATIONS.md) describes deployment isolation, credential roles and data handling.
+
+[Finite gateway startup settings](docs/FINITE-GATEWAY-SETTINGS.md) reject nonfinite deadlines and non-integer admission limits before serving. This closes an operator-configuration gap; it adds no request queue or unauthenticated attack claim and does not make noncooperative operations preemptible.

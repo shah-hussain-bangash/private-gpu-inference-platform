@@ -41,3 +41,5 @@ Develop locally first. Budget one short GPU rehearsal and prepare images, fixtur
 Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual-machines/states-billing)
 
 For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).
+
+[Gateway setting validation](FINITE-GATEWAY-SETTINGS.md): provide a positive integer max_concurrent and finite positive numeric timeout_seconds. Infinity, NaN, booleans, string/None values and fractional concurrency fail startup; finite fractional timeout seconds remain supported. Reconcile configuration rather than bypassing the guard. No existing service was restarted.
