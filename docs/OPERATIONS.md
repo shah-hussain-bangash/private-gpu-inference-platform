@@ -41,3 +41,7 @@ Develop locally first. Budget one short GPU rehearsal and prepare images, fixtur
 Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual-machines/states-billing)
 
 For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).
+
+## Invalid upstream completion sequences
+
+Post-finish choices or invalid choice/finish fields produce the existing backend_failure outcome. Buffered callers receive 502; streaming callers must inspect the terminal event even when HTTP status is 200. Partial earlier text is not a successful answer. See [finish-state checks and reproduction](VLLM-FINISH-STATE.md); no timeout or quality gate is relaxed.

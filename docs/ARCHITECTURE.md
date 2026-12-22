@@ -44,3 +44,7 @@ A frozen synthetic Arabic–English dataset, evaluation rules and load profile p
 | Availability | One GPU is the test scope. Production node-loss recovery needs a replacement-capacity plan or redundant capacity, with the chosen design justified against the required recovery objective. |
 
 References · [vLLM serving](https://docs.vllm.ai/en/latest/serving/online_serving/) · [Kubernetes probe behavior](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
+
+## Upstream finish-state boundary
+
+A vLLM request supports one text choice, one supported finish signal and a required DONE marker. Frame validation precedes text exposure, and post-finish choices fail the request. This transport contract is separate from semantic answer quality and loaded-model identity; see [scope and compatibility](VLLM-FINISH-STATE.md).

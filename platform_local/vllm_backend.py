@@ -97,17 +97,31 @@ class VllmBackend:
                 message = json.loads(event)
                 if "error" in message:
                     raise ValueError("Upstream generation failed.")
-                for choice in message["choices"]:
-                    if choice["index"] != 0:
-                        raise ValueError("Unexpected upstream choice.")
-                    content = choice["delta"].get("content")
-                    if content is not None:
-                        if not isinstance(content, str):
-                            raise ValueError("Unexpected upstream content.")
-                        if content:
-                            yield content
-                    if choice.get("finish_reason") in {"stop", "length"}:
-                        finished = True
+                choices = message["choices"]
+                if not isinstance(choices, list) or len(choices) > 1:
+                    raise ValueError("Expected one upstream completion choice.")
+                if not choices:
+                    continue
+                if finished:
+                    raise ValueError("Upstream emitted a choice after its finish signal.")
+                choice = choices[0]
+                if (
+                    not isinstance(choice, dict)
+                    or type(choice.get("index")) is not int
+                    or choice["index"] != 0
+                    or not isinstance(choice.get("delta"), dict)
+                ):
+                    raise ValueError("Invalid upstream completion choice.")
+                content = choice["delta"].get("content")
+                if content is not None and not isinstance(content, str):
+                    raise ValueError("Unexpected upstream content.")
+                reason = choice.get("finish_reason")
+                if reason is not None:
+                    if not isinstance(reason, str) or reason not in {"stop", "length"}:
+                        raise ValueError("Unsupported upstream finish reason.")
+                    finished = True
+                if content:
+                    yield content
         raise ValueError("Upstream event stream ended early.")
 
 
