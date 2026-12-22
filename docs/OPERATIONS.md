@@ -42,4 +42,6 @@ Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual
 
 For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).
 
+[Gateway setting validation](FINITE-GATEWAY-SETTINGS.md): provide a positive integer max_concurrent and finite positive numeric timeout_seconds. Infinity, NaN, booleans, string/None values and fractional concurrency fail startup; finite fractional timeout seconds remain supported. Reconcile configuration rather than bypassing the guard. No existing service was restarted.
+
 [Release-action display refresh](RELEASE-REFRESH-COALESCING.md) preserves a refresh requested during another snapshot load. Verify the server's command receipt and refreshed revision/generation before acting again. This closes a stale-view schedule; it does not bypass a failed release gate or guarantee a deadline for a stalled panel fetch.

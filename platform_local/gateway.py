@@ -7,6 +7,7 @@ from collections import Counter
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import aclosing
 from dataclasses import dataclass
+from math import isfinite
 from time import perf_counter
 from typing import Literal
 from uuid import uuid4
@@ -145,8 +146,14 @@ def create_app(
     secret = token if token is not None else os.environ.get("LOCAL_GATEWAY_TOKEN", "")
     if not secret and authenticate is None:
         raise ValueError("Set LOCAL_GATEWAY_TOKEN before starting the local gateway.")
-    if max_concurrent < 1 or timeout_seconds <= 0:
-        raise ValueError("Concurrency and timeout must be positive.")
+    if type(max_concurrent) is not int or max_concurrent < 1:
+        raise ValueError("Concurrency must be a positive integer.")
+    try:
+        valid_timeout = type(timeout_seconds) in (int, float) and isfinite(timeout_seconds) and timeout_seconds > 0
+    except OverflowError:
+        valid_timeout = False
+    if not valid_timeout:
+        raise ValueError("Timeout must be a finite positive number.")
 
     expected_authorization = f"Bearer {secret}".encode()
     operator_secret = release_token if release_token is not None else os.environ.get("LOCAL_RELEASE_TOKEN", "")

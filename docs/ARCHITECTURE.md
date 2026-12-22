@@ -45,4 +45,6 @@ A frozen synthetic Arabic–English dataset, evaluation rules and load profile p
 
 References · [vLLM serving](https://docs.vllm.ai/en/latest/serving/online_serving/) · [Kubernetes probe behavior](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
 
+[Gateway configuration invariants](FINITE-GATEWAY-SETTINGS.md) require positive integer capacity and finite positive integer/float timeout seconds. Validation occurs at factory construction; existing admission, generation/delivery deadlines and cleanup retain their behavior for supported settings.
+
 [Coalesced operations refreshes](RELEASE-REFRESH-COALESCING.md) use one shared promise and one pending flag, preserving requests made during an active snapshot batch. A follow-up snapshot lets release-action callers await updated display state. Network operations remain cooperative; release authority stays in the server.
