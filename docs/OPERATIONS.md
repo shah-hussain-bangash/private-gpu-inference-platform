@@ -41,3 +41,5 @@ Develop locally first. Budget one short GPU rehearsal and prepare images, fixtur
 Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual-machines/states-billing)
 
 For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).
+
+[Stalled delivery behavior](STREAM-DELIVERY-BOUND.md): with valid finite settings and cooperative operations, the existing timeout_seconds + 5 allowance closes stalled streams and runs admission cleanup in local/memory modes too. Treat partial output or a missing successful terminal frame as incomplete/unknown; do not automatically replay it. Real-worker/network acceptance remains open.
