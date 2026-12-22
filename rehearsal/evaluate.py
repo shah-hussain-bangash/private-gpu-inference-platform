@@ -8,7 +8,7 @@ import os
 import re
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, Inexact, InvalidOperation, MAX_EMAX, MIN_EMIN, Rounded, localcontext
 from pathlib import Path
 from unicodedata import decimal
 
@@ -99,6 +99,21 @@ def parse_threshold(value):
     return number
 
 
+def meets_quality_threshold(matched, attempted, minimum):
+    """Multiply a parsed decimal floor exactly, independent of ambient context."""
+    if attempted == 0 or minimum == 0:
+        return True
+    if matched == 0:
+        return False
+    with localcontext() as context:
+        context.prec = max(28, len(minimum.as_tuple().digits) + len(Decimal(attempted).as_tuple().digits))
+        context.Emin = MIN_EMIN
+        context.Emax = MAX_EMAX
+        context.traps[Inexact] = True
+        context.traps[Rounded] = True
+        return matched >= minimum * attempted
+
+
 def classify_output(observed, expected):
     if observed == expected:
         return "exact"
@@ -158,7 +173,7 @@ async def evaluate(client, *, label, revision, environment, threshold=None, capt
         status = "incomplete_serving"
     elif threshold is None:
         status = "measured_only"
-    elif all(row["matched"] >= threshold * row["attempted"] for row in by_language.values()):
+    elif all(meets_quality_threshold(row["matched"], row["attempted"], threshold) for row in by_language.values()):
         status = "threshold_met"
     else:
         status = "threshold_missed"

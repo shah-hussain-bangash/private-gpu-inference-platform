@@ -132,3 +132,7 @@ The hosted CPU rehearsal replays the recorded 1.5B constrained result with an il
 Use `--minimum-extraction`, `--minimum-citation`, or `--minimum-abstention` to require a task-specific exact-match rate in each language. The gate calculates task totals from the frozen case outcomes. If a report includes task summaries, they must agree with those totals. The decision shows task results for both languages and uses a null threshold for any task without a configured minimum.
 
 The current CPU rehearsal uses an illustrative 55% overall minimum and a 60% extraction minimum. The retained 1.5B run clears the overall minimum in both languages, but Arabic extraction scores 2/4, so the task gate blocks it. Agree the task minimums with the application owner before evaluating a staging candidate.
+
+## Exact threshold decisions: software controls
+
+[Exact comparison controls](EXACT-BILINGUAL-THRESHOLDS.md) correct ambient Decimal rounding/underflow in newly computed evaluator and generic release decisions. The same helper preserves the agreed floor in both callers; no threshold, prompt, dataset, case label or recorded output changes. Fresh main-based evidence uses only exposed development fixtures and authored outcomes, not a new model run. Historical measurements above are retained unchanged. Independent review and the separate frozen final held-out acceptance remain pending; these software checks do not approve a candidate.

@@ -41,3 +41,5 @@ Develop locally first. Budget one short GPU rehearsal and prepare images, fixtur
 Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual-machines/states-billing)
 
 For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).
+
+[Exact quality floors](EXACT-BILINGUAL-THRESHOLDS.md): retain the exact agreed decimal strings and run evaluation/release checks from the intended tested revision. The correction prevents rounded false acceptance; it does not revise historical reports or approvals. Final bilingual review and real-model execution remain pending.
