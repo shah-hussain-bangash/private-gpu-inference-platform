@@ -11,7 +11,8 @@ let incidentSnapshot = null;
 let incidentSelection = null;
 let auditCursors = [0];
 let busy = false;
-let refreshing = false;
+let refreshPromise;
+let refreshQueued = false;
 let refreshError = "";
 let benchmarkReports = [];
 let selectedRequest = null;
@@ -648,9 +649,26 @@ async function loadReleaseActivity(generation) {
   }));
 }
 
-async function refresh() {
-  if (refreshing || el("operator-console").hidden || (!flags.demo && !token && !browserSession)) return;
-  refreshing = true;
+function refresh() {
+  if (el("operator-console").hidden || (!flags.demo && !token && !browserSession)) return Promise.resolve();
+  refreshQueued = true;
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      try {
+        do {
+          refreshQueued = false;
+          await refreshOnce();
+        } while (refreshQueued);
+      } finally {
+        refreshPromise = undefined;
+      }
+    })();
+  }
+  return refreshPromise;
+}
+
+async function refreshOnce() {
+  if (el("operator-console").hidden || (!flags.demo && !token && !browserSession)) return;
   const minutes = el("window").value;
   el("refresh").disabled = true;
   el("window").disabled = true;
@@ -680,7 +698,6 @@ async function refresh() {
     refreshError = error.message;
     notice(refreshError, true);
   } finally {
-    refreshing = false;
     el("refresh").disabled = false;
     el("window").disabled = false;
   }
