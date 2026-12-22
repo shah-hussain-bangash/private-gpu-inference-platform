@@ -33,6 +33,7 @@ class ActiveWorkload:
     policy: WorkloadPolicy
     admissions: deque[float] = field(default_factory=deque)
     inflight: int = 0
+    active_requests: set[str] = field(default_factory=set)
 
     def prune(self, now: float) -> None:
         while self.admissions and self.admissions[0] <= now - 60:
@@ -72,10 +73,17 @@ class WorkloadLimiter:
         return result
 
     async def admit(self, workload: ActiveWorkload, request_id: str) -> tuple[str | None, int]:
-        return workload.acquire()
+        if request_id in workload.active_requests:
+            raise ValueError("Request was already admitted.")
+        result = workload.acquire()
+        if result[0] is None:
+            workload.active_requests.add(request_id)
+        return result
 
     async def complete(self, workload: ActiveWorkload, request_id: str) -> None:
-        workload.release()
+        if request_id in workload.active_requests:
+            workload.active_requests.remove(request_id)
+            workload.release()
 
 
 class SharedWorkloadLimiter(WorkloadLimiter):

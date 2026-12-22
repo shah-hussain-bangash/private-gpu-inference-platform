@@ -41,3 +41,5 @@ Develop locally first. Budget one short GPU rehearsal and prepare images, fixtur
 Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual-machines/states-billing)
 
 For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).
+
+[Memory cleanup accounting](MEMORY-REQUEST-OWNERSHIP.md): pair limiter admission/completion using the same workload and fresh request ID. Repeated or unowned cleanup does not release capacity; normal completion preserves arrival-rate usage. Direct counter methods, reused IDs, restarts and distributed deduplication are outside this fix.
