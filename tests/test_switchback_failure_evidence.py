@@ -127,6 +127,36 @@ observe_release "$stage"
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(calls, '')
 
+    def test_early_promotion_blocked_gates_capture_before_return(self):
+        for stage in ('promotion-preflight', 'promotion-live', 'promotion-restored'):
+            with self.subTest(stage=stage):
+                result, calls = self.exercise(stage)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn('release-' + stage + '-correlation', calls)
+
+    def test_early_promotion_passing_gates_do_not_capture(self):
+        for stage in ('promotion-preflight', 'promotion-live', 'promotion-restored'):
+            with self.subTest(stage=stage):
+                result, calls = self.exercise(stage, decision='allow')
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(calls, '')
+
+    def test_early_promotion_capture_failure_preserves_observation_status(self):
+        for observation, decision in ((0, 'block'), (23, 'allow')):
+            with self.subTest(observation=observation, decision=decision):
+                result, calls = self.exercise('promotion-restored', observation=observation,
+                                              capture=17, decision=decision)
+                self.assertEqual(result.returncode, observation, result.stderr)
+                self.assertIn('capture incomplete', result.stderr)
+                self.assertIn('release-promotion-restored-correlation', calls)
+
+    def test_early_promotion_worker_loss_does_not_use_admission_collector(self):
+        for stage in ('promotion-preflight', 'promotion-live', 'promotion-restored'):
+            with self.subTest(stage=stage):
+                result, calls = self.exercise(stage, scenario='worker-loss')
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(calls, '')
+
     def test_collector_retains_fixed_held_stream_phase_files(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

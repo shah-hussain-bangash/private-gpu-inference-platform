@@ -208,6 +208,7 @@ PY
         bash rehearsal/collect_correlation.sh "$release_dir/replacement-$stage-correlation" \
           || echo "Replacement correlation capture incomplete for $stage." >&2
         ;;
+      promotion-preflight|promotion-live|promotion-restored|\
       stream-promotion|stream-switchback|after-retirement|before-pod-loss|after-pod-loss)
         # Retain this stage before a failed gate triggers route restoration/teardown.
         # Collection is read-only and cannot change the observation or gate result.
