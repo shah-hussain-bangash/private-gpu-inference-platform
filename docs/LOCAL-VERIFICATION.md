@@ -9,3 +9,15 @@ Five automated tests passed using Python 3.12 and the pinned dependencies. A sep
 | A3 | Request marker did not appear in captured gateway logs or metrics. The deterministic local backend has no outbound dependency. | Verify egress and identity isolation in hosted staging, and test a separately configured synthetic-only comparison runner. |
 
 The local gateway uses a development-only shared token and per-process capacity counters. Readiness identifies the deterministic test backend. The output cap in the rehearsal counts backend chunks. The [local release rehearsal](LOCAL-RELEASE.md) adds separate operator authorization and tested promotion and rollback. Production identity, release durability, Kubernetes readiness, GPU metrics, cost measurements and workload acceptance remain pending.
+
+[Finite gateway settings](FINITE-GATEWAY-SETTINGS.md) adds four controls for invalid/valid configuration and a synthetic 504/source-close/slot-reuse journey. Local execution remains unavailable; source-observed parent behavior is not a parent runtime measurement. Candidate results must be attributed to the exact Linux CI revision.
+
+[Release refresh regression](RELEASE-REFRESH-COALESCING.md) exercises a controlled overlap in real Chromium against a temporary synthetic demo database, requiring a successful canary POST and an updated summary after the held refresh settles. Parent and candidate evidence must be tied to CI revisions; no local or GPU run is claimed.
+
+[Focused readiness extraction](STRICT-READINESS-CONTRACT.md) reuses six basic and five managed callback regression methods from PR #19. A fresh main-based CPU baseline records false-positive readiness and guard faults; candidate results belong to their exact CI source/merge. Local/GPU execution remains unavailable.
+
+[Focused stalled-delivery extraction](STREAM-DELIVERY-BOUND.md) reuses five methods from PR #19. Fresh main-based CI reproduces two capacity-retention failures under a controlled ASGI send; candidate runs must retain unchanged tests and exact source/merge. The fixtures use no listening socket, model or GPU; local execution remains unavailable.
+
+[Memory ownership controls](MEMORY-REQUEST-OWNERSHIP.md) reproduce four main counter/admission failures and preserve a valid completion/rate control through five synthetic in-process tests. Candidate claims require the unchanged tests and exact CI source/merge; local/GPU execution remains unavailable.
+
+[Bilingual threshold controls](EXACT-BILINGUAL-THRESHOLDS.md) reproduce rounded false acceptance using eleven synthetic arithmetic/MockTransport methods. Candidate verification requires the unchanged tests and exact CI source/merge. No model or fresh held-out run occurs; local/GPU verification remains unavailable.

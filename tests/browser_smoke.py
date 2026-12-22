@@ -113,6 +113,58 @@ def exercise_rehearsal(page, origin: str) -> None:
     assert download.value.suggested_filename == "gpu-operations-rehearsal.json"
 
 
+def apply_canary_during_refresh(page, review) -> None:
+    """Hold one auxiliary fetch while a real canary write completes."""
+    expect(page.locator("#refresh")).to_be_enabled()
+    page.evaluate("""() => {
+        const original = window.fetch;
+        const gate = {original, held: false};
+        window.__canaryRefreshGate = gate;
+        window.fetch = (...args) => {
+            if (!gate.held && String(args[0]).includes("/internal/operations/benchmarks")) {
+                gate.held = true;
+                document.documentElement.dataset.canaryRefreshHeld = "true";
+                return new Promise(resolve => {
+                    gate.release = () => {
+                        gate.release = undefined;
+                        resolve(original(...args));
+                    };
+                });
+            }
+            return original(...args);
+        };
+        gate.pending = refresh();
+    }""")
+    try:
+        expect(page.locator("html")).to_have_attribute("data-canary-refresh-held", "true")
+        # Exercise repeated refresh requests while only one snapshot is in flight.
+        page.evaluate("() => { void refresh(); void refresh(); }")
+        with page.expect_response(
+            lambda response: response.url.endswith("/internal/releases/canary")
+            and response.request.method == "POST"
+        ) as changed:
+            review.get_by_role("button", name="Apply 5% canary").click()
+        assert changed.value.status == 200
+        expect(page.locator("#release-result")).to_have_text("Canary traffic updated.")
+        summary = page.evaluate("""async () => {
+            const gate = window.__canaryRefreshGate;
+            gate.release();
+            await gate.pending;
+            return document.getElementById("canary-summary").textContent;
+        }""")
+        assert "candidate · 5%" in summary, f"Post-action refresh retained stale summary: {summary}"
+    finally:
+        page.evaluate("""() => {
+            const gate = window.__canaryRefreshGate;
+            if (gate) {
+                window.fetch = gate.original;
+                if (gate.release) gate.release();
+                delete window.__canaryRefreshGate;
+                delete document.documentElement.dataset.canaryRefreshHeld;
+            }
+        }""")
+
+
 def exercise_release_quality(page, origin: str) -> None:
     page.goto(origin + "/ops/operations/#catalog")
     expect(page.get_by_role("heading", name="Sign in to GPU Operations")).to_be_visible()
@@ -159,7 +211,7 @@ def exercise_release_quality(page, origin: str) -> None:
     review.get_by_role("button", name="Cancel").click()
     expect(start).to_be_visible()
     start.click()
-    review.get_by_role("button", name="Apply 5% canary").click()
+    apply_canary_during_refresh(page, review)
     expect(page.locator("#canary-summary")).to_contain_text("candidate · 5%")
     page.get_by_role("button", name="Stop canary", exact=True).click()
     review.get_by_role("button", name="Stop canary", exact=True).click()

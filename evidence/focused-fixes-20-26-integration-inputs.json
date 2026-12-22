@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "scope": "Inputs for verification of focused fixes only; no execution or acceptance claim",
+  "base_revision": "a6f175441ddb88dfa6e347464268d6a886499188",
+  "source_pull_requests": [
+    {
+      "number": 20,
+      "revision": "ca275ecc89ee297c13f6f2a7cf76961d4e31f516",
+      "title": "Validate finite gateway deadlines and integer admission capacity"
+    },
+    {
+      "number": 21,
+      "revision": "10a9b6f900c10d7175d8b61a26c3b4e46860a5aa",
+      "title": "Preserve post-release refresh requests during an active snapshot"
+    },
+    {
+      "number": 23,
+      "revision": "6a344da166b9c83afbb0c16703023ce8514bc30b",
+      "title": "Require strict readiness results and preserve the canary guard after probe faults"
+    },
+    {
+      "number": 24,
+      "revision": "81656d80a7dea2f58ce2f9c332f49fe1f9b0e790",
+      "title": "Bound stalled streaming delivery in every workload mode"
+    },
+    {
+      "number": 25,
+      "revision": "17e25bfd9f0a12b121349a6af9bcd2d1c76c4f99",
+      "title": "Keep in-memory admission cleanup scoped to its active request"
+    },
+    {
+      "number": 26,
+      "revision": "98be25453b7b607e8a0df3f4319d744149694c41",
+      "title": "Preserve exact bilingual quality thresholds across evaluation and release checks"
+    }
+  ],
+  "composed_gateway": {
+    "path": "platform_local/gateway.py",
+    "blob_sha": "bf82a1ea4be5c69046b331c9b34b3ace71cabc18",
+    "inputs": [
+      {
+        "pull_request": 20,
+        "revision": "ca275ecc89ee297c13f6f2a7cf76961d4e31f516",
+        "blob_sha": "32ad93670a3f1879c3a2099c457cf106bf5c0451"
+      },
+      {
+        "pull_request": 23,
+        "revision": "6a344da166b9c83afbb0c16703023ce8514bc30b",
+        "blob_sha": "326b974ff2523f7628ba71410e17fad7c5f70cb6"
+      },
+      {
+        "pull_request": 24,
+        "revision": "81656d80a7dea2f58ce2f9c332f49fe1f9b0e790",
+        "blob_sha": "b0560fa4c01881090815192d695641c5de3066c8"
+      }
+    ],
+    "composition": "Start from #20; replace only the readyz route with #23's route; apply #24's delivery-timeout and import changes. Verify reversing the two latter edits exactly restores #20.",
+    "review_required": "Composition is tested as a new revision; no original PR or main is merged or changed."
+  },
+  "copied_files": [
+    {
+      "pull_request": 20,
+      "revision": "ca275ecc89ee297c13f6f2a7cf76961d4e31f516",
+      "path": "tests/test_gateway_settings.py",
+      "mode": "100644",
+      "blob_sha": "15367361c3705cab22841eb1a05d5715fdae6501"
+    },
+    {
+      "pull_request": 20,
+      "revision": "ca275ecc89ee297c13f6f2a7cf76961d4e31f516",
+      "path": "docs/FINITE-GATEWAY-SETTINGS.md",
+      "mode": "100644",
+      "blob_sha": "2900ec01f4aada561ff5805c07d1911ab899398b"
+    },
+    {
+      "pull_request": 21,
+      "revision": "10a9b6f900c10d7175d8b61a26c3b4e46860a5aa",
+      "path": "platform_local/operations_ui/ops.js",
+      "mode": "100644",
+      "blob_sha": "fe83c0a64d1fcbc2d495c12ddc9c936353d322c1"
+    },
+    {
+      "pull_request": 21,
+      "revision": "10a9b6f900c10d7175d8b61a26c3b4e46860a5aa",
+      "path": "tests/browser_smoke.py",
+      "mode": "100644",
+      "blob_sha": "0ab675bc81483643a2accc90e1f1303ccea95257"
+    },
+    {
+      "pull_request": 21,
+      "revision": "10a9b6f900c10d7175d8b61a26c3b4e46860a5aa",
+      "path": "docs/RELEASE-REFRESH-COALESCING.md",
+      "mode": "100644",
+      "blob_sha": "3028a1f4d29e5995034eaec37a7b454179cd0765"
+    },
+    {
+      "pull_request": 23,
+      "revision": "6a344da166b9c83afbb0c16703023ce8514bc30b",
+      "path": "platform_local/managed_gateway.py",
+      "mode": "100644",
+      "blob_sha": "723dd4e188c2cb3264fba9ae5ec1600501c4a176"
+    },
+    {
+      "pull_request": 23,
+      "revision": "6a344da166b9c83afbb0c16703023ce8514bc30b",
+      "path": "tests/test_basic_readiness.py",
+      "mode": "100644",
+      "blob_sha": "ad4b100d6de22b83969e651ca84de0c952dab282"
+    },
+    {
+      "pull_request": 23,
+      "revision": "6a344da166b9c83afbb0c16703023ce8514bc30b",
+      "path": "tests/test_readiness_guard.py",
+      "mode": "100644",
+      "blob_sha": "b3ec07b6974a9eb4dd6ad1d3c0797b77be765d12"
+    },
+    {
+      "pull_request": 23,
+      "revision": "6a344da166b9c83afbb0c16703023ce8514bc30b",
+      "path": "docs/STRICT-READINESS-CONTRACT.md",
+      "mode": "100644",
+      "blob_sha": "e1406d0a0ace9b3e7957052b4128ce6c6f556844"
+    },
+    {
+      "pull_request": 24,
+      "revision": "81656d80a7dea2f58ce2f9c332f49fe1f9b0e790",
+      "path": "tests/test_delivery_deadline.py",
+      "mode": "100644",
+      "blob_sha": "10f07097c6fe7c29e19fd79b3bcc6eb9e7a1dd91"
+    },
+    {
+      "pull_request": 24,
+      "revision": "81656d80a7dea2f58ce2f9c332f49fe1f9b0e790",
+      "path": "docs/STREAM-DELIVERY-BOUND.md",
+      "mode": "100644",
+      "blob_sha": "8bbffeb09b8dd1203a22675870b612e81f0bdb40"
+    },
+    {
+      "pull_request": 25,
+      "revision": "17e25bfd9f0a12b121349a6af9bcd2d1c76c4f99",
+      "path": "platform_local/workloads.py",
+      "mode": "100644",
+      "blob_sha": "e6603185349022147a54e980514e435d8d611c0b"
+    },
+    {
+      "pull_request": 25,
+      "revision": "17e25bfd9f0a12b121349a6af9bcd2d1c76c4f99",
+      "path": "tests/test_memory_request_ownership.py",
+      "mode": "100644",
+      "blob_sha": "676b4fc3167075e46aa8d26c0003ec0328b7401c"
+    },
+    {
+      "pull_request": 25,
+      "revision": "17e25bfd9f0a12b121349a6af9bcd2d1c76c4f99",
+      "path": "docs/MEMORY-REQUEST-OWNERSHIP.md",
+      "mode": "100644",
+      "blob_sha": "7c8fcb946949c710cbb6e32e060ac5cbc731c1e9"
+    },
+    {
+      "pull_request": 26,
+      "revision": "98be25453b7b607e8a0df3f4319d744149694c41",
+      "path": "rehearsal/evaluate.py",
+      "mode": "100644",
+      "blob_sha": "a3d01d736719967313c0fc8dd8f6b4120bc26770"
+    },
+    {
+      "pull_request": 26,
+      "revision": "98be25453b7b607e8a0df3f4319d744149694c41",
+      "path": "rehearsal/release_gate.py",
+      "mode": "100644",
+      "blob_sha": "11b9ba08b73b8a570f469d4d62a9245eb6cee40c"
+    },
+    {
+      "pull_request": 26,
+      "revision": "98be25453b7b607e8a0df3f4319d744149694c41",
+      "path": "tests/test_bilingual_threshold_precision.py",
+      "mode": "100644",
+      "blob_sha": "9b0b42dd6fcfdedd0b35e3e6efac5deacb39b770"
+    },
+    {
+      "pull_request": 26,
+      "revision": "98be25453b7b607e8a0df3f4319d744149694c41",
+      "path": "docs/EXACT-BILINGUAL-THRESHOLDS.md",
+      "mode": "100644",
+      "blob_sha": "064d8c67f8de733d3528bd9211dbc812e79b02fa"
+    },
+    {
+      "pull_request": 26,
+      "revision": "98be25453b7b607e8a0df3f4319d744149694c41",
+      "path": "docs/BILINGUAL-EVALUATION.md",
+      "mode": "100644",
+      "blob_sha": "06ee006a05a508d856a4f3d033602f26b284a19b"
+    }
+  ],
+  "shared_documents": {
+    "paths": [
+      "SECURITY.md",
+      "docs/ARCHITECTURE.md",
+      "docs/OPERATIONS.md",
+      "docs/LOCAL-VERIFICATION.md"
+    ],
+    "rule": "Keep the common main prefix and all six distinct source suffixes in PR-number order; no note is dropped."
+  },
+  "expected_tests": {
+    "main_methods": 125,
+    "additional_methods": 36,
+    "by_new_file": [
+      {
+        "path": "tests/test_gateway_settings.py",
+        "methods": 4
+      },
+      {
+        "path": "tests/test_basic_readiness.py",
+        "methods": 6
+      },
+      {
+        "path": "tests/test_readiness_guard.py",
+        "methods": 5
+      },
+      {
+        "path": "tests/test_delivery_deadline.py",
+        "methods": 5
+      },
+      {
+        "path": "tests/test_memory_request_ownership.py",
+        "methods": 5
+      },
+      {
+        "path": "tests/test_bilingual_threshold_precision.py",
+        "methods": 11
+      }
+    ],
+    "expected_total": 161,
+    "status": "Pre-run expectation only; observed counts belong to CI results."
+  },
+  "preserved_evaluation_tree": "2af21341431bdcfed59711eec37ab6132468027c",
+  "unchanged_workflows": true,
+  "constraints": {
+    "frozen_thresholds_prompts_datasets_unchanged": true,
+    "independent_review_approved_pairs": 0,
+    "independent_review_total_pairs": 30,
+    "final_heldout_run": "paused",
+    "local_gpu_checks": "pending; workstation unavailable",
+    "real_model_serving_recovery": "not measured",
+    "nawa_private_staging_acceptance": "pending",
+    "prior_serving_timeout": "unresolved",
+    "merge_deployment": "not authorized or performed"
+  },
+  "result_location": "Verification PR body will record exact source/merge, CI runs, counts/skips and failures; this file is inputs, not a passing result."
+}
