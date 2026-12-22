@@ -41,3 +41,7 @@ Develop locally first. Budget one short GPU rehearsal and prepare images, fixtur
 Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual-machines/states-billing)
 
 For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).
+
+## Ambiguous release reports
+
+The direct release CLI returns exit 2 with no decision for duplicate-key, non-finite or otherwise invalid evidence. A valid quality failure still returns block/exit 1. Preserve original report bytes for investigation; do not normalize contradictory input into a passing report. See [commands and limits](STRICT-RELEASE-JSON.md).
