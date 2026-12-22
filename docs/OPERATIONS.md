@@ -41,3 +41,5 @@ Develop locally first. Budget one short GPU rehearsal and prepare images, fixtur
 Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual-machines/states-billing)
 
 For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).
+
+[Release-action display refresh](RELEASE-REFRESH-COALESCING.md) preserves a refresh requested during another snapshot load. Verify the server's command receipt and refreshed revision/generation before acting again. This closes a stale-view schedule; it does not bypass a failed release gate or guarantee a deadline for a stalled panel fetch.
