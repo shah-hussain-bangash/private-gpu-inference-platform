@@ -44,3 +44,5 @@ A frozen synthetic Arabic–English dataset, evaluation rules and load profile p
 | Availability | One GPU is the test scope. Production node-loss recovery needs a replacement-capacity plan or redundant capacity, with the chosen design justified against the required recovery objective. |
 
 References · [vLLM serving](https://docs.vllm.ai/en/latest/serving/online_serving/) · [Kubernetes probe behavior](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
+
+[Readiness contract extraction](STRICT-READINESS-CONTRACT.md) requires boolean True at the basic route and a boolean result in the managed helper. Ordinary unexpected callback faults no longer terminate the canary guard; existing generation/policy stop transactions handle candidate_unready. Liveness, admission and model acceptance remain distinct.

@@ -9,3 +9,5 @@ Five automated tests passed using Python 3.12 and the pinned dependencies. A sep
 | A3 | Request marker did not appear in captured gateway logs or metrics. The deterministic local backend has no outbound dependency. | Verify egress and identity isolation in hosted staging, and test a separately configured synthetic-only comparison runner. |
 
 The local gateway uses a development-only shared token and per-process capacity counters. Readiness identifies the deterministic test backend. The output cap in the rehearsal counts backend chunks. The [local release rehearsal](LOCAL-RELEASE.md) adds separate operator authorization and tested promotion and rollback. Production identity, release durability, Kubernetes readiness, GPU metrics, cost measurements and workload acceptance remain pending.
+
+[Focused readiness extraction](STRICT-READINESS-CONTRACT.md) reuses six basic and five managed callback regression methods from PR #19. A fresh main-based CPU baseline records false-positive readiness and guard faults; candidate results belong to their exact CI source/merge. Local/GPU execution remains unavailable.
