@@ -1,0 +1,720 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-22",
+  "scope": "CPU fixture and Linux CI observations from GitHub logs/metadata; not real-model or private-staging acceptance",
+  "source_revision": "ed0ad088cb7b88286423ed3b793f05bef8b12ea0",
+  "tested_pr_merge_revision": "8c9ec8101755f8ab78d005d7f5dce4f0fb1914ba",
+  "parent_revision": "91af7dfeaadca849206956cf32537924b64a8bb2",
+  "pull_request": 19,
+  "runs": [
+    {
+      "id": 50982445465,
+      "job_id": 157393504321,
+      "name": "Engineering quality",
+      "conclusion": "success",
+      "tests": 1169,
+      "seconds": 110.079,
+      "skipped": 4,
+      "coverage_percent": 80,
+      "skip_reasons": [
+        "isolated PostgreSQL service",
+        "dedicated PostgreSQL evidence fixture",
+        "dedicated PostgreSQL rollback fixture",
+        "dedicated PostgreSQL quota fixture"
+      ],
+      "url": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50982445465",
+      "new_promotion_capture_methods": {
+        "passed": 4,
+        "skipped": 0
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Check repository-local documentation links offline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Retain documentation link evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Install locked runtime and pinned verification tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Lint, type-check and test",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Rehearse the browser release and operator workflows",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Preserve coverage evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Post Run actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        }
+      ]
+    },
+    {
+      "id": 50982445469,
+      "job_id": 157393504306,
+      "name": "Enterprise staging rehearsal (synthetic PostgreSQL)",
+      "conclusion": "success",
+      "tests": 1169,
+      "seconds": 104.67,
+      "skipped": 4,
+      "skip_reasons": [
+        "optional SDK verification tool",
+        "dedicated PostgreSQL evidence fixture",
+        "dedicated PostgreSQL rollback fixture",
+        "dedicated PostgreSQL quota fixture"
+      ],
+      "dedicated_tests": [
+        {
+          "selection": "quota",
+          "tests": 2,
+          "seconds": 0.329,
+          "skipped": 0
+        },
+        {
+          "selection": "rollback",
+          "tests": 2,
+          "seconds": 0.715,
+          "skipped": 0
+        },
+        {
+          "selection": "evidence revocation",
+          "tests": 2,
+          "seconds": 0.495,
+          "skipped": 0
+        }
+      ],
+      "url": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50982445469",
+      "new_promotion_capture_methods": {
+        "passed": 4,
+        "skipped": 0
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install enterprise dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Start PostgreSQL with verified TLS",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Test two gateway instances against the same database",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify idempotent quota cleanup in a new dedicated PostgreSQL database",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Retain aggregate PostgreSQL quota cleanup results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Verify rollback audit failure in a new dedicated PostgreSQL database",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Retain aggregate PostgreSQL rollback audit evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Verify evidence revocation in a new dedicated PostgreSQL database",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Retain aggregate PostgreSQL evidence revocation results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Prepare isolated restore fixture databases and matching PostgreSQL clients",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Verify isolated PostgreSQL restore and corruption controls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Retain aggregate restore evidence without database payloads",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Prepare dedicated gateway crash fixture state",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Rehearse owned gateway crash and caller-directed standby",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Retain aggregate gateway crash evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Post Run actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 35
+        },
+        {
+          "name": "Post Run actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 36
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 37
+        }
+      ]
+    },
+    {
+      "id": 50982445492,
+      "job_id": 157393504082,
+      "name": "CPU rehearsal",
+      "conclusion": "failure",
+      "tests": 1169,
+      "seconds": 77.425,
+      "skipped": 7,
+      "skip_reasons": [
+        "enterprise signing dependencies",
+        "isolated PostgreSQL service",
+        "optional SDK verification tool",
+        "dedicated PostgreSQL evidence fixture",
+        "dedicated PostgreSQL rollback fixture",
+        "dedicated PostgreSQL quota fixture",
+        "enterprise encryption dependencies"
+      ],
+      "url": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50982445492",
+      "new_promotion_capture_methods": {
+        "passed": 4,
+        "skipped": 0
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Check out code",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Set up Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run automated tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Audit retained workstation evidence without inference",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Retain workstation evidence audit",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Replay bilingual release decision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Retain bilingual release decision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Run fixture benchmark and recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Retain fixture evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Rehearse durable releases across serving processes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Retain durable release evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Rehearse owned gateway crash with temporary SQLite state",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Retain aggregate SQLite gateway crash evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Verify burst admission and stream recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Retain burst admission evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Build and smoke-test the gateway container",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Retain container fixture evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Verify Kubernetes admission, network policy and release rollback",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Audit isolated caller evidence after rehearsal",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Audit replacement evidence after rehearsal",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Gate observed promotion traffic after rehearsal",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 23
+        },
+        {
+          "name": "Retain Kubernetes rehearsal evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24
+        },
+        {
+          "name": "Post Set up Python",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 47
+        },
+        {
+          "name": "Post Check out code",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 48
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 49
+        }
+      ]
+    }
+  ],
+  "commands": {
+    "engineering": [
+      "ruff check --target-version py311 --select E9,F63,F7,F82 platform_local rehearsal deploy tests",
+      "mypy --follow-imports=silent --check-untyped-defs platform_local/operations_migrations.py platform_local/operations_store.py",
+      "coverage run --branch --source=platform_local,rehearsal -m unittest discover -s tests -v",
+      "python tests/browser_smoke.py"
+    ],
+    "unit": "python -m unittest discover -s tests -v",
+    "promotion_gate": "python -m rehearsal.promotion_traffic_gate <evidence-directory>",
+    "reproduction_only_not_separately_executed": [
+      "bash -n rehearsal/kind_network.sh",
+      "python -m unittest tests.test_switchback_failure_evidence tests.test_correlation_capture_bounds -v"
+    ]
+  },
+  "cpu_rehearsal": {
+    "early_route_checkpoints": {
+      "route_restored": true,
+      "service_uid_unchanged": true,
+      "checks": {
+        "preflight": {
+          "en": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12,
+            "minimum_exact_match": "1",
+            "all_requests_completed": true,
+            "accuracy_threshold_met": true
+          },
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12,
+            "minimum_exact_match": "1",
+            "all_requests_completed": true,
+            "accuracy_threshold_met": true
+          }
+        },
+        "live": {
+          "en": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12,
+            "minimum_exact_match": "1",
+            "all_requests_completed": true,
+            "accuracy_threshold_met": true
+          },
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12,
+            "minimum_exact_match": "1",
+            "all_requests_completed": true,
+            "accuracy_threshold_met": true
+          }
+        },
+        "restored": {
+          "en": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12,
+            "minimum_exact_match": "1",
+            "all_requests_completed": true,
+            "accuracy_threshold_met": true
+          },
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12,
+            "minimum_exact_match": "1",
+            "all_requests_completed": true,
+            "accuracy_threshold_met": true
+          }
+        }
+      },
+      "completed_request_deltas": {
+        "after_promotion": {
+          "private-inference": 0,
+          "private-inference-candidate": 24
+        },
+        "after_restore": {
+          "private-inference": 24,
+          "private-inference-candidate": 0
+        }
+      }
+    },
+    "continuous_promotion": {
+      "caller_loops": 2,
+      "pairs_per_worker": {
+        "1": 85,
+        "2": 91
+      },
+      "max_caller_requests_in_flight": 2,
+      "pod_completed_requests": {
+        "private-inference": 232,
+        "private-inference-candidate": 119
+      },
+      "request_count": 352,
+      "request_outcomes": {
+        "completed": 351,
+        "client_timeout": 1
+      },
+      "completed_wrong_answers": 0,
+      "correct_pairs": 175,
+      "longest_observed_gap_between_correct_pairs_seconds": 0.2833,
+      "windows": {
+        "baseline": {
+          "seconds_between_markers": 6.2859,
+          "overlapping_pairs": 52,
+          "overlapping_correct_pairs": 51,
+          "max_caller_requests_in_flight": 2
+        },
+        "promotion": {
+          "seconds_between_markers": 0.4601,
+          "overlapping_pairs": 6,
+          "overlapping_correct_pairs": 6,
+          "max_caller_requests_in_flight": 2
+        },
+        "promoted": {
+          "seconds_between_markers": 5.1902,
+          "overlapping_pairs": 58,
+          "overlapping_correct_pairs": 58,
+          "max_caller_requests_in_flight": 2
+        },
+        "switchback": {
+          "seconds_between_markers": 0.4626,
+          "overlapping_pairs": 5,
+          "overlapping_correct_pairs": 5,
+          "max_caller_requests_in_flight": 2
+        },
+        "restored": {
+          "seconds_between_markers": 5.1788,
+          "overlapping_pairs": 60,
+          "overlapping_correct_pairs": 60,
+          "max_caller_requests_in_flight": 2
+        }
+      }
+    },
+    "single_replica_pod_loss": {
+      "request_count": 40,
+      "request_outcomes": {
+        "completed": 24,
+        "transport_or_protocol_error": 12,
+        "client_timeout": 4
+      },
+      "completed_wrong_answers": 0,
+      "first_incomplete_pair_completed_seconds": 1.4718,
+      "first_recovered_pair_completed_seconds": 7.6096,
+      "observed_incomplete_pair_to_correct_pair_seconds": 6.1378,
+      "loss_marker_to_correct_pair_seconds": 6.3469,
+      "loss_marker_to_full_gate_seconds": 8.9146,
+      "full_post_recovery_exact_matches": 24,
+      "service_identity_unchanged": true,
+      "replacement_uid_differs": true
+    },
+    "two_replica_pod_loss": {
+      "victim_uid": "2c16c7f0-a829-439c-8fbb-06f77ec3142e",
+      "survivor_uid": "394e20ed-06b1-4f07-a25c-c43b7e218cd1",
+      "replacement_uid": "7b464be3-e255-482e-9121-44cd3ec10fba",
+      "pre_loss_gateway_completion_deltas": {
+        "victim": 2,
+        "survivor": 4
+      },
+      "all_probes": {
+        "requests": 66,
+        "outcomes": {
+          "completed": 66
+        },
+        "wrong_completed_responses": 0
+      },
+      "fully_within_observed_single_ready_endpoint_window": {
+        "requests": 39,
+        "outcomes": {
+          "completed": 39
+        },
+        "wrong_completed_responses": 0
+      },
+      "loss_marker_to_two_ready_seconds": 6.5117,
+      "loss_marker_to_full_gate_seconds": 8.3355,
+      "post_recovery_gate_exact_matches": 24,
+      "comparison_single_replica": {
+        "request_count": 40,
+        "request_outcomes": {
+          "completed": 24,
+          "transport_or_protocol_error": 12,
+          "client_timeout": 4
+        },
+        "completed_wrong_answers": 0,
+        "first_incomplete_pair_completed_seconds": 1.4718,
+        "first_recovered_pair_completed_seconds": 7.6096,
+        "observed_incomplete_pair_to_correct_pair_seconds": 6.1378,
+        "loss_marker_to_correct_pair_seconds": 6.3469,
+        "loss_marker_to_full_gate_seconds": 8.9146,
+        "full_post_recovery_exact_matches": 24,
+        "service_identity_unchanged": true,
+        "replacement_uid_differs": true
+      }
+    },
+    "final_traffic_gate": {
+      "workflow_step": 23,
+      "exit_code": 1,
+      "result": "block",
+      "basis": "Job/step outcome and checked CLI exit mapping; detailed promotion-traffic-gate.json not extracted",
+      "observed_incomplete_requests": 1,
+      "cause": "not established",
+      "failed_request_language": null,
+      "failed_request_identity": null
+    },
+    "gate_limits": "Early checkpoint success, route identity and completed-output correctness do not override a continuous request timeout. Pod-loss timings are fixture marker-to-observation measurements, not model/full-service RTO.",
+    "latency_percentiles": null,
+    "throughput": null,
+    "gpu_memory": null
+  },
+  "artifact": {
+    "id": 17514344315,
+    "name": "kubernetes-admission-evidence",
+    "size_in_bytes": 842031,
+    "url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/artifacts/17514344315",
+    "archive_download_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/artifacts/17514344315/zip",
+    "expired": false,
+    "created_at": "2026-12-22T05:42:17Z",
+    "expires_at": "2026-12-29T05:42:16Z",
+    "updated_at": "2026-12-22T05:42:17Z",
+    "digest": "sha256:e6524371e93442a7de0cf5c4a6844d7861ef11001868c1e1eeed2fbb1df1c363",
+    "workflow_run": {
+      "id": 50982445492,
+      "repository_id": 1480861697,
+      "head_repository_id": 1480861697,
+      "head_branch": "quality/bilingual-evidence",
+      "head_sha": "ed0ad088cb7b88286423ed3b793f05bef8b12ea0"
+    },
+    "browser_url": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50982445492/artifacts/17514344315",
+    "retention": "Expiring upstream Actions artifact; manifest/digest retained here, ZIP bytes not copied into Git by this milestone",
+    "digest_verification": "Reported by GitHub API; not independently computed, extracted, CRC-checked or replayed this turn"
+  },
+  "native_execution": {
+    "status": "unavailable",
+    "reasons": [
+      "Remote read-only call timed out without response",
+      "Native process creation failed",
+      "Device remained offline after reported reconnection"
+    ],
+    "local_files_modified": false,
+    "local_tests_run": false
+  },
+  "acceptance": {
+    "overall": "blocked",
+    "independent_label_review": {
+      "approved_pairs": 0,
+      "total_pairs": 30
+    },
+    "fresh_heldout_run": "paused; not run",
+    "real_model_quality": "not measured",
+    "gpu_serving_recovery": "not measured",
+    "private_staging": "unavailable; acceptance pending",
+    "prior_retained_timeout": "unchanged and unresolved",
+    "early_failure_triggered_live_capture": "not demonstrated; all three early checkpoint gates passed in this run",
+    "unchanged_retry": "none",
+    "network_causal_fix": "none"
+  }
+}

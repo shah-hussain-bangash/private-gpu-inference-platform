@@ -28,3 +28,25 @@ The command stubs are synthetic software checks, not live Kubernetes or model ob
 Workstation command execution was unavailable during preparation (remote call timed out; native process creation failed). Changes were prepared through GitHub with an expected-head check; local files and running services were not modified. Native tests, real-model quality, GPU capacity/recovery and private staging were not run. Independent label review remains pending and final held-out evaluation stays paused.
 
 A new failure-triggered live capture is demonstrated only if a subsequent isolated rehearsal actually fails at one of these stages and retains its outputs. Keep failures, partial captures and timing uncertainty visible. Staging still requires the [existing environment/access/configuration prerequisites](PRODUCTION-READINESS.md#pending-private-staging-acceptance).
+
+## Same-source CI result — 22 December 2026
+
+Source `ed0ad088cb7b88286423ed3b793f05bef8b12ea0`; tested PR merge `8c9ec8101755f8ab78d005d7f5dce4f0fb1914ba`.
+
+| Workflow | Unit selection | Overall result |
+| --- | --- | --- |
+| [Engineering](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50982445465) | 1,169 / 110.079 s / 4 skips; 80% branch-inclusive coverage | Pass, including configured lint/types, browser, documentation links and separate image security job |
+| [PostgreSQL fixture](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50982445469) | 1,169 / 104.670 s / 4 skips | Pass; dedicated quota, rollback and evidence-revocation selections each pass 2 tests / 0 skips; restore and owned crash steps pass |
+| [CPU rehearsal](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50982445492) | 1,169 / 77.425 s / 7 skips | **Fail** at the final promotion-traffic gate (exit 1), after Kubernetes execution and both audits pass |
+
+All four added shell methods passed, without skips, in every selection. [Source-bound CI record, commands, exact skips and artifact manifest](../evidence/promotion-route-capture-ci-50982445465.json). Generic-suite PostgreSQL skips do not replace dedicated fixture results; SDK/signing/encryption skips remain explicit.
+
+The CPU log reports 351/352 continuous requests completed, one client timeout and zero wrong completed outputs; 175/176 pairs were correct. The CLI maps exit 1 to a valid blocking decision. Detailed gate JSON, failed request identity/language and its trace have not been extracted or replayed this turn; the timeout is sufficient to violate the unchanged all-requests-complete requirement, but no network cause is established. Do not conflate this with the prior restored-route failure.
+
+Each early preflight/live/restored checkpoint completed and matched 12/12 per language. Thus this run does not demonstrate the new failure-triggered live capture branch. Source execution and its two evidence audits passed; these partial successes do not override the final failed traffic gate.
+
+Separately, single-replica synthetic Pod loss recorded 40 requests: 24 completed, 12 transport/protocol errors and 4 timeouts, with no wrong completed outputs. Loss marker to first correct pair was 6.3469 s and to the full 24-answer gate 8.9146 s. Two-replica loss recorded 66/66 correct completed probes (39 fully within the observed single-ready-endpoint window); two ready endpoints returned at 6.5117 s and the full gate at 8.3355 s. These are distinct CPU fixture scenarios, not model-process restart, private ingress, database or full-service RTO. Latency percentiles, throughput and GPU memory are not reported here.
+
+The [new Kubernetes artifact](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50982445492/artifacts/17514344315) is 842,031 bytes with GitHub-reported SHA-256 `e6524371e93442a7de0cf5c4a6844d7861ef11001868c1e1eeed2fbb1df1c363`; expiry is 29 December 2026. Its upstream manifest is retained, but ZIP bytes have not been copied into Git, independently hashed/CRC-checked or inspected during this access outage. Archive retention and detailed request correlation remain pending. No unchanged CI retry was made.
+
+Overall release stays **blocked**. Prior network failures remain unresolved; real-model comparison and GPU measurements are unchanged. Independent labels remain 0/30 and final held-out evaluation paused. This evidence-only update does not rerun unchanged implementation or waive any gate.
