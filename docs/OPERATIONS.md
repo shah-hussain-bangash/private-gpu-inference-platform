@@ -41,3 +41,7 @@ Develop locally first. Budget one short GPU rehearsal and prepare images, fixtur
 Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual-machines/states-billing)
 
 For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).
+
+## Correct-answer recovery observations
+
+Do not treat recovered readiness or a completed wrong answer as restored inference. The observer now requires correct baseline and post-outage answers, retains attempt/failure/inexact counts and identifies a pending request interrupted by its own deadline. External cancellation propagates. Historical reports missing correct-baseline evidence remain unaccepted; see [commands, fields and limits](CORRECT-ANSWER-RECOVERY.md).
