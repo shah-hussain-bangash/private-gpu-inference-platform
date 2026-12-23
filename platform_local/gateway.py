@@ -21,6 +21,7 @@ from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter
 LOG = logging.getLogger("platform_local.gateway")
 BODY_LIMIT = 16_384
 OUTPUT_LIMIT = 32_768
+PROBE_DELTA_LIMIT = 1024
 
 
 class Message(BaseModel):
@@ -93,6 +94,16 @@ async def probe_revision(revision: Revision) -> bool:
             first = await anext(source, "")
             if not isinstance(first, str) or not first.strip():
                 return False
+            output_size, deltas = len(first.encode("utf-8")), 1
+            if output_size > OUTPUT_LIMIT:
+                return False
+            async for delta in source:
+                if not isinstance(delta, str):
+                    return False
+                deltas += 1
+                output_size += len(delta.encode("utf-8"))
+                if deltas > PROBE_DELTA_LIMIT or output_size > OUTPUT_LIMIT:
+                    return False
     return True
 
 
@@ -158,6 +169,7 @@ def create_app(
     release_state = LocalRelease(stable)
     app = FastAPI(title="Private Inference Local Gateway", docs_url=None, redoc_url=None, openapi_url=None)
     active = 0
+    validation_active = False
     outcomes: Counter[str] = Counter()
 
     def record(request_id: str, outcome: str) -> None:
@@ -213,7 +225,7 @@ def create_app(
 
         @app.post("/internal/releases/{action}")
         async def change_release(action: Literal["validate", "promote", "rollback"], request: Request):
-            nonlocal active
+            nonlocal active, validation_active
             request_id = uuid4().hex
             if not is_operator(request):
                 return error(request_id, 401, "unauthorized")
@@ -222,10 +234,14 @@ def create_app(
                 return error(request_id, 409, "release_generation_conflict")
 
             if action == "validate":
+                if validation_active:
+                    return error(request_id, 409, "candidate_validation_in_progress")
                 if release_state.active is not stable:
                     return error(request_id, 409, "candidate_already_active")
                 if active >= max_concurrent:
                     return error(request_id, 429, "capacity_exceeded")
+                validation_active = True
+                release_state.candidate_check = "pending"
                 active += 1
                 try:
                     passed = await asyncio.wait_for(probe_revision(candidate), timeout_seconds)
@@ -233,6 +249,7 @@ def create_app(
                     passed = False
                 finally:
                     active -= 1
+                    validation_active = False
                 if release_state.generation != generation:
                     return error(request_id, 409, "release_generation_conflict")
                 release_state.candidate_check = "passed" if passed else "failed"

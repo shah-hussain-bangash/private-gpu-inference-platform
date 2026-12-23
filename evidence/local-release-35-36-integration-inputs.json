@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "purpose": "Unmerged local release integration verification",
+  "base_revision": "a6f175441ddb88dfa6e347464268d6a886499188",
+  "inputs": [
+    {
+      "pull_request": 35,
+      "revision": "f13df1b8d93c57a71233b85dfcacc1e5ea39eb1f",
+      "files": [
+        {
+          "path": "platform_local/gateway.py",
+          "blob_sha": "e8ef3a5c491b97a200d73050ff4bdef850cd43e5"
+        },
+        {
+          "path": "tests/test_probe_completion.py",
+          "blob_sha": "85d2125244d714e772bc5b365637f1e25c348916"
+        },
+        {
+          "path": "docs/COMPLETE-LOCAL-RELEASE-PROBES.md",
+          "blob_sha": "3daa96bcdbb5317e1b21a0e4e181e97755bb546b"
+        },
+        {
+          "path": "docs/LOCAL-RELEASE.md",
+          "blob_sha": "834281d06aad3ae2522a0ff904fe226e6644f4d9"
+        },
+        {
+          "path": "SECURITY.md",
+          "blob_sha": "8253fdd17b690d989ae8e3e2630e31f15a9742f6"
+        },
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "blob_sha": "45cb5d654be21f0287a8773dd73a3ed81bd6a3db"
+        },
+        {
+          "path": "docs/OPERATIONS.md",
+          "blob_sha": "e61daffb4cb8c99317cf30c42c9771529e77ca85"
+        },
+        {
+          "path": "docs/LOCAL-VERIFICATION.md",
+          "blob_sha": "4cee86dba304b7f1613baa35b784c8b500463760"
+        }
+      ]
+    },
+    {
+      "pull_request": 36,
+      "revision": "e8ba058e0c61d49e5fc6d7626d576c3d929f719b",
+      "files": [
+        {
+          "path": "platform_local/gateway.py",
+          "blob_sha": "933ca602e28b2147457afd84bc5152c00da6b51a"
+        },
+        {
+          "path": "tests/test_release_revalidation.py",
+          "blob_sha": "b02e74921963fdcba03181d4de12d46f0fb55caa"
+        },
+        {
+          "path": "docs/LOCAL-REVALIDATION.md",
+          "blob_sha": "991628a435491973b1f2c47da17195cae197c794"
+        },
+        {
+          "path": "SECURITY.md",
+          "blob_sha": "5c29082f5fb574c4ffeb711d62164425cf319b10"
+        },
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "blob_sha": "b846c1e0a566aeb0b350fbd235964f9ea9825d9a"
+        },
+        {
+          "path": "docs/OPERATIONS.md",
+          "blob_sha": "8624d6b32074922cc3f60d583867d51e2f34f287"
+        },
+        {
+          "path": "docs/LOCAL-VERIFICATION.md",
+          "blob_sha": "edc7a2516d4f6aff9282ac76d54d985323a10bec"
+        },
+        {
+          "path": "docs/LOCAL-RELEASE.md",
+          "blob_sha": "902720069d55bfadbdbfef084414c2f904714019"
+        }
+      ]
+    }
+  ],
+  "composition": {
+    "runtime": "Use PR36 gateway; replace only the base probe_revision body with PR35 probe_revision; add PR35 PROBE_DELTA_LIMIT=1024. No other runtime file changes.",
+    "documentation": "Use PR35 documents and append PR36 additions to the same base files; keep both guides intact.",
+    "tests": "Keep both PR test files byte-for-byte; add three integration methods in tests/test_combined_release.py.",
+    "workflows": "Unchanged from base; no timeout, quality threshold or evaluation dataset changes."
+  },
+  "expected_unit_methods": 142,
+  "expected_method_breakdown": {
+    "base": 125,
+    "pr35": 8,
+    "pr36": 6,
+    "interaction": 3
+  },
+  "runtime_scope": "Local in-process release controller only; not managed/durable release or model-quality acceptance.",
+  "acceptance_pending": [
+    "Independent held-out label review",
+    "Final held-out run",
+    "Workstation verification",
+    "Real-model GPU serving",
+    "Authorized NAWA integration",
+    "Private staging and full-service recovery"
+  ],
+  "execution_status_at_commit": "CI pending. No local tests or GPU runs performed."
+}

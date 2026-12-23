@@ -41,3 +41,11 @@ Develop locally first. Budget one short GPU rehearsal and prepare images, fixtur
 Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual-machines/states-billing)
 
 For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).
+
+## Prefix-only candidate responses
+
+A candidate that emits an initial token then fails or stalls must remain unapproved. Local validation now observes complete backend invocation and cleanup, subject to cooperative timeout/output/delta bounds, before recording passed. Promotion/rollback still use current generation and separate operator credentials. See [reproduction and acceptance boundary](COMPLETE-LOCAL-RELEASE-PROBES.md).
+
+## Revalidating a local candidate
+
+An admitted revalidation makes the check pending immediately. A concurrent validation receives409/candidate_validation_in_progress; read state before retrying. If validation is cancelled, its generation is unchanged but previous approval is revoked: validate again and require a passed result before promotion. Rejected unauthorized, stale or capacity-exceeded requests leave approval unchanged. See [local revalidation controls](LOCAL-REVALIDATION.md). No hosted/GPU recovery claim follows from these fixtures.
