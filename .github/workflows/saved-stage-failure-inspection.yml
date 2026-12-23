@@ -1,0 +1,60 @@
+name: Saved Kubernetes failure inspection
+
+on:
+  pull_request:
+    branches: ['audit/retained-timeout-50982445492']
+    paths:
+      - '.github/workflows/saved-stage-failure-inspection.yml'
+      - 'rehearsal/retained_stage_failure.py'
+      - 'tests/test_retained_stage_failure.py'
+      - 'docs/SAVED-STAGE-FAILURE-INSPECTION.md'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  inspect:
+    name: Inspect saved stage gates without a cluster
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: audit-tool
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: original-source
+          ref: 5c5739838e9a010374894c6ef940fca0a637115e
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Install the pinned original gate dependencies
+        working-directory: original-source
+        run: python -m pip install --require-hashes -r requirements.lock.txt
+      - name: Run the offline audit tests
+        working-directory: audit-tool
+        run: python -m unittest discover -s tests -p 'test_retained*.py' -v
+      - name: Read the one fixed failed artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/shah-hussain-bangash/private-gpu-inference-platform/actions/artifacts/17632823681 > "$RUNNER_TEMP/stage-metadata.json"
+          gh api repos/shah-hussain-bangash/private-gpu-inference-platform/actions/artifacts/17632823681/zip > "$RUNNER_TEMP/stage-original.zip"
+      - name: Verify archive and replay saved gates, without serving
+        working-directory: audit-tool
+        run: |
+          python -m rehearsal.retained_stage_failure \
+            "$RUNNER_TEMP/stage-original.zip" "$RUNNER_TEMP/stage-metadata.json" \
+            ../original-source > "$RUNNER_TEMP/stage-failure-summary.json"
+          cat "$RUNNER_TEMP/stage-failure-summary.json"
+      - name: Retain only the sanitized inspection
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: saved-stage-failure-sanitized
+          path: ${{ runner.temp }}/stage-failure-summary.json
+          if-no-files-found: error
+          retention-days: 90
