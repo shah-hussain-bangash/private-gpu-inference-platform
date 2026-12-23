@@ -20,3 +20,7 @@ Read the current generation before each change. A stale generation receives HTTP
 Nine automated tests passed, including four release-specific tests. They cover separate application and operator credentials, stale generation rejection, blocked promotion after a failed Arabic smoke case, and an in-flight candidate stream completing during rollback while new traffic returned to stable. A separate loopback HTTP run observed stable after validation, candidate after promotion, and stable after rollback.
 
 For hosted operation, persist release state and event records, use organization-issued identity, atomically coordinate multiple serving replicas, pin model artifacts by digest, and measure GPU reload and rollout behavior. A single-GPU rehearsal can exercise sequential switching. A traffic-split canary needs independently verified capacity for both revisions.
+
+## Revalidation and cancellation
+
+An admitted revalidation clears previous approval before awaiting the candidate. Only one validation may run; an overlapping request receives409/candidate_validation_in_progress. Promotion is blocked until validation passes. Cancellation releases validation ownership and capacity but leaves the check pending at the same generation; read state and validate again. Authentication, stale-generation or capacity rejection does not revoke prior approval. See [revalidation scope and regression checks](LOCAL-REVALIDATION.md).
