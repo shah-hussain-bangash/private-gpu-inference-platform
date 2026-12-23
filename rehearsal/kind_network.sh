@@ -173,12 +173,25 @@ async def observe():
         client.headers["Authorization"] = "Bearer " + os.environ["LOCAL_GATEWAY_TOKEN"]
         report = await evaluate(
             client, label=stage, revision=revision, environment=environment,
-            dataset_path=dataset, max_output_tokens=budget,
+            dataset_path=dataset, max_output_tokens=budget, failure_diagnostics=True,
         )
     gate = assess(
         report, dataset_path=dataset, revision=revision, environment=environment,
         max_output_tokens=budget, minima={"en": "1", "ar": "1"},
     )
+    for row in report["cases"]:
+        if diagnostic := row.get("request_failure"):
+            safe = {
+                "stage": stage, "case_id": row["id"], "language": row["language"],
+                "outcome": row["outcome"], "exception_type": diagnostic["exception_type"],
+                "caller_elapsed_ms": diagnostic["caller_elapsed_ms"],
+                "delta_event_seen": diagnostic["delta_event_seen"],
+            }
+            try:
+                print("fixture_request_failure " + json.dumps(safe, allow_nan=False),
+                      file=sys.stderr, flush=True)
+            except OSError:
+                pass  # Optional log delivery must not override the existing gate.
     return {"stage": stage, "unauthenticated_http_status": denied.status_code,
             "report": report, "gate": gate}
 

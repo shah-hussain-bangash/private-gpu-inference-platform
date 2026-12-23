@@ -19,11 +19,37 @@ FIXTURES = (
 )
 
 
-async def sample(client, fixture, *, observe_output=None, observe_event=None, max_tokens=16):
+async def sample(client, fixture, *, observe_output=None, observe_event=None, observe_failure=None, max_tokens=16):
     language, prompt, expected = fixture
     started = perf_counter()
     first = None
     text = []
+    def failed(error):
+        if observe_failure is None:
+            return
+        safe_types = {
+            httpx.ConnectTimeout: "ConnectTimeout", httpx.ReadTimeout: "ReadTimeout",
+            httpx.WriteTimeout: "WriteTimeout", httpx.PoolTimeout: "PoolTimeout",
+        }
+        kind = safe_types.get(type(error))
+        if kind is None:
+            kind = (
+                "TimeoutException" if isinstance(error, httpx.TimeoutException) else
+                "HTTPError" if isinstance(error, httpx.HTTPError) else
+                "ValueError" if isinstance(error, ValueError) else
+                "TypeError" if isinstance(error, TypeError) else "KeyError"
+            )
+        elapsed = (perf_counter() - started) * 1000
+        record = {
+            "exception_type": kind,
+            "caller_elapsed_ms": round(max(0, elapsed), 3) if math.isfinite(elapsed) else None,
+            "delta_event_seen": first is not None,
+        }
+        try:
+            observe_failure(record)
+        except Exception:
+            pass  # Optional diagnostics must not replace the measured request outcome.
+
     payload = {
         "model": "local-test", "stream": True, "max_tokens": max_tokens,
         "messages": [{"role": "user", "content": prompt}],
@@ -54,11 +80,13 @@ async def sample(client, fixture, *, observe_output=None, observe_event=None, ma
                 else:
                     terminal = kind if kind in {"generation_timeout", "backend_failure"} else "unexpected_event"
                     return language, terminal, None, None, False
-    except httpx.TimeoutException:
+    except httpx.TimeoutException as error:
+        failed(error)
         return language, "client_timeout", None, None, False
     except (httpx.HTTPError, ValueError, TypeError, KeyError) as error:
         if observe_event is not None and isinstance(error, httpx.NetworkError):
             observe_event("network_error")
+        failed(error)
         return language, "transport_or_protocol_error", None, None, False
     return language, "incomplete_stream", None, None, False
 

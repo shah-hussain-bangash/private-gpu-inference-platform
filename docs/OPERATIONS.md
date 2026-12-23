@@ -41,3 +41,7 @@ Develop locally first. Budget one short GPU rehearsal and prepare images, fixtur
 Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual-machines/states-billing)
 
 For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).
+
+## Future synthetic timeout evidence
+
+For an authorized protocol fixture, --capture-failure-diagnostics records safe exception class, caller elapsed time and delta-presence metadata. The kind observer enables it and logs fixture_request_failure before its existing gate check. Missing old metadata cannot be backfilled, and generic client_timeout must not inherit a subtype from another incident. See [commands and interpretation](SAFE-FIXTURE-FAILURE-DIAGNOSTICS.md).

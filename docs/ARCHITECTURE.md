@@ -44,3 +44,7 @@ A frozen synthetic Arabic–English dataset, evaluation rules and load profile p
 | Availability | One GPU is the test scope. Production node-loss recovery needs a replacement-capacity plan or redundant capacity, with the chosen design justified against the required recovery objective. |
 
 References · [vLLM serving](https://docs.vllm.ai/en/latest/serving/online_serving/) · [Kubernetes probe behavior](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
+
+## Fixture failure observation
+
+The sampler retains its five-value result and optionally emits safe exception/timing/delta metadata. Only explicit synthetic fixture evaluation stores it per case. The disposable observer publishes those fields before the unchanged gate assertion. This improves diagnosis without establishing a serving repair; see [contract and limits](SAFE-FIXTURE-FAILURE-DIAGNOSTICS.md).
