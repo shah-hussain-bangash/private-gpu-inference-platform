@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-23",
+  "scope": "Offline bounded filtered-server join for original CPU incident; no serving retry",
+  "audit": {
+    "source_revision": "5c5739838e9a010374894c6ef940fca0a637115e",
+    "tested_merge_revision": "616b19538ee4395b811a9cbb3b24da044e36644d",
+    "pull_request": 32,
+    "run_id": 51264095553,
+    "job_id": 158352879220,
+    "conclusion": "success",
+    "url": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/51264095553",
+    "original_gate_exit": 1,
+    "sanitized_artifact": {
+      "id": 17634315022,
+      "bytes": 2522,
+      "github_reported_digest": "sha256:0b37d517541e2a342d981371abc0f3235c51f29eba614bf714dee75948da6022",
+      "expires_at": "2027-03-23T06:16:14Z"
+    }
+  },
+  "observed_summary": {
+    "schema_version": 1,
+    "scope": "Pinned original synthetic incident; offline audit, not a new serving run",
+    "original_run_id": 50982445492,
+    "original_source_revision": "ed0ad088cb7b88286423ed3b793f05bef8b12ea0",
+    "archive_sha256": "e6524371e93442a7de0cf5c4a6844d7861ef11001868c1e1eeed2fbb1df1c363",
+    "archive_bytes": 842031,
+    "member_count": 156,
+    "crc_checked": true,
+    "selected_sha256": {
+      "promotion-caller-observations.json": "db173c7db801eb3a8603db74dc1bf73a51ae584953c6623cb1d512e64453ae7f",
+      "promotion-correlation/kind-promotion-phases.progress.jsonl": "749dd728344a3651be2211a71e1aaffb2a2956d9c4de80748c8aa5b7e1d69e63"
+    },
+    "original_source_gate_replayed": true,
+    "original_gate_decision": "block",
+    "expected_gate_exit": 1,
+    "failed_gate_checks": [
+      "all_requests_complete"
+    ],
+    "request_count": 352,
+    "request_outcomes": {
+      "completed": 351,
+      "client_timeout": 1
+    },
+    "by_language": {
+      "en": {
+        "attempted": 176,
+        "completed": 175,
+        "matched": 175
+      },
+      "ar": {
+        "attempted": 176,
+        "completed": 176,
+        "matched": 176
+      }
+    },
+    "failure": {
+      "language": "en",
+      "case_id": "holdout-source-01-en",
+      "worker": 1,
+      "probe_id": "035cb5575c59435d9f025d6967250c3c",
+      "outcome": "client_timeout",
+      "exact_match": false,
+      "started_seconds": 4.5432,
+      "completed_seconds": 5.5447,
+      "duration_ms_from_rounded_timestamps": 1001.5,
+      "window_by_request_start": "baseline",
+      "pair_ended_before_or_at_promotion_request": true,
+      "events_dropped": 0,
+      "caller_events": [
+        {
+          "event": "connection.connect_tcp.started",
+          "elapsed_ms": 0.5769
+        },
+        {
+          "event": "connection.connect_tcp.failed",
+          "elapsed_ms": 1001.2115,
+          "exception_type": "ConnectTimeout"
+        },
+        {
+          "event": "caller.failure",
+          "elapsed_ms": 1001.4666,
+          "exception_type": "ConnectTimeout"
+        }
+      ]
+    },
+    "server_correlation_performed": true,
+    "root_cause_established": false,
+    "limits": "Caller and retained filtered server traces only; bounded capture and unmatched records do not establish non-receipt, packet fate, network cause or production acceptance.",
+    "server_correlation": {
+      "scope": "Filtered promotion-correlation trace JSON only; absence is not proof of non-receipt.",
+      "inspection_status": "no_match_in_retained_trace_files",
+      "trace_files_scanned": 4,
+      "trace_rows_scanned": 11907,
+      "rows_by_component": {
+        "gateway": 2835,
+        "gateway_httpx": 6804,
+        "upstream": 2268
+      },
+      "reported_rejected_or_overflow_rows": 0,
+      "trace_limit_marker_present": false,
+      "capture_error_marker_present": false,
+      "capture_pending_marker_present": false,
+      "capture_limitations_reported": false,
+      "distinct_caller_probe_ids": 352,
+      "caller_ids_with_any_server_record": 351,
+      "successful_caller_ids_with_server_records": 351,
+      "caller_ids_with_server_records_by_component": {
+        "gateway": 351,
+        "upstream": 351,
+        "gateway_httpx": 351
+      },
+      "matching_server_record_count": 0,
+      "matching_server_records": [],
+      "trace_file_receipts": [
+        {
+          "source_slot": 1,
+          "sha256": "38515291759cb0512242ffb2007be130e43aa4d4a0820dd66255f860faa1187c",
+          "retained_rows": 6800,
+          "reported_rejected_or_overflow_rows": 0
+        },
+        {
+          "source_slot": 2,
+          "sha256": "81124a6a82c392e7e1548ed19fdc2a77bf1a2626ac527624347882394b7d765b",
+          "retained_rows": 1600,
+          "reported_rejected_or_overflow_rows": 0
+        },
+        {
+          "source_slot": 3,
+          "sha256": "d8d69d23b04cfe1c08e550e5a285b6ac98c0da1f950abb410dfa93fb16d83013",
+          "retained_rows": 2839,
+          "reported_rejected_or_overflow_rows": 0
+        },
+        {
+          "source_slot": 4,
+          "sha256": "60d8058e64b79742f919e7ffa0e8a12b50c7c050b8d41fd1c08b80c6948894ce",
+          "retained_rows": 668,
+          "reported_rejected_or_overflow_rows": 0
+        }
+      ],
+      "cross_process_clock_comparison_performed": false,
+      "window_coverage_validated": false,
+      "root_cause_established": false
+    }
+  },
+  "interpretation": {
+    "confirmed": "No matching server records for the failed probe in four validated retained promotion trace JSON files. All 351 successful caller IDs have at least one retained event in each gateway, upstream and gateway_httpx component.",
+    "not_established": [
+      "Server non-receipt or packet loss",
+      "Network-policy, routing or resource-contention cause",
+      "Complete temporal capture or cross-process clock ordering",
+      "A causal serving repair"
+    ],
+    "capture_caveat": "No capture marker, rejected-row or trace-limit warning was reported. kubectl --tail=20000 and --limit-bytes=8388608 can omit log input without these indicators. Zero matching records remains bounded absence."
+  },
+  "original_collector": {
+    "source_revision": "ed0ad088cb7b88286423ed3b793f05bef8b12ea0",
+    "path": "rehearsal/collect_correlation_body.sh",
+    "blob_sha": "075dd619803fe2030a5261ceed8d016a834c8565",
+    "source_limits": {
+      "group_seconds": 45,
+      "per_command_seconds": 6,
+      "kubectl_request_seconds": 5,
+      "pods": 16,
+      "containers_per_pod": 2,
+      "tail_lines": 20000,
+      "log_bytes_per_container": 8388608
+    },
+    "limits_not_modified": true
+  },
+  "preservation": {
+    "previous_caller_observation": "evidence/retained-timeout-observation-50982445492.json",
+    "raw_logs_or_pod_filenames_published": false,
+    "original_workload_retried": false,
+    "threshold_or_serving_setting_changed": false,
+    "model_gpu_or_private_staging_run": false,
+    "merge_or_deploy": false
+  },
+  "acceptance": {
+    "original_gate": "block",
+    "root_cause": "unresolved",
+    "independent_labels": "0/30 pending",
+    "final_heldout": "paused",
+    "private_staging": "pending"
+  }
+}

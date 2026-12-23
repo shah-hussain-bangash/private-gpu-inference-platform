@@ -60,3 +60,8 @@ The retained aggregate and exact interval implementation imply that this run's s
 ## Saved caller inspected offline — 23 December 2026
 
 The pinned archive has now passed digest/CRC verification in a separate offline CI audit. The saved failed probe is English holdout-source-01-en, with a caller-side TCP ConnectTimeout before promotion was requested. Replaying the original gate still returns block/exit 1, with only all_requests_complete false. This observation supersedes the earlier archive-inspection limitation without rewriting that historical record. See the [actual caller finding, source/run bindings and remaining limits](RETAINED-TIMEOUT-OBSERVATION-2026-12-23.md) and [sanitized observation](../evidence/retained-timeout-observation-50982445492.json). No server/packet cause or repair is established.
+
+
+## Bounded filtered-server join — 23 December 2026
+
+A follow-up offline audit scanned four filtered promotion trace files / 11,907 retained rows. The failed probe has no matching server record; all 351 successful caller IDs appear in each server component. No capture warning was reported, but original tail/byte bounds can omit records without warnings. This is bounded absence, not proof of non-receipt, packet loss or a cause. See the [server-join observation and limits](RETAINED-TIMEOUT-SERVER-JOIN-2026-12-23.md) and [permanent sanitized record](../evidence/retained-timeout-server-join-50982445492.json). The original blocking decision and caller observation are preserved.

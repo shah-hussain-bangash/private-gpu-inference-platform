@@ -38,3 +38,8 @@ No server-log join or packet inspection was performed. The archive may contain b
 This resolves the prior inability to inspect the saved caller record during workstation unavailability. It does not repair the timeout, accept zero-loss serving, or satisfy model/GPU, authorized NAWA, private-staging or full-service recovery milestones. Independent review remains 0/30 and final held-out inference stays paused.
 
 This documentation/evidence update preserves the original failed gate. No original-workload retry, new model/GPU measurement, prompt/dataset/threshold change, deployment or merge occurred. The evidence-only commit uses [skip ci]; it is not a new runtime CI pass.
+
+
+## Bounded filtered-server join — 23 December 2026
+
+A follow-up offline audit scanned four filtered promotion trace files / 11,907 retained rows. The failed probe has no matching server record; all 351 successful caller IDs appear in each server component. No capture warning was reported, but original tail/byte bounds can omit records without warnings. This is bounded absence, not proof of non-receipt, packet loss or a cause. See the [server-join observation and limits](RETAINED-TIMEOUT-SERVER-JOIN-2026-12-23.md) and [permanent sanitized record](../evidence/retained-timeout-server-join-50982445492.json). The original blocking decision and caller observation are preserved.
