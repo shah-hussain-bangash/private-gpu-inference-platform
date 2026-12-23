@@ -13,3 +13,5 @@ The local gateway uses a development-only shared token and per-process capacity 
 ## Retained timeout audit controls
 
 Nine [synthetic archive/CLI tests](../tests/test_retained_timeout.py) verify fixed-input, CRC/inventory, gate-consistency and safe-summary behavior. The separate offline Actions job consumes the real pinned archive; this is not local or GPU verification. See [commands and limitations](RETAINED-TIMEOUT-AUDIT.md); source-bound CI results belong in the focused PR.
+
+Seven [server-correlation tests](../tests/test_retained_correlation.py) add synthetic matching, absence, capture-marker, validation/bound and caller/server controls to the unchanged nine archive tests. Actual saved-trace results require the source-bound offline audit job; no local/GPU run is implied.

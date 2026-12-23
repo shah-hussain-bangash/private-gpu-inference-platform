@@ -219,6 +219,135 @@ def summarize(selected, receipt, gate):
     }
 
 
+
+SERVER_COMPONENTS = ("gateway", "upstream", "gateway_httpx")
+TRACE_EVENTS = HTTP_EVENTS | {
+    "request.received", "response.headers", "response.first_body", "response.finished",
+    "trace.limit_reached", "request.cancelled", "request.failed", "gateway.observation",
+    "caller.first_delta", "caller.network_error", "caller.failure",
+}
+SERVER_OUTCOMES = {
+    "completed", "backend_failure", "generation_timeout", "cancelled", "capacity_exceeded",
+    "tokenization_capacity_exceeded", "context_length_exceeded", "workload_capacity_exceeded",
+    "workload_rate_exceeded", "tokenizer_unavailable", "release_unavailable",
+}
+MAX_TRACE_FILES = 32
+MAX_TRACE_ROWS = 10000
+MAX_MATCHING_SERVER_ROWS = 192
+
+
+def correlate_server(raw, probe_id, caller_ids):
+    """Read only filtered promotion traces, after archive_inputs verified the ZIP."""
+    ids = set(caller_ids)
+    if (
+        not 0 < len(caller_ids) <= 2000 or probe_id not in ids
+        or any(not isinstance(pid, str) or not HEX.fullmatch(pid) for pid in ids)
+    ):
+        raise ValueError("Invalid caller identity inventory.")
+    counts = Counter()
+    observed = {component: set() for component in SERVER_COMPONENTS}
+    matches, receipts = [], []
+    rejected = 0
+    limited = False
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        checkpoints = [
+            m.filename for m in archive.infolist()
+            if m.filename == CHECKPOINT or m.filename.endswith("/" + CHECKPOINT)
+        ]
+        if len(checkpoints) != 1:
+            raise ValueError("Ambiguous correlation root.")
+        prefix = checkpoints[0][:-len(CHECKPOINT)] + "promotion-correlation/"
+        trace_files = []
+        for member in archive.infolist():
+            if not member.filename.startswith(prefix):
+                continue
+            relative = member.filename[len(prefix):]
+            if "/" not in relative and relative.startswith("trace-") and relative.endswith(".json"):
+                if not re.fullmatch(r"trace-[a-z0-9][a-z0-9-]{0,100}-(gateway|vllm)\.json", relative):
+                    raise ValueError("Unexpected trace filename.")
+                trace_files.append(member)
+        if len(trace_files) > MAX_TRACE_FILES:
+            raise ValueError("Excessive correlation trace inventory.")
+        marker_names = {m.filename for m in archive.infolist()}
+        error_marker = prefix + "capture-errors.txt" in marker_names
+        pending_marker = prefix + "capture-pending.txt" in marker_names
+        for slot, member in enumerate(sorted(trace_files, key=lambda m: m.filename), 1):
+            data = archive.read(member)
+            trace = strict_json(data)
+            if not isinstance(trace, dict):
+                raise ValueError("Invalid filtered trace document.")
+            rows = trace.get("records")
+            dropped = trace.get("rejected_or_overflow_rows")
+            if (
+                type(trace.get("schema_version")) is not int or trace["schema_version"] != 1
+                or not isinstance(rows, list) or len(rows) > MAX_TRACE_ROWS
+                or type(dropped) is not int or dropped < 0
+            ):
+                raise ValueError("Invalid filtered trace document.")
+            # Validate every retained row before treating absence as an inspected result.
+            validated = []
+            for row in rows:
+                if not isinstance(row, dict):
+                    raise ValueError("Invalid filtered trace row.")
+                pid, component, event = row.get("probe_id"), row.get("component"), row.get("event")
+                if (
+                    not isinstance(pid, str) or not HEX.fullmatch(pid)
+                    or not isinstance(component, str) or component not in (*SERVER_COMPONENTS, "caller")
+                    or not isinstance(event, str) or event not in TRACE_EVENTS
+                ):
+                    raise ValueError("Invalid filtered trace row.")
+                number(row["monotonic_seconds"])
+                elapsed = number(row["elapsed_ms"])
+                safe = {"component": component, "event": event, "elapsed_ms": elapsed,
+                        "source_slot": slot}
+                if isinstance(row.get("request_id"), str) and HEX.fullmatch(row["request_id"]):
+                    safe["request_id"] = row["request_id"]
+                if type(row.get("status")) is int and 100 <= row["status"] <= 599:
+                    safe["status"] = row["status"]
+                if isinstance(row.get("outcome"), str) and row["outcome"] in SERVER_OUTCOMES:
+                    safe["outcome"] = row["outcome"]
+                if isinstance(row.get("exception_type"), str) and row["exception_type"] in ERRORS:
+                    safe["exception_type"] = row["exception_type"]
+                validated.append((pid, component, event, safe))
+            rejected += dropped
+            receipts.append({
+                "source_slot": slot, "sha256": hashlib.sha256(data).hexdigest(),
+                "retained_rows": len(rows), "reported_rejected_or_overflow_rows": dropped,
+            })
+            for pid, component, event, safe in validated:
+                counts[component] += 1
+                limited = limited or event == "trace.limit_reached"
+                if component in observed:
+                    observed[component].add(pid)
+                    if pid == probe_id:
+                        if len(matches) >= MAX_MATCHING_SERVER_ROWS:
+                            raise ValueError("Excessive failed-probe matches.")
+                        matches.append(safe)
+    server_ids = set().union(*observed.values())
+    status = (
+        "no_trace_files_retained" if not receipts else
+        "matching_server_records_retained" if matches else "no_match_in_retained_trace_files"
+    )
+    return {
+        "scope": "Filtered promotion-correlation trace JSON only; absence is not proof of non-receipt.",
+        "inspection_status": status, "trace_files_scanned": len(receipts),
+        "trace_rows_scanned": sum(counts.values()), "rows_by_component": dict(counts),
+        "reported_rejected_or_overflow_rows": rejected, "trace_limit_marker_present": limited,
+        "capture_error_marker_present": error_marker, "capture_pending_marker_present": pending_marker,
+        "capture_limitations_reported": error_marker or pending_marker or rejected > 0 or limited,
+        "distinct_caller_probe_ids": len(ids),
+        "caller_ids_with_any_server_record": len(ids & server_ids),
+        "successful_caller_ids_with_server_records": len((ids - {probe_id}) & server_ids),
+        "caller_ids_with_server_records_by_component": {
+            component: len(ids & values) for component, values in observed.items()
+        },
+        "matching_server_record_count": len(matches), "matching_server_records": matches,
+        "trace_file_receipts": receipts,
+        "cross_process_clock_comparison_performed": False,
+        "window_coverage_validated": False, "root_cause_established": False,
+    }
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("prepare", "report"))
@@ -238,8 +367,18 @@ def main(argv=None):
                 with target.open("xb") as stream:
                     stream.write(data)
         else:
-            print(json.dumps(summarize(selected, receipt, strict_json(args.destination.read_bytes())),
-                             indent=2, allow_nan=False))
+            result = summarize(selected, receipt, strict_json(args.destination.read_bytes()))
+            caller = strict_json(selected[CALLER])
+            caller_ids = [
+                row["diagnostic"]["probe_id"] for pair in caller["samples"] for row in pair["requests"]
+            ]
+            result["server_correlation"] = correlate_server(raw, result["failure"]["probe_id"], caller_ids)
+            result["server_correlation_performed"] = True
+            result["limits"] = (
+                "Caller and retained filtered server traces only; bounded capture and unmatched records "
+                "do not establish non-receipt, packet fate, network cause or production acceptance."
+            )
+            print(json.dumps(result, indent=2, allow_nan=False))
     except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError,
             RecursionError, zipfile.BadZipFile, RuntimeError, OverflowError):
         parser.exit(2, "Retained incident could not be verified.\n")

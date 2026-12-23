@@ -31,10 +31,18 @@ python -m rehearsal.promotion_traffic_gate /absolute/path/to/new-selection > gat
 python -m rehearsal.retained_timeout report original.zip metadata.json gate.json
 ```
 
-Nine methods use owned in-memory synthetic ZIPs and mock gate outputs, including digest/metadata mismatch, inventory/path/CRC controls, safe field export, gate contradictions, no-overwrite CLI behavior and strict JSON. Tests pass explicit synthetic pins to the Python function; the CLI always uses the fixed real-incident PIN. Expected full suite: 134 methods (125 main + nine). Actual counts, skips and the real archive audit result must come from source-bound CI. No workstation/local test or GPU execution is claimed.
+Nine methods use owned in-memory synthetic ZIPs and mock gate outputs, including digest/metadata mismatch, inventory/path/CRC controls, safe field export, gate contradictions, no-overwrite CLI behavior and strict JSON. Tests pass explicit synthetic pins to the Python function; the CLI always uses the fixed real-incident PIN. With the seven server-correlation methods, the expected full suite is 141 methods (125 main + nine archive controls + seven joins). Actual counts, skips and the real archive audit result must come from source-bound CI. No workstation/local test or GPU execution is claimed.
 
 ## Remaining scope
 
 Caller transport events may identify which stage timed out. They do not establish server receipt, packet loss, routing/network-policy cause or a causal repair. The audit does not scan raw server logs. Missing records from bounded logs would not by themselves prove where a request was lost.
 
 The original gate remains blocked regardless of a successful offline audit. Independent bilingual review/final held-out inference, real-model/GPU, authorized NAWA sources/IAM, private staging and full-service recovery acceptance remain pending. No prompt, dataset, scoring rule, frozen quality threshold, serving timeout, release assertion or existing workflow is changed. Archive expiry (29 December 2026) can legitimately block a future run; no replacement input or renewed inference should be substituted to obtain green.
+
+## Bounded server correlation follow-up
+
+The report now scans only direct filtered trace JSON members under the same promotion-correlation root as the selected checkpoint. Up to 32 trace files and 10,000 retained rows per file are accepted. Every retained row is revalidated before publishing a join result; malformed/ambiguous documents fail inspection rather than becoming a false zero-match result. Up to 192 matching server records can be exported. The original nine tests remain unchanged; seven tests in test_retained_correlation.py cover positive joins, bounded absence/positive controls, root scope, capture flags, malformed rows, limits and caller/server separation.
+
+Only validated gateway, upstream and gateway_httpx records can count as server matches. A caller record cannot establish server receipt. The result includes digests/counts for inspected trace files without exposing Pod filenames, counts of other caller IDs observed in server records, and the failed probe's allowlisted matching rows. Unknown fields and marker contents are not exported. File-local trace elapsed times are retained; no cross-process clock ordering or full window coverage is claimed.
+
+Capture error/pending markers, reported rejected/overflow rows and trace-limit records remain explicit. No retained trace files is a separate unavailable state; zero matches in retained files is not proof of non-receipt, packet loss or a causal explanation. Original source gate replay still must block/exit 1. No source capture scope, retry, timeout, quality threshold, serving setting or workflow permission changes.

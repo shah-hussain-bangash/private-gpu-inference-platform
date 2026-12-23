@@ -45,3 +45,5 @@ For enrolled workload quotas, a dedicated metrics identity, and durable notifica
 ## Inspecting the retained timeout without inference
 
 Use the [pinned offline audit](RETAINED-TIMEOUT-AUDIT.md) to inspect the original archive and replay its blocking decision. Do not retry the failed serving workload or change timeouts to seek green. Caller-stage evidence remains separate from server/packet cause and private-staging recovery acceptance; archive expiry must remain visible as a blocker.
+
+For the retained timeout, inspect the new server-correlation counts, positive controls and capture markers. A zero match in bounded files is not proof of non-receipt or a network cause. The original gate remains blocked; see [inspection scope](RETAINED-TIMEOUT-AUDIT.md).

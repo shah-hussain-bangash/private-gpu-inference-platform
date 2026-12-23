@@ -7,6 +7,7 @@ on:
       - '.github/workflows/retained-timeout-audit.yml'
       - 'rehearsal/retained_timeout.py'
       - 'tests/test_retained_timeout.py'
+      - 'tests/test_retained_correlation.py'
 
 permissions:
   contents: read

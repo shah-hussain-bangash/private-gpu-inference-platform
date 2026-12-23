@@ -48,3 +48,5 @@ References · [vLLM serving](https://docs.vllm.ai/en/latest/serving/online_servi
 ## Offline incident evidence path
 
 A separate [retained timeout audit](RETAINED-TIMEOUT-AUDIT.md) verifies one archived fixture, selects two saved inputs and replays the original source gate. Its expected blocking exit is separate from successful inspection. The serving path, release policy and existing workflows remain unchanged.
+
+The retained audit now joins the failed caller ID to filtered promotion server traces. Caller events do not count as server receipt, and elapsed times from different processes are not globally ordered. Missing files, capture warnings and bounded no-match results remain explicit; see [correlation limits](RETAINED-TIMEOUT-AUDIT.md).
