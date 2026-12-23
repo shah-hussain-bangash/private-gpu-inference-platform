@@ -5,3 +5,7 @@ Use **Security → Report a vulnerability** for private GitHub reporting if the 
 Include the affected commit, gateway or console component, expected and observed behavior, impact, and minimal reproduction steps using synthetic values. Omit credentials, inference prompts, customer records and private deployment details.
 
 Use a checkout or environment you control for reproduction. The CPU operations demo uses synthetic fixtures, and the [operations guide](docs/OPERATIONS.md) describes deployment isolation, credential roles and data handling.
+
+## Retained timeout audit
+
+The [offline incident audit](docs/RETAINED-TIMEOUT-AUDIT.md) reads one pinned synthetic Actions archive with read-only permissions, verifies its digest/CRCs and publishes an allowlisted summary. Raw archive/logs are not republished. Successful inspection preserves the original blocking gate and is not execution attestation or production acceptance.
