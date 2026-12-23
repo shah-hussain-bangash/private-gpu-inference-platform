@@ -113,11 +113,13 @@ def classify_output(observed, expected):
 
 
 async def evaluate(client, *, label, revision, environment, threshold=None, capture_id=None,
-                   trace=False, max_output_tokens=16, dataset_path=DATASET, prompt_variant="baseline"):
+                   trace=False, max_output_tokens=16, dataset_path=DATASET, prompt_variant="baseline", failure_diagnostics=False):
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("Provide a full lowercase Git SHA.")
     if capture_id is not None and not re.fullmatch(r"[0-9a-f]{32}", capture_id):
         raise ValueError("Provide the session report's 32-character capture ID.")
+    if type(failure_diagnostics) is not bool or (failure_diagnostics and environment != "protocol-fixture"):
+        raise ValueError("Failure diagnostics require an explicit synthetic protocol-fixture run.")
     if trace and environment not in {"cpu-model", "protocol-fixture"}:
         raise ValueError("Output tracing is limited to approved synthetic CPU and protocol fixture runs.")
     if not 1 <= max_output_tokens <= 128:
@@ -129,10 +131,15 @@ async def evaluate(client, *, label, revision, environment, threshold=None, capt
     for case in cases:
         observed = []
         prompt = prefixes[case["category"]] + case["prompt"]
+        failures = []
+        options = {
+            "observe_output": observed.append if trace else None,
+            "max_tokens": max_output_tokens,
+        }
+        if failure_diagnostics:
+            options["observe_failure"] = failures.append
         language, outcome, _, _, matched = await sample(
-            client, (case["language"], prompt, case["expected"]),
-            observe_output=observed.append if trace else None,
-            max_tokens=max_output_tokens,
+            client, (case["language"], prompt, case["expected"]), **options,
         )
         for key in ((language,), (language, case["category"])):
             groups[key].update({
@@ -143,6 +150,8 @@ async def evaluate(client, *, label, revision, environment, threshold=None, capt
             "id": case["id"], "language": language, "category": case["category"],
             "outcome": outcome, "exact_match": outcome == "completed" and matched,
         }
+        if failures:
+            result["request_failure"] = failures[0]
         if trace:
             result.update(
                 synthetic_observed_output=observed[0] if observed else None,
@@ -171,6 +180,8 @@ async def evaluate(client, *, label, revision, environment, threshold=None, capt
         "min_exact_match_each_language": str(threshold) if threshold is not None else None,
         "status": status, "by_language": by_language, "by_category": by_category, "cases": results,
     }
+    if failure_diagnostics:
+        report["failure_diagnostics"] = "safe-httpx-failure-v1"
     if prompt_variant != "baseline":
         report["prompt_variant"] = prompt_variant
         report["prompt_rules_sha256"] = hashlib.sha256(
@@ -197,6 +208,7 @@ async def run_cli(args):
             threshold=parse_threshold(args.min_exact_match), capture_id=args.capture_id,
             trace=args.trace_synthetic_output, max_output_tokens=args.max_output_tokens,
             dataset_path=DATASETS[args.dataset], prompt_variant=args.prompt_variant,
+            failure_diagnostics=getattr(args, "capture_failure_diagnostics", False),
         )
 
 
@@ -209,6 +221,8 @@ def main():
     parser.add_argument("--min-exact-match")
     parser.add_argument("--capture-id")
     parser.add_argument("--trace-synthetic-output", action="store_true")
+    parser.add_argument("--capture-failure-diagnostics", action="store_true",
+                        help="Record safe exception/timing/delta metadata for synthetic protocol fixtures only.")
     parser.add_argument("--max-output-tokens", type=int, default=16)
     parser.add_argument("--dataset", choices=tuple(DATASETS), default="bilingual-v1")
     parser.add_argument("--prompt-variant", choices=tuple(PROMPT_VARIANTS), default="baseline")
