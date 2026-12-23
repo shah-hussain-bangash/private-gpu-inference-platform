@@ -41,3 +41,9 @@ Develop locally first. Budget one short GPU rehearsal and prepare images, fixtur
 Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual-machines/states-billing)
 
 For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).
+
+## Inspecting the retained timeout without inference
+
+Use the [pinned offline audit](RETAINED-TIMEOUT-AUDIT.md) to inspect the original archive and replay its blocking decision. Do not retry the failed serving workload or change timeouts to seek green. Caller-stage evidence remains separate from server/packet cause and private-staging recovery acceptance; archive expiry must remain visible as a blocker.
+
+For the retained timeout, inspect the new server-correlation counts, positive controls and capture markers. A zero match in bounded files is not proof of non-receipt or a network cause. The original gate remains blocked; see [inspection scope](RETAINED-TIMEOUT-AUDIT.md).

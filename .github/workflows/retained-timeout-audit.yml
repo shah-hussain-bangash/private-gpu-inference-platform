@@ -1,0 +1,78 @@
+name: Retained timeout offline audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/retained-timeout-audit.yml'
+      - 'rehearsal/retained_timeout.py'
+      - 'tests/test_retained_timeout.py'
+      - 'tests/test_retained_correlation.py'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  inspect:
+    name: Inspect original timeout without serving
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Check out the audit implementation
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: audit-tool
+          persist-credentials: false
+      - name: Check out the exact failed implementation for offline gate replay
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ed0ad088cb7b88286423ed3b793f05bef8b12ea0
+          path: incident-source
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Install locked dependencies used by the offline original gate
+        working-directory: incident-source
+        run: |
+          test "$(git rev-parse HEAD)" = ed0ad088cb7b88286423ed3b793f05bef8b12ea0
+          python -m pip install --require-hashes -r requirements.lock.txt
+      - name: Download the one pinned original artifact and its metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/shah-hussain-bangash/private-gpu-inference-platform/actions/artifacts/17514344315 > "$RUNNER_TEMP/retained-metadata.json"
+          gh api repos/shah-hussain-bangash/private-gpu-inference-platform/actions/artifacts/17514344315/zip > "$RUNNER_TEMP/retained-original.zip"
+      - name: Verify digest and CRCs, then prepare only the two saved gate inputs
+        working-directory: audit-tool
+        run: |
+          python -m rehearsal.retained_timeout prepare \
+            "$RUNNER_TEMP/retained-original.zip" "$RUNNER_TEMP/retained-metadata.json" \
+            "$RUNNER_TEMP/retained-selection"
+      - name: Replay original source gate and require its original blocking exit
+        working-directory: incident-source
+        shell: bash
+        run: |
+          set +e
+          python -m rehearsal.promotion_traffic_gate "$RUNNER_TEMP/retained-selection" > "$RUNNER_TEMP/retained-gate.json"
+          gate_exit=$?
+          set -e
+          test "$gate_exit" -eq 1
+      - name: Publish only the allowlisted incident summary
+        working-directory: audit-tool
+        run: |
+          python -m rehearsal.retained_timeout report \
+            "$RUNNER_TEMP/retained-original.zip" "$RUNNER_TEMP/retained-metadata.json" \
+            "$RUNNER_TEMP/retained-gate.json" > "$RUNNER_TEMP/retained-summary.json"
+          cat "$RUNNER_TEMP/retained-summary.json"
+      - name: Retain sanitized audit output, never raw archive or logs
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: retained-timeout-sanitized
+          path: |
+            ${{ runner.temp }}/retained-summary.json
+            ${{ runner.temp }}/retained-gate.json
+          if-no-files-found: error
+          retention-days: 90

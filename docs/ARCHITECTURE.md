@@ -44,3 +44,9 @@ A frozen synthetic Arabic–English dataset, evaluation rules and load profile p
 | Availability | One GPU is the test scope. Production node-loss recovery needs a replacement-capacity plan or redundant capacity, with the chosen design justified against the required recovery objective. |
 
 References · [vLLM serving](https://docs.vllm.ai/en/latest/serving/online_serving/) · [Kubernetes probe behavior](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
+
+## Offline incident evidence path
+
+A separate [retained timeout audit](RETAINED-TIMEOUT-AUDIT.md) verifies one archived fixture, selects two saved inputs and replays the original source gate. Its expected blocking exit is separate from successful inspection. The serving path, release policy and existing workflows remain unchanged.
+
+The retained audit now joins the failed caller ID to filtered promotion server traces. Caller events do not count as server receipt, and elapsed times from different processes are not globally ordered. Missing files, capture warnings and bounded no-match results remain explicit; see [correlation limits](RETAINED-TIMEOUT-AUDIT.md).
