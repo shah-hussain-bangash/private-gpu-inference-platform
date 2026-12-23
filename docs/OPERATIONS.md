@@ -41,3 +41,7 @@ Develop locally first. Budget one short GPU rehearsal and prepare images, fixtur
 Reference · [Azure VM billing states](https://learn.microsoft.com/azure/virtual-machines/states-billing)
 
 For enrolled workload quotas, a dedicated metrics identity, and durable notification delivery, see [enterprise operations](ENTERPRISE-OPERATIONS.md).
+
+## Prefix-only candidate responses
+
+A candidate that emits an initial token then fails or stalls must remain unapproved. Local validation now observes complete backend invocation and cleanup, subject to cooperative timeout/output/delta bounds, before recording passed. Promotion/rollback still use current generation and separate operator credentials. See [reproduction and acceptance boundary](COMPLETE-LOCAL-RELEASE-PROBES.md).
