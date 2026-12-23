@@ -45,3 +45,8 @@ Source `5c5739838e9a010374894c6ef940fca0a637115e`, tested merge `616b19538ee4395
 Its [43-file artifact](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/51264095554/artifacts/17632823681) is 26,105 bytes, GitHub-reported SHA-256 `cf27ed922f0a4f38fa9e88e1c659be9ee3607331535536b3da8ef77d636fdf4b`, expiring 30 December 2026 at 06:19:44 UTC. Metadata is retained; this new ZIP was not independently hashed/CRC-checked or inspected this turn. See the [source-bound CI/failure manifest](../evidence/retained-timeout-server-join-ci-51264095553.json).
 
 The successful offline inspection of the original archive remains valid within its stated limits; it does not override the new failed workflow. Final rollout/recovery aggregate measurements were not reached/reported in that run. Historical measurements are not reassigned to this source.
+
+
+## New regression failure now localized from saved gates
+
+A separate offline inspection has localized run 51264095554 to stream-switchback: EN 11/12 and AR 12/12 complete/correct; holdout-number-02-en records generic client_timeout. All ten saved gates replay exactly and the two expected bad-candidate controls remain blocked. This clarifies the earlier unknown internal assertion without erasing that historical limitation. See the [saved switchback finding, original allow assertion and remaining limits](SAVED-SWITCHBACK-FAILURE-2026-12-23.md) and [sanitized replay record](../evidence/saved-switchback-failure-51264095554.json). The failed workload was not rerun; PR #32 remains draft/blocked.
