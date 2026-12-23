@@ -35,3 +35,13 @@ It does not identify packet fate, server non-receipt, a network-policy/routing/r
 - This inspection reuses saved files and does not retry the failed serving workload. Ordinary PR checks separately exercise disposable fixtures. No local/GPU, real-model, private-staging or full-service recovery acceptance follows.
 
 This documentation/evidence-only update uses [skip ci], preserves earlier records and makes no new runtime CI claim. No prompt, dataset, threshold, serving timeout, credential or existing service change; no deployment or merge. Independent review remains 0/30 and final held-out inference stays paused.
+
+## Follow-up CI is blocked by a separate Kubernetes failure
+
+Source `5c5739838e9a010374894c6ef940fca0a637115e`, tested merge `616b19538ee4395b811a9cbb3b24da044e36644d`: original-archive audit, engineering and PostgreSQL passed. All three unit suites ran 141 methods; engineering/PostgreSQL/CPU skipped 1/0/3 respectively, and all 16 audit methods passed in each environment.
+
+[CPU run 51264095554](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/51264095554) then failed step 16, Verify Kubernetes admission, network policy and release rollback, with exit 1. The exact internal assertion is not exposed in its retained log. This is a new failure on a different source/run; no equivalence to the original timeout, common cause or causal repair is established. PR #32 remains draft/blocked. No unchanged retry or assertion/timeout adjustment was made.
+
+Its [43-file artifact](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/51264095554/artifacts/17632823681) is 26,105 bytes, GitHub-reported SHA-256 `cf27ed922f0a4f38fa9e88e1c659be9ee3607331535536b3da8ef77d636fdf4b`, expiring 30 December 2026 at 06:19:44 UTC. Metadata is retained; this new ZIP was not independently hashed/CRC-checked or inspected this turn. See the [source-bound CI/failure manifest](../evidence/retained-timeout-server-join-ci-51264095553.json).
+
+The successful offline inspection of the original archive remains valid within its stated limits; it does not override the new failed workflow. Final rollout/recovery aggregate measurements were not reached/reported in that run. Historical measurements are not reassigned to this source.

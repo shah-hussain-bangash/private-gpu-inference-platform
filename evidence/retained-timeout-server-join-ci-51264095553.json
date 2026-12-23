@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-23",
+  "scope": "Follow-up auditor CI; successful original-incident inspection plus a separate failed disposable Kubernetes rehearsal",
+  "source_revision": "5c5739838e9a010374894c6ef940fca0a637115e",
+  "tested_merge_revision": "616b19538ee4395b811a9cbb3b24da044e36644d",
+  "pull_request": 32,
+  "overall": "blocked",
+  "runs": [
+    {
+      "id": 51264095553,
+      "name": "Retained timeout offline audit",
+      "conclusion": "success",
+      "original_run": 50982445492,
+      "original_gate_decision": "block",
+      "original_gate_exit": 1,
+      "server_join_record": "evidence/retained-timeout-server-join-50982445492.json"
+    },
+    {
+      "id": 51264095549,
+      "name": "Engineering quality",
+      "conclusion": "success",
+      "unit_tests": 141,
+      "unit_seconds": 5.013,
+      "skips": 1,
+      "skip_reasons": [
+        "isolated PostgreSQL"
+      ],
+      "coverage_percent": 65,
+      "unchanged_coverage_floor": 64,
+      "lint_configured_types_browser_and_image_policy": "passed"
+    },
+    {
+      "id": 51264095581,
+      "name": "PostgreSQL fixtures",
+      "conclusion": "success",
+      "unit_tests": 141,
+      "unit_seconds": 4.979,
+      "skips": 0
+    },
+    {
+      "id": 51264095554,
+      "name": "CPU rehearsal",
+      "conclusion": "failure",
+      "job_id": 158352879469,
+      "unit_tests": 141,
+      "unit_seconds": 3.47,
+      "skips": 3,
+      "skip_reasons": [
+        "enterprise signing dependencies",
+        "isolated PostgreSQL",
+        "enterprise encryption dependencies"
+      ],
+      "failed_step": {
+        "number": 16,
+        "name": "Verify Kubernetes admission, network policy and release rollback",
+        "exit_code": 1,
+        "exact_internal_assertion": "not exposed by retained job log",
+        "cause": "unresolved"
+      },
+      "artifact": {
+        "id": 17632823681,
+        "name": "kubernetes-admission-evidence",
+        "size_in_bytes": 26105,
+        "url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/artifacts/17632823681",
+        "archive_download_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/artifacts/17632823681/zip",
+        "expired": false,
+        "created_at": "2026-12-23T06:19:45Z",
+        "expires_at": "2026-12-30T06:19:44Z",
+        "updated_at": "2026-12-23T06:19:45Z",
+        "digest": "sha256:cf27ed922f0a4f38fa9e88e1c659be9ee3607331535536b3da8ef77d636fdf4b",
+        "workflow_run": {
+          "id": 51264095554,
+          "repository_id": 1480861697,
+          "head_repository_id": 1480861697,
+          "head_branch": "audit/retained-timeout-50982445492",
+          "head_sha": "5c5739838e9a010374894c6ef940fca0a637115e"
+        },
+        "reported_file_count": 43,
+        "independent_hash_crc_or_content_inspection": false
+      }
+    }
+  ],
+  "audit_methods": {
+    "total": 16,
+    "all_observed_passed_in_each_unit_environment": true,
+    "new_methods": 7,
+    "earlier_nine_unchanged": true
+  },
+  "serving_measurements": {
+    "final_rollout_or_recovery_aggregate": "not reached/reported in this failed run",
+    "latency_percentiles": null,
+    "throughput": null,
+    "gpu_memory": null,
+    "claims": "Earlier successful run measurements are not reassigned to this source."
+  },
+  "preservation": {
+    "unchanged_workflow_retry": false,
+    "threshold_or_timeout_relaxation": false,
+    "failure_hidden": false,
+    "original_serving_workload_retried": false,
+    "new_failure_same_as_original": false,
+    "note": "Different run/source/scope; no common cause or causal repair is established."
+  },
+  "acceptance": {
+    "pr32": "draft; blocked",
+    "original_gate": "block; unchanged",
+    "independent_labels": "0/30 pending",
+    "final_heldout": "paused",
+    "real_model_gpu_private_staging": "pending",
+    "merge_deploy": "none"
+  }
+}
