@@ -44,3 +44,7 @@ A frozen synthetic Arabic–English dataset, evaluation rules and load profile p
 | Availability | One GPU is the test scope. Production node-loss recovery needs a replacement-capacity plan or redundant capacity, with the chosen design justified against the required recovery objective. |
 
 References · [vLLM serving](https://docs.vllm.ai/en/latest/serving/online_serving/) · [Kubernetes probe behavior](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
+
+## Local validation ownership
+
+The local release controller permits one validation at a time and clears an earlier approval on admission before awaiting the probe. Pending/cancelled revalidation cannot authorize promotion. Normal completion advances the generation once; cancellation preserves the generation with a pending check. This process-local flag is independent of managed/durable release coordination. See [state transitions and limitations](LOCAL-REVALIDATION.md).
