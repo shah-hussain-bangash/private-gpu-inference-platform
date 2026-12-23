@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "scope": "post-event read-only installed-source/retained-log inspection; no new model execution",
+  "base_revision": "aaa6d90f40bf17cece8d4440314ae01c3faaeef4",
+  "historical_failed_measurement_revision": "9cb5699a71d3696694af9143c0794c5740ec8231",
+  "inspection_report": {
+    "path": "evidence/startup-allocation-inspection-2026-12-11.json",
+    "sha256": "375da796d2e779a0c99fc181fbd6cd7ae3c2e5a20776f546319c857f0f6d29ff"
+  },
+  "source_lf_sha256": {
+    "rehearsal/startup_diagnosis.py": "1fdfae921e79a1107a0e8e56c914408dfb80c0fb151017a6bc6d067abdd2f1ac",
+    "tests/test_startup_diagnosis.py": "818ea337414fbec16f53c21b3c48ab0219a5a886bdda33340304f2c14a2c3282"
+  },
+  "runtime_source_hash_timing": "after the failed event; historical identity not established",
+  "frozen_inputs_sha256": {
+    "workstation-quality-policy-v1.json": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+    "candidate-freeze-v1.json": "462d628c6f5bb03c5fbffa34518ede74872c7391564b49925c071d8bc600ed3a",
+    "bilingual-heldout-v2.json": "e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa",
+    "heldout-review-v2.json": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8"
+  },
+  "prior_failed_attempt_artifacts_sha256": {
+    "evidence/workstation-attempt-02-report-2026-12-11.json": "a6ab67be10b57588305c3836661b5fc311fa16c42636575813b8752ccbeea824",
+    "evidence/workstation-attempt-02-preflight-2026-12-11.json": "34206a8adfe5a292134671713285c86af0720bed290de3ec6ecf65651383819b",
+    "evidence/workstation-attempt-02-postflight-2026-12-11.json": "86392c2461069d19bad62c58382de044f8e0ef57293074c772752e3c03d8d54c",
+    "evidence/workstation-attempt-02-harness-2026-12-11.json": "9dfa04d23439c9c625636826f8278949a14f4ac87d7e36a3005eb08cd564d733",
+    "evidence/workstation-attempt-02-decision-2026-12-11.json": "6e1a9e2132d29a2d85f341ecdf940999feb564be4b52d61f4d95e8974decede9",
+    "evidence/workstation-attempt-02-verification-2026-12-11.json": "c7f301ca86c4099dd450f98d6174ce22b3ad017db832128e662c690c9d5d422e",
+    "evidence/workstation-attempt-02-harness-2026-12-11.py": "28a889b5bfeaa82b4e5ca3a925ab908be22878efa625ae5b0330a8f323ce1956"
+  },
+  "local_verification": {
+    "targeted": {
+      "command": "python -m unittest discover -s tests -p test_startup_diagnosis.py -v",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 0.022
+    },
+    "full": {
+      "command": "python -m unittest discover -s tests -v",
+      "tests": 354,
+      "passed": 353,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "seconds": 117.997,
+      "skip_reason": "Requires isolated PostgreSQL service."
+    },
+    "lint": {
+      "command": "python -m ruff check --target-version py311 --select E9,F63,F7,F82 platform_local rehearsal deploy tests",
+      "exit_code": 0
+    },
+    "ci": "Publication revision and final CI outcomes are linked in draft PR #19; not GPU acceptance."
+  },
+  "new_model_requests": 0,
+  "new_load_profiles": 0,
+  "new_recovery_trials": 0,
+  "release_decision": "block; unchanged",
+  "heldout_review": "pending; unchanged",
+  "limits": [
+    "Current runtime hashes and source/test hashes establish consistency, not independent authenticity.",
+    "Offline source/frame inspection does not establish causal allocation failure, allocation size or runtime binary identity.",
+    "No worker retry, GPU allocation, installed-runtime edit or existing-service action was performed."
+  ]
+}

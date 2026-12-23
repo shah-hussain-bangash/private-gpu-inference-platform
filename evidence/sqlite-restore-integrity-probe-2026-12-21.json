@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "parent": {
+    "source_revision": "4dcfbf648d5be4d908d1843e073c23f8a65eeaf1",
+    "scope": "owned temporary SQLite replicas; corruption injected after second copy before structural verification; no live database",
+    "findings": [
+      {
+        "controlled_corruption": "approval-cleared",
+        "legacy_flags": {
+          "integrity_ok": true,
+          "foreign_keys_ok": true,
+          "release_state_preserved": true
+        },
+        "legacy_acceptance": true,
+        "source_release_state_and_audit_unchanged": true
+      },
+      {
+        "controlled_corruption": "canary-removed",
+        "legacy_flags": {
+          "integrity_ok": true,
+          "foreign_keys_ok": true,
+          "release_state_preserved": true
+        },
+        "legacy_acceptance": true,
+        "source_release_state_and_audit_unchanged": true
+      },
+      {
+        "controlled_corruption": "audit-value-changed",
+        "legacy_flags": {
+          "integrity_ok": true,
+          "foreign_keys_ok": true,
+          "release_state_preserved": true
+        },
+        "legacy_acceptance": true,
+        "source_release_state_and_audit_unchanged": true
+      },
+      {
+        "controlled_corruption": "revision-fingerprint-changed",
+        "legacy_flags": {
+          "integrity_ok": true,
+          "foreign_keys_ok": true,
+          "release_state_preserved": true
+        },
+        "legacy_acceptance": true,
+        "source_release_state_and_audit_unchanged": true
+      }
+    ]
+  },
+  "candidate": {
+    "scope": "owned temporary SQLite copies; controlled post-copy mutations only, no live data",
+    "negative_controls": [
+      {
+        "controlled_corruption": "approval-cleared",
+        "restore_receipt": {
+          "integrity_ok": true,
+          "foreign_keys_ok": true,
+          "release_state_preserved": false,
+          "comparison_scope": "declared-schema-typed-visible-rows-and-autoincrement",
+          "comparison_max_tables": 128,
+          "comparison_max_rows": 100000,
+          "schema_preserved": true,
+          "logical_content_preserved": false,
+          "sequences_preserved": true,
+          "tables_checked": 11,
+          "generation": 2,
+          "table_counts": {
+            "revisions": 3,
+            "release_state": 1,
+            "release_events": 2,
+            "inference_observations": 0,
+            "benchmark_reports": 0,
+            "operation_incidents": 0
+          },
+          "restore_copy": {
+            "timeout_seconds": 30.0,
+            "elapsed_seconds": 0.028590300000360003,
+            "scope": "sqlite-backup-progress-two-copies",
+            "copy_stages": 2,
+            "hard_wall_clock_bound": false
+          }
+        },
+        "source_release_state_and_audit_unchanged": true
+      },
+      {
+        "controlled_corruption": "canary-removed",
+        "restore_receipt": {
+          "integrity_ok": true,
+          "foreign_keys_ok": true,
+          "release_state_preserved": false,
+          "comparison_scope": "declared-schema-typed-visible-rows-and-autoincrement",
+          "comparison_max_tables": 128,
+          "comparison_max_rows": 100000,
+          "schema_preserved": true,
+          "logical_content_preserved": false,
+          "sequences_preserved": true,
+          "tables_checked": 11,
+          "generation": 2,
+          "table_counts": {
+            "revisions": 3,
+            "release_state": 1,
+            "release_events": 2,
+            "inference_observations": 0,
+            "benchmark_reports": 0,
+            "operation_incidents": 0
+          },
+          "restore_copy": {
+            "timeout_seconds": 30.0,
+            "elapsed_seconds": 0.028744799999913084,
+            "scope": "sqlite-backup-progress-two-copies",
+            "copy_stages": 2,
+            "hard_wall_clock_bound": false
+          }
+        },
+        "source_release_state_and_audit_unchanged": true
+      },
+      {
+        "controlled_corruption": "audit-value-changed",
+        "restore_receipt": {
+          "integrity_ok": true,
+          "foreign_keys_ok": true,
+          "release_state_preserved": false,
+          "comparison_scope": "declared-schema-typed-visible-rows-and-autoincrement",
+          "comparison_max_tables": 128,
+          "comparison_max_rows": 100000,
+          "schema_preserved": true,
+          "logical_content_preserved": false,
+          "sequences_preserved": true,
+          "tables_checked": 11,
+          "generation": 2,
+          "table_counts": {
+            "revisions": 3,
+            "release_state": 1,
+            "release_events": 2,
+            "inference_observations": 0,
+            "benchmark_reports": 0,
+            "operation_incidents": 0
+          },
+          "restore_copy": {
+            "timeout_seconds": 30.0,
+            "elapsed_seconds": 0.029815699999744538,
+            "scope": "sqlite-backup-progress-two-copies",
+            "copy_stages": 2,
+            "hard_wall_clock_bound": false
+          }
+        },
+        "source_release_state_and_audit_unchanged": true
+      },
+      {
+        "controlled_corruption": "revision-fingerprint-changed",
+        "restore_receipt": {
+          "integrity_ok": true,
+          "foreign_keys_ok": true,
+          "release_state_preserved": false,
+          "comparison_scope": "declared-schema-typed-visible-rows-and-autoincrement",
+          "comparison_max_tables": 128,
+          "comparison_max_rows": 100000,
+          "schema_preserved": true,
+          "logical_content_preserved": false,
+          "sequences_preserved": true,
+          "tables_checked": 11,
+          "generation": 2,
+          "table_counts": {
+            "revisions": 3,
+            "release_state": 1,
+            "release_events": 2,
+            "inference_observations": 0,
+            "benchmark_reports": 0,
+            "operation_incidents": 0
+          },
+          "restore_copy": {
+            "timeout_seconds": 30.0,
+            "elapsed_seconds": 0.029407300000457326,
+            "scope": "sqlite-backup-progress-two-copies",
+            "copy_stages": 2,
+            "hard_wall_clock_bound": false
+          }
+        },
+        "source_release_state_and_audit_unchanged": true
+      }
+    ],
+    "positive_quoted_typed_duplicate_sequence_control": {
+      "integrity_ok": true,
+      "foreign_keys_ok": true,
+      "release_state_preserved": true,
+      "comparison_scope": "declared-schema-typed-visible-rows-and-autoincrement",
+      "comparison_max_tables": 128,
+      "comparison_max_rows": 100000,
+      "schema_preserved": true,
+      "logical_content_preserved": true,
+      "sequences_preserved": true,
+      "tables_checked": 15,
+      "generation": 2,
+      "table_counts": {
+        "revisions": 3,
+        "release_state": 1,
+        "release_events": 2,
+        "inference_observations": 0,
+        "benchmark_reports": 0,
+        "operation_incidents": 0
+      },
+      "restore_copy": {
+        "timeout_seconds": 30.0,
+        "elapsed_seconds": 0.02280629999950179,
+        "scope": "sqlite-backup-progress-two-copies",
+        "copy_stages": 2,
+        "hard_wall_clock_bound": false
+      }
+    }
+  }
+}

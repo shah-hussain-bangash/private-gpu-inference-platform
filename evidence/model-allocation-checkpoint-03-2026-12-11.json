@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "scope": "instrumented real local model startup only; zero inference requests",
+  "started_at": "2026-12-11T12:23:55.552267+00:00",
+  "measurement_source_revision": "bf1ec5986b42db7435b753316f4ea83584b7cfd4",
+  "source_sha256_before": "2c484ebc4b1994e241a12d7e54fbbbebe270caed0b1ed046bf67ccb3086f4d8d",
+  "script_sha256": {
+    "allocation-trace-03/sitecustomize.py": "42ca1fc77e0cdf3f1b6b9154f5e5658e5be1a52d3159c9209ba2e9572ac9f7d0",
+    "allocation-trace-03/check_hook.py": "92d3f5a70f0931b822d971acc1fc018f34687c14e2e4c3d05481f2535d227c0c",
+    "run_allocation_trace_03.py": "4b843a0a38c1ab16696163ca27658200858b70de9422d7fac3e0fe9f37028f08"
+  },
+  "installed_allocator_source_sha256": "55a73d05a4f288f6ead506d5f3cef04c63b3f2aba8b277779667d2ca9ebda1f5",
+  "model_files": [
+    {
+      "name": "config.json",
+      "bytes": 839,
+      "sha256": "9366ca39ab036f807f40ff93f03d77ce910d512174150821a87a87080c2b8c65"
+    },
+    {
+      "name": "generation_config.json",
+      "bytes": 243,
+      "sha256": "9df8ac8558514924f3481a609f1e5590ab4416efc600b12ad805155d79581c59"
+    },
+    {
+      "name": "merges.txt",
+      "bytes": 1671839,
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+    },
+    {
+      "name": "model.safetensors",
+      "bytes": 2686704624,
+      "sha256": "ff45904d41a1fe1ee1d3678d8b04e65d6270d04c05ab38ed3f68d41f121ed6d2"
+    },
+    {
+      "name": "tokenizer.json",
+      "bytes": 7031645,
+      "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+    },
+    {
+      "name": "tokenizer_config.json",
+      "bytes": 7305,
+      "sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+    },
+    {
+      "name": "vocab.json",
+      "bytes": 2776833,
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  ],
+  "settings": {
+    "model": "Qwen/Qwen2.5-3B-Instruct-AWQ",
+    "quantisation": "AWQ",
+    "model_revision": "3559b226e8ce77211e2c1bd7ddfb7686fec4d6dd",
+    "temperature": 0,
+    "top_p": 1,
+    "max_output_tokens": 16,
+    "context_tokens": 1024,
+    "max_sequences": 1,
+    "gpu_memory_utilization": 0.55,
+    "eager": true,
+    "dtype": "float16",
+    "seed": 0,
+    "generation_config": "vllm"
+  },
+  "preflight_samples": [
+    {
+      "name": "NVIDIA GeForce RTX 3080",
+      "driver_version": "610.88",
+      "total_mib": 10240,
+      "used_mib": 3115,
+      "free_mib": 6937,
+      "utilization_percent": 8,
+      "compute_process_count": 0,
+      "at": "2026-12-11T12:23:52.941332+00:00"
+    },
+    {
+      "name": "NVIDIA GeForce RTX 3080",
+      "driver_version": "610.88",
+      "total_mib": 10240,
+      "used_mib": 3115,
+      "free_mib": 6937,
+      "utilization_percent": 20,
+      "compute_process_count": 0,
+      "at": "2026-12-11T12:23:53.634582+00:00"
+    },
+    {
+      "name": "NVIDIA GeForce RTX 3080",
+      "driver_version": "610.88",
+      "total_mib": 10240,
+      "used_mib": 3160,
+      "free_mib": 6892,
+      "utilization_percent": 18,
+      "compute_process_count": 0,
+      "at": "2026-12-11T12:23:54.275622+00:00"
+    },
+    {
+      "name": "NVIDIA GeForce RTX 3080",
+      "driver_version": "610.88",
+      "total_mib": 10240,
+      "used_mib": 3160,
+      "free_mib": 6892,
+      "utilization_percent": 17,
+      "compute_process_count": 0,
+      "at": "2026-12-11T12:23:54.895081+00:00"
+    },
+    {
+      "name": "NVIDIA GeForce RTX 3080",
+      "driver_version": "610.88",
+      "total_mib": 10240,
+      "used_mib": 3153,
+      "free_mib": 6899,
+      "utilization_percent": 8,
+      "compute_process_count": 0,
+      "at": "2026-12-11T12:23:55.543477+00:00"
+    }
+  ],
+  "capacity_reserved": false,
+  "startup_status": "not-started",
+  "cooperative_timeout_seconds": 300,
+  "startup_poll_budget_seconds": 240,
+  "fresh_heldout": "not queried; review remains pending",
+  "model_requests": 0,
+  "load_profiles": 0,
+  "recovery_trials": 0,
+  "release_decision": "not evaluated; this diagnostic cannot approve a release"
+}

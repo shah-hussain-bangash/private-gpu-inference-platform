@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "mode": "synthetic-development-coverage-not-semantic-review",
+  "dataset": "synthetic-procurement-bilingual-stress-dev-v1",
+  "dataset_sha256": "1367be96a72be74c3a7bc0c56fdad1487d1e3eeeed78d960992f46c160c5aaad",
+  "case_ids": 36,
+  "annotated_pairs": 18,
+  "evidence_class": "assistant-authored synthetic development cases",
+  "label_review": "author-only; no owner or independent review recorded",
+  "by_language": {
+    "en": {
+      "cases": 18,
+      "cohorts": {
+        "extraction": 6,
+        "citation": 6,
+        "required_abstention": 3,
+        "answerable_abstention_control": 3
+      },
+      "annotated_citation_positions": {
+        "first": 2,
+        "middle": 2,
+        "last": 2
+      }
+    },
+    "ar": {
+      "cases": 18,
+      "cohorts": {
+        "extraction": 6,
+        "citation": 6,
+        "required_abstention": 3,
+        "answerable_abstention_control": 3
+      },
+      "annotated_citation_positions": {
+        "first": 2,
+        "middle": 2,
+        "last": 2
+      }
+    }
+  },
+  "shortcut_diagnostics": {
+    "always_unknown": {
+      "by_language": {
+        "en": {
+          "extraction": {
+            "cases": 6,
+            "strict_matches": 0
+          },
+          "citation": {
+            "cases": 6,
+            "strict_matches": 0
+          },
+          "required_abstention": {
+            "cases": 3,
+            "strict_matches": 3
+          },
+          "answerable_abstention_control": {
+            "cases": 3,
+            "strict_matches": 0
+          }
+        },
+        "ar": {
+          "extraction": {
+            "cases": 6,
+            "strict_matches": 0
+          },
+          "citation": {
+            "cases": 6,
+            "strict_matches": 0
+          },
+          "required_abstention": {
+            "cases": 3,
+            "strict_matches": 3
+          },
+          "answerable_abstention_control": {
+            "cases": 3,
+            "strict_matches": 0
+          }
+        }
+      }
+    },
+    "first_digit_run": {
+      "by_language": {
+        "en": {
+          "extraction": {
+            "cases": 6,
+            "strict_matches": 2
+          },
+          "citation": {
+            "cases": 6,
+            "strict_matches": 0
+          },
+          "required_abstention": {
+            "cases": 3,
+            "strict_matches": 0
+          },
+          "answerable_abstention_control": {
+            "cases": 3,
+            "strict_matches": 0
+          }
+        },
+        "ar": {
+          "extraction": {
+            "cases": 6,
+            "strict_matches": 2
+          },
+          "citation": {
+            "cases": 6,
+            "strict_matches": 0
+          },
+          "required_abstention": {
+            "cases": 3,
+            "strict_matches": 0
+          },
+          "answerable_abstention_control": {
+            "cases": 3,
+            "strict_matches": 0
+          }
+        }
+      }
+    },
+    "last_digit_run": {
+      "by_language": {
+        "en": {
+          "extraction": {
+            "cases": 6,
+            "strict_matches": 1
+          },
+          "citation": {
+            "cases": 6,
+            "strict_matches": 0
+          },
+          "required_abstention": {
+            "cases": 3,
+            "strict_matches": 0
+          },
+          "answerable_abstention_control": {
+            "cases": 3,
+            "strict_matches": 2
+          }
+        },
+        "ar": {
+          "extraction": {
+            "cases": 6,
+            "strict_matches": 1
+          },
+          "citation": {
+            "cases": 6,
+            "strict_matches": 0
+          },
+          "required_abstention": {
+            "cases": 3,
+            "strict_matches": 0
+          },
+          "answerable_abstention_control": {
+            "cases": 3,
+            "strict_matches": 2
+          }
+        }
+      }
+    },
+    "first_bracketed_source": {
+      "by_language": {
+        "en": {
+          "extraction": {
+            "cases": 6,
+            "strict_matches": 0
+          },
+          "citation": {
+            "cases": 6,
+            "strict_matches": 2
+          },
+          "required_abstention": {
+            "cases": 3,
+            "strict_matches": 0
+          },
+          "answerable_abstention_control": {
+            "cases": 3,
+            "strict_matches": 0
+          }
+        },
+        "ar": {
+          "extraction": {
+            "cases": 6,
+            "strict_matches": 0
+          },
+          "citation": {
+            "cases": 6,
+            "strict_matches": 2
+          },
+          "required_abstention": {
+            "cases": 3,
+            "strict_matches": 0
+          },
+          "answerable_abstention_control": {
+            "cases": 3,
+            "strict_matches": 0
+          }
+        }
+      }
+    },
+    "last_bracketed_source": {
+      "by_language": {
+        "en": {
+          "extraction": {
+            "cases": 6,
+            "strict_matches": 0
+          },
+          "citation": {
+            "cases": 6,
+            "strict_matches": 2
+          },
+          "required_abstention": {
+            "cases": 3,
+            "strict_matches": 0
+          },
+          "answerable_abstention_control": {
+            "cases": 3,
+            "strict_matches": 0
+          }
+        },
+        "ar": {
+          "extraction": {
+            "cases": 6,
+            "strict_matches": 0
+          },
+          "citation": {
+            "cases": 6,
+            "strict_matches": 2
+          },
+          "required_abstention": {
+            "cases": 3,
+            "strict_matches": 0
+          },
+          "answerable_abstention_control": {
+            "cases": 3,
+            "strict_matches": 0
+          }
+        }
+      }
+    }
+  },
+  "deterministic_predictions": 180,
+  "model_requests": 0,
+  "baseline_candidate_model_results": "not run",
+  "release_authorization": "Not provided by this diagnostic.",
+  "limits": [
+    "Counts and annotated source positions verify authored structure, not whether evidence supports a label or English-Arabic semantic equivalence.",
+    "The published pack is development data, never fresh independent acceptance data.",
+    "Simple rules receive raw prompt plus strategy only; these predictions are not model scores and poor rule performance does not establish generalisation.",
+    "Rationales are author notes outside model prompts, not independent adjudication.",
+    "The pack is not registered in serving/final/development runner selectors; later model use requires a separate reviewed development plan and viable hardware.",
+    "Frozen corpus, candidate, policy and pending independent review remain unchanged; no inference or promotion occurs."
+  ]
+}

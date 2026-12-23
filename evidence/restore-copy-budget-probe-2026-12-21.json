@@ -1,0 +1,29 @@
+{
+  "scope": "owned temporary SQLite exclusive lock and isolated restore; direct call, no identity requests or service",
+  "copy_budget_seconds": 0.15,
+  "observed_timeout_seconds": 0.217373,
+  "candidate_directories_remaining": 0,
+  "source_release_state_and_audit_unchanged": true,
+  "explicit_retry_after_unlock": {
+    "integrity_ok": true,
+    "foreign_keys_ok": true,
+    "release_state_preserved": true,
+    "generation": 2,
+    "table_counts": {
+      "revisions": 3,
+      "release_state": 1,
+      "release_events": 2,
+      "inference_observations": 0,
+      "benchmark_reports": 0,
+      "operation_incidents": 0
+    },
+    "restore_copy": {
+      "timeout_seconds": 2.0,
+      "elapsed_seconds": 0.023656900000787573,
+      "scope": "sqlite-backup-progress-two-copies",
+      "copy_stages": 2,
+      "hard_wall_clock_bound": false
+    }
+  },
+  "retry_cleanup_confirmed": true
+}

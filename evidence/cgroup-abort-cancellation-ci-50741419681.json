@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "source_revision": "14338f005e47d392202ab45fbf4299423a7ad9b9",
+  "tested_merge_revision": "a5fd9a6d0a638d654f23f1f79602aae68d561ffe",
+  "scope": "Software and CPU/PostgreSQL/Kubernetes fixtures; no actual delegated containment, model or private-staging acceptance",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50741419681,
+      "conclusion": "success",
+      "tests": 1047,
+      "seconds": 62.919,
+      "skipped": 4,
+      "coverage_percent": 79,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50741419658,
+      "conclusion": "success",
+      "tests": 1047,
+      "seconds": 53.41,
+      "skipped": 4,
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.223,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback",
+          "tests": 2,
+          "seconds": 0.259,
+          "skipped": 0
+        },
+        {
+          "scope": "revocation",
+          "tests": 2,
+          "seconds": 0.226,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50741419643,
+      "conclusion": "success",
+      "tests": 1047,
+      "seconds": 53.804,
+      "skipped": 7,
+      "kubernetes_rehearsal": "passed",
+      "followup_audits": {
+        "isolated": "passed",
+        "replacement": "passed",
+        "promotion_traffic": "passed"
+      },
+      "historical_workstation_audit_step": "passed",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "native_windows": {
+    "before": {
+      "tests": 2,
+      "seconds": 0.009,
+      "failures": 2,
+      "skipped": 0
+    },
+    "after": {
+      "tests": 101,
+      "seconds": 0.964,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 30
+    },
+    "classification": "simulated owned handles and ordinary files in place of cgroup interfaces; no actual child, signal or cgroup created by new tests"
+  },
+  "documentation": {
+    "source_files": 116,
+    "local_links": 1507,
+    "external_skipped": 166,
+    "errors": 0
+  },
+  "preserved_prior_artifacts": 220,
+  "heldout_review": "pending 0/30",
+  "final_inference": "paused",
+  "release_decision": "block",
+  "new_real_model_measurements": false,
+  "limitations": [
+    "Handled cancellation tests do not establish uninterruptible cleanup, kernel containment or real-model supervision",
+    "Historical network failure cause unresolved",
+    "Persistent approval restart/dual-write limitation unchanged",
+    "No new model quality, serving, GPU memory, recovery or cost measurement",
+    "Private staging unavailable; PR draft and unmerged"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-16",
+  "scope": "Synthetic unit/integration fixtures only; no model quality evaluation or independent labels",
+  "parent_git_revision": "90721387822e3bbe854ac8b3d9804b4c19532de1",
+  "baseline": {
+    "test_methods": 12,
+    "seconds": 0.12,
+    "assertion_failures": 38,
+    "errors": 16,
+    "nonpassing_methods": 10,
+    "passing_methods": 2,
+    "counts_are_subcases_not_independent_quality_samples": true
+  },
+  "candidate": {
+    "expanded_test_methods": 57,
+    "seconds": 1.167,
+    "skips": 0,
+    "new_methods": 12
+  },
+  "positive_controls": {
+    "languages": [
+      "en",
+      "ar"
+    ],
+    "native_completion": true,
+    "standard_completion_reasons": [
+      "stop",
+      "length"
+    ]
+  },
+  "load_fixture": {
+    "requests": 4,
+    "concurrency": 2,
+    "warmups": 0,
+    "completed": 2,
+    "transport_or_protocol_error": 2,
+    "by_language": {
+      "en": {
+        "attempted": 2,
+        "matched": 0
+      },
+      "ar": {
+        "attempted": 2,
+        "matched": 2
+      }
+    }
+  },
+  "exposed_quality_fixture": {
+    "dataset": "evaluation/bilingual-v1.json",
+    "dataset_sha256": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+    "attempted": 18,
+    "completed": 17,
+    "failed": 1,
+    "status": "incomplete_serving",
+    "case_inventory_preserved": true,
+    "answers": "Author-defined synthetic fixture responses; not real model outputs"
+  },
+  "limitation": "Malformed streams were not retained for historical real-model runs; no retrospective rescore or new held-out acceptance."
+}

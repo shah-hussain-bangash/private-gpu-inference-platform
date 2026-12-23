@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "source_revision": "93ea7a20c73f20ae64a2393fb2472304360953be",
+  "tested_merge_revision": "a52915e1959add75c1436ee100f4f0a47b618e61",
+  "scope": "Software and controlled ASGI/CPU/PostgreSQL/Kubernetes fixtures; no model/GPU or private-staging acceptance",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50759285317,
+      "conclusion": "success",
+      "tests": 1095,
+      "seconds": 75.51,
+      "skipped": 4,
+      "coverage_percent": 80,
+      "new_delivery_cases_passed": 5,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50759285493,
+      "conclusion": "success",
+      "tests": 1095,
+      "seconds": 81.444,
+      "skipped": 4,
+      "new_delivery_cases_passed": 5,
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.311,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback_audit_fault",
+          "tests": 2,
+          "seconds": 0.588,
+          "skipped": 0
+        },
+        {
+          "scope": "evidence_revocation",
+          "tests": 2,
+          "seconds": 0.281,
+          "skipped": 0
+        }
+      ],
+      "restore_fixture": "passed",
+      "gateway_crash_fixture": "passed"
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50759285579,
+      "conclusion": "success",
+      "tests": 1095,
+      "seconds": 76.995,
+      "skipped": 7,
+      "new_delivery_cases_passed": 5,
+      "kubernetes_fixture": "passed",
+      "isolated_caller_audit": "passed",
+      "replacement_audit": "passed",
+      "promotion_traffic_audit": "passed",
+      "workstation_consistency_audit": "verified; release blocked",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "native_verification": {
+    "scope": "Native Windows Python 3.14.8; ASGI send and disposable accounting/release fixtures",
+    "parent_tests": 2,
+    "parent_seconds": 13.096,
+    "parent_failures": 2,
+    "final_tests": 81,
+    "final_seconds": 32.48,
+    "final_skipped": 1,
+    "failures": 0,
+    "errors": 0,
+    "new_delivery_cases": 5,
+    "local_ruff": "unavailable; remote configured lint passed"
+  },
+  "documentation": {
+    "source_files": 124,
+    "checked_local_links": 1598,
+    "external_urls_skipped": 176,
+    "errors": 0
+  },
+  "preservation": {
+    "prior_artifacts": 236,
+    "protected_input_maps": 3,
+    "final_heldout_review": "pending 0/30",
+    "final_inference": "paused",
+    "original_checkout_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49"
+  },
+  "limitations": [
+    "ASGI send faults do not prove TCP/worker compatibility or remote abort acknowledgement",
+    "Inference completion does not establish client delivery; missing terminal response remains incomplete/unknown",
+    "Async cancellation does not preempt non-cooperative/native cleanup",
+    "No new model quality/load/GPU memory/recovery/cost measurement; historical failures unchanged",
+    "No private staging, model/kernel containment or production acceptance",
+    "No unchanged failed run retried, deployment, shared-state migration or merge"
+  ]
+}

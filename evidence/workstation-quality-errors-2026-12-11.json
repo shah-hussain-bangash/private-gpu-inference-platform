@@ -1,0 +1,591 @@
+{
+  "schema_version": 1,
+  "mode": "offline-exposed-paired-error-analysis",
+  "source_git_revision": "7c8e6c993227b6029a39aabfe42b0c3336c26254",
+  "source_provenance": "real-local-GPU-synthetic-documents",
+  "baseline": "task-routed",
+  "candidate": "bilingual-fewshot-v1",
+  "datasets": [
+    {
+      "dataset": "synthetic-procurement-bilingual-v1",
+      "dataset_sha256": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+      "case_ids": 18,
+      "english_arabic_pairs": 9,
+      "by_language": {
+        "en": {
+          "cases": 9,
+          "paired_transitions": {
+            "both_correct": 9,
+            "recovered": 0,
+            "regressed": 0,
+            "both_wrong": 0
+          },
+          "cohorts": {
+            "extraction": {
+              "cases": 3,
+              "baseline": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              },
+              "candidate": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              }
+            },
+            "citation": {
+              "cases": 3,
+              "baseline": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              },
+              "candidate": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              }
+            },
+            "required_abstention": {
+              "cases": 3,
+              "baseline": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              },
+              "candidate": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              }
+            },
+            "answerable_abstention_control": {
+              "cases": 0,
+              "baseline": {
+                "completed": 0,
+                "strict_matches": 0,
+                "diagnostic_counts": {}
+              },
+              "candidate": {
+                "completed": 0,
+                "strict_matches": 0,
+                "diagnostic_counts": {}
+              }
+            }
+          }
+        },
+        "ar": {
+          "cases": 9,
+          "paired_transitions": {
+            "both_correct": 9,
+            "recovered": 0,
+            "regressed": 0,
+            "both_wrong": 0
+          },
+          "cohorts": {
+            "extraction": {
+              "cases": 3,
+              "baseline": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              },
+              "candidate": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              }
+            },
+            "citation": {
+              "cases": 3,
+              "baseline": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              },
+              "candidate": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              }
+            },
+            "required_abstention": {
+              "cases": 3,
+              "baseline": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              },
+              "candidate": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              }
+            },
+            "answerable_abstention_control": {
+              "cases": 0,
+              "baseline": {
+                "completed": 0,
+                "strict_matches": 0,
+                "diagnostic_counts": {}
+              },
+              "candidate": {
+                "completed": 0,
+                "strict_matches": 0,
+                "diagnostic_counts": {}
+              }
+            }
+          }
+        }
+      },
+      "changed_or_wrong_cases": []
+    },
+    {
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "dataset_sha256": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+      "case_ids": 24,
+      "english_arabic_pairs": 12,
+      "by_language": {
+        "en": {
+          "cases": 12,
+          "paired_transitions": {
+            "both_correct": 11,
+            "recovered": 1,
+            "regressed": 0,
+            "both_wrong": 0
+          },
+          "cohorts": {
+            "extraction": {
+              "cases": 4,
+              "baseline": {
+                "completed": 4,
+                "strict_matches": 4,
+                "diagnostic_counts": {
+                  "strict_match": 4
+                }
+              },
+              "candidate": {
+                "completed": 4,
+                "strict_matches": 4,
+                "diagnostic_counts": {
+                  "strict_match": 4
+                }
+              }
+            },
+            "citation": {
+              "cases": 4,
+              "baseline": {
+                "completed": 4,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3,
+                  "wrong_source_id": 1
+                }
+              },
+              "candidate": {
+                "completed": 4,
+                "strict_matches": 4,
+                "diagnostic_counts": {
+                  "strict_match": 4
+                }
+              }
+            },
+            "required_abstention": {
+              "cases": 2,
+              "baseline": {
+                "completed": 2,
+                "strict_matches": 2,
+                "diagnostic_counts": {
+                  "strict_match": 2
+                }
+              },
+              "candidate": {
+                "completed": 2,
+                "strict_matches": 2,
+                "diagnostic_counts": {
+                  "strict_match": 2
+                }
+              }
+            },
+            "answerable_abstention_control": {
+              "cases": 2,
+              "baseline": {
+                "completed": 2,
+                "strict_matches": 2,
+                "diagnostic_counts": {
+                  "strict_match": 2
+                }
+              },
+              "candidate": {
+                "completed": 2,
+                "strict_matches": 2,
+                "diagnostic_counts": {
+                  "strict_match": 2
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "cases": 12,
+          "paired_transitions": {
+            "both_correct": 9,
+            "recovered": 1,
+            "regressed": 1,
+            "both_wrong": 1
+          },
+          "cohorts": {
+            "extraction": {
+              "cases": 4,
+              "baseline": {
+                "completed": 4,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3,
+                  "strict_value_mismatch": 1
+                }
+              },
+              "candidate": {
+                "completed": 4,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3,
+                  "strict_value_mismatch": 1
+                }
+              }
+            },
+            "citation": {
+              "cases": 4,
+              "baseline": {
+                "completed": 4,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "citation_contract_violation": 1,
+                  "strict_match": 3
+                }
+              },
+              "candidate": {
+                "completed": 4,
+                "strict_matches": 4,
+                "diagnostic_counts": {
+                  "strict_match": 4
+                }
+              }
+            },
+            "required_abstention": {
+              "cases": 2,
+              "baseline": {
+                "completed": 2,
+                "strict_matches": 2,
+                "diagnostic_counts": {
+                  "strict_match": 2
+                }
+              },
+              "candidate": {
+                "completed": 2,
+                "strict_matches": 1,
+                "diagnostic_counts": {
+                  "required_abstention_contract_violation": 1,
+                  "strict_match": 1
+                }
+              }
+            },
+            "answerable_abstention_control": {
+              "cases": 2,
+              "baseline": {
+                "completed": 2,
+                "strict_matches": 2,
+                "diagnostic_counts": {
+                  "strict_match": 2
+                }
+              },
+              "candidate": {
+                "completed": 2,
+                "strict_matches": 2,
+                "diagnostic_counts": {
+                  "strict_match": 2
+                }
+              }
+            }
+          }
+        }
+      },
+      "changed_or_wrong_cases": [
+        {
+          "id": "holdout-source-04-en",
+          "language": "en",
+          "cohort": "citation",
+          "transition": "recovered",
+          "baseline_error": "wrong_source_id",
+          "candidate_error": "strict_match"
+        },
+        {
+          "id": "holdout-number-02-ar",
+          "language": "ar",
+          "cohort": "extraction",
+          "transition": "both_wrong",
+          "baseline_error": "strict_value_mismatch",
+          "candidate_error": "strict_value_mismatch"
+        },
+        {
+          "id": "holdout-source-04-ar",
+          "language": "ar",
+          "cohort": "citation",
+          "transition": "recovered",
+          "baseline_error": "citation_contract_violation",
+          "candidate_error": "strict_match"
+        },
+        {
+          "id": "holdout-uncertainty-02-ar",
+          "language": "ar",
+          "cohort": "required_abstention",
+          "transition": "regressed",
+          "baseline_error": "strict_match",
+          "candidate_error": "required_abstention_contract_violation"
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+      "case_ids": 18,
+      "english_arabic_pairs": 9,
+      "by_language": {
+        "en": {
+          "cases": 9,
+          "paired_transitions": {
+            "both_correct": 8,
+            "recovered": 1,
+            "regressed": 0,
+            "both_wrong": 0
+          },
+          "cohorts": {
+            "extraction": {
+              "cases": 3,
+              "baseline": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              },
+              "candidate": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              }
+            },
+            "citation": {
+              "cases": 3,
+              "baseline": {
+                "completed": 3,
+                "strict_matches": 2,
+                "diagnostic_counts": {
+                  "strict_match": 2,
+                  "wrong_source_id": 1
+                }
+              },
+              "candidate": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              }
+            },
+            "required_abstention": {
+              "cases": 2,
+              "baseline": {
+                "completed": 2,
+                "strict_matches": 2,
+                "diagnostic_counts": {
+                  "strict_match": 2
+                }
+              },
+              "candidate": {
+                "completed": 2,
+                "strict_matches": 2,
+                "diagnostic_counts": {
+                  "strict_match": 2
+                }
+              }
+            },
+            "answerable_abstention_control": {
+              "cases": 1,
+              "baseline": {
+                "completed": 1,
+                "strict_matches": 1,
+                "diagnostic_counts": {
+                  "strict_match": 1
+                }
+              },
+              "candidate": {
+                "completed": 1,
+                "strict_matches": 1,
+                "diagnostic_counts": {
+                  "strict_match": 1
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "cases": 9,
+          "paired_transitions": {
+            "both_correct": 5,
+            "recovered": 4,
+            "regressed": 0,
+            "both_wrong": 0
+          },
+          "cohorts": {
+            "extraction": {
+              "cases": 3,
+              "baseline": {
+                "completed": 3,
+                "strict_matches": 2,
+                "diagnostic_counts": {
+                  "strict_match": 2,
+                  "strict_value_mismatch": 1
+                }
+              },
+              "candidate": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              }
+            },
+            "citation": {
+              "cases": 3,
+              "baseline": {
+                "completed": 3,
+                "strict_matches": 1,
+                "diagnostic_counts": {
+                  "citation_contract_violation": 1,
+                  "strict_match": 1,
+                  "supported_answer_withheld": 1
+                }
+              },
+              "candidate": {
+                "completed": 3,
+                "strict_matches": 3,
+                "diagnostic_counts": {
+                  "strict_match": 3
+                }
+              }
+            },
+            "required_abstention": {
+              "cases": 2,
+              "baseline": {
+                "completed": 2,
+                "strict_matches": 2,
+                "diagnostic_counts": {
+                  "strict_match": 2
+                }
+              },
+              "candidate": {
+                "completed": 2,
+                "strict_matches": 2,
+                "diagnostic_counts": {
+                  "strict_match": 2
+                }
+              }
+            },
+            "answerable_abstention_control": {
+              "cases": 1,
+              "baseline": {
+                "completed": 1,
+                "strict_matches": 0,
+                "diagnostic_counts": {
+                  "supported_answer_withheld": 1
+                }
+              },
+              "candidate": {
+                "completed": 1,
+                "strict_matches": 1,
+                "diagnostic_counts": {
+                  "strict_match": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "changed_or_wrong_cases": [
+        {
+          "id": "fresh-inspection-en",
+          "language": "en",
+          "cohort": "citation",
+          "transition": "recovered",
+          "baseline_error": "wrong_source_id",
+          "candidate_error": "strict_match"
+        },
+        {
+          "id": "fresh-supplier-ar",
+          "language": "ar",
+          "cohort": "extraction",
+          "transition": "recovered",
+          "baseline_error": "strict_value_mismatch",
+          "candidate_error": "strict_match"
+        },
+        {
+          "id": "fresh-inspection-ar",
+          "language": "ar",
+          "cohort": "citation",
+          "transition": "recovered",
+          "baseline_error": "supported_answer_withheld",
+          "candidate_error": "strict_match"
+        },
+        {
+          "id": "fresh-approval-ar",
+          "language": "ar",
+          "cohort": "citation",
+          "transition": "recovered",
+          "baseline_error": "citation_contract_violation",
+          "candidate_error": "strict_match"
+        },
+        {
+          "id": "fresh-confirmed-ar",
+          "language": "ar",
+          "cohort": "answerable_abstention_control",
+          "transition": "recovered",
+          "baseline_error": "supported_answer_withheld",
+          "candidate_error": "strict_match"
+        }
+      ]
+    }
+  ],
+  "release_authorization": "Not provided by this diagnostic.",
+  "scope": "Exposed synthetic cases; no new inference, independent sampling or semantic adjudication.",
+  "case_ids": 60,
+  "english_arabic_pairs": 30,
+  "input_report_sha256": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c"
+}

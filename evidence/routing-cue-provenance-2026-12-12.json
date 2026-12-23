@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "scope": "offline exposed task-cue/prefix audit plus author-defined routing stress fixtures; no model",
+  "analysis_source_revision": "ca7a8c8654a24000e8a6b1aaa28714375cfa6dd4",
+  "generated_at_utc": "2026-12-12T06:06:11.531209+00:00",
+  "files_sha256": {
+    "evidence/routing-cue-analysis-2026-12-12.json": "d160e481a46c3e8c610ce190bd8ecd7f2981e72f23a5dac3ae15c71bdcbaf883"
+  },
+  "implementation_sources_sha256": {
+    "rehearsal/quality_routing.py": "ca942e50787abd87af4b0d77e384527d17ba481de6253bc1feca1191fa425fce",
+    "tests/test_quality_routing.py": "f4467f3a76dd13a367564d11bef860fb8b54b871487ef79cc3d9f430e22c7ff1",
+    "rehearsal/evaluate.py": "8a717b3bdbb3030546aa6f24c116068aca7e9b452dc6ddceb420acbe1cdd52eb"
+  },
+  "exposed_dataset_sha256": {
+    "synthetic-procurement-bilingual-v1": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+    "synthetic-procurement-bilingual-holdout-v1": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+    "synthetic-procurement-bilingual-workstation-challenge-v1": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df"
+  },
+  "stress_fixture_sha256": "c23164f06e48c6df414d164679ef96c6c25c6f4d63c9c145fae4d97dae3acfaa",
+  "preserved_prior_artifacts_sha256": {
+    "evidence/cuda-allocation-provenance-2026-12-11.json": "03c8ccebdd1db02f533091f85faf8fd8c272a33b778b2a414cf2a97024733d1e",
+    "evidence/cuda-allocation-probe-2026-12-11/cuda_capability_probe_2026_12_11.py": "9b8a90d8956305b80c294263a1200d650182ab2449614e9fc6f21ee57705d153",
+    "evidence/cuda-allocation-probe-2026-12-11/check_cuda_capability_probe.py": "12ab07f64aa4840232e7be3a42d3ed1a88cb754e9be505d6dbc77104c81a2790",
+    "evidence/cuda-allocation-probe-2026-12-11/cuda_allocation_probe_2026_12_11.py": "66d24f55abe10ff2c5d36e19aa9218afdc4f30fd2d14a63221310fa2dae154c2",
+    "evidence/cuda-allocation-probe-2026-12-11/check_cuda_allocation_probe.py": "9371de1454cbfecde8863fc675ca8d07fba38d4c4d0bf6970ff361197ae8fea0",
+    "evidence/cuda-allocation-probe-2026-12-11/run_cuda_allocation_probe.py": "99d490a107796ae9477762e7e964ee1b0d4d937da2638dd7a4262807bd07f0a8",
+    "evidence/cuda-allocation-granule-2026-12-11.json": "9d8c84cc4d2adffddb96d6b06c43f632067d17416146563090245d07f7ec82c1",
+    "evidence/workstation-attempt-02-report-2026-12-11.json": "a6ab67be10b57588305c3836661b5fc311fa16c42636575813b8752ccbeea824",
+    "evidence/workstation-attempt-02-preflight-2026-12-11.json": "34206a8adfe5a292134671713285c86af0720bed290de3ec6ecf65651383819b",
+    "evidence/workstation-attempt-02-postflight-2026-12-11.json": "86392c2461069d19bad62c58382de044f8e0ef57293074c772752e3c03d8d54c",
+    "evidence/workstation-attempt-02-harness-2026-12-11.json": "9dfa04d23439c9c625636826f8278949a14f4ac87d7e36a3005eb08cd564d733",
+    "evidence/workstation-attempt-02-decision-2026-12-11.json": "6e1a9e2132d29a2d85f341ecdf940999feb564be4b52d61f4d95e8974decede9",
+    "evidence/workstation-attempt-02-verification-2026-12-11.json": "c7f301ca86c4099dd450f98d6174ce22b3ad017db832128e662c690c9d5d422e",
+    "evidence/workstation-attempt-02-harness-2026-12-11.py": "28a889b5bfeaa82b4e5ca3a925ab908be22878efa625ae5b0330a8f323ce1956",
+    "evidence/workstation-harness-2026-12-11.json": "0e77291b7906ed101615c826795e0c5679398b753cfe00b338c954e8704a96ac",
+    "evidence/workstation-postflight-2026-12-11.json": "7f543b388a60f7221dd4fd2913a47186b1883cd81f4ed1289fa0c7f749bf5de1",
+    "evidence/workstation-preflight-2026-12-11.json": "b0ee6a4ef72ac84526e7994abe7507645e870ca8a04339ca6c15e58e0ddd90c7",
+    "evidence/workstation-quality-decision-2026-12-11.json": "3e7fc1eaef5369b3ab0081d61c2c901429375575a781af7511d3eaeb0714a539",
+    "evidence/workstation-quality-errors-2026-12-11.json": "b0aa45025d91ff05431aa86f467af7c2241d70c76c6904cb5d50036dc79739ed",
+    "evidence/workstation-serving-2026-12-11.json": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c",
+    "evidence/workstation-verification-2026-12-11.json": "332a96d764c067549eb6b5df3dc7ae90bb96c6a72e990108ff30e95cdadcb984",
+    "evidence/cuda-profile-probe-2026-12-11/cuda_capability_probe_2026_12_11.py": "9b8a90d8956305b80c294263a1200d650182ab2449614e9fc6f21ee57705d153",
+    "evidence/cuda-profile-probe-2026-12-11/check_cuda_capability_probe.py": "12ab07f64aa4840232e7be3a42d3ed1a88cb754e9be505d6dbc77104c81a2790",
+    "evidence/cuda-profile-probe-2026-12-11/cuda_profile_probe_2026_12_11.py": "5eecf16707dab878fcf84e3ca1129baf678017e6327ece7fb4e715ba28676f52",
+    "evidence/cuda-profile-probe-2026-12-11/check_cuda_profile_probe.py": "6304c15b2df1ff45d8521238e5e27d2219635fabfc837a75a2d19eb1a5e11c6c",
+    "evidence/cuda-profile-probe-2026-12-11/run_cuda_profile_probe.py": "c532ab742442c71810a3e2e263cc0695a677965844897bb506e555082c46e3bb",
+    "evidence/cuda-profile-granule-2026-12-11.json": "375c05e445ccae9e76249d5d2fd4081ff518ce5ae1203a3c90ea11867b62ae3e",
+    "evidence/cuda-profile-provenance-2026-12-11.json": "7aa6621ac7f251ef86d9e1626cb6549f5f46ddd43ebb9746b65f95c46278131b",
+    "evidence/model-allocation-trace-03-2026-12-11/sitecustomize.py": "42ca1fc77e0cdf3f1b6b9154f5e5658e5be1a52d3159c9209ba2e9572ac9f7d0",
+    "evidence/model-allocation-trace-03-2026-12-11/check_hook.py": "92d3f5a70f0931b822d971acc1fc018f34687c14e2e4c3d05481f2535d227c0c",
+    "evidence/model-allocation-trace-03-2026-12-11/run_allocation_trace_03.py": "4b843a0a38c1ab16696163ca27658200858b70de9422d7fac3e0fe9f37028f08",
+    "evidence/model-allocation-trace-03-2026-12-11/restore_existing_dashboard_03.py": "c6add36e73c588e48c466f7e070c19b3255afc632970d4702f2304b854fab27f",
+    "evidence/model-allocation-checkpoint-03-2026-12-11.json": "2c496cacf92b88b87d8da7b878c63802fdf1987e31137a4cd5ba371d0b296965",
+    "evidence/model-allocation-trace-03-2026-12-11/process-1.jsonl": "108ccfa293322d957b3b895d02c8051b6414d5a15f9e77e4df3b9da52bd34bb9",
+    "evidence/model-allocation-trace-03-2026-12-11/process-2.jsonl": "108ccfa293322d957b3b895d02c8051b6414d5a15f9e77e4df3b9da52bd34bb9",
+    "evidence/model-allocation-trace-03-2026-12-11/process-3.jsonl": "108ccfa293322d957b3b895d02c8051b6414d5a15f9e77e4df3b9da52bd34bb9",
+    "evidence/model-allocation-trace-03-2026-12-11/process-4.jsonl": "8e4dc402b16b1d77d6fd126e6021199d4bd87b792945baf2b313234772a20fa4",
+    "evidence/model-allocation-trace-03-2026-12-11/check_hook_portable.py": "8a248bb6e1a81ec4d98be9440a722eb4c2edb24096730c42c6ee28d4e556defd",
+    "evidence/model-allocation-interruption-03-2026-12-11.json": "669771aee184d95fed96e64be0b9aa6e6c69abcc7f99e122df1213dbbf00615b",
+    "evidence/host-incident-tools-2026-12-11/collect_host_incident_2026_12_11.ps1": "3d5cc52eca14ca1572fef53943c0dd632d74292af88850336bf4b875a420c8a7",
+    "evidence/host-incident-tools-2026-12-11/analyse_host_incident.py": "86f8a52cb3fe4f7163c75e51b1064df3b2b578d2a2f7f97cfe4e8d8f3c68bdc9",
+    "evidence/host-incident-tools-2026-12-11/check_host_incident.py": "afc78c1985a5e9f40cbf38b8d3d4efa1c3acc51b839213a94ad7850d55f3ced9",
+    "evidence/host-incident-observation-2026-12-11.json": "02b58946d2b5046ee8fcc8964a3f61492de93d03dc798b96ecebbd9812723392",
+    "evidence/host-incident-analysis-2026-12-11.json": "3d496f64772437b9cd6433066c97736a92afacc5342f603b3f685783277e30f1",
+    "evidence/host-incident-provenance-2026-12-11.json": "71cddebb4da1d18f62844157e9e4910173de74254871baf846eea1b9dce3f1fb",
+    "evidence/windows-host-monitor-bounded-observation-2026-12-11.jsonl": "2406e825b51f917d12eab4467d2013308f32f250ef56d8acf03f8a2fe9ddc7bb",
+    "evidence/windows-host-monitor-synthetic-high-floor-2026-12-11.jsonl": "e3b090f600e9c0e55dd91681ffeb35a29d03a163c7cd38e8f8a40c48076465d1",
+    "evidence/windows-host-monitor-owned-observer-interruption-2026-12-11.jsonl": "c0790aa4c63de428b756725a145c64c5654a1863f34b607ad010aafeb2c4ce28",
+    "evidence/windows-host-monitor-harness-2026-12-11.py": "e6ccf77b679b8d59a64ac6bdb3f8fbac2a40c4e97c81f9b947f74f817010d72e",
+    "evidence/windows-host-monitor-trial-2026-12-11.json": "762dc98f06efbdded2c9a0027d3f6a2f4bbe351ff86446a58d66b45f4085eccf",
+    "evidence/windows-host-monitor-provenance-2026-12-11.json": "a1a2a6a889ca67ff2eb160dcd90fc61f140065a51d3c927d77d97d5a26afd0ee",
+    "evidence/host-guard-owned-observer-loss-2026-12-12.jsonl": "6c3bc3cbfa151ca85b427ad3f636a220c75c016f2bb21739c8d6a596c5f01e59",
+    "evidence/host-guard-alive-but-stale-2026-12-12.jsonl": "a7eed1d7d8bd693e15d6a278f93ec0480fae1b40ca10a96f083aa13dd675c146",
+    "evidence/host-guard-harness-2026-12-12.py": "4810c4e3d154f8a6ae0e07263d962156a8e112c1592d7c9ad920cd31cd42fba6",
+    "evidence/host-guard-trial-2026-12-12.json": "f1f6ca6e5575c679befe30fba83ddf1914bae27d71d80ee06b9a5c40661d1100",
+    "evidence/host-guard-provenance-2026-12-12.json": "43f134b03216d7a19a90f70d5170d821f0778fe8d87e3f36811e1a79b4597636",
+    "evidence/owned-cpu-guard-held-owned-timer-2026-12-12.jsonl": "fecd34169ad20b7221c3fc0f870a5fc618991ac319d48c867a305966ad4dcb82",
+    "evidence/owned-cpu-harness-2026-12-12.py": "84cf5f15fbdc8c702acbf4ed966af64a361a09dfca1d387c6c39c3c501992ecb",
+    "evidence/owned-cpu-trial-2026-12-12.json": "dad5aa02cc2aa51e377584278e5be987b6d9bb71facfc2d5a5bdaaa96a31e5ee",
+    "evidence/owned-cpu-provenance-2026-12-12.json": "0d93aff34ef9309cf9d7f0b23667000875054c8478db4a6207670696935611ca"
+  },
+  "frozen_inputs_sha256": {
+    "workstation-quality-policy-v1.json": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+    "candidate-freeze-v1.json": "462d628c6f5bb03c5fbffa34518ede74872c7391564b49925c071d8bc600ed3a",
+    "bilingual-heldout-v2.json": "e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa",
+    "heldout-review-v2.json": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8"
+  },
+  "historical_model_reference": {
+    "report_sha256": "59f32a67aa64514fd5056af583512832f2cb96a81ca296e091dd1d69451fcd09",
+    "source_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+    "six_runs_prompt_rule_hashes_match_current_rules": true,
+    "paired_error_analysis_replay": "exact semantic match; original bytes preserved",
+    "wire_payload_authentication": "not established; current AST shape is not historical execution proof"
+  },
+  "local_tests": {
+    "full_suite": {
+      "command": "python -m unittest discover -s tests -v",
+      "tests": 424,
+      "passed": 423,
+      "skipped": 1,
+      "seconds": 188.999,
+      "skip_reason": "isolated PostgreSQL environment not configured"
+    },
+    "targeted_corrected": {
+      "tests": 8,
+      "passed": 8,
+      "seconds": 0.136
+    },
+    "initial_development_failure": {
+      "tests": 8,
+      "failed": 1,
+      "seconds": 0.183,
+      "expected_cue_calls": 76,
+      "observed_cue_calls": 136,
+      "correction": "Reuse exposed predictions for aggregate scoring; assertion unchanged",
+      "failed_source_revision": "Uncommitted development bytes; not retained as a Git revision"
+    },
+    "lint": {
+      "command": "ruff check --target-version py311 --select E9,F63,F7,F82 platform_local rehearsal deploy tests",
+      "result": "passed"
+    },
+    "warnings": {
+      "sqlite_resource_warning_present": true,
+      "asyncio_slow_task_diagnostics_present": true
+    },
+    "model_requests": 0,
+    "gpu_requests": 0,
+    "heldout_inference": "pending; no requests",
+    "staged_verification_note": "Initial exact-byte check found the pre-existing evaluate.py CRLF/LF difference. Both digests are retained separately; no source normalization or historical evidence rewrite was used."
+  },
+  "finding": "Exposed cue routing matches 30/30 per language but selected stress intent matches 3/8 per language; no new model-quality scores.",
+  "model_requests": 0,
+  "serving_recovery_trials": 0,
+  "heldout_review_and_inference": "pending; unchanged",
+  "evaluator_prompt_dataset_threshold_changes": false,
+  "historical_audit": "verified consistency / block",
+  "earlier_strict_startup_decision": "semantically unchanged / block",
+  "overall_release": "block; unchanged",
+  "limitations": [
+    "Annotated task category is not an answer label and can be legitimate application input.",
+    "Cue/category matches and prefix identity are static diagnostics, not model answer quality or causal ablation.",
+    "The 16 stress/control cases are author-defined, deliberately selected, and lack independent semantic review.",
+    "Neither 30/30 exposed matches nor 3/8 selected stress matches estimates natural routing prevalence.",
+    "No frozen candidate change, fresh held-out analysis/approval, actual model route, cost comparison or deployment occurred."
+  ],
+  "implementation_git_blobs_sha256": {
+    "rehearsal/quality_routing.py": "ca942e50787abd87af4b0d77e384527d17ba481de6253bc1feca1191fa425fce",
+    "tests/test_quality_routing.py": "f4467f3a76dd13a367564d11bef860fb8b54b871487ef79cc3d9f430e22c7ff1",
+    "rehearsal/evaluate.py": "93bf5bd1d7a5431e81c22991b8f814bc765d9e886f2c47a7c45806da95f8bfa5"
+  },
+  "source_byte_scope": "implementation_sources_sha256 hashes inspected worktree bytes; implementation_git_blobs_sha256 hashes committed bytes. Unchanged evaluate.py uses CRLF in this Windows worktree and LF in Git; new diagnostic/test bytes match both. No evaluator source was edited."
+}

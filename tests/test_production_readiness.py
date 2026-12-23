@@ -1,4 +1,5 @@
 import json
+from contextlib import closing
 import sqlite3
 import tempfile
 import unittest
@@ -32,7 +33,7 @@ class ProductionReviewTests(unittest.IsolatedAsyncioTestCase):
             result = snapshot_restore(db)
             self.assertTrue(result["integrity_ok"])
             self.assertTrue(result["release_state_preserved"])
-            with sqlite3.connect(db) as live:
+            with closing(sqlite3.connect(db)) as live:
                 self.assertEqual(live.execute("SELECT active FROM release_state").fetchone(), ("stable",))
             self.assertEqual(list(Path(tmp).glob("*backup*")), [])
 
@@ -80,6 +81,7 @@ class EvidenceCompilerTests(unittest.TestCase):
             revision="a" * 40, deployment="gpu-staging", dataset="bilingual-holdout-v1",
             private_session=None, private_quality=None, managed_session=None, managed_quality=None,
             recovery=None, staging=None, attestations=None,
+            minimum_english=".9", minimum_arabic=".9",
             max_p95_first_delta_ms="1500", max_p95_completion_ms="8000", min_throughput="1", max_recovery_seconds="60",
         )
 
@@ -99,7 +101,9 @@ class EvidenceCompilerTests(unittest.TestCase):
         profiles = [
             {"run_label": label, "workload": "synthetic-bilingual", "requests": 8, "concurrency": concurrent,
              "warmup_outcomes": {"completed": 2}, "outcomes": {"completed": 8},
-             "successful_requests_per_second": 5, "p95_time_to_first_delta_ms": 900, "p95_completion_ms": 3200}
+             "exact_match": {lang: {"attempted": 4, "matched": 4} for lang in ("en", "ar")},
+             "elapsed_seconds": 4, "successful_requests_per_second": 2,
+             "p95_time_to_first_delta_ms": 900, "p95_completion_ms": 3200}
             for label, concurrent in (("baseline", 1), ("concurrent", 2))
         ]
         session = {"provenance": "operator-selected-gpu", "capture_id": "f" * 32, "git_revision": self.args.revision,
@@ -121,6 +125,8 @@ class EvidenceCompilerTests(unittest.TestCase):
         self.save("managed_session", {**session, "capture_id": "b" * 32, "provenance": "operator-declared-managed"})
         self.save("managed_quality", {**quality, "declared_capture_id": "b" * 32})
         self.save("recovery", {"declared_capture_id": "f" * 32, "status": "recovered",
+                               "baseline_probe_outcome": "completed", "baseline_probe_exact_match": True,
+                               "recovery_probe_outcome": "completed",
                                "recovery_probe_exact_match": True, "observed_unready_to_success_seconds": 9,
                                "checkpoint_elapsed_seconds": {
                                    "baseline_inference_completed": 1, "upstream_unready": 5,

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "status": "frozen",
+  "candidate": "bilingual-fewshot-v1",
+  "frozen_at": "2026-12-07T07:33:16.106526+00:00",
+  "prompt_rules_sha256": "c8b8b5341fe2b674db89fc00b344de7c7c79620503b0d50abbbe1c3c74612e2a",
+  "policy_sha256": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+  "development_source_sha256": "65ddacf768952553833bf9497a9cc1b52c7f3e8c4600955a4087009d66374c48",
+  "selection_basis": "18/18 development; 18/18 exposed workstation regression challenge with no lost baseline-correct cases; old holdout 22/24 with two Arabic misses retained.",
+  "heldout_created": false,
+  "independent_label_review_required": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-12-11T04:58:52.264777+00:00",
+  "source_revision": "7c8e6c993227b6029a39aabfe42b0c3336c26254",
+  "scope": "real local GPU; exposed synthetic quality/load; owned inference-worker restarts only",
+  "overall_timeout_seconds": 600,
+  "fresh_heldout_inference": "not invoked; remains pending",
+  "existing_services": "not stopped/restarted; owned loopback worker and gateway only",
+  "report": "gpu-serving-2026-12-11-attempt-01.json",
+  "runtime_work_directory": "new private local work directory; logs not published",
+  "runner_completed": true,
+  "source_unchanged": true,
+  "finished_at": "2026-12-11T05:01:26.072034+00:00",
+  "harness_exit_code": 0,
+  "report_sha256": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c"
+}

@@ -1,0 +1,19 @@
+{
+  "scope": "real controlled CPU trace-hook positive control, not a vLLM cause or quality result",
+  "child_exit_code": 0,
+  "event_counts": {
+    "hook_loaded": 2,
+    "register_sent": 1,
+    "tracker_cleanup_before": 1,
+    "tracker_cleanup_returned": 1
+  },
+  "registered_to_cleaned_identity_match": true,
+  "registered_names": 1,
+  "cleanup_returned_name_absent": true,
+  "warning_counts": [
+    1
+  ],
+  "hook_source_sha256": "b2cff4f376bb9023d3db765c349f23907548f63ef5cae02f174b4a60a4013b41",
+  "stderr_sha256": "cf63aea93b451b06c673b5898d93fa92913d2850408c2abdbe3f439bc8a9ab79",
+  "manual_sem_unlink_calls": 0
+}

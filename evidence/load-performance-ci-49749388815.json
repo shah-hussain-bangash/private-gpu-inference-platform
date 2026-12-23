@@ -1,0 +1,189 @@
+{
+  "head": "51902d194c0fb4a93af780d1f7935b687d10ce3b",
+  "tested_merge": "adce347ec6f5a72b6fd3ed5c3ec7271221b4fc1d",
+  "draft": true,
+  "merged": false,
+  "runs": [
+    {
+      "id": 49749388666,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 179,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49749388666/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49749388666/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 49749388815,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 159,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49749388815/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49749388815/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 49749388647,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 227,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49749388647/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49749388647/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "summaries": [
+    {
+      "id": 153256744290,
+      "tests": [
+        "Ran 844 tests in 55.135s"
+      ],
+      "skips": [
+        "2026-12-16T08:04:31.7407715Z OK (skipped=4)"
+      ],
+      "merge": "adce347ec6f5a72b6fd3ed5c3ec7271221b4fc1d",
+      "coverage": [
+        "2026-12-16T08:04:32.9407615Z TOTAL                                        10753   2233   3258    477    78%"
+      ]
+    },
+    {
+      "id": 153256743120,
+      "tests": [
+        "Ran 844 tests in 47.765s",
+        "Ran 2 tests in 0.231s",
+        "Ran 2 tests in 0.267s",
+        "Ran 2 tests in 0.226s"
+      ],
+      "skips": [
+        "2026-12-16T08:04:20.0590538Z OK (skipped=4)"
+      ],
+      "merge": "adce347ec6f5a72b6fd3ed5c3ec7271221b4fc1d"
+    },
+    {
+      "id": 153256742999,
+      "tests": [
+        "Ran 844 tests in 59.662s"
+      ],
+      "skips": [
+        "2026-12-16T08:04:20.2121171Z OK (skipped=7)"
+      ],
+      "merge": "adce347ec6f5a72b6fd3ed5c3ec7271221b4fc1d"
+    }
+  ],
+  "fixture_capture": {
+    "sha256": "58c65ecd834a13e4233d7249b0459ec99570dc900143d9efe1809c714ea23fec",
+    "provenance": "protocol-fixture-no-gpu",
+    "revision": "adce347ec6f5a72b6fd3ed5c3ec7271221b4fc1d",
+    "checks": [
+      {
+        "minimum_seconds": "0.1440909213713853441521600130",
+        "maximum_seconds": "0.1440935166923333243274885401"
+      },
+      {
+        "minimum_seconds": "0.1212644854217351432057782527",
+        "maximum_seconds": "0.1212663235840261935258941497"
+      }
+    ],
+    "profiles": [
+      {
+        "started_at_utc": "2026-12-16T08:04:25.557814+00:00",
+        "schema_version": 1,
+        "run_label": "baseline",
+        "workload": "synthetic-bilingual-exact-response-v1",
+        "requests": 8,
+        "concurrency": 1,
+        "warmup_outcomes": {
+          "completed": 2
+        },
+        "elapsed_seconds": 0.1441,
+        "outcomes": {
+          "completed": 8
+        },
+        "successful_requests_per_second": 55.52,
+        "p95_time_to_first_delta_ms": 30.705,
+        "p95_completion_ms": 31.086,
+        "exact_match": {
+          "en": {
+            "attempted": 4,
+            "matched": 4
+          },
+          "ar": {
+            "attempted": 4,
+            "matched": 4
+          }
+        }
+      },
+      {
+        "started_at_utc": "2026-12-16T08:04:25.762911+00:00",
+        "schema_version": 1,
+        "run_label": "concurrent",
+        "workload": "synthetic-bilingual-exact-response-v1",
+        "requests": 8,
+        "concurrency": 2,
+        "warmup_outcomes": {
+          "completed": 2
+        },
+        "elapsed_seconds": 0.1213,
+        "outcomes": {
+          "completed": 8
+        },
+        "successful_requests_per_second": 65.971,
+        "p95_time_to_first_delta_ms": 31.556,
+        "p95_completion_ms": 31.724,
+        "exact_match": {
+          "en": {
+            "attempted": 4,
+            "matched": 4
+          },
+          "ar": {
+            "attempted": 4,
+            "matched": 4
+          }
+        }
+      }
+    ],
+    "recovery": {
+      "schema_version": 1,
+      "label": "loopback-fixture-restart",
+      "started_at_utc": "2026-12-16T08:04:25.918339+00:00",
+      "timeout_seconds": 12,
+      "sample_interval_seconds": 0.05,
+      "checkpoint_elapsed_seconds": {
+        "baseline_inference_completed": 0.1425,
+        "upstream_unready": 0.3216,
+        "upstream_ready_after_outage": 0.8182,
+        "post_outage_inference_completed": 0.8605
+      },
+      "gateway_unavailable_polls": 0,
+      "probe_language": "en",
+      "baseline_probe_outcome": "completed",
+      "baseline_probe_exact_match": true,
+      "recovery_probe_outcome": "completed",
+      "recovery_probe_exact_match": true,
+      "recovery_probe_attempts": 1,
+      "recovery_probe_outcomes": {
+        "completed": 1
+      },
+      "recovery_probe_inexact_completions": 0,
+      "deadline_exceeded": false,
+      "observed_unready_to_success_seconds": 0.5389,
+      "status": "recovered"
+    }
+  },
+  "artifact_id": 16974969285,
+  "local": {
+    "tests": 60,
+    "seconds": 1.195,
+    "skips": 0,
+    "links": 1268,
+    "link_errors": 0
+  },
+  "overall_release": "blocked",
+  "independent_review": "pending 0/30",
+  "heldout": "paused",
+  "staging": "unavailable",
+  "new_real_model_measurements": false
+}

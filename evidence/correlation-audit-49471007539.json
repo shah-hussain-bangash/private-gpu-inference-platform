@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "Offline isolated CPU fixture consistency; not release acceptance or timeout repair.",
+  "passed": false,
+  "checks": {
+    "reported_totals_match": true,
+    "all_requests_complete_and_correct": false,
+    "unique_probe_ids": true,
+    "stable_success_response_metadata": false,
+    "caller_events_not_dropped": true,
+    "checkpoint_writes_succeeded": true,
+    "checkpoint_start_and_finish": true,
+    "checkpoint_metadata_matches": true,
+    "checkpoint_requests_match": true,
+    "checkpoint_final_summary_matches": true,
+    "trace_export_not_truncated": true,
+    "one_gateway_receipt_per_request": false,
+    "one_upstream_receipt_per_request": false,
+    "gateway_response_ids_and_outcomes_match": false
+  },
+  "computed_summary": {
+    "sample_pairs": 41,
+    "incomplete_pairs": 1,
+    "incorrect_pairs": 0,
+    "correct_pairs": 40,
+    "request_outcomes": {
+      "completed": 81,
+      "client_timeout": 1
+    }
+  },
+  "requests": 82,
+  "unique_probe_ids": 82,
+  "trace_rows": 2709,
+  "rejected_trace_rows": 0,
+  "gateway_ids_and_outcomes_matched": 81,
+  "completed_request_latency_ms": {
+    "method": "nearest rank",
+    "p50": 22.2,
+    "p95": 47.5,
+    "max": 92.7
+  },
+  "input_sha256": {
+    "isolated-stable-observations.json": "14c40b6bbf3da9232a6f35dfce871cf65ac6d92a56f246851e09c1b17091842a",
+    "isolated-correlation/kind-isolated-phases.progress.jsonl": "b9088849ea0c441a9ed5f318173ba91018aebc8bb7d9240ea87adb92fc32f83e",
+    "isolated-correlation/trace-private-inference-6f5d7df9fd-qc2fb-gateway.json": "4bef819c2cdcdd325e5e390ac5d11104450c8545481f38cfbff5ffc2073c182a",
+    "isolated-correlation/trace-private-inference-6f5d7df9fd-qc2fb-vllm.json": "3a209b160030bb495de32b868286c4a0c2727d440e67c3da7c8a978ea5c94734"
+  }
+}

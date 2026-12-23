@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-16",
+  "head": "1537f3549917035c1b011514bd5d91b7197dc894",
+  "tested_merge": "df3b1e8b71374604cb6eb24a783f37ba80288a8d",
+  "draft": true,
+  "merged": false,
+  "runs": [
+    {
+      "id": 49758512482,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 180,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49758512482/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49758512482/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 49758512415,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 160,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49758512415/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49758512415/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 49758512765,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 228,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49758512765/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49758512765/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "summaries": [
+    {
+      "id": 153287265935,
+      "tests": [
+        "Ran 852 tests in 58.414s"
+      ],
+      "skips": [
+        "2026-12-16T08:58:38.5175088Z OK (skipped=4)"
+      ],
+      "merge": "df3b1e8b71374604cb6eb24a783f37ba80288a8d",
+      "coverage": [
+        "2026-12-16T08:58:40.1207763Z TOTAL                                        10799   2241   3270    479    78%"
+      ],
+      "new_methods": 8
+    },
+    {
+      "id": 153287265789,
+      "tests": [
+        "Ran 852 tests in 49.502s",
+        "Ran 2 tests in 0.238s",
+        "Ran 2 tests in 0.314s",
+        "Ran 2 tests in 0.240s"
+      ],
+      "skips": [
+        "2026-12-16T08:58:28.2197562Z OK (skipped=4)"
+      ],
+      "merge": "df3b1e8b71374604cb6eb24a783f37ba80288a8d"
+    },
+    {
+      "id": 153287266375,
+      "tests": [
+        "Ran 852 tests in 61.855s"
+      ],
+      "skips": [
+        "2026-12-16T08:58:33.0138610Z OK (skipped=7)"
+      ],
+      "merge": "df3b1e8b71374604cb6eb24a783f37ba80288a8d",
+      "errors": []
+    }
+  ],
+  "local": {
+    "tests": 8,
+    "seconds": 0.002,
+    "skips": 0,
+    "current_context_exit": 2,
+    "retained_log_classification_exit": 1,
+    "links": 1276,
+    "link_errors": 0
+  },
+  "overall_release": "blocked",
+  "independent_review": "pending 0/30",
+  "heldout": "paused",
+  "gpu_startup": "paused",
+  "staging": "unavailable",
+  "new_real_model_measurements": false
+}

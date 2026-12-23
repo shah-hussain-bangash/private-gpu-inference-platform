@@ -1,0 +1,316 @@
+{
+  "inspection_date": "2026-12-07",
+  "github_main_revision": "a6f175441ddb88dfa6e347464268d6a886499188",
+  "local_start_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49",
+  "instructions": "No AGENTS.md found in the repository or the workspace ancestor paths inspected.",
+  "archived_variants": [
+    {
+      "variant": "baseline",
+      "tested_revision": "feb8dde862610480db1258a26803deb94887e5c8",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 2
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 5
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      }
+    },
+    {
+      "variant": "task-routed",
+      "tested_revision": "feb8dde862610480db1258a26803deb94887e5c8",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 5
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 8
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 1
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      }
+    },
+    {
+      "variant": "v1",
+      "tested_revision": "feb8dde862610480db1258a26803deb94887e5c8",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 4
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 8
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 1
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 1
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      }
+    },
+    {
+      "variant": "v2",
+      "tested_revision": "feb8dde862610480db1258a26803deb94887e5c8",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 4
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 7
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 0
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 1
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      }
+    }
+  ],
+  "observed_error_categories": [
+    {
+      "case": "fresh-supplier-ar",
+      "category": "identifier truncation",
+      "expected": "VN-48",
+      "observed": "48"
+    },
+    {
+      "case": "fresh-inspection-en",
+      "category": "unsupported citation despite source label appearing in input",
+      "expected": "S46",
+      "observed": "S71"
+    },
+    {
+      "case": "fresh-inspection-ar",
+      "category": "false abstention with supporting evidence",
+      "expected": "S46",
+      "observed": "UNKNOWN"
+    },
+    {
+      "case": "fresh-approval-ar",
+      "category": "answer type confusion: value instead of source ID",
+      "expected": "S64",
+      "observed": "F"
+    },
+    {
+      "case": "fresh-confirmed-ar",
+      "category": "false abstention on agreeing records",
+      "expected": "76",
+      "observed": "UNKNOWN"
+    }
+  ],
+  "evaluation_weaknesses": [
+    "Nine cases per language; wide statistical uncertainty.",
+    "The original holdout and workstation challenge have informed prompt tuning and are now regression data.",
+    "Task category is supplied from dataset metadata; task classification is not evaluated.",
+    "Abstention groups include supported positive cases as well as missing/conflicting claims; report subtypes separately.",
+    "Strict output matches conflate formatting and semantic correctness; diagnostics must not alter scoring.",
+    "Most archived case reports lack outputs and finish reasons, limiting causal error analysis.",
+    "Fixtures validate contracts but cannot establish real-model quality.",
+    "Synthetic templates do not cover OCR, document layouts, retrieval, access-controlled source ingestion or live NAWA integration.",
+    "Local serving restart measurements do not demonstrate gateway failover, database restore or multi-node availability."
+  ],
+  "frozen_dataset_hashes": {
+    "bilingual-holdout-v1.json": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+    "bilingual-v1.json": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+    "bilingual-workstation-challenge-v1.json": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df"
+  },
+  "quality_policy": {
+    "schema_version": 1,
+    "policy": "workstation-quality-v1",
+    "agreed_in": "User confirmation in this chat on 2026-12-07",
+    "comparison_baseline": "task-routed",
+    "challenge": {
+      "dataset": "bilingual-workstation-challenge-v1",
+      "cases_each_language": 9,
+      "minimum_matches_each_language": 8,
+      "required_citation_matches_each_language": 3,
+      "required_abstention_matches_each_language": 3,
+      "no_regressions_on_baseline_correct_cases": true
+    },
+    "heldout": {
+      "dataset": "bilingual-heldout-v2",
+      "cases_each_language": 30,
+      "minimum_matches_each_language": 27,
+      "required_citation_matches_each_language": 10,
+      "required_abstention_matches_each_language": 10,
+      "independent_label_review_required": true,
+      "review_status": "pending"
+    },
+    "all_requests_must_complete": true,
+    "strict_exact_match": true,
+    "candidate_freeze_before_heldout_creation": true,
+    "settings": {
+      "model": "Qwen/Qwen2.5-3B-Instruct-AWQ",
+      "quantisation": "AWQ",
+      "model_revision": "3559b226e8ce77211e2c1bd7ddfb7686fec4d6dd",
+      "temperature": 0,
+      "top_p": 1,
+      "max_output_tokens": 16,
+      "context_tokens": 1024,
+      "max_sequences": 1,
+      "gpu_memory_utilization": 0.55,
+      "eager": true
+    },
+    "limitations": [
+      "Synthetic tasks with known task-category routing supplied by the evaluator.",
+      "Small samples do not establish production document quality.",
+      "The old holdout and workstation challenge are development/regression data after prompt tuning."
+    ]
+  },
+  "candidate_rationale": "Test bilingual record/field binding, complete identifier copying, explicit supported-citation rules and positive agreement rules from draft PR #12 without changing scoring thresholds."
+}

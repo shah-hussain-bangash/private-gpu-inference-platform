@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "scope": "Actual new read-only native observers; injected Python cancellation, not an OS Ctrl-C/model/WSL/kernel trial",
+  "at_utc": "2026-12-21T06:40:03.317375+00:00",
+  "measured_git_revision": null,
+  "source_state": "Uncommitted working tree at measurement; exact hashes, not a clean measured Git revision",
+  "source_files_sha256": {
+    "rehearsal/workload_watchdog.py": "75546658b6628967782393fcb1d41f86b81317d44bc6fbb296402c0ee6d8c0b6",
+    "rehearsal/windows_host_monitor.py": "1cb59e7884b5810a59c9b621ea26a3628f80d1721a5dbc048a6c020ff8724f36",
+    "rehearsal/host_monitor_guard.py": "3c88a7e1551801279c0b07af30e5cd539565620c2911029f34c7297fa3ba9c72"
+  },
+  "source_lf_sha256": {
+    "rehearsal/workload_watchdog.py": "75546658b6628967782393fcb1d41f86b81317d44bc6fbb296402c0ee6d8c0b6",
+    "rehearsal/windows_host_monitor.py": "1cb59e7884b5810a59c9b621ea26a3628f80d1721a5dbc048a6c020ff8724f36",
+    "rehearsal/host_monitor_guard.py": "3c88a7e1551801279c0b07af30e5cd539565620c2911029f34c7297fa3ba9c72"
+  },
+  "probe_harness_sha256": "afc08a6cab1c93b62bc1e84306dee82fdfab1d4de0cc281cbcafd5f5325463d0",
+  "results": [
+    {
+      "mode": "normal",
+      "passed": true,
+      "current_before_stop": true,
+      "cancellation_reraised": false,
+      "stop_report": {
+        "status": "confirmed",
+        "wait_receipt": true,
+        "failures": {}
+      },
+      "wait_attempts": 1,
+      "stop_elapsed_seconds": 0.002707,
+      "successful_wait_receipts": 1,
+      "child_exited": true,
+      "parent_log_closed": true,
+      "guard_after_stop": {
+        "status": "hold",
+        "reasons": [
+          "observer-not-confirmed-running"
+        ]
+      },
+      "journal_sha256": "d0892b493d5dc326ddf49a0b32cad43be9f961fe8303ab7dc796a35d981413e1",
+      "journal_complete_records": 2,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "mode": "injected-signal-cancellation",
+      "passed": true,
+      "current_before_stop": true,
+      "cancellation_reraised": true,
+      "wait_attempts": 2,
+      "kill_attempts": 1,
+      "stop_elapsed_seconds": 3.012577,
+      "successful_wait_receipts": 1,
+      "child_exited": true,
+      "parent_log_closed": true,
+      "guard_after_stop": {
+        "status": "hold",
+        "reasons": [
+          "observer-not-confirmed-running"
+        ]
+      },
+      "journal_sha256": "fa0dfe09a3d66ae652234358e06081d1866786b935148e62abaac28585ebb8f1",
+      "journal_complete_records": 13,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    }
+  ],
+  "passed": true,
+  "release_decision": "block",
+  "notes": [
+    "1 MiB floors are observation-only demonstration values, not model admission budgets",
+    "Stop durations are owned-observer cleanup intervals, not worker/service recovery RTO"
+  ],
+  "source_unchanged_during_probe": true
+}

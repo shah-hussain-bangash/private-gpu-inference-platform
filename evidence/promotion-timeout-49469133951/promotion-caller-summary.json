@@ -1,0 +1,52 @@
+{
+  "caller_loops": 2,
+  "pairs_per_worker": {
+    "2": 71,
+    "1": 65
+  },
+  "max_caller_requests_in_flight": 2,
+  "pod_completed_requests": {
+    "private-inference": 191,
+    "private-inference-candidate": 80
+  },
+  "request_count": 272,
+  "request_outcomes": {
+    "completed": 271,
+    "client_timeout": 1
+  },
+  "completed_wrong_answers": 0,
+  "correct_pairs": 135,
+  "longest_observed_gap_between_correct_pairs_seconds": 0.3294,
+  "windows": {
+    "baseline": {
+      "seconds_between_markers": 6.6631,
+      "overlapping_pairs": 45,
+      "overlapping_correct_pairs": 45,
+      "max_caller_requests_in_flight": 2
+    },
+    "promotion": {
+      "seconds_between_markers": 0.5026,
+      "overlapping_pairs": 4,
+      "overlapping_correct_pairs": 4,
+      "max_caller_requests_in_flight": 2
+    },
+    "promoted": {
+      "seconds_between_markers": 5.2155,
+      "overlapping_pairs": 39,
+      "overlapping_correct_pairs": 39,
+      "max_caller_requests_in_flight": 2
+    },
+    "switchback": {
+      "seconds_between_markers": 0.5317,
+      "overlapping_pairs": 5,
+      "overlapping_correct_pairs": 5,
+      "max_caller_requests_in_flight": 2
+    },
+    "restored": {
+      "seconds_between_markers": 5.2012,
+      "overlapping_pairs": 46,
+      "overlapping_correct_pairs": 45,
+      "max_caller_requests_in_flight": 2
+    }
+  }
+}

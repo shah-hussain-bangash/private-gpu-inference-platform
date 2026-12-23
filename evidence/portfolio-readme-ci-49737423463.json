@@ -1,0 +1,160 @@
+{
+  "date": "2026-12-16",
+  "head": "15167c27607df9af7c734d6de511842b59e314e6",
+  "tested_merge": "54c8c29d8d6efeabdf25a5ad20eb72780757093e",
+  "draft": true,
+  "merged": false,
+  "runs": [
+    {
+      "id": 49737423493,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 175,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49737423493/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49737423493/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 49737423463,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 155,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49737423463/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49737423463/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 49737423433,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 223,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49737423433/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49737423433/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "summaries": [
+    {
+      "id": 153217767777,
+      "tests": [
+        "Ran 803 tests in 77.205s"
+      ],
+      "skips": [
+        "2026-12-16T06:45:42.5218134Z OK (skipped=4)"
+      ],
+      "merge": "54c8c29d8d6efeabdf25a5ad20eb72780757093e",
+      "coverage": [
+        "2026-12-16T06:45:44.3638912Z TOTAL                                        10554   2257   3156    466    77%"
+      ],
+      "checks": [
+        "2026-12-16T06:44:18.7377580Z All checks passed!",
+        "2026-12-16T06:44:23.2190611Z Success: no issues found in 2 source files"
+      ]
+    },
+    {
+      "id": 153217768038,
+      "tests": [
+        "Ran 803 tests in 64.263s",
+        "Ran 2 tests in 0.366s",
+        "Ran 2 tests in 0.411s",
+        "Ran 2 tests in 0.369s"
+      ],
+      "skips": [
+        "2026-12-16T06:45:26.8705508Z OK (skipped=4)"
+      ],
+      "merge": "54c8c29d8d6efeabdf25a5ad20eb72780757093e"
+    },
+    {
+      "id": 153217767626,
+      "tests": [
+        "Ran 803 tests in 47.234s"
+      ],
+      "skips": [
+        "2026-12-16T06:45:05.6879771Z OK (skipped=7)"
+      ],
+      "merge": "54c8c29d8d6efeabdf25a5ad20eb72780757093e",
+      "errors": []
+    }
+  ],
+  "superseded_documentation_head": {
+    "head": "4aeff49509b5baa68c9c7b4c8f3ffc3771667670",
+    "reason": "historical anchor link fixed in final source",
+    "runs": [
+      {
+        "id": 49737317009,
+        "name": "Enterprise staging rehearsal",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 174,
+        "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49737317009/jobs",
+        "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49737317009/logs",
+        "workflow_id": 439543612
+      },
+      {
+        "id": 49737317079,
+        "name": "Engineering quality",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 154,
+        "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49737317079/jobs",
+        "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49737317079/logs",
+        "workflow_id": 440020997
+      },
+      {
+        "id": 49737317045,
+        "name": "CPU rehearsal",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 222,
+        "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49737317045/jobs",
+        "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49737317045/logs",
+        "workflow_id": 438504732
+      }
+    ]
+  },
+  "local": {
+    "readme_lines_before": 147,
+    "readme_lines_after": 107,
+    "documentation_links": 1081,
+    "link_errors": 0,
+    "offline_audit_exit": 1,
+    "audit_status": "verified",
+    "release_decision": "block",
+    "heldout_review": "pending",
+    "new_tests": 0,
+    "runtime_tests_workflow_diff": "empty versus15a5605"
+  },
+  "artifact_metadata": [
+    {
+      "id": 16970434192,
+      "name": "kubernetes-admission-evidence",
+      "size_in_bytes": 795243,
+      "url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/artifacts/16970434192",
+      "archive_download_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/artifacts/16970434192/zip",
+      "expired": false,
+      "created_at": "2026-12-16T06:49:12Z",
+      "expires_at": "2026-12-23T06:49:10Z",
+      "updated_at": "2026-12-16T06:49:12Z",
+      "digest": "sha256:1a4fbed51a0a2d25c02f1deda895c58f76bdbcbed810a868cffadf9cd1725146",
+      "workflow_run": {
+        "id": 49737423433,
+        "repository_id": 1480861697,
+        "head_repository_id": 1480861697,
+        "head_branch": "quality/bilingual-evidence",
+        "head_sha": "15167c27607df9af7c734d6de511842b59e314e6"
+      }
+    }
+  ],
+  "acceptance": {
+    "overall_release": "blocked",
+    "independent_labels": "pending 0/30",
+    "final_heldout": "paused",
+    "gpu_startup": "not attempted",
+    "private_staging": "unavailable",
+    "enterprise": "pending"
+  },
+  "new_real_model_measurements": false
+}

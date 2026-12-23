@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "scope": "offline deterministic exposed-data shortcut analysis; no model inference",
+  "base_revision": "7116156e940021bbb849525fdee27b24c4c2a5be",
+  "report": {
+    "path": "evidence/exposed-shortcut-analysis-2026-12-11.json",
+    "sha256": "bf02a388bc65b9291487e3e832e67e8b5e144fa93ae6e0aa521a1c93e78e3c50"
+  },
+  "source_and_test_lf_sha256": {
+    "rehearsal/quality_shortcuts.py": "229ff4123832f73b260aa992a98a32e52274cd40a8ce22477db144c5117a8018",
+    "tests/test_quality_shortcuts.py": "0720dcbc5a4571170a9078521a6489bf30abba0c07ea3eb6558a6b3a1a2f26bc",
+    "rehearsal/evaluate.py": "93bf5bd1d7a5431e81c22991b8f814bc765d9e886f2c47a7c45806da95f8bfa5",
+    "rehearsal/quality_errors.py": "53afcaf72f59a8b70c8f052fd6a7217ca147329fe7652703c5983b1f8ae568fa"
+  },
+  "exposed_corpus_sha256": {
+    "synthetic-procurement-bilingual-v1": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+    "synthetic-procurement-bilingual-holdout-v1": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+    "synthetic-procurement-bilingual-workstation-challenge-v1": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df"
+  },
+  "frozen_inputs_sha256": {
+    "workstation-quality-policy-v1.json": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+    "candidate-freeze-v1.json": "462d628c6f5bb03c5fbffa34518ede74872c7391564b49925c071d8bc600ed3a",
+    "bilingual-heldout-v2.json": "e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa",
+    "heldout-review-v2.json": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8"
+  },
+  "prior_failed_artifacts_sha256": {
+    "evidence/workstation-attempt-02-report-2026-12-11.json": "a6ab67be10b57588305c3836661b5fc311fa16c42636575813b8752ccbeea824",
+    "evidence/workstation-attempt-02-preflight-2026-12-11.json": "34206a8adfe5a292134671713285c86af0720bed290de3ec6ecf65651383819b",
+    "evidence/workstation-attempt-02-postflight-2026-12-11.json": "86392c2461069d19bad62c58382de044f8e0ef57293074c772752e3c03d8d54c",
+    "evidence/workstation-attempt-02-harness-2026-12-11.json": "9dfa04d23439c9c625636826f8278949a14f4ac87d7e36a3005eb08cd564d733",
+    "evidence/workstation-attempt-02-decision-2026-12-11.json": "6e1a9e2132d29a2d85f341ecdf940999feb564be4b52d61f4d95e8974decede9",
+    "evidence/workstation-attempt-02-verification-2026-12-11.json": "c7f301ca86c4099dd450f98d6174ce22b3ad017db832128e662c690c9d5d422e",
+    "evidence/workstation-attempt-02-harness-2026-12-11.py": "28a889b5bfeaa82b4e5ca3a925ab908be22878efa625ae5b0330a8f323ce1956"
+  },
+  "prior_success_artifacts_sha256": {
+    "evidence/workstation-harness-2026-12-11.json": "0e77291b7906ed101615c826795e0c5679398b753cfe00b338c954e8704a96ac",
+    "evidence/workstation-postflight-2026-12-11.json": "7f543b388a60f7221dd4fd2913a47186b1883cd81f4ed1289fa0c7f749bf5de1",
+    "evidence/workstation-preflight-2026-12-11.json": "b0ee6a4ef72ac84526e7994abe7507645e870ca8a04339ca6c15e58e0ddd90c7",
+    "evidence/workstation-quality-decision-2026-12-11.json": "3e7fc1eaef5369b3ab0081d61c2c901429375575a781af7511d3eaeb0714a539",
+    "evidence/workstation-quality-errors-2026-12-11.json": "b0aa45025d91ff05431aa86f467af7c2241d70c76c6904cb5d50036dc79739ed",
+    "evidence/workstation-serving-2026-12-11.json": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c",
+    "evidence/workstation-verification-2026-12-11.json": "332a96d764c067549eb6b5df3dc7ae90bb96c6a72e990108ff30e95cdadcb984"
+  },
+  "local_verification": {
+    "targeted": {
+      "command": "python -m unittest discover -s tests -p test_quality_shortcuts.py -v",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 0.03
+    },
+    "full": {
+      "command": "python -m unittest discover -s tests -v",
+      "tests": 360,
+      "passed": 359,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 117.616,
+      "skip_reason": "Requires isolated PostgreSQL service."
+    },
+    "lint": {
+      "command": "python -m ruff check --target-version py311 --select E9,F63,F7,F82 platform_local rehearsal deploy tests",
+      "exit_code": 0
+    },
+    "report_replay": "identical to current diagnostic",
+    "historical_audit": "verified consistency / blocked release",
+    "failed_attempt_decision": "identical / block",
+    "ci": "Publication CI and its tested revision are recorded separately in draft PR #19."
+  },
+  "counts": {
+    "exposed_case_ids": 60,
+    "bilingual_pairs": 30,
+    "deterministic_predictions": 300,
+    "new_model_requests": 0,
+    "new_load_profiles": 0,
+    "new_recovery_trials": 0
+  },
+  "release_decision": "block; unchanged",
+  "heldout_review": "pending; unchanged",
+  "limits": [
+    "Digests and deterministic replay establish consistency, not independent authenticity or semantic review.",
+    "Shortcut success/failure cannot establish model behaviour, task routing, generalisation or release eligibility.",
+    "Only exposed corpora are analysed; frozen input files are hashed for preservation, not evaluated."
+  ]
+}

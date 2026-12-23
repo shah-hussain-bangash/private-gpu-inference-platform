@@ -1,0 +1,4 @@
+{"event":"hook_loaded","maximum_traced_calls_per_symbol":256}
+{"event":"symbol_wrapped","symbol":"cuMemCreate"}
+{"event":"create_begin","call":1,"at_ns":370528699246541,"requested_bytes":2097152,"flags":0,"properties":{"type":1,"handle_types":0,"location_type":1,"device_ordinal":0,"compression":0,"gpu_direct_rdma":0,"usage":0},"parameter_capture":"complete"}
+{"event":"create_return","call":1,"result_code":0,"at_ns":370528701055210}

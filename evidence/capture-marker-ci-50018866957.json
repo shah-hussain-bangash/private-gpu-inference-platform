@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "source_git_revision": "c1d50f500cf79e97d61e5caac0c6450239ad139b",
+  "tested_merge_revision": "c2a974553bdaf453f7b7625121f91bb71b0b6dda",
+  "scope": "Capture lifecycle/error markers constrain isolated/replacement CPU consistency audits; not model release or live staging acceptance",
+  "local": {
+    "tests": 50,
+    "seconds": 1.161,
+    "skips": 17,
+    "new_methods": 8,
+    "new_methods_executed": 6,
+    "initial": {
+      "tests": 50,
+      "seconds": 1.258,
+      "skips": 17,
+      "failures": 1,
+      "reason": "Historical exact-output test now accounts for the two added true marker checks; archived values unchanged"
+    }
+  },
+  "parent_reproductions": "At756a35e both parent audit compilers passed authored complete fixtures with capture-error marker; candidate blocks them",
+  "workflows": [
+    {
+      "id": 50018867041,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 199,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50018867041/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50018867041/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 50018866957,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 179,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50018866957/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50018866957/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 50018867018,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 247,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50018867018/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50018867018/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "jobs": [
+    {
+      "id": 154186875585,
+      "run": 50018866957,
+      "tests": 1015,
+      "seconds": 81.798,
+      "skips": 4,
+      "coverage_percent": 79,
+      "lint": "passed",
+      "types": "passed",
+      "browser": "passed"
+    },
+    {
+      "id": 154186875174,
+      "run": 50018866957,
+      "image_security": "passed"
+    },
+    {
+      "id": 154186875463,
+      "run": 50018867041,
+      "tests": 1015,
+      "seconds": 53.854,
+      "skips": 4,
+      "dedicated_quota": {
+        "tests": 2,
+        "seconds": 0.232
+      },
+      "dedicated_rollback": {
+        "tests": 2,
+        "seconds": 0.256
+      },
+      "dedicated_revocation": {
+        "tests": 2,
+        "seconds": 0.24
+      },
+      "dedicated_skips": 0
+    },
+    {
+      "id": 154186875309,
+      "run": 50018867018,
+      "tests": 1015,
+      "seconds": 69.136,
+      "skips": 7,
+      "kubernetes": "passed",
+      "three_followup_audits": "passed"
+    }
+  ],
+  "skip_details": [
+    {
+      "job": 154186875585,
+      "lines": [
+        "test_shared_postgres_routes_release_and_quota_across_two_apps (test_enterprise_staging.WorkflowTests.test_shared_postgres_routes_release_and_quota_across_two_apps) ... skipped 'Requires isolated PostgreSQL service.'",
+        "test_revocation_audit_fault_rolls_back_and_retry_is_persisted_once (test_postgres_release_evidence.PostgresEvidenceTests.test_revocation_audit_fault_rolls_back_and_retry_is_persisted_once) ... skipped 'Requires dedicated disposable PostgreSQL evidence fixture.'",
+        "test_audit_fault_preserves_rollout_and_retry_commits_once (test_postgres_rollback_atomicity.PostgresRollbackTests.test_audit_fault_preserves_rollout_and_retry_commits_once) ... skipped 'Requires dedicated disposable PostgreSQL rollback fixture.'",
+        "test_two_instances_keep_first_charge_and_release_only_owned_request (test_postgres_workload_completion.PostgresCompletionTests.test_two_instances_keep_first_charge_and_release_only_owned_request) ... skipped 'Requires dedicated disposable PostgreSQL quota fixture.'"
+      ]
+    },
+    {
+      "job": 154186875463,
+      "lines": [
+        "test_official_client_json_stream_models_and_errors (test_inference_capabilities.CapabilityTests.test_official_client_json_stream_models_and_errors) ... skipped 'Requires the optional SDK verification tool.'",
+        "test_revocation_audit_fault_rolls_back_and_retry_is_persisted_once (test_postgres_release_evidence.PostgresEvidenceTests.test_revocation_audit_fault_rolls_back_and_retry_is_persisted_once) ... skipped 'Requires dedicated disposable PostgreSQL evidence fixture.'",
+        "test_audit_fault_preserves_rollout_and_retry_commits_once (test_postgres_rollback_atomicity.PostgresRollbackTests.test_audit_fault_preserves_rollout_and_retry_commits_once) ... skipped 'Requires dedicated disposable PostgreSQL rollback fixture.'",
+        "test_two_instances_keep_first_charge_and_release_only_owned_request (test_postgres_workload_completion.PostgresCompletionTests.test_two_instances_keep_first_charge_and_release_only_owned_request) ... skipped 'Requires dedicated disposable PostgreSQL quota fixture.'"
+      ]
+    },
+    {
+      "job": 154186875309,
+      "lines": [
+        "test_signed_bundle_pins_workers_and_requires_shared_state (test_enterprise_staging.StagingTests.test_signed_bundle_pins_workers_and_requires_shared_state) ... skipped 'Requires enterprise signing dependencies.'",
+        "test_shared_postgres_routes_release_and_quota_across_two_apps (test_enterprise_staging.WorkflowTests.test_shared_postgres_routes_release_and_quota_across_two_apps) ... skipped 'Requires isolated PostgreSQL service.'",
+        "test_official_client_json_stream_models_and_errors (test_inference_capabilities.CapabilityTests.test_official_client_json_stream_models_and_errors) ... skipped 'Requires the optional SDK verification tool.'",
+        "test_revocation_audit_fault_rolls_back_and_retry_is_persisted_once (test_postgres_release_evidence.PostgresEvidenceTests.test_revocation_audit_fault_rolls_back_and_retry_is_persisted_once) ... skipped 'Requires dedicated disposable PostgreSQL evidence fixture.'",
+        "test_audit_fault_preserves_rollout_and_retry_commits_once (test_postgres_rollback_atomicity.PostgresRollbackTests.test_audit_fault_preserves_rollout_and_retry_commits_once) ... skipped 'Requires dedicated disposable PostgreSQL rollback fixture.'",
+        "test_two_instances_keep_first_charge_and_release_only_owned_request (test_postgres_workload_completion.PostgresCompletionTests.test_two_instances_keep_first_charge_and_release_only_owned_request) ... skipped 'Requires dedicated disposable PostgreSQL quota fixture.'",
+        "test_callback_grants_release_cookie_and_enforces_origin (test_production_workflows.BrowserSignInTests.test_callback_grants_release_cookie_and_enforces_origin) ... skipped 'Requires enterprise encryption dependencies.'"
+      ]
+    }
+  ],
+  "new_methods": "all eight executed and passed in Linux CI",
+  "actual_kubernetes": "successful collection/rehearsal passed; interrupted/error blocking tested with controlled fixtures, not an actual new Kubernetes capture failure",
+  "preserved_prior_artifacts": 204,
+  "docs": {
+    "files": 110,
+    "local_links": 1443,
+    "errors": 0
+  },
+  "original_switchback_timeout": "retained block; cause unresolved",
+  "review": "pending 0/30",
+  "final_inference": "paused",
+  "release": "blocked",
+  "no_new_real_model_measurements": true
+}

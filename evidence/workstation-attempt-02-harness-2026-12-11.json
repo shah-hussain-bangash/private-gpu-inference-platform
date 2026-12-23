@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-12-11T08:24:37.784884+00:00",
+  "source_revision": "9cb5699a71d3696694af9143c0794c5740ec8231",
+  "source_sha256_before": "8cb754a5575647b275a9693e3423e6d20bcc93cb7e4e86523402d9b353d0346b",
+  "scope": "real local GPU; exposed synthetic quality/load; controlled owned inference-worker restarts only",
+  "baseline_prompt_reference_before_start": {
+    "reference": "evidence/quality-serving-recovery.json",
+    "reference_sha256": "59f32a67aa64514fd5056af583512832f2cb96a81ca296e091dd1d69451fcd09",
+    "measurement_git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+    "prompt_variant": "task-routed",
+    "prompt_rules_sha256": "0d90f2be2e35f4806b277280b37dff85116212d0864e1fe141033fbc9c690c36",
+    "archived_runs": 3
+  },
+  "fresh_heldout_inference": "not invoked; remains pending; no actual label approval",
+  "cooperative_budget_seconds": 600,
+  "budget_limit": "Cleanup/OS stalls may extend this cooperative budget; not a hard wall-clock guarantee.",
+  "startup_capacity": {
+    "total_mib": 10240,
+    "used_mib": 3345,
+    "free_mib": 6707,
+    "utilization_percent": 9,
+    "driver_compute_process_count": 0,
+    "capacity_reserved": false
+  },
+  "existing_services": "not stopped/reconfigured; owned loopback worker and gateway only",
+  "report": "gpu-serving-2026-12-11-attempt-02.json",
+  "runtime_logs": "new private owned work directory; raw logs not published",
+  "retained_telemetry_queries_after_runner": 0,
+  "retained_telemetry_queries_after_retry": 0,
+  "runner_completed": false,
+  "failure_type": "RuntimeError",
+  "finished_at": "2026-12-11T08:25:39.878298+00:00",
+  "harness_exit_code": 2,
+  "source_sha256_after": "8cb754a5575647b275a9693e3423e6d20bcc93cb7e4e86523402d9b353d0346b",
+  "baseline_prompt_reference_after": {
+    "reference": "evidence/quality-serving-recovery.json",
+    "reference_sha256": "59f32a67aa64514fd5056af583512832f2cb96a81ca296e091dd1d69451fcd09",
+    "measurement_git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+    "prompt_variant": "task-routed",
+    "prompt_rules_sha256": "0d90f2be2e35f4806b277280b37dff85116212d0864e1fe141033fbc9c690c36",
+    "archived_runs": 3
+  },
+  "report_sha256": "a6ab67be10b57588305c3836661b5fc311fa16c42636575813b8752ccbeea824"
+}

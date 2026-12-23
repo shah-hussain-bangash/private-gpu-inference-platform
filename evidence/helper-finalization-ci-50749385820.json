@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "source_revision": "4c9ea72faff7552fc2e88beb29717323918a4e0a",
+  "tested_merge_revision": "5241f262fa731f69396d583e713eed693546264b",
+  "scope": "Software/CPU/PostgreSQL/Kubernetes fixtures and Linux no-workload injected cleanup-fault child process; no model/staging acceptance",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50749385820,
+      "conclusion": "success",
+      "tests": 1077,
+      "seconds": 64.252,
+      "skipped": 4,
+      "coverage_percent": 80,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed",
+      "native_cleanup_fault_check": "passed"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50749385793,
+      "conclusion": "success",
+      "tests": 1077,
+      "seconds": 53.993,
+      "skipped": 4,
+      "native_cleanup_fault_check": "passed",
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.235,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback",
+          "tests": 2,
+          "seconds": 0.263,
+          "skipped": 0
+        },
+        {
+          "scope": "revocation",
+          "tests": 2,
+          "seconds": 0.226,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50749385777,
+      "conclusion": "success",
+      "tests": 1077,
+      "seconds": 67.215,
+      "skipped": 7,
+      "native_cleanup_fault_check": "passed",
+      "kubernetes_rehearsal": "passed",
+      "followup_audits": {
+        "isolated": "passed",
+        "replacement": "passed",
+        "promotion_traffic": "passed"
+      },
+      "historical_workstation_audit_step": "passed",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "native_windows_units": {
+    "before": {
+      "tests": 2,
+      "seconds": 0.006,
+      "failures": 2,
+      "skipped": 0,
+      "note": "Escaping cleanup exception and contradictory mocked exit/final-cleanup receipt; not observed false success from ordinary CpuSession cache"
+    },
+    "after": {
+      "tests": 131,
+      "seconds": 0.792,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 32
+    },
+    "classification": "simulated helper CLI/session/pipe failures and prior unit fixtures; Linux process check skipped locally"
+  },
+  "native_linux_fault_check": {
+    "new_child": true,
+    "workload_created": false,
+    "cgroup_created": false,
+    "injection": "test-only cleanup method raising OSError on EOF",
+    "exit_code": 2,
+    "stderr_bytes": 0,
+    "private_marker_leaked": false,
+    "final_frame_phase": "cleanup",
+    "final_cleanup_status": "unconfirmed",
+    "classification": "injected CPU helper process fault, not actual kernel/model cleanup"
+  },
+  "documentation": {
+    "source_files": 120,
+    "local_links": 1543,
+    "external_skipped": 170,
+    "errors": 0
+  },
+  "preserved_prior_artifacts": 230,
+  "heldout_review": "pending 0/30",
+  "final_inference": "paused",
+  "release_decision": "block",
+  "new_real_model_measurements": false,
+  "limitations": [
+    "Failure-frame delivery remains best effort; no durable terminal receipt or remote cleanup acceptance",
+    "No new GPU/model quality, serving, worker-recovery or cost measurement",
+    "Actual kernel containment and real-model supervision remain pending",
+    "Historical network cause and persistent approval restart/dual-write limitation unchanged",
+    "Private staging unavailable; PR draft and unmerged"
+  ]
+}

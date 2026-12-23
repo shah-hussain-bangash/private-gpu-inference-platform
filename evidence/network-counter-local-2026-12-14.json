@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "scope": "Read-only WSL Linux namespace counters around one owned loopback TCP connection; not serving/load/recovery acceptance",
+  "owned_connections_completed": 1,
+  "status": "comparable",
+  "metrics_compared": 10,
+  "increased_metrics": [],
+  "attribution": "not established; counters include other traffic",
+  "snapshots_sha256": {
+    "before.jsonl": "7ad2c9ac750313e2837bbd5ab70bc409f4a532eef156b05509826ebcd417eb4f",
+    "after.jsonl": "f14849c18c70d0027a083e5dd1d454cbca24682f126c33b3461e72558ccc3388",
+    "comparison.json": "537fbcb866046e718c9d8eded0f54b741b6286be9f991d39879ab9dc986fa711"
+  },
+  "source_sha256": "434d099c22b1e4ea5eec57fc243335ae97ac75ac3e178aeadbe61a0333790bf1",
+  "new_real_model_requests": 0,
+  "historical_timeout_cause": "unresolved"
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "source_revision": "6d6aaaafb21423078c6d46f764620b5e411a9421",
+  "provenance": "Two synthetic ASGI gateways sharing temporary SQLite; tracked source with a new uncommitted regression test",
+  "command": "python -m unittest discover -s tests -p test_revalidation_start.py -v",
+  "test_methods_at_reproduction": 1,
+  "exit_code": 1,
+  "scenario": "Successful candidate approval at generation 1; first gateway paused inside revalidation; second gateway attempts promotion with that prior generation/approval",
+  "expected_promotion_http": 409,
+  "observed_promotion_http": 200,
+  "failure": "AssertionError: 200 != 409",
+  "scope": "Demonstrates use of old approval during in-flight revalidation. Temporary deterministic fixtures only; no private state, real model, external deployment or held-out inference."
+}

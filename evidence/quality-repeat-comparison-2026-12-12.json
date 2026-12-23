@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "mode": "offline-recorded-exposed-repeat-comparison",
+  "declared_sources": {
+    "reference": {
+      "git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+      "source_sha256": "0510dd7ccb0c1db9c51575e5cf6a5020831b5f786f2bc6181332df47daaf82d8"
+    },
+    "repeat": {
+      "git_revision": "7c8e6c993227b6029a39aabfe42b0c3336c26254",
+      "source_sha256": "726b6189380baa073e94a628317a647394a88b1c7f3004edbf04148df1f95f16"
+    }
+  },
+  "source_relation": {
+    "same_git_revision": false,
+    "same_declared_source_fingerprint": false
+  },
+  "recorded_dimensions_match": true,
+  "observed_outputs_reproduced": true,
+  "status": "recorded-dimensions-and-outputs-match",
+  "settings": {
+    "field_status": {
+      "model": "match",
+      "quantisation": "match",
+      "model_revision": "match",
+      "temperature": "match",
+      "top_p": "match",
+      "max_output_tokens": "match",
+      "context_tokens": "match",
+      "max_sequences": "match",
+      "gpu_memory_utilization": "match",
+      "eager": "match",
+      "seed": "match",
+      "generation_config": "match",
+      "dtype": "match"
+    },
+    "exact_known_key_inventories": true,
+    "payload_sha256": {
+      "reference": "b9f8eb84efc56156e89dde2069223f56d11df6d3662e8357391eecf095e90fea",
+      "repeat": "b9f8eb84efc56156e89dde2069223f56d11df6d3662e8357391eecf095e90fea"
+    }
+  },
+  "model_artifacts": {
+    "known_files": 7,
+    "field_status": {
+      "config.json": "match",
+      "generation_config.json": "match",
+      "merges.txt": "match",
+      "model.safetensors": "match",
+      "tokenizer.json": "match",
+      "tokenizer_config.json": "match",
+      "vocab.json": "match"
+    }
+  },
+  "platform": {
+    "hardware": "match",
+    "vllm_version": "match",
+    "gateway_transport": "match"
+  },
+  "comparisons": [
+    {
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "variant": "bilingual-fewshot-v1",
+      "dataset_sha256": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+      "prompt_rules_sha256": "c8b8b5341fe2b674db89fc00b344de7c7c79620503b0d50abbbe1c3c74612e2a",
+      "request_model_alias": "match",
+      "output_budget_bound_to_settings": true,
+      "by_language": {
+        "en": {
+          "cases": 12,
+          "completed_reference": 12,
+          "completed_repeat": 12,
+          "both_completed": 12,
+          "text_equal_when_both_completed": 12,
+          "outcomes_equal": 12,
+          "exact_flags_equal": 12,
+          "strict_matches_reference": 12,
+          "strict_matches_repeat": 12,
+          "nonreproduced_case_ids": []
+        },
+        "ar": {
+          "cases": 12,
+          "completed_reference": 12,
+          "completed_repeat": 12,
+          "both_completed": 12,
+          "text_equal_when_both_completed": 12,
+          "outcomes_equal": 12,
+          "exact_flags_equal": 12,
+          "strict_matches_reference": 10,
+          "strict_matches_repeat": 10,
+          "nonreproduced_case_ids": []
+        }
+      }
+    },
+    {
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "variant": "task-routed",
+      "dataset_sha256": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+      "prompt_rules_sha256": "0d90f2be2e35f4806b277280b37dff85116212d0864e1fe141033fbc9c690c36",
+      "request_model_alias": "match",
+      "output_budget_bound_to_settings": true,
+      "by_language": {
+        "en": {
+          "cases": 12,
+          "completed_reference": 12,
+          "completed_repeat": 12,
+          "both_completed": 12,
+          "text_equal_when_both_completed": 12,
+          "outcomes_equal": 12,
+          "exact_flags_equal": 12,
+          "strict_matches_reference": 11,
+          "strict_matches_repeat": 11,
+          "nonreproduced_case_ids": []
+        },
+        "ar": {
+          "cases": 12,
+          "completed_reference": 12,
+          "completed_repeat": 12,
+          "both_completed": 12,
+          "text_equal_when_both_completed": 12,
+          "outcomes_equal": 12,
+          "exact_flags_equal": 12,
+          "strict_matches_reference": 10,
+          "strict_matches_repeat": 10,
+          "nonreproduced_case_ids": []
+        }
+      }
+    },
+    {
+      "dataset": "synthetic-procurement-bilingual-v1",
+      "variant": "bilingual-fewshot-v1",
+      "dataset_sha256": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+      "prompt_rules_sha256": "c8b8b5341fe2b674db89fc00b344de7c7c79620503b0d50abbbe1c3c74612e2a",
+      "request_model_alias": "match",
+      "output_budget_bound_to_settings": true,
+      "by_language": {
+        "en": {
+          "cases": 9,
+          "completed_reference": 9,
+          "completed_repeat": 9,
+          "both_completed": 9,
+          "text_equal_when_both_completed": 9,
+          "outcomes_equal": 9,
+          "exact_flags_equal": 9,
+          "strict_matches_reference": 9,
+          "strict_matches_repeat": 9,
+          "nonreproduced_case_ids": []
+        },
+        "ar": {
+          "cases": 9,
+          "completed_reference": 9,
+          "completed_repeat": 9,
+          "both_completed": 9,
+          "text_equal_when_both_completed": 9,
+          "outcomes_equal": 9,
+          "exact_flags_equal": 9,
+          "strict_matches_reference": 9,
+          "strict_matches_repeat": 9,
+          "nonreproduced_case_ids": []
+        }
+      }
+    },
+    {
+      "dataset": "synthetic-procurement-bilingual-v1",
+      "variant": "task-routed",
+      "dataset_sha256": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+      "prompt_rules_sha256": "0d90f2be2e35f4806b277280b37dff85116212d0864e1fe141033fbc9c690c36",
+      "request_model_alias": "match",
+      "output_budget_bound_to_settings": true,
+      "by_language": {
+        "en": {
+          "cases": 9,
+          "completed_reference": 9,
+          "completed_repeat": 9,
+          "both_completed": 9,
+          "text_equal_when_both_completed": 9,
+          "outcomes_equal": 9,
+          "exact_flags_equal": 9,
+          "strict_matches_reference": 9,
+          "strict_matches_repeat": 9,
+          "nonreproduced_case_ids": []
+        },
+        "ar": {
+          "cases": 9,
+          "completed_reference": 9,
+          "completed_repeat": 9,
+          "both_completed": 9,
+          "text_equal_when_both_completed": 9,
+          "outcomes_equal": 9,
+          "exact_flags_equal": 9,
+          "strict_matches_reference": 9,
+          "strict_matches_repeat": 9,
+          "nonreproduced_case_ids": []
+        }
+      }
+    },
+    {
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "variant": "bilingual-fewshot-v1",
+      "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+      "prompt_rules_sha256": "c8b8b5341fe2b674db89fc00b344de7c7c79620503b0d50abbbe1c3c74612e2a",
+      "request_model_alias": "match",
+      "output_budget_bound_to_settings": true,
+      "by_language": {
+        "en": {
+          "cases": 9,
+          "completed_reference": 9,
+          "completed_repeat": 9,
+          "both_completed": 9,
+          "text_equal_when_both_completed": 9,
+          "outcomes_equal": 9,
+          "exact_flags_equal": 9,
+          "strict_matches_reference": 9,
+          "strict_matches_repeat": 9,
+          "nonreproduced_case_ids": []
+        },
+        "ar": {
+          "cases": 9,
+          "completed_reference": 9,
+          "completed_repeat": 9,
+          "both_completed": 9,
+          "text_equal_when_both_completed": 9,
+          "outcomes_equal": 9,
+          "exact_flags_equal": 9,
+          "strict_matches_reference": 9,
+          "strict_matches_repeat": 9,
+          "nonreproduced_case_ids": []
+        }
+      }
+    },
+    {
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "variant": "task-routed",
+      "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+      "prompt_rules_sha256": "0d90f2be2e35f4806b277280b37dff85116212d0864e1fe141033fbc9c690c36",
+      "request_model_alias": "match",
+      "output_budget_bound_to_settings": true,
+      "by_language": {
+        "en": {
+          "cases": 9,
+          "completed_reference": 9,
+          "completed_repeat": 9,
+          "both_completed": 9,
+          "text_equal_when_both_completed": 9,
+          "outcomes_equal": 9,
+          "exact_flags_equal": 9,
+          "strict_matches_reference": 8,
+          "strict_matches_repeat": 8,
+          "nonreproduced_case_ids": []
+        },
+        "ar": {
+          "cases": 9,
+          "completed_reference": 9,
+          "completed_repeat": 9,
+          "both_completed": 9,
+          "text_equal_when_both_completed": 9,
+          "outcomes_equal": 9,
+          "exact_flags_equal": 9,
+          "strict_matches_reference": 5,
+          "strict_matches_repeat": 5,
+          "nonreproduced_case_ids": []
+        }
+      }
+    }
+  ],
+  "retained_scored_request_positions": 120,
+  "completed_reference": 120,
+  "completed_repeat": 120,
+  "text_equal_completed_positions": 120,
+  "new_model_requests": 0,
+  "release_authorization": "Not provided by this diagnostic.",
+  "limits": [
+    "Compares recorded metadata and retained strings, not actual historical weights/runtime execution or independent authenticity.",
+    "Different Git/source fingerprints remain explicit; matching recorded dimensions is not proof of identical code paths.",
+    "Original Python/torch/transformers versions, complete before/after runtime capture and hardware exclusivity are not established by these two reports.",
+    "Matching request model aliases do not authenticate the worker model; model-file values are declared fingerprints.",
+    "Repeated exposed outputs add no independent quality samples, semantic adjudication or held-out acceptance.",
+    "Timing, resource attribution, recovery equivalence and cost/speedup are not compared; no threshold or promotion state changes."
+  ],
+  "input_report_sha256": {
+    "quality-serving-recovery.json": "59f32a67aa64514fd5056af583512832f2cb96a81ca296e091dd1d69451fcd09",
+    "workstation-serving-2026-12-11.json": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c"
+  }
+}

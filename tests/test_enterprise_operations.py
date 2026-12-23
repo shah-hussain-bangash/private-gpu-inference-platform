@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import tempfile
 from time import time
@@ -125,7 +126,13 @@ class EnterpriseTests(unittest.IsolatedAsyncioTestCase):
         destination = self.db.with_name("snapshot.sqlite")
         receipt = backup_state(self.db, destination)
         self.assertTrue(receipt["release_state_preserved"])
-        self.assertEqual(destination.stat().st_mode & 0o777, 0o600)
+        if os.name == "posix":
+            self.assertEqual(destination.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(receipt["publication"]["directory_sync"], "completed")
+        else:
+            self.assertIsNone(receipt["permissions"]["posix_mode"])
+            self.assertFalse(receipt["permissions"]["windows_acl_verified"])
+            self.assertEqual(receipt["publication"]["directory_sync"], "not-supported-by-this-implementation")
         self.assertEqual(len(receipt["sha256"]), 64)
         with self.assertRaises(FileExistsError):
             backup_state(self.db, destination)
@@ -153,7 +160,20 @@ class PipelineTests(unittest.TestCase):
             first = model_manifest(model, runtime)
             weights.write_bytes(b"other")
             self.assertNotEqual(first, model_manifest(model, runtime))
-            (model / "alias").symlink_to(weights)
+
+    def test_manifest_refuses_model_symlink_when_creation_is_available(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            model = Path(tmp)
+            (model / "config.json").write_text("{}")
+            weights = model / "weights.safetensors"
+            weights.write_bytes(b"synthetic")
+            runtime = "registry.example/vllm@sha256:" + "b" * 64
+            try:
+                (model / "alias").symlink_to(weights)
+            except OSError as error:
+                if os.name == "nt" and getattr(error, "winerror", None) == 1314:
+                    self.skipTest("Windows symlink privilege unavailable; hashing test ran separately.")
+                raise
             with self.assertRaises(ValueError):
                 model_manifest(model, runtime)
 

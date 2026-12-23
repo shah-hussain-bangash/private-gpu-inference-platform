@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "scope": "real local GPU startup failure; zero exposed/fresh quality, load or restart measurements",
+  "measurement_revision": "9cb5699a71d3696694af9143c0794c5740ec8231",
+  "harness_exit_code": 2,
+  "wall_clock_harness_window_seconds": 62.0934,
+  "outcome": "failed-before-ready",
+  "failure": {
+    "type": "RuntimeError",
+    "step": "model-startup"
+  },
+  "reported_root_error": "GPU driver error 2: out of memory during extensible KV-cache allocation",
+  "ultimate_allocation_cause": "unresolved; rounded headroom/version metadata do not establish allocator feasibility or isolated capacity",
+  "counts": {
+    "completed_quality_requests": 0,
+    "quality_cohorts": 0,
+    "load_profiles": 0,
+    "restart_trials": 0,
+    "fresh_heldout_requests": 0
+  },
+  "new_quality_results": null,
+  "new_load_metrics": null,
+  "new_recovery_metrics": null,
+  "telemetry_guard_and_profile_boundary_paths_exercised": false,
+  "comparison_reference": {
+    "path": "evidence/workstation-serving-2026-12-11.json",
+    "sha256": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c",
+    "measured_revision": "7c8e6c993227b6029a39aabfe42b0c3336c26254",
+    "settings_equal": true,
+    "cached_model_files_equal": true,
+    "prior_successful_metrics_reused_as_new_results": false
+  },
+  "private_allocator_log_observations": {
+    "previous_success": {
+      "private_log_sha256": "398a8a318c649ef9a251c2832e92235ed02db1a475aeb7404be92f4ef05a11a9",
+      "rounded_logged_values": {
+        "cuda_free_on_start_gib": "8.78",
+        "available_kv_cache_gib": "3.42",
+        "cuda_free_after_warmup_gib": "6.71",
+        "planned_cache_blocks": "1408",
+        "planned_cache_gib": "3.09",
+        "cache_tokens": "90,112"
+      },
+      "cache_extension_completed": true,
+      "driver_oom_reported": false
+    },
+    "failed_attempt": {
+      "private_log_sha256": "5d9a345759030656dd614fbe016e27ac68f26555b3c193454d9d117e8b6da6e2",
+      "rounded_logged_values": {
+        "cuda_free_on_start_gib": "8.78",
+        "available_kv_cache_gib": "3.42",
+        "cuda_free_after_warmup_gib": "6.71",
+        "planned_cache_blocks": "1408",
+        "planned_cache_gib": "3.09",
+        "cache_tokens": "90,112"
+      },
+      "cache_extension_completed": false,
+      "driver_oom_reported": true
+    }
+  },
+  "preflight": {
+    "minimum_free_mib": 6624,
+    "nominal_fraction_mib": 5632.0,
+    "startup_free_mib": 6707,
+    "capacity_reserved": false,
+    "preflight_pass_did_not_predict_success": true
+  },
+  "cleanup_observations": {
+    "runner_finalization": "completed with no reported errors",
+    "known_log_pid_count": 2,
+    "known_log_pids_present": 0,
+    "driver_compute_process_count": 0,
+    "visible_named_semaphores": 0,
+    "retained_query_count": 0
+  },
+  "existing_dashboard_status_only_checks": {
+    "before": {
+      "/healthz": 200,
+      "/ops/operations/": 200
+    },
+    "after": {
+      "/healthz": 200,
+      "/ops/operations/": 200
+    }
+  },
+  "release_decision": "block",
+  "gate_results": {
+    "challenge": {
+      "passed": false,
+      "status": "pending-measurement"
+    },
+    "heldout": {
+      "passed": false,
+      "status": "pending-independent-review"
+    },
+    "source_integrity": {
+      "passed": true,
+      "status": null
+    },
+    "label_review_capture": {
+      "passed": false,
+      "status": "pending-or-invalid-review-capture"
+    },
+    "baseline_prompt_identity": {
+      "passed": false,
+      "status": null
+    },
+    "generation_observations": {
+      "passed": false,
+      "status": "observed-metadata-consistency-only"
+    },
+    "baseline_artifacts": {
+      "passed": false,
+      "status": null
+    },
+    "inference_settings": {
+      "passed": true,
+      "status": null
+    },
+    "baseline_runtime_hardware": {
+      "passed": false,
+      "status": null
+    },
+    "runtime_hardware_stability": {
+      "passed": false,
+      "status": null
+    },
+    "execution_completed": {
+      "passed": false,
+      "status": null
+    }
+  },
+  "changes_to_frozen_settings": "none; no GPU memory-fraction/cache override, package patch or warning suppression",
+  "limits": [
+    "No unchanged retry was performed to replace this failure with a pass.",
+    "No measurements before ready means quality/latency/throughput/recovery results are unavailable, not zero scores.",
+    "Matching rounded log values are not proof of identical allocator state, binary identity or root cause.",
+    "PID absence/empty inventories/status snapshots are not exhaustive cleanup, exclusivity or continuous availability proof.",
+    "Zero warnings here does not resolve earlier successful-run semaphore warnings.",
+    "No private staging, deployment, promotion, full-service recovery or cost comparison occurred."
+  ]
+}

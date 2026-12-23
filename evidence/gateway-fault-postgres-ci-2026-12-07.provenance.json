@@ -1,0 +1,29 @@
+{
+  "workflow_run_id": 47801158723,
+  "workflow_run_url": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47801158723",
+  "artifact_id": 16051277898,
+  "artifact_name": "gateway-crash-postgres-fixture-evidence",
+  "zip_sha256": "74537021dc99e7edc63a5543a3b02edb059f7736ce2df9808633f03167a387ff",
+  "downloaded_zip_checksum_verified": true,
+  "report_sha256": "d7ef8cb3478b5f3e1dadc14c55584505224679ab21620d0c0c678457ec09b1d3",
+  "pushed_head_revision": "b266fb15e955a47e5b8d493eb1378bdd5dbd3948",
+  "tested_pr_merge_revision": "527acc17613e223586c072095fd014825ceda69b",
+  "scope": "caller-directed known standby; separate owned gateway processes; disposable same-host PostgreSQL; CPU model fixtures",
+  "zero_downtime": false,
+  "all_application_attempts": {
+    "attempted_including_warmup_and_held_stream": 28,
+    "completed": 26,
+    "not_completed": 2,
+    "scope": "Forced dead-primary probe and interrupted held stream are counted as losses, never replayed."
+  },
+  "not_demonstrated": [
+    "ingress/load-balancer failover",
+    "host/node/zone loss",
+    "database failover",
+    "GPU model recovery",
+    "full service recovery",
+    "production zero downtime"
+  ],
+  "heldout_status": "pending; not queried",
+  "postgres_client_server_image_digest": "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+}

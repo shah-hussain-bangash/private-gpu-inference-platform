@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "head": "d812b298fc6f9669943d624fec08aee1a57bf1f2",
+  "tested_merge": "0481d27a762b3894b1aa6775d69ec6c00c17ff14",
+  "pull_request": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19",
+  "runs": [
+    {
+      "id": 49284694683,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 159,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49284694683/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49284694683/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 49284694707,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 207,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49284694707/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49284694707/logs",
+      "workflow_id": 438504732
+    },
+    {
+      "id": 49284694697,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 139,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49284694697/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49284694697/logs",
+      "workflow_id": 440020997
+    }
+  ],
+  "engineering": {
+    "job": 151636200294,
+    "tests": [
+      "Ran 664 tests in 69.387s"
+    ],
+    "skips": [
+      "2026-12-14T12:21:17.4500993Z OK (skipped=3)"
+    ],
+    "merge": "0481d27a762b3894b1aa6775d69ec6c00c17ff14",
+    "coverage": [
+      "2026-12-14T12:21:19.5856011Z TOTAL                                        10262   2282   3034    467    76%"
+    ]
+  },
+  "enterprise": {
+    "job": 151636199525,
+    "tests": [
+      "Ran 664 tests in 41.878s",
+      "Ran 2 tests in 0.271s",
+      "Ran 2 tests in 0.237s"
+    ],
+    "skips": [
+      "2026-12-14T12:20:55.8248567Z OK (skipped=3)"
+    ],
+    "merge": "0481d27a762b3894b1aa6775d69ec6c00c17ff14"
+  },
+  "cpu": {
+    "job": 151636199774,
+    "tests": [
+      "Ran 664 tests in 39.745s"
+    ],
+    "skips": [
+      "2026-12-14T12:20:40.7699132Z OK (skipped=6)"
+    ],
+    "merge": "0481d27a762b3894b1aa6775d69ec6c00c17ff14",
+    "network": [
+      "2026-12-14T12:23:03.7201743Z     \"correct_pairs\": 44,",
+      "2026-12-14T12:24:42.3897244Z   \"correct_pairs\": 164,"
+    ],
+    "counter_comparison": [
+      {
+        "attribution": "not established",
+        "historical_timeout_cause": "unresolved",
+        "schema_version": 1,
+        "scope": "Linux network-namespace aggregate diagnostics; not per-request attribution or recovery acceptance",
+        "sources": {
+          "caller": {
+            "deltas": {
+              "ListenDrops": 0,
+              "ListenOverflows": 0,
+              "SyncookiesFailed": 0,
+              "SyncookiesRecv": 0,
+              "SyncookiesSent": 0,
+              "TCPBacklogDrop": 0,
+              "TCPReqQFullDoCookies": 0,
+              "TCPReqQFullDrop": 0,
+              "TCPSynRetrans": 0,
+              "TCPTimeouts": 0
+            },
+            "missing": [],
+            "status": "comparable"
+          },
+          "gateway-private-inference-55b47c67c6-9pjm9": {
+            "deltas": {
+              "ListenDrops": 0,
+              "ListenOverflows": 0,
+              "SyncookiesFailed": 0,
+              "SyncookiesRecv": 0,
+              "SyncookiesSent": 0,
+              "TCPBacklogDrop": 0,
+              "TCPReqQFullDoCookies": 0,
+              "TCPReqQFullDrop": 0,
+              "TCPSynRetrans": 0,
+              "TCPTimeouts": 0
+            },
+            "missing": [],
+            "status": "comparable"
+          },
+          "node": {
+            "deltas": {
+              "ListenDrops": 0,
+              "ListenOverflows": 0,
+              "SyncookiesFailed": 0,
+              "SyncookiesRecv": 0,
+              "SyncookiesSent": 0,
+              "TCPBacklogDrop": 0,
+              "TCPReqQFullDoCookies": 0,
+              "TCPReqQFullDrop": 0,
+              "TCPSynRetrans": 0,
+              "TCPTimeouts": 0
+            },
+            "missing": [],
+            "status": "comparable"
+          }
+        }
+      }
+    ]
+  },
+  "conditional_local_fence": "passed when separate journal commit succeeds",
+  "dual_persistence_restart_protection": "failed negative control: candidate resumed after both writes failed",
+  "shared_fencing": "unsupported; configured shared DSN refused",
+  "overall_release": "blocked",
+  "independent_review": "pending 0/30",
+  "final_heldout": "pending per owner",
+  "draft": true,
+  "merged": false,
+  "scope": "Retained prior local-fence software/fixture CI; persistent-evidence scope dual-write limitation remains valid, not new execution"
+}

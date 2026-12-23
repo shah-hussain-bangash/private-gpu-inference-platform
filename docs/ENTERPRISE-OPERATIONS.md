@@ -73,3 +73,15 @@ The helper takes a consistent read-only snapshot, verifies a copy can restore in
 ## Deployment boundaries
 
 The CPU workspace demonstrates local admission, durable releases, metrics, and synthetic workloads. The enterprise renderer adds the shared-state staging deployment described in the [enterprise GPU staging guide](ENTERPRISE-STAGING.md). Use [production readiness](PRODUCTION-READINESS.md) to archive measured results from the approved target environment.
+
+## Validation errors and stale approval
+
+The [revalidation failure fix](VALIDATION-ERROR-REVOCATION.md) records unexpected evaluator errors as failed validations, clears the previous approval and preserves a sanitised audit event. Promotion requires successful revalidation. Revocation applies after the failed transaction commits; process termination and in-flight cross-replica reservation are separate concerns. The original failed regression is retained; SQLite and isolated PostgreSQL checks remain distinct from real-model acceptance.
+
+## Cancellation during validation
+
+The [evaluation cancellation follow-up](VALIDATION-CANCELLATION.md) attempts one durable failed-validation record before propagating cancellation, tolerates repeated cancellation during that write and preserves a newer replica decision. Storage failure is reported without claiming revocation. Process termination, cancellation outside evaluation and in-flight cross-replica reservation remain separate boundaries.
+
+## Approval invalidation before revalidation
+
+The [cross-replica startup fix](REVALIDATION-START.md) clears any earlier approval in the durable store before calling the evaluator, with a `validate_start` event and generation advance. This supersedes earlier notes that the prior approval remains available throughout evaluation. Clients must read actual generations; initial validation is unchanged. This is not an exclusive evaluation lease and does not change the frozen quality criteria.

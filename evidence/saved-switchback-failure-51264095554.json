@@ -1,0 +1,363 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-23",
+  "scope": "Offline localization of saved Kubernetes failure; no workload retry",
+  "inspection": {
+    "source_revision": "bd79efd08c6cb471e92c7524bdcc294333a0b0b7",
+    "tested_merge_revision": "aebd6eb386b75a2b089e083d36d3f78d6969fe41",
+    "base_revision": "5c5739838e9a010374894c6ef940fca0a637115e",
+    "pull_request": 33,
+    "run_id": 51266148577,
+    "job_id": 158359663148,
+    "conclusion": "success",
+    "focused_tests": 23,
+    "test_seconds": 0.016,
+    "skips": 0,
+    "new_methods": 7,
+    "prior_methods": 16,
+    "ordinary_main_targeted_workflows_triggered": false,
+    "sanitized_artifact": {
+      "id": 17634611454,
+      "bytes": 1942,
+      "github_reported_digest": "sha256:05e9e4e0d15353d48b4f9c2835e1caeed5e36dcf7e1500b0200833e719168e1d",
+      "expires_at": "2027-03-23T06:28:43Z"
+    }
+  },
+  "observed": {
+    "schema_version": 1,
+    "scope": "Offline saved release gates; not a Kubernetes rerun or causal diagnosis",
+    "original_run_id": 51264095554,
+    "original_source_revision": "5c5739838e9a010374894c6ef940fca0a637115e",
+    "original_tested_merge_revision": "616b19538ee4395b811a9cbb3b24da044e36644d",
+    "archive_sha256": "cf27ed922f0a4f38fa9e88e1c659be9ee3607331535536b3da8ef77d636fdf4b",
+    "archive_bytes": 26105,
+    "archive_members": 43,
+    "archive_crc_checked": true,
+    "original_source_gate_replay": true,
+    "saved_release_observations": [
+      {
+        "stage": "stable",
+        "expected_decision": "allow",
+        "saved_decision": "allow",
+        "replayed_decision": "allow",
+        "replayed_exit": 0,
+        "unexpected_decision": false,
+        "by_language": {
+          "en": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          },
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          }
+        },
+        "request_outcomes": {
+          "completed": 24
+        },
+        "failed_cases": [],
+        "saved_wrapper_sha256": "40353cdc3757b7aed3cdfc837bee57882677645ba3ecbf623b5903308d5dbc9b",
+        "replayed_report_sha256": "d7e6b765bb718065494a0e21619d20933a58e544b8a46e1a450daf5d46c14730"
+      },
+      {
+        "stage": "candidate",
+        "expected_decision": "block",
+        "saved_decision": "block",
+        "replayed_decision": "block",
+        "replayed_exit": 1,
+        "unexpected_decision": false,
+        "by_language": {
+          "en": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          },
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 11
+          }
+        },
+        "request_outcomes": {
+          "completed": 24
+        },
+        "failed_cases": [
+          {
+            "case_id": "holdout-source-01-ar",
+            "language": "ar",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": false
+          }
+        ],
+        "saved_wrapper_sha256": "53ae8bf758667a1d45e7faeea82bf5e5b20f4b338098d56fc4e36df7dee3b64d",
+        "replayed_report_sha256": "ab4fb68f05f5ef3d9159502e435de3b1894b703061533e6f9fe50ced0033afa9"
+      },
+      {
+        "stage": "rollback",
+        "expected_decision": "allow",
+        "saved_decision": "allow",
+        "replayed_decision": "allow",
+        "replayed_exit": 0,
+        "unexpected_decision": false,
+        "by_language": {
+          "en": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          },
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          }
+        },
+        "request_outcomes": {
+          "completed": 24
+        },
+        "failed_cases": [],
+        "saved_wrapper_sha256": "70a13c16b2ef1742999a1f0ef74aa5ad9b16708766e2e2e9a9abac242cef76ce",
+        "replayed_report_sha256": "34968f9217bdf40abc9cce6ee1efdcfc2e6fa5122945256bd306b5e42b111ec3"
+      },
+      {
+        "stage": "isolated-candidate",
+        "expected_decision": "block",
+        "saved_decision": "block",
+        "replayed_decision": "block",
+        "replayed_exit": 1,
+        "unexpected_decision": false,
+        "by_language": {
+          "en": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          },
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 11
+          }
+        },
+        "request_outcomes": {
+          "completed": 24
+        },
+        "failed_cases": [
+          {
+            "case_id": "holdout-source-01-ar",
+            "language": "ar",
+            "category": "citation",
+            "outcome": "completed",
+            "exact_match": false
+          }
+        ],
+        "saved_wrapper_sha256": "f4ab675f2ecf71c660f472380b066c550dd15912356de0d91252b08a19d67060",
+        "replayed_report_sha256": "cd32857754e8bcecdb9977cab600da0c665c820d914c9bd33d361d39a1a68acf"
+      },
+      {
+        "stage": "isolated-stable",
+        "expected_decision": "allow",
+        "saved_decision": "allow",
+        "replayed_decision": "allow",
+        "replayed_exit": 0,
+        "unexpected_decision": false,
+        "by_language": {
+          "en": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          },
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          }
+        },
+        "request_outcomes": {
+          "completed": 24
+        },
+        "failed_cases": [],
+        "saved_wrapper_sha256": "cf013316f0d7a2c1d7ef1f2ec186ab25143d34b3b75eee63e6f52d4bff928de6",
+        "replayed_report_sha256": "208b44643f48f031edf952f2b0b537734546624498ce7ee894f511de4e3c6a4b"
+      },
+      {
+        "stage": "promotion-preflight",
+        "expected_decision": "allow",
+        "saved_decision": "allow",
+        "replayed_decision": "allow",
+        "replayed_exit": 0,
+        "unexpected_decision": false,
+        "by_language": {
+          "en": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          },
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          }
+        },
+        "request_outcomes": {
+          "completed": 24
+        },
+        "failed_cases": [],
+        "saved_wrapper_sha256": "4c2b66a41c9f2b1599aa52d163ef96f36636e9e3d405009604edad3b6d1dd891",
+        "replayed_report_sha256": "16c2e945ce79a8395663431553fc1ba42b86036f50b9d65e90e2def39edbdc22"
+      },
+      {
+        "stage": "promotion-live",
+        "expected_decision": "allow",
+        "saved_decision": "allow",
+        "replayed_decision": "allow",
+        "replayed_exit": 0,
+        "unexpected_decision": false,
+        "by_language": {
+          "en": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          },
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          }
+        },
+        "request_outcomes": {
+          "completed": 24
+        },
+        "failed_cases": [],
+        "saved_wrapper_sha256": "909885ce5fb47c1eb877e4166979035e1900f77203fe9af2edba840193a1040c",
+        "replayed_report_sha256": "f21a1d3b8a9d8d4fee7ca09fd9aa7af6eebe7d7afdeb526f5e21eb6c0daca749"
+      },
+      {
+        "stage": "promotion-restored",
+        "expected_decision": "allow",
+        "saved_decision": "allow",
+        "replayed_decision": "allow",
+        "replayed_exit": 0,
+        "unexpected_decision": false,
+        "by_language": {
+          "en": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          },
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          }
+        },
+        "request_outcomes": {
+          "completed": 24
+        },
+        "failed_cases": [],
+        "saved_wrapper_sha256": "102f82c549a38c72b816c25bdd96953f65b3f499979369b44f41556bbc31e7ab",
+        "replayed_report_sha256": "996d162b3fafea5cec672184bbc95054e20c132983727809d3ce82305d6293f2"
+      },
+      {
+        "stage": "stream-promotion",
+        "expected_decision": "allow",
+        "saved_decision": "allow",
+        "replayed_decision": "allow",
+        "replayed_exit": 0,
+        "unexpected_decision": false,
+        "by_language": {
+          "en": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          },
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          }
+        },
+        "request_outcomes": {
+          "completed": 24
+        },
+        "failed_cases": [],
+        "saved_wrapper_sha256": "a83e2216295bcd07fdf48bff3dfae34e90b0896c6a651a233402f0b845537983",
+        "replayed_report_sha256": "5480d3d7ffa132c3cb67fe862dec4c459a8ee73e632b65364469c46d9bcc8656"
+      },
+      {
+        "stage": "stream-switchback",
+        "expected_decision": "allow",
+        "saved_decision": "block",
+        "replayed_decision": "block",
+        "replayed_exit": 1,
+        "unexpected_decision": true,
+        "by_language": {
+          "en": {
+            "attempted": 12,
+            "completed": 11,
+            "matched": 11
+          },
+          "ar": {
+            "attempted": 12,
+            "completed": 12,
+            "matched": 12
+          }
+        },
+        "request_outcomes": {
+          "completed": 23,
+          "client_timeout": 1
+        },
+        "failed_cases": [
+          {
+            "case_id": "holdout-number-02-en",
+            "language": "en",
+            "category": "extraction",
+            "outcome": "client_timeout",
+            "exact_match": false
+          }
+        ],
+        "saved_wrapper_sha256": "e59545ab8167698a0d5007cd05d9688c373007c3fa40f5200555592cfd35ff8b",
+        "replayed_report_sha256": "50e3cff092133501e86559ba0ffd71f9160986df345ab4c93f52ae8e2d843b47"
+      }
+    ],
+    "unexpected_gate_stages": [
+      "stream-switchback"
+    ],
+    "localization": "unexpected_saved_gate",
+    "original_workflow_failure_overridden": false,
+    "root_cause_established": false,
+    "limits": "No new requests. Missing later files do not identify a cause. Generic client_timeout has no transport subtype or timing unless separately recorded."
+  },
+  "source_localization": {
+    "path": "rehearsal/kind_network.sh",
+    "blob_sha": "28e0a9b2f8d0e11b64be4c88d31928b739d140b3",
+    "assertion_line": 654,
+    "switchback_call_line": 673,
+    "assertion": "test \"$(read_decision \"stream-$stage\")\" = allow",
+    "stage": "stream-switchback",
+    "result": "Saved/replayed block violates required allow. Resume/wait and later retirement/pod-loss checks are after this assertion."
+  },
+  "not_established": [
+    "Transport exception subtype or request duration for this run",
+    "Whether any partial output preceded the timeout",
+    "Packet/network/root cause or a causal repair",
+    "Successful completion of the held stream or later recovery stages"
+  ],
+  "preservation": {
+    "original_failed_run": 51264095554,
+    "original_failure_still_blocked": true,
+    "expected_negative_controls_preserved": true,
+    "workload_retried": false,
+    "timeout_threshold_or_assertion_changed": false,
+    "raw_logs_or_reply_text_published": false,
+    "local_gpu_staging_run": false,
+    "merge_deploy": false
+  },
+  "acceptance": {
+    "pr32": "draft; blocked",
+    "independent_labels": "0/30 pending",
+    "final_heldout": "paused",
+    "gpu_private_staging": "pending"
+  }
+}

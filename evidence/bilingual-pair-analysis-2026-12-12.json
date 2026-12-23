@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "mode": "offline-exposed-bilingual-pair-analysis",
+  "source_git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+  "baseline": "task-routed",
+  "candidate": "bilingual-fewshot-v1",
+  "datasets": [
+    {
+      "dataset": "synthetic-procurement-bilingual-v1",
+      "dataset_sha256": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+      "pairs": 9,
+      "case_ids": 18,
+      "counts_by_variant": {
+        "task-routed": {
+          "both_correct": 9,
+          "english_only_correct": 0,
+          "arabic_only_correct": 0,
+          "neither_correct": 0
+        },
+        "bilingual-fewshot-v1": {
+          "both_correct": 9,
+          "english_only_correct": 0,
+          "arabic_only_correct": 0,
+          "neither_correct": 0
+        }
+      },
+      "completion_by_variant": {
+        "task-routed": {
+          "pairs": 9,
+          "both_requests_completed": 9,
+          "pairs_with_incomplete_request": 0,
+          "completed_requests": 18
+        },
+        "bilingual-fewshot-v1": {
+          "pairs": 9,
+          "both_requests_completed": 9,
+          "pairs_with_incomplete_request": 0,
+          "completed_requests": 18
+        }
+      },
+      "state_transitions_baseline_to_candidate": {
+        "both_correct": {
+          "both_correct": 9,
+          "english_only_correct": 0,
+          "arabic_only_correct": 0,
+          "neither_correct": 0
+        },
+        "english_only_correct": {
+          "both_correct": 0,
+          "english_only_correct": 0,
+          "arabic_only_correct": 0,
+          "neither_correct": 0
+        },
+        "arabic_only_correct": {
+          "both_correct": 0,
+          "english_only_correct": 0,
+          "arabic_only_correct": 0,
+          "neither_correct": 0
+        },
+        "neither_correct": {
+          "both_correct": 0,
+          "english_only_correct": 0,
+          "arabic_only_correct": 0,
+          "neither_correct": 0
+        }
+      },
+      "joint_transitions": {
+        "both_jointly_correct": 9,
+        "recovered_joint_pair": 0,
+        "regressed_joint_pair": 0,
+        "neither_jointly_correct": 0
+      },
+      "changed_or_not_jointly_correct_pairs": []
+    },
+    {
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "dataset_sha256": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+      "pairs": 12,
+      "case_ids": 24,
+      "counts_by_variant": {
+        "task-routed": {
+          "both_correct": 10,
+          "english_only_correct": 1,
+          "arabic_only_correct": 0,
+          "neither_correct": 1
+        },
+        "bilingual-fewshot-v1": {
+          "both_correct": 10,
+          "english_only_correct": 2,
+          "arabic_only_correct": 0,
+          "neither_correct": 0
+        }
+      },
+      "completion_by_variant": {
+        "task-routed": {
+          "pairs": 12,
+          "both_requests_completed": 12,
+          "pairs_with_incomplete_request": 0,
+          "completed_requests": 24
+        },
+        "bilingual-fewshot-v1": {
+          "pairs": 12,
+          "both_requests_completed": 12,
+          "pairs_with_incomplete_request": 0,
+          "completed_requests": 24
+        }
+      },
+      "state_transitions_baseline_to_candidate": {
+        "both_correct": {
+          "both_correct": 9,
+          "english_only_correct": 1,
+          "arabic_only_correct": 0,
+          "neither_correct": 0
+        },
+        "english_only_correct": {
+          "both_correct": 0,
+          "english_only_correct": 1,
+          "arabic_only_correct": 0,
+          "neither_correct": 0
+        },
+        "arabic_only_correct": {
+          "both_correct": 0,
+          "english_only_correct": 0,
+          "arabic_only_correct": 0,
+          "neither_correct": 0
+        },
+        "neither_correct": {
+          "both_correct": 1,
+          "english_only_correct": 0,
+          "arabic_only_correct": 0,
+          "neither_correct": 0
+        }
+      },
+      "joint_transitions": {
+        "both_jointly_correct": 9,
+        "recovered_joint_pair": 1,
+        "regressed_joint_pair": 1,
+        "neither_jointly_correct": 1
+      },
+      "changed_or_not_jointly_correct_pairs": [
+        {
+          "pair_id": "holdout-number-02",
+          "cohort": "extraction",
+          "baseline_state": "english_only_correct",
+          "candidate_state": "english_only_correct",
+          "joint_transition": "neither_jointly_correct"
+        },
+        {
+          "pair_id": "holdout-source-04",
+          "cohort": "citation",
+          "baseline_state": "neither_correct",
+          "candidate_state": "both_correct",
+          "joint_transition": "recovered_joint_pair"
+        },
+        {
+          "pair_id": "holdout-uncertainty-02",
+          "cohort": "required_abstention",
+          "baseline_state": "both_correct",
+          "candidate_state": "english_only_correct",
+          "joint_transition": "regressed_joint_pair"
+        }
+      ]
+    },
+    {
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+      "pairs": 9,
+      "case_ids": 18,
+      "counts_by_variant": {
+        "task-routed": {
+          "both_correct": 5,
+          "english_only_correct": 3,
+          "arabic_only_correct": 0,
+          "neither_correct": 1
+        },
+        "bilingual-fewshot-v1": {
+          "both_correct": 9,
+          "english_only_correct": 0,
+          "arabic_only_correct": 0,
+          "neither_correct": 0
+        }
+      },
+      "completion_by_variant": {
+        "task-routed": {
+          "pairs": 9,
+          "both_requests_completed": 9,
+          "pairs_with_incomplete_request": 0,
+          "completed_requests": 18
+        },
+        "bilingual-fewshot-v1": {
+          "pairs": 9,
+          "both_requests_completed": 9,
+          "pairs_with_incomplete_request": 0,
+          "completed_requests": 18
+        }
+      },
+      "state_transitions_baseline_to_candidate": {
+        "both_correct": {
+          "both_correct": 5,
+          "english_only_correct": 0,
+          "arabic_only_correct": 0,
+          "neither_correct": 0
+        },
+        "english_only_correct": {
+          "both_correct": 3,
+          "english_only_correct": 0,
+          "arabic_only_correct": 0,
+          "neither_correct": 0
+        },
+        "arabic_only_correct": {
+          "both_correct": 0,
+          "english_only_correct": 0,
+          "arabic_only_correct": 0,
+          "neither_correct": 0
+        },
+        "neither_correct": {
+          "both_correct": 1,
+          "english_only_correct": 0,
+          "arabic_only_correct": 0,
+          "neither_correct": 0
+        }
+      },
+      "joint_transitions": {
+        "both_jointly_correct": 5,
+        "recovered_joint_pair": 4,
+        "regressed_joint_pair": 0,
+        "neither_jointly_correct": 0
+      },
+      "changed_or_not_jointly_correct_pairs": [
+        {
+          "pair_id": "fresh-approval",
+          "cohort": "citation",
+          "baseline_state": "english_only_correct",
+          "candidate_state": "both_correct",
+          "joint_transition": "recovered_joint_pair"
+        },
+        {
+          "pair_id": "fresh-confirmed",
+          "cohort": "answerable_abstention_control",
+          "baseline_state": "english_only_correct",
+          "candidate_state": "both_correct",
+          "joint_transition": "recovered_joint_pair"
+        },
+        {
+          "pair_id": "fresh-inspection",
+          "cohort": "citation",
+          "baseline_state": "neither_correct",
+          "candidate_state": "both_correct",
+          "joint_transition": "recovered_joint_pair"
+        },
+        {
+          "pair_id": "fresh-supplier",
+          "cohort": "extraction",
+          "baseline_state": "english_only_correct",
+          "candidate_state": "both_correct",
+          "joint_transition": "recovered_joint_pair"
+        }
+      ]
+    }
+  ],
+  "pairs": 30,
+  "case_ids": 60,
+  "new_model_requests": 0,
+  "release_authorization": "Not provided by this diagnostic.",
+  "limits": [
+    "Recomputed retained exposed outputs; no new model-quality samples or inference.",
+    "Pairs follow annotated ID suffix/category/answer equality, not independently verified translation equivalence.",
+    "Both-correct requires strict matches in both languages; incomplete requests remain in denominators and have separate completion counts.",
+    "Equal joint totals can hide recovered and regressed pairs; this is descriptive, not a significance or population-accuracy claim.",
+    "No new quality gate, threshold change, semantic review, frozen candidate replacement or held-out analysis."
+  ],
+  "input_report_sha256": "59f32a67aa64514fd5056af583512832f2cb96a81ca296e091dd1d69451fcd09"
+}

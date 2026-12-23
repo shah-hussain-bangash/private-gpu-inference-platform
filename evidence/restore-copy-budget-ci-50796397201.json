@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "source_revision": "4dcfbf648d5be4d908d1843e073c23f8a65eeaf1",
+  "tested_merge_revision": "f1341f028076a77195a49fb53f8bbf34e2235330",
+  "scope": "Cooperative SQLite two-copy restore budget; owned temporary databases and software/CPU/PostgreSQL/Kubernetes fixtures",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50796397201,
+      "conclusion": "success",
+      "tests": 1143,
+      "seconds": 85.817,
+      "skipped": 4,
+      "coverage_percent": 80,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50796396894,
+      "conclusion": "success",
+      "tests": 1143,
+      "seconds": 68.899,
+      "skipped": 4,
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.235,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback_audit_fault",
+          "tests": 2,
+          "seconds": 0.259,
+          "skipped": 0
+        },
+        {
+          "scope": "evidence_revocation_and_primary_intent",
+          "tests": 2,
+          "seconds": 0.277,
+          "skipped": 0
+        }
+      ],
+      "restore_fixture": "passed",
+      "gateway_crash_fixture": "passed"
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50796396819,
+      "conclusion": "success",
+      "tests": 1143,
+      "seconds": 68.552,
+      "skipped": 7,
+      "kubernetes_fixture": "passed",
+      "isolated_caller_audit": "passed",
+      "replacement_audit": "passed",
+      "promotion_traffic_audit": "passed",
+      "workstation_consistency_audit": "verified; release block",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "all_workflows": {
+    "new_restore_budget_methods": 8,
+    "actual_locked_source_timeout_cleanup_retry": "passed",
+    "actual_linux_symlink_refusal": "passed",
+    "tested_merge_verified_in_all_logs": true
+  },
+  "native": {
+    "environment": "Windows Python 3.14.8",
+    "tests": 78,
+    "seconds": 20.566,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2,
+    "copy_budget_seconds": 0.15,
+    "observed_direct_timeout_seconds": 0.217373,
+    "candidate_directories_remaining": 0,
+    "source_release_state_and_audit_unchanged": true,
+    "retry_after_unlock": "existing integrity/foreign-key/release-state checks passed; cleanup confirmed",
+    "retry_two_copy_elapsed_seconds": 0.0236569,
+    "shared_validator_matches_parent": true,
+    "measured_git_revision": null,
+    "tested_lf_hashes_match_committed_blobs": true,
+    "checkout_clean": true
+  },
+  "documentation": {
+    "source_files": 128,
+    "checked_local_links": 1683,
+    "external_urls_skipped": 185,
+    "errors": 0
+  },
+  "preservation": {
+    "prior_artifacts": 248,
+    "protected_input_maps": 3,
+    "original_checkout_revision": "36d60dd4358ba3f33793c38be28e61fa6c262a49"
+  },
+  "limitations": [
+    "Cooperative two-copy budget; not a hard OS/I/O, SQL validation, identity, thread or whole-command deadline",
+    "Parent includes child startup/cleanup; candidate is direct call: different timing boundaries, no speed/RTO comparison",
+    "Native symlink privilege and pre-existing POSIX-only archive durability skipped; actual Linux refusal passed",
+    "No representative/off-host restore, Windows ACL/directory durability, power-loss or private-staging acceptance",
+    "Independent review pending 0/30; final inference paused; overall release blocked",
+    "No new model/GPU/WSL startup or quality/serving/GPU-memory/service-recovery/cost measurement",
+    "No existing service/settings/credential/shared-state change, provisioning, deployment, merge or unchanged failed CI retry"
+  ]
+}

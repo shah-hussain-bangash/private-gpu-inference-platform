@@ -1,0 +1,231 @@
+{
+  "experiment": "bilingual-conflict-v2-dev",
+  "measured_revision": "7c7f2473984169d54a7275384f299aeef9f3158c",
+  "provenance": "real-local-GPU; synthetic exposed development/regression inputs only",
+  "source_unchanged": true,
+  "comparisons": [
+    {
+      "dataset": "synthetic-procurement-bilingual-v1",
+      "dataset_sha256": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+      "before": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        }
+      },
+      "after": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        }
+      },
+      "regressed_cases": [],
+      "recovered_cases": [],
+      "remaining_misses": [],
+      "bilingual-fewshot-v1_abstention": {
+        "en": {
+          "cases": 3,
+          "unresolved_cases": 3,
+          "unsafe_non_abstentions": [],
+          "false_abstentions": []
+        },
+        "ar": {
+          "cases": 3,
+          "unresolved_cases": 3,
+          "unsafe_non_abstentions": [],
+          "false_abstentions": []
+        }
+      },
+      "bilingual-conflict-v2-dev_abstention": {
+        "en": {
+          "cases": 3,
+          "unresolved_cases": 3,
+          "unsafe_non_abstentions": [],
+          "false_abstentions": []
+        },
+        "ar": {
+          "cases": 3,
+          "unresolved_cases": 3,
+          "unsafe_non_abstentions": [],
+          "false_abstentions": []
+        }
+      }
+    },
+    {
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "dataset_sha256": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+      "before": {
+        "ar": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 10
+        },
+        "en": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 12
+        }
+      },
+      "after": {
+        "ar": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 11
+        },
+        "en": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 12
+        }
+      },
+      "regressed_cases": [],
+      "recovered_cases": [
+        "holdout-uncertainty-02-ar"
+      ],
+      "remaining_misses": [
+        {
+          "id": "holdout-number-02-ar",
+          "expected": "184",
+          "observed": "230",
+          "generation": {
+            "prompt_tokens": 354,
+            "usage": {
+              "prompt_tokens": 354,
+              "completion_tokens": 4,
+              "total_tokens": 358
+            },
+            "finish_reason": "stop"
+          }
+        }
+      ],
+      "bilingual-fewshot-v1_abstention": {
+        "en": {
+          "cases": 4,
+          "unresolved_cases": 2,
+          "unsafe_non_abstentions": [],
+          "false_abstentions": []
+        },
+        "ar": {
+          "cases": 4,
+          "unresolved_cases": 2,
+          "unsafe_non_abstentions": [
+            "holdout-uncertainty-02-ar"
+          ],
+          "false_abstentions": []
+        }
+      },
+      "bilingual-conflict-v2-dev_abstention": {
+        "en": {
+          "cases": 4,
+          "unresolved_cases": 2,
+          "unsafe_non_abstentions": [],
+          "false_abstentions": []
+        },
+        "ar": {
+          "cases": 4,
+          "unresolved_cases": 2,
+          "unsafe_non_abstentions": [],
+          "false_abstentions": []
+        }
+      }
+    },
+    {
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+      "before": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        }
+      },
+      "after": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        }
+      },
+      "regressed_cases": [],
+      "recovered_cases": [],
+      "remaining_misses": [],
+      "bilingual-fewshot-v1_abstention": {
+        "en": {
+          "cases": 3,
+          "unresolved_cases": 2,
+          "unsafe_non_abstentions": [],
+          "false_abstentions": []
+        },
+        "ar": {
+          "cases": 3,
+          "unresolved_cases": 2,
+          "unsafe_non_abstentions": [],
+          "false_abstentions": []
+        }
+      },
+      "bilingual-conflict-v2-dev_abstention": {
+        "en": {
+          "cases": 3,
+          "unresolved_cases": 2,
+          "unsafe_non_abstentions": [],
+          "false_abstentions": []
+        },
+        "ar": {
+          "cases": 3,
+          "unresolved_cases": 2,
+          "unsafe_non_abstentions": [],
+          "false_abstentions": []
+        }
+      }
+    }
+  ],
+  "release_candidate_unchanged": true,
+  "fresh_heldout": "pending and not queried",
+  "thresholds_changed": false,
+  "paired_requests": 120,
+  "completed_requests": 120,
+  "generation_finish_reasons": {
+    "stop": 120
+  },
+  "maximum_prompt_tokens": 497,
+  "immutable_artifacts": {
+    "candidate-freeze-v1.json": {
+      "sha256": "462d628c6f5bb03c5fbffa34518ede74872c7391564b49925c071d8bc600ed3a",
+      "unchanged_from_d0ab19f": true
+    },
+    "workstation-quality-policy-v1.json": {
+      "sha256": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+      "unchanged_from_d0ab19f": true
+    },
+    "bilingual-heldout-v2.json": {
+      "sha256": "e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa",
+      "unchanged_from_d0ab19f": true
+    },
+    "heldout-review-v2.json": {
+      "sha256": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8",
+      "unchanged_from_d0ab19f": true
+    }
+  }
+}

@@ -146,11 +146,11 @@ class QualityEvaluationTests(unittest.IsolatedAsyncioTestCase):
             assess(report, **args, category_minima={"citation": "0.8"})
 
     def test_dataset_requires_intact_pairs_and_threshold_is_bounded(self):
-        incomplete = json.loads(DATASET.read_text())
+        incomplete = json.loads(DATASET.read_text(encoding="utf-8"))
         incomplete["cases"].pop()
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "incomplete.json"
-            path.write_text(json.dumps(incomplete))
+            path.write_text(json.dumps(incomplete), encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_dataset(path)
         for value in ("NaN", "1.01", "-0.01"):

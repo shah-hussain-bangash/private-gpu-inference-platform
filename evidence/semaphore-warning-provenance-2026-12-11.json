@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "compiled_at": "2026-12-11T05:30:04.309338+00:00",
+  "inspected_repository_revision": "27ff719a54ed26efa039a2d8cfd8d1bc0451960f",
+  "scope": "read-only installed-runtime inspection plus one real controlled CPU-child resource-tracker fixture",
+  "observation": "evidence/semaphore-warning-observation-2026-12-11.json",
+  "observation_sha256": "fa9960467751ac049ab5ff1fa2dfff2f9d24a9ab2eda2a558b2e2b0048376f59",
+  "replay_code": "evidence/semaphore-warning-replay-2026-12-11.py",
+  "replay_source_lf_sha256": "7e03308e695127bafb1dc5e60423f44158685035e819a76271b39e965cce2654",
+  "gpu_reference": "evidence/workstation-serving-2026-12-11.json",
+  "gpu_reference_sha256": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c",
+  "gpu_measurement_revision": "7c8e6c993227b6029a39aabfe42b0c3336c26254",
+  "private_gpu_logs_reviewed": [
+    {
+      "private_log_basename": "vllm-start-1.log",
+      "raw_sha256": "398a8a318c649ef9a251c2832e92235ed02db1a475aeb7404be92f4ef05a11a9",
+      "single_semaphore_warning_count": 1,
+      "named_resource_cleanup_error_lines_observed": 0
+    },
+    {
+      "private_log_basename": "vllm-start-2.log",
+      "raw_sha256": "d85e75733eaef1640e0144bc8a19664d07ad25f1b34c24f668361ef0a750f067",
+      "single_semaphore_warning_count": 1,
+      "named_resource_cleanup_error_lines_observed": 0
+    },
+    {
+      "private_log_basename": "vllm-start-3.log",
+      "raw_sha256": "c4b670024987245873e34f7559c924e355df5ec2be284b5eeeca2f54aa21a2a9",
+      "single_semaphore_warning_count": 1,
+      "named_resource_cleanup_error_lines_observed": 0
+    }
+  ],
+  "finding": "Warning emission precedes attempted automatic cleanup in the installed tracker. The controlled CPU fixture emitted one warning and its known name disappeared without parent sem_unlink. Current visible named counts were zero before/after.",
+  "not_established": [
+    "Why actual vLLM shutdown did not unregister the resource.",
+    "The identity or successful unlink of each semaphore in the prior GPU run; names were not captured then.",
+    "All namespace/unnamed/descendant resources are clean or production recovery is accepted."
+  ],
+  "changes_not_made": [
+    "No warning suppression or interpreter/package patch.",
+    "No existing shared-memory deletion, model/GPU call, credential/service change, promotion or deployment."
+  ],
+  "release_quality": "Unchanged block; fresh held-out independent review/final inference and staging/enterprise acceptance pending."
+}

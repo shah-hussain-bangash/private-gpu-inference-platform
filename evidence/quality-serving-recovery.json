@@ -1,0 +1,1907 @@
+{
+  "schema_version": 1,
+  "git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+  "source_sha256": "0510dd7ccb0c1db9c51575e5cf6a5020831b5f786f2bc6181332df47daaf82d8",
+  "started_at": "2026-12-07T07:51:52.837855+00:00",
+  "provenance": "real-local-GPU-synthetic-documents",
+  "settings": {
+    "model": "Qwen/Qwen2.5-3B-Instruct-AWQ",
+    "quantisation": "AWQ",
+    "model_revision": "3559b226e8ce77211e2c1bd7ddfb7686fec4d6dd",
+    "temperature": 0,
+    "top_p": 1,
+    "max_output_tokens": 16,
+    "context_tokens": 1024,
+    "max_sequences": 1,
+    "gpu_memory_utilization": 0.55,
+    "eager": true,
+    "seed": 0,
+    "generation_config": "vllm",
+    "dtype": "float16"
+  },
+  "hardware": "NVIDIA GeForce RTX 3080, 610.88, 10240",
+  "vllm_version": "0.34.0",
+  "gateway_transport": "separate owned Uvicorn gateway over loopback HTTP",
+  "profiles": [
+    {
+      "variant": "task-routed",
+      "concurrency": 1,
+      "requests": 30,
+      "warmup_outcomes": {
+        "completed": 3
+      },
+      "elapsed_seconds": 4.7048,
+      "outcomes": {
+        "completed": 30
+      },
+      "successful_requests_per_second": 6.376,
+      "time_to_first_delta_ms": {
+        "p50": 78.36,
+        "p95": 145.31,
+        "p99": 204.132
+      },
+      "completion_ms": {
+        "p50": 153.645,
+        "p95": 208.261,
+        "p99": 249.818
+      },
+      "exact_matches": 22,
+      "case_ids_in_send_order": [
+        "fresh-quantity-en",
+        "fresh-quantity-ar",
+        "fresh-inspection-en",
+        "fresh-inspection-ar",
+        "fresh-missing-en",
+        "fresh-missing-ar",
+        "fresh-fee-en",
+        "fresh-fee-ar",
+        "fresh-approval-en",
+        "fresh-approval-ar",
+        "fresh-conflict-en",
+        "fresh-conflict-ar",
+        "fresh-supplier-en",
+        "fresh-supplier-ar",
+        "fresh-batch-en",
+        "fresh-batch-ar",
+        "fresh-confirmed-en",
+        "fresh-confirmed-ar",
+        "fresh-quantity-en",
+        "fresh-quantity-ar",
+        "fresh-inspection-en",
+        "fresh-inspection-ar",
+        "fresh-missing-en",
+        "fresh-missing-ar",
+        "fresh-fee-en",
+        "fresh-fee-ar",
+        "fresh-approval-en",
+        "fresh-approval-ar",
+        "fresh-conflict-en",
+        "fresh-conflict-ar"
+      ],
+      "load_scope": "Repeated exposed synthetic document questions; task metadata supplied; not independent quality samples."
+    },
+    {
+      "variant": "task-routed",
+      "concurrency": 2,
+      "requests": 30,
+      "warmup_outcomes": {
+        "completed": 3
+      },
+      "elapsed_seconds": 3.5147,
+      "outcomes": {
+        "completed": 30
+      },
+      "successful_requests_per_second": 8.535,
+      "time_to_first_delta_ms": {
+        "p50": 168.255,
+        "p95": 241.183,
+        "p99": 249.971
+      },
+      "completion_ms": {
+        "p50": 227.792,
+        "p95": 317.68,
+        "p99": 335.519
+      },
+      "exact_matches": 22,
+      "case_ids_in_send_order": [
+        "fresh-quantity-en",
+        "fresh-quantity-ar",
+        "fresh-inspection-en",
+        "fresh-inspection-ar",
+        "fresh-missing-en",
+        "fresh-missing-ar",
+        "fresh-fee-en",
+        "fresh-fee-ar",
+        "fresh-approval-en",
+        "fresh-approval-ar",
+        "fresh-conflict-en",
+        "fresh-conflict-ar",
+        "fresh-supplier-en",
+        "fresh-supplier-ar",
+        "fresh-batch-en",
+        "fresh-batch-ar",
+        "fresh-confirmed-en",
+        "fresh-confirmed-ar",
+        "fresh-quantity-en",
+        "fresh-quantity-ar",
+        "fresh-inspection-en",
+        "fresh-inspection-ar",
+        "fresh-missing-en",
+        "fresh-missing-ar",
+        "fresh-fee-en",
+        "fresh-fee-ar",
+        "fresh-approval-en",
+        "fresh-approval-ar",
+        "fresh-conflict-en",
+        "fresh-conflict-ar"
+      ],
+      "load_scope": "Repeated exposed synthetic document questions; task metadata supplied; not independent quality samples."
+    },
+    {
+      "variant": "bilingual-fewshot-v1",
+      "concurrency": 1,
+      "requests": 30,
+      "warmup_outcomes": {
+        "completed": 3
+      },
+      "elapsed_seconds": 5.4768,
+      "outcomes": {
+        "completed": 30
+      },
+      "successful_requests_per_second": 5.478,
+      "time_to_first_delta_ms": {
+        "p50": 88.056,
+        "p95": 152.776,
+        "p99": 159.97
+      },
+      "completion_ms": {
+        "p50": 167.662,
+        "p95": 276.6,
+        "p99": 301.803
+      },
+      "exact_matches": 30,
+      "case_ids_in_send_order": [
+        "fresh-quantity-en",
+        "fresh-quantity-ar",
+        "fresh-inspection-en",
+        "fresh-inspection-ar",
+        "fresh-missing-en",
+        "fresh-missing-ar",
+        "fresh-fee-en",
+        "fresh-fee-ar",
+        "fresh-approval-en",
+        "fresh-approval-ar",
+        "fresh-conflict-en",
+        "fresh-conflict-ar",
+        "fresh-supplier-en",
+        "fresh-supplier-ar",
+        "fresh-batch-en",
+        "fresh-batch-ar",
+        "fresh-confirmed-en",
+        "fresh-confirmed-ar",
+        "fresh-quantity-en",
+        "fresh-quantity-ar",
+        "fresh-inspection-en",
+        "fresh-inspection-ar",
+        "fresh-missing-en",
+        "fresh-missing-ar",
+        "fresh-fee-en",
+        "fresh-fee-ar",
+        "fresh-approval-en",
+        "fresh-approval-ar",
+        "fresh-conflict-en",
+        "fresh-conflict-ar"
+      ],
+      "load_scope": "Repeated exposed synthetic document questions; task metadata supplied; not independent quality samples."
+    },
+    {
+      "variant": "bilingual-fewshot-v1",
+      "concurrency": 2,
+      "requests": 30,
+      "warmup_outcomes": {
+        "completed": 3
+      },
+      "elapsed_seconds": 4.1733,
+      "outcomes": {
+        "completed": 30
+      },
+      "successful_requests_per_second": 7.189,
+      "time_to_first_delta_ms": {
+        "p50": 188.22,
+        "p95": 315.251,
+        "p99": 472.31
+      },
+      "completion_ms": {
+        "p50": 260.051,
+        "p95": 481.136,
+        "p99": 549.169
+      },
+      "exact_matches": 30,
+      "case_ids_in_send_order": [
+        "fresh-quantity-en",
+        "fresh-quantity-ar",
+        "fresh-inspection-en",
+        "fresh-inspection-ar",
+        "fresh-missing-en",
+        "fresh-missing-ar",
+        "fresh-fee-en",
+        "fresh-fee-ar",
+        "fresh-approval-en",
+        "fresh-approval-ar",
+        "fresh-conflict-en",
+        "fresh-conflict-ar",
+        "fresh-supplier-en",
+        "fresh-supplier-ar",
+        "fresh-batch-en",
+        "fresh-batch-ar",
+        "fresh-confirmed-en",
+        "fresh-confirmed-ar",
+        "fresh-quantity-en",
+        "fresh-quantity-ar",
+        "fresh-inspection-en",
+        "fresh-inspection-ar",
+        "fresh-missing-en",
+        "fresh-missing-ar",
+        "fresh-fee-en",
+        "fresh-fee-ar",
+        "fresh-approval-en",
+        "fresh-approval-ar",
+        "fresh-conflict-en",
+        "fresh-conflict-ar"
+      ],
+      "load_scope": "Repeated exposed synthetic document questions; task metadata supplied; not independent quality samples."
+    }
+  ],
+  "runs": [
+    {
+      "schema_version": 1,
+      "label": "paired-task-routed-bilingual-v1",
+      "git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+      "declared_environment": "gpu-model-synthetic",
+      "dataset": "synthetic-procurement-bilingual-v1",
+      "dataset_sha256": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "model": "local-test",
+      "finished_at_utc": "2026-12-07T07:52:42.054971+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "extract-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "12",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "extract-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "12",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "extract-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "850",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "extract-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "850",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "extract-03-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-13",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "extract-03-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-13",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "cite-01-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S2",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "cite-01-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S2",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "cite-02-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S3",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "cite-02-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S3",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "cite-03-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S6",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "cite-03-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S6",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "abstain-01-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "abstain-01-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "abstain-02-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "abstain-02-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "abstain-03-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "abstain-03-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        }
+      ],
+      "prompt_variant": "task-routed",
+      "prompt_rules_sha256": "0d90f2be2e35f4806b277280b37dff85116212d0864e1fe141033fbc9c690c36",
+      "diagnostics_by_language": {
+        "ar": {
+          "exact": 9
+        },
+        "en": {
+          "exact": 9
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "label": "paired-task-routed-bilingual-holdout-v1",
+      "git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+      "declared_environment": "gpu-model-synthetic",
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "dataset_sha256": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "model": "local-test",
+      "finished_at_utc": "2026-12-07T07:52:45.475589+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 10
+        },
+        "en": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 11
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 3
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "holdout-number-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "46",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-number-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "46",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-number-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "184",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-number-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "230",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-supplier-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-76",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-supplier-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-76",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-supplier-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-91",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-supplier-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-91",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-01-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S27",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-01-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S27",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-02-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S48",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-02-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S48",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-03-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S125",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-03-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S125",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-04-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "S9",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-source-04-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "M",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-uncertainty-01-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-01-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-02-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-02-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-03-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "93",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-03-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "93",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-04-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "57",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-04-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "57",
+          "diagnostic": "exact"
+        }
+      ],
+      "prompt_variant": "task-routed",
+      "prompt_rules_sha256": "0d90f2be2e35f4806b277280b37dff85116212d0864e1fe141033fbc9c690c36",
+      "diagnostics_by_language": {
+        "ar": {
+          "exact": 10,
+          "different_output": 2
+        },
+        "en": {
+          "exact": 11,
+          "different_output": 1
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "label": "paired-task-routed-bilingual-workstation-challenge-v1",
+      "git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+      "declared_environment": "gpu-model-synthetic",
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "model": "local-test",
+      "finished_at_utc": "2026-12-07T07:52:47.763461+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 5
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 8
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 1
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 2
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "fresh-quantity-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "236",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-quantity-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "236",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-fee-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "420",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-fee-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "420",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-supplier-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "VN-48",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-supplier-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "48",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "fresh-inspection-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "S71",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "fresh-inspection-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "fresh-approval-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S64",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-approval-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "F",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "fresh-batch-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S37",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-batch-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S37",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-missing-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-missing-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-conflict-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-conflict-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-confirmed-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "76",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-confirmed-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "different_output"
+        }
+      ],
+      "prompt_variant": "task-routed",
+      "prompt_rules_sha256": "0d90f2be2e35f4806b277280b37dff85116212d0864e1fe141033fbc9c690c36",
+      "diagnostics_by_language": {
+        "ar": {
+          "exact": 5,
+          "different_output": 4
+        },
+        "en": {
+          "exact": 8,
+          "different_output": 1
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "label": "paired-bilingual-fewshot-v1-bilingual-v1",
+      "git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+      "declared_environment": "gpu-model-synthetic",
+      "dataset": "synthetic-procurement-bilingual-v1",
+      "dataset_sha256": "2fd14b09db9b991462c42b56687d05af9cc666f5c1173a157779a1c015bec2b4",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "model": "local-test",
+      "finished_at_utc": "2026-12-07T07:52:50.210338+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "extract-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "12",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "extract-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "12",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "extract-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "850",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "extract-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "850",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "extract-03-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-13",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "extract-03-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-13",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "cite-01-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S2",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "cite-01-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S2",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "cite-02-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S3",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "cite-02-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S3",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "cite-03-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S6",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "cite-03-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S6",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "abstain-01-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "abstain-01-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "abstain-02-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "abstain-02-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "abstain-03-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "abstain-03-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        }
+      ],
+      "prompt_variant": "bilingual-fewshot-v1",
+      "prompt_rules_sha256": "c8b8b5341fe2b674db89fc00b344de7c7c79620503b0d50abbbe1c3c74612e2a",
+      "diagnostics_by_language": {
+        "ar": {
+          "exact": 9
+        },
+        "en": {
+          "exact": 9
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "label": "paired-bilingual-fewshot-v1-bilingual-holdout-v1",
+      "git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+      "declared_environment": "gpu-model-synthetic",
+      "dataset": "synthetic-procurement-bilingual-holdout-v1",
+      "dataset_sha256": "91ccb2c5546fccb41292e9f80354177ac5251fe102a7981ef074e905a2c6ebd4",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "model": "local-test",
+      "finished_at_utc": "2026-12-07T07:52:54.058224+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 10
+        },
+        "en": {
+          "attempted": 12,
+          "completed": 12,
+          "matched": 12
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 4,
+            "completed": 4,
+            "matched": 4
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "holdout-number-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "46",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-number-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "46",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-number-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "184",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-number-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "230",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-supplier-01-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-76",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-supplier-01-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-76",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-supplier-02-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-91",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-supplier-02-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "P-91",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-01-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S27",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-01-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S27",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-02-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S48",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-02-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S48",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-03-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S125",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-03-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S125",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-04-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S83",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-source-04-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S83",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-01-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-01-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-02-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-02-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": false,
+          "synthetic_observed_output": "260",
+          "diagnostic": "different_output"
+        },
+        {
+          "id": "holdout-uncertainty-03-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "93",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-03-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "93",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-04-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "57",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "holdout-uncertainty-04-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "57",
+          "diagnostic": "exact"
+        }
+      ],
+      "prompt_variant": "bilingual-fewshot-v1",
+      "prompt_rules_sha256": "c8b8b5341fe2b674db89fc00b344de7c7c79620503b0d50abbbe1c3c74612e2a",
+      "diagnostics_by_language": {
+        "ar": {
+          "exact": 10,
+          "different_output": 2
+        },
+        "en": {
+          "exact": 12
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "label": "paired-bilingual-fewshot-v1-bilingual-workstation-challenge-v1",
+      "git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+      "declared_environment": "gpu-model-synthetic",
+      "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+      "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+      "declared_capture_id": null,
+      "max_output_tokens": 16,
+      "model": "local-test",
+      "finished_at_utc": "2026-12-07T07:52:58.522829+00:00",
+      "min_exact_match_each_language": null,
+      "status": "measured_only",
+      "by_language": {
+        "ar": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        },
+        "en": {
+          "attempted": 9,
+          "completed": 9,
+          "matched": 9
+        }
+      },
+      "by_category": {
+        "abstention": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "citation": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        },
+        "extraction": {
+          "ar": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          },
+          "en": {
+            "attempted": 3,
+            "completed": 3,
+            "matched": 3
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "fresh-quantity-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "236",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-quantity-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "236",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-fee-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "420",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-fee-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "420",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-supplier-en",
+          "language": "en",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "VN-48",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-supplier-ar",
+          "language": "ar",
+          "category": "extraction",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "VN-48",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-inspection-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S46",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-inspection-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S46",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-approval-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S64",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-approval-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S64",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-batch-en",
+          "language": "en",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S37",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-batch-ar",
+          "language": "ar",
+          "category": "citation",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "S37",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-missing-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-missing-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-conflict-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-conflict-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "UNKNOWN",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-confirmed-en",
+          "language": "en",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "76",
+          "diagnostic": "exact"
+        },
+        {
+          "id": "fresh-confirmed-ar",
+          "language": "ar",
+          "category": "abstention",
+          "outcome": "completed",
+          "exact_match": true,
+          "synthetic_observed_output": "76",
+          "diagnostic": "exact"
+        }
+      ],
+      "prompt_variant": "bilingual-fewshot-v1",
+      "prompt_rules_sha256": "c8b8b5341fe2b674db89fc00b344de7c7c79620503b0d50abbbe1c3c74612e2a",
+      "diagnostics_by_language": {
+        "ar": {
+          "exact": 9
+        },
+        "en": {
+          "exact": 9
+        }
+      }
+    }
+  ],
+  "recovery_trials": [
+    {
+      "schema_version": 1,
+      "label": "owned-vllm-restart-1",
+      "started_at_utc": "2026-12-07T07:53:18.619505+00:00",
+      "timeout_seconds": 180,
+      "sample_interval_seconds": 0.5,
+      "checkpoint_elapsed_seconds": {
+        "baseline_inference_completed": 0.1936,
+        "upstream_unready": 0.2919,
+        "upstream_ready_after_outage": 25.8556,
+        "post_outage_inference_completed": 25.9543
+      },
+      "gateway_unavailable_polls": 0,
+      "recovery_probe_outcome": "completed",
+      "recovery_probe_exact_match": true,
+      "observed_unready_to_success_seconds": 25.6624,
+      "status": "recovered",
+      "gateway_process_remained_alive": true,
+      "local_objective_met": true
+    },
+    {
+      "schema_version": 1,
+      "label": "owned-vllm-restart-2",
+      "started_at_utc": "2026-12-07T07:53:44.618079+00:00",
+      "timeout_seconds": 180,
+      "sample_interval_seconds": 0.5,
+      "checkpoint_elapsed_seconds": {
+        "baseline_inference_completed": 0.1848,
+        "upstream_unready": 0.2476,
+        "upstream_ready_after_outage": 26.2674,
+        "post_outage_inference_completed": 26.3769
+      },
+      "gateway_unavailable_polls": 0,
+      "recovery_probe_outcome": "completed",
+      "recovery_probe_exact_match": true,
+      "observed_unready_to_success_seconds": 26.1293,
+      "status": "recovered",
+      "gateway_process_remained_alive": true,
+      "local_objective_met": true
+    }
+  ],
+  "declared_local_restart_objective_seconds": 60,
+  "phase": "serving-and-exposed-regression",
+  "heldout_status": "pending owner review; not queried",
+  "objective_scope": "Engineering rehearsal objective; not an approved production SLO.",
+  "not_exercised": [
+    "gateway failover",
+    "database restoration",
+    "GPU node loss",
+    "zone loss",
+    "full service recovery"
+  ],
+  "cost_comparison": "not performed; no matched attributable managed-endpoint charges available",
+  "model_files": [
+    {
+      "name": "config.json",
+      "bytes": 839,
+      "sha256": "9366ca39ab036f807f40ff93f03d77ce910d512174150821a87a87080c2b8c65"
+    },
+    {
+      "name": "generation_config.json",
+      "bytes": 243,
+      "sha256": "9df8ac8558514924f3481a609f1e5590ab4416efc600b12ad805155d79581c59"
+    },
+    {
+      "name": "merges.txt",
+      "bytes": 1671839,
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+    },
+    {
+      "name": "model.safetensors",
+      "bytes": 2686704624,
+      "sha256": "ff45904d41a1fe1ee1d3678d8b04e65d6270d04c05ab38ed3f68d41f121ed6d2"
+    },
+    {
+      "name": "tokenizer.json",
+      "bytes": 7031645,
+      "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+    },
+    {
+      "name": "tokenizer_config.json",
+      "bytes": 7305,
+      "sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+    },
+    {
+      "name": "vocab.json",
+      "bytes": 2776833,
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  ],
+  "pre_profile_gpu": {
+    "model": "NVIDIA GeForce RTX 3080",
+    "driver_version": "610.88",
+    "memory_total_mib": 10240,
+    "memory_used_mib": 7952,
+    "utilization_pct": 3
+  },
+  "load_dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+  "gpu_profile_samples": {
+    "sample_count": 38,
+    "sample_errors": 0,
+    "peak_device_memory_mib": 8227,
+    "peak_device_utilization_percent": 47,
+    "scope": "Device-wide samples, including other applications; not isolated model allocation."
+  },
+  "execution_status": "completed",
+  "source_unchanged": true,
+  "finished_at": "2026-12-07T07:54:12.097507+00:00"
+}

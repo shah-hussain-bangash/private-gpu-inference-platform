@@ -15,6 +15,7 @@ from uuid import uuid4
 import httpx
 
 from platform_local.benchmark import run
+from platform_local.gpu_query import GpuQueryCleanupError, query_output
 from platform_local.vllm_backend import validated_origin
 
 
@@ -50,23 +51,9 @@ def gpu_row(payload: str) -> dict:
 async def read_gpu(executable: str, gpu_uuid: str) -> dict:
     if not GPU_UUID.fullmatch(gpu_uuid):
         raise ValueError("Specify one physical GPU UUID from nvidia-smi.")
-    process = await asyncio.create_subprocess_exec(
+    output = await query_output([
         executable, f"--id={gpu_uuid}", f"--query-gpu={GPU_FIELDS}", "--format=csv,noheader,nounits",
-        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
-    )
-    try:
-        output, _ = await asyncio.wait_for(process.communicate(), 5)
-    except TimeoutError as error:
-        raise ValueError("NVIDIA telemetry query timed out.") from error
-    finally:
-        if process.returncode is None:
-            try:
-                process.kill()
-            except ProcessLookupError:
-                pass
-            await process.wait()
-    if process.returncode != 0:
-        raise ValueError("NVIDIA telemetry failed. Check device visibility and UUID.")
+    ])
     return gpu_row(output.decode())
 
 
@@ -138,13 +125,32 @@ async def capture(
 
     started = utc_now()
     task = asyncio.create_task(monitor()) if gpu_query else None
+    primary_error = None
+    def require_monitor():
+        if task is not None and task.done():
+            task.result()
+            raise RuntimeError('GPU telemetry monitor ended before profiling completed.')
     try:
+        require_monitor()
         baseline = await profile("baseline", 1)
+        require_monitor()
         concurrent = await profile("concurrent", concurrency)
+    except (Exception, asyncio.CancelledError) as error:
+        primary_error = error
+        raise
     finally:
         stop.set()
         if task is not None:
-            await task
+            caller = asyncio.current_task()
+            cancellations = caller.cancelling() if caller else 0
+            try:
+                await task
+            except asyncio.CancelledError:
+                if (caller and caller.cancelling() > cancellations) or primary_error is None:
+                    raise
+            except Exception:
+                if primary_error is None:
+                    raise
     post_profiles = None
     if initial is not None:
         try:
@@ -232,7 +238,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         report = asyncio.run(run_cli(args))
-    except (ValueError, httpx.HTTPError, OSError) as error:
+    except (GpuQueryCleanupError, ValueError, httpx.HTTPError, OSError) as error:
         parser.error(str(error))
     print(json.dumps(report, indent=2))
     return int(any(

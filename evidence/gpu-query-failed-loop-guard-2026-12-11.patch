@@ -1,0 +1,10 @@
+--- a/platform_local/gpu_query.py
++++ b/platform_local/gpu_query.py
+@@ -12,2 +12,3 @@
+     def __init__(self):
++        self.loop = asyncio.get_running_loop()
+         super().__init__('GPU telemetry helper cleanup is unconfirmed; retry retained cleanup before new queries.')
+@@ -25,3 +26,2 @@
+     def __init__(self):
+-        self.loop = asyncio.get_running_loop()
+         self.spawn = None

@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "source_revision": "c4202846ffb2d468c8c9beb4acd41965863353ba",
+  "tested_merge_revision": "25cb89aae8910f93d92044208855358b04f5873e",
+  "scope": "Software/CPU/PostgreSQL/Kubernetes fixtures; new startup pipe cases simulate descriptors/factories, not observed FD reuse/kernel failure",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50755040071,
+      "conclusion": "success",
+      "tests": 1090,
+      "seconds": 65.058,
+      "skipped": 4,
+      "coverage_percent": 80,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed",
+      "new_startup_pipe_cases_passed": 7,
+      "existing_native_cpu_handshake_with_simulated_cgroup": "passed"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50755040144,
+      "conclusion": "success",
+      "tests": 1090,
+      "seconds": 54.083,
+      "skipped": 4,
+      "new_startup_pipe_cases_passed": 7,
+      "existing_native_cpu_handshake_with_simulated_cgroup": "passed",
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.232,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback",
+          "tests": 2,
+          "seconds": 0.262,
+          "skipped": 0
+        },
+        {
+          "scope": "revocation",
+          "tests": 2,
+          "seconds": 0.227,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50755040114,
+      "conclusion": "success",
+      "tests": 1090,
+      "seconds": 64.267,
+      "skipped": 7,
+      "new_startup_pipe_cases_passed": 7,
+      "existing_native_cpu_handshake_with_simulated_cgroup": "passed",
+      "kubernetes_rehearsal": "passed",
+      "followup_audits": {
+        "isolated": "passed",
+        "replacement": "passed",
+        "promotion_traffic": "passed"
+      },
+      "historical_workstation_audit_step": "passed",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "native_windows_units": {
+    "before": {
+      "tests": 2,
+      "seconds": 0.007,
+      "failures": 2,
+      "skipped": 0,
+      "note": "Simulated descriptor close faults, not real FD reuse or child creation"
+    },
+    "after": {
+      "tests": 144,
+      "seconds": 0.844,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 32
+    },
+    "classification": "simulated descriptors/process factories and ordinary temporary files"
+  },
+  "documentation": {
+    "source_files": 122,
+    "local_links": 1563,
+    "external_skipped": 172,
+    "errors": 0
+  },
+  "preserved_prior_artifacts": 234,
+  "heldout_review": "pending 0/30",
+  "final_inference": "paused",
+  "release_decision": "block",
+  "new_real_model_measurements": false,
+  "limitations": [
+    "Returned-descriptor accounting is not atomic pipe creation, exhaustive FD ownership or crash durability",
+    "Unknown closure remains a reconciliation/availability boundary; no automatic close retry by number or claim reset",
+    "No new GPU/model quality, serving, worker-recovery or cost measurements",
+    "Actual kernel/model supervision, network cause and persistent approval restart/dual-write limitation remain open",
+    "Private staging unavailable; PR draft and unmerged"
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "head": "d635ef23451b37243c5e7b545c17d50cd14e15f2",
+  "tested_merge": "53ec1aa69552c05842f1642c186745f4fabdceb0",
+  "pull_request": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/pull/19",
+  "runs": [
+    {
+      "id": 49273092921,
+      "name": "Enterprise staging rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 156,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49273092921/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49273092921/logs",
+      "workflow_id": 439543612
+    },
+    {
+      "id": 49273092888,
+      "name": "Engineering quality",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 136,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49273092888/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49273092888/logs",
+      "workflow_id": 440020997
+    },
+    {
+      "id": 49273092961,
+      "name": "CPU rehearsal",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 204,
+      "jobs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49273092961/jobs",
+      "logs_url": "https://api.github.com/repos/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/49273092961/logs",
+      "workflow_id": 438504732
+    }
+  ],
+  "engineering": {
+    "job": 151596131685,
+    "tests": [
+      "Ran 619 tests in 56.381s"
+    ],
+    "skips": [
+      "2026-12-14T11:14:19.6591691Z OK (skipped=3)"
+    ],
+    "merge": "53ec1aa69552c05842f1642c186745f4fabdceb0",
+    "coverage": [
+      "2026-12-14T11:14:21.3574288Z TOTAL                                         9876   2252   2892    456    75%"
+    ],
+    "browser": []
+  },
+  "enterprise": {
+    "job": 151596131476,
+    "tests": [
+      "Ran 619 tests in 39.992s",
+      "Ran 2 tests in 0.293s",
+      "Ran 2 tests in 0.266s"
+    ],
+    "skips": [
+      "2026-12-14T11:14:03.5306530Z OK (skipped=3)"
+    ],
+    "merge": "53ec1aa69552c05842f1642c186745f4fabdceb0",
+    "aggregates": [
+      "2026-12-14T11:14:06.4624081Z {\"checks\": {\"audit_fault_preserves_approval_canary_generation_and_history\": true, \"empty_target_before_initialization\": true, \"retry_persists_revocation_and_single_audit_event\": true, \"stale_generation_preserves_state\": true, \"stale_retry_preserves_final_state\": true, \"verified_tls_connection\": true}, \"fault\": {\"application_exception\": \"SharedStateUnavailable\", \"driver_sqlstate\": \"P0001\"}, \"final_state\": {\"active\": \"stable\", \"approval\": null, \"canary\": null, \"generation\": 3, \"previous\": null}, \"passed\": true, \"schema_version\": 1, \"scope\": \"Synthetic PostgreSQL evidence revocation transaction, not model or recovery acceptance\", \"server_version_num\": 160016}"
+    ]
+  },
+  "cpu": {
+    "job": 151596131977,
+    "tests": [
+      "Ran 619 tests in 48.945s"
+    ],
+    "skips": [
+      "2026-12-14T11:13:58.9025511Z OK (skipped=6)"
+    ],
+    "merge": "53ec1aa69552c05842f1642c186745f4fabdceb0",
+    "network": []
+  },
+  "overall_release": "blocked",
+  "independent_review": "pending 0/30",
+  "final_heldout": "pending per owner",
+  "scope": "Retained previous public CI aggregates for worker declaration milestone; no new execution or live model/staging acceptance",
+  "draft": true,
+  "merged": false,
+  "schema_version": 1
+}

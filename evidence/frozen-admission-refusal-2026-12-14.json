@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "scope": "actual frozen admission refusals against unchanged pending manifest; synthetic backend never invoked",
+  "steps": [
+    {
+      "scenario": "missing-requirement",
+      "action": "validate",
+      "status": 422,
+      "reason": "frozen_requirement_missing",
+      "generation": 1,
+      "active": "stable",
+      "approval_present": false
+    },
+    {
+      "scenario": "missing-requirement",
+      "action": "promote",
+      "status": 409,
+      "reason": "candidate_requires_frozen_validation",
+      "generation": 1,
+      "active": "stable",
+      "approval_present": false
+    },
+    {
+      "scenario": "missing-requirement",
+      "action": "canary",
+      "status": 409,
+      "reason": "candidate_requires_frozen_validation",
+      "generation": 1,
+      "active": "stable",
+      "approval_present": false
+    },
+    {
+      "scenario": "pending-independent-review",
+      "action": "validate",
+      "status": 422,
+      "reason": "frozen_independent_review_pending",
+      "generation": 1,
+      "active": "stable",
+      "approval_present": false
+    },
+    {
+      "scenario": "pending-independent-review",
+      "action": "promote",
+      "status": 409,
+      "reason": "candidate_requires_frozen_validation",
+      "generation": 1,
+      "active": "stable",
+      "approval_present": false
+    },
+    {
+      "scenario": "pending-independent-review",
+      "action": "canary",
+      "status": 409,
+      "reason": "candidate_requires_frozen_validation",
+      "generation": 1,
+      "active": "stable",
+      "approval_present": false
+    }
+  ],
+  "release_quality_mode": "frozen-workstation-v1",
+  "legacy_factory_rejected_when_required": true,
+  "review_status": "pending",
+  "reviewed_pair_count": 0,
+  "required_pair_count": 30,
+  "review_sha256": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8",
+  "frozen_contract_pins": {
+    "evaluation/workstation-quality-policy-v1.json": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+    "evaluation/candidate-freeze-v1.json": "462d628c6f5bb03c5fbffa34518ede74872c7391564b49925c071d8bc600ed3a",
+    "evaluation/bilingual-heldout-v2.json": "e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa",
+    "evaluation/bilingual-workstation-challenge-v1.json": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+    "evidence/quality-serving-recovery.json": "59f32a67aa64514fd5056af583512832f2cb96a81ca296e091dd1d69451fcd09"
+  },
+  "candidate_readiness_calls": 0,
+  "model_generation_calls": 0,
+  "real_model_requests": 0,
+  "final_heldout_inference": false,
+  "positive_checker_stubs_used": false,
+  "descriptor_uses_placeholder_future_suite_digests": true,
+  "final_suite_present": false,
+  "declared_config_revision_is_synthetic": true,
+  "production_acceptance": false,
+  "overall_release": "block"
+}

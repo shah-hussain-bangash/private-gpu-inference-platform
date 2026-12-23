@@ -1,0 +1,363 @@
+# Preserve exact dataset/policy bytes used by evidence SHA-256 links across platforms.
+/evaluation/*.json -text
+# Preserve the raw baseline evidence digest used by the final comparison.
+/evidence/quality-serving-recovery.json -text
+# Preserve the verified failed CI caller trace bytes.
+/evidence/kubernetes-caller-timeout-47818759130.json -text
+/evidence/kubernetes-caller-timeout-47819984989.json -text
+# Edited rehearsal scripts execute directly under Linux/WSL.
+/rehearsal/kind_network.sh text eol=lf
+/rehearsal/collect_correlation.sh text eol=lf
+/evidence/kubernetes-correlation-47824258397.zip -text
+/evidence/kubernetes-correlation-47827571178.zip -text
+/evidence/kubernetes-correlation-48955351280.zip -text
+/evidence/kubernetes-correlation-48955351280.audit.json -text
+/evidence/kubernetes-correlation-48955351280.provenance.json -text
+/evidence/rollback-audit-atomicity-2026-12-12.json -text
+/evidence/postgres-rollback-audit-48959089498.zip -text
+/evidence/postgres-rollback-audit-48959089498.json -text
+/evidence/postgres-rollback-audit-48959089498.provenance.json -text
+/evidence/rtx3080-procurement-bilingual-paired-2026-12-05.json -text
+/evidence/candidate-reconciliation-2026-12-14.json -text
+/evidence/workstation-feasibility-points-2026-12-14.json -text
+/rehearsal/cgroup_workload.py text eol=lf
+/tests/test_cgroup_workload.py text eol=lf
+/evidence/workload-containment-foundation-2026-12-14.json -text
+/rehearsal/workload_helper.py text eol=lf
+/rehearsal/workload_bridge.py text eol=lf
+/rehearsal/workload_watchdog.py text eol=lf
+/rehearsal/windows_host_monitor.py text eol=lf
+/rehearsal/host_monitor_guard.py text eol=lf
+/tests/test_workload_watchdog.py text eol=lf
+/evidence/watchdog-bridge-native-2026-12-14.json -text
+/evidence/watchdog-bridge-coordinator-2026-12-14.jsonl -text
+/evidence/watchdog-bridge-observer-2026-12-14.jsonl -text
+/evidence/watchdog-bridge-provenance-2026-12-14.json -text
+/evidence/kubernetes-pre-isolation-failure-48499308922.zip -text
+/evidence/replacement-audit-48501783652.json -text
+/rehearsal/replacement_audit.py text eol=lf
+/evidence/quality-review-binding-replay.json -text
+/evidence/kubernetes-replacement-capture-48501783652.zip -text
+/evidence/quality-generation-replay.json -text
+/evidence/quality-baseline-prompt-replay.json -text
+/evidence/workstation-*-2026-12-11.json -text
+/evidence/semaphore-warning-*-2026-12-11.json -text
+/evidence/semaphore-warning-replay-2026-12-11.py text eol=lf
+/evidence/worker-semaphore-*-2026-12-11.json -text
+/evidence/worker-semaphore-probe-2026-12-11/*.py -text
+/evidence/heldout-dataset-identity-2026-12-11.json -text
+/evidence/execution-envelope-replay-2026-12-11.json -text
+/evidence/gpu-inventory-readonly-2026-12-11.json -text
+/evidence/gpu-query-*-2026-12-11.json -text
+/evidence/gpu-query-failed-loop-guard-2026-12-11.patch text eol=lf
+/evidence/telemetry-profile-boundaries-2026-12-11.json -text
+/evidence/workstation-attempt-02-*-2026-12-11.json -text
+/evidence/workstation-attempt-02-harness-2026-12-11.py -text
+/evidence/startup-allocation-inspection*-2026-12-11.json -text
+/evidence/exposed-shortcut-*-2026-12-11.json -text
+/evidence/quality-json-boundary-2026-12-11.json -text
+/evidence/final-progress-checkpoints-2026-12-11.json -text
+/evidence/cuda-capability-*-2026-12-11.json -text
+/evidence/cuda-capability-probe-2026-12-11/*.py -text
+/evidence/report-symlink-boundary-2026-12-11.json -text
+/evidence/quality-error-json-boundary-2026-12-11.json -text
+/evidence/cuda-allocation-*-2026-12-11.json -text
+/evidence/cuda-allocation-probe-2026-12-11/*.py -text
+/evidence/cuda-profile-*-2026-12-11.json -text
+/evidence/cuda-profile-probe-2026-12-11/*.py -text
+/evidence/model-allocation-*-2026-12-11.json -text
+/evidence/model-allocation-trace-03-2026-12-11/* -text
+/evidence/host-incident-*-2026-12-11.json -text
+/evidence/host-incident-tools-2026-12-11/* -text
+/evidence/windows-host-monitor-*-2026-12-11.json -text
+/evidence/windows-host-monitor-*-2026-12-11.jsonl -text
+/evidence/windows-host-monitor-harness-2026-12-11.py -text
+/evidence/host-guard-*-2026-12-12.json -text
+/evidence/host-guard-*-2026-12-12.jsonl -text
+/evidence/host-guard-harness-2026-12-12.py -text
+/evidence/owned-cpu-*-2026-12-12.json -text
+/evidence/owned-cpu-*-2026-12-12.jsonl -text
+/evidence/owned-cpu-harness-2026-12-12.py -text
+/evidence/routing-cue-*-2026-12-12.json -text
+/evidence/dataset-json-boundary-2026-12-12.json -text
+/evidence/canary-restart-consistency-2026-12-12.json -text
+/evidence/bilingual-pair-*-2026-12-12.json -text
+/evidence/readiness-guard-failures-2026-12-12.json -text
+/evidence/quality-repeat-*-2026-12-12.json -text
+/evaluation/development/bilingual-stress-v1.json -text
+/evidence/development-stress-*-2026-12-12.json -text
+/docs/BILINGUAL-DEVELOPMENT-LABEL-REVIEW.md -text
+/evidence/development-review-provenance-2026-12-12.json -text
+
+/rehearsal/cpu_fixture.py text eol=lf
+/tests/test_cpu_descendant.py text eol=lf
+/evidence/cpu-descendant-scenario-2026-12-14.json -text
+/platform_local/task_contract.py text eol=lf
+/platform_local/gateway.py text eol=lf
+/platform_local/workloads.py text eol=lf
+/platform_local/managed_gateway.py text eol=lf
+/platform_local/multi_model.py text eol=lf
+/tests/test_task_contract.py text eol=lf
+/evidence/known-task-contract-2026-12-14.json -text
+/platform_local/operations_store.py text eol=lf
+/platform_local/document_journey.py text eol=lf
+/rehearsal/document_journey_demo.py text eol=lf
+/tests/test_document_journey.py text eol=lf
+/evidence/document-journey-*-2026-12-14.json -text
+/platform_local/release_evidence.py text eol=lf
+/platform_local/release_store.py text eol=lf
+/tests/test_release_evidence.py text eol=lf
+/evidence/release-evidence-*-2026-12-14.json -text
+/rehearsal/release_evidence_demo.py text eol=lf
+/tests/test_postgres_release_evidence.py text eol=lf
+/platform_local/frozen_admission.py text eol=lf
+/tests/test_frozen_admission.py text eol=lf
+/rehearsal/frozen_admission_demo.py text eol=lf
+/evidence/frozen-admission-*-2026-12-14.json -text
+/evidence/postgres-evidence-revocation-49260390952.json -text
+
+/platform_local/vllm_backend.py text eol=lf
+/tests/test_worker_identity.py text eol=lf
+/evidence/worker-identity-consistency-2026-12-14.json -text
+
+/platform_local/worker_manifest.py text eol=lf
+/rehearsal/worker_manifest.py text eol=lf
+/tests/test_worker_manifest.py text eol=lf
+/evidence/offline-worker-manifest-2026-12-14.json -text
+/evidence/worker-identity-ci-49273092888.json -text
+
+/rehearsal/network_counters.py text eol=lf
+/rehearsal/collect_network_counters.sh text eol=lf
+/tests/test_network_counters.py text eol=lf
+/tests/test_network_counter_collector.py text eol=lf
+/evidence/network-counter-*-2026-12-14.json -text
+/evidence/offline-worker-manifest-ci-49276232967.json -text
+
+/platform_local/evidence_fence.py text eol=lf
+/tests/test_evidence_fence.py text eol=lf
+/evidence/local-evidence-fence-*-2026-12-14.json -text
+/evidence/network-counter-ci-49279911439.json -text
+/evidence/network-counter-workflows-49279911350.json -text
+
+/platform_local/process_approval.py text eol=lf
+/tests/test_process_approval.py text eol=lf
+/evidence/process-approval-*-2026-12-14.json -text
+/evidence/local-evidence-fence-ci-49284694697.json -text
+
+/platform_local/vllm_stream.py text eol=lf
+/tests/test_vllm_stream_contract.py text eol=lf
+/platform_local/document_journey.py text eol=lf
+/tests/test_document_journey.py text eol=lf
+/tests/test_document_completion_envelope.py text eol=lf
+/tests/test_document_failure_correlation.py text eol=lf
+/tests/test_local_smoke_completion.py text eol=lf
+/rehearsal/promotion_traffic_gate.py text eol=lf
+/tests/test_promotion_traffic_gate.py text eol=lf
+/evidence/stream-contract-*-2026-12-14.json -text
+/evidence/process-approval-ci-49288695500.json -text
+
+# Recovery correctness source bytes are portable across Windows and CI.
+/platform_local/recovery.py text eol=lf
+/rehearsal/production_review.py text eol=lf
+/tests/test_production_readiness.py text eol=lf
+/tests/test_recovery_correctness.py text eol=lf
+
+/evidence/recovery-*-2026-12-16.json -text
+/evidence/promotion-traffic-ci-49726013672.json -text
+
+/tests/test_recovery_deadlines.py text eol=lf
+/evidence/recovery-loopback-49729056849.json -text
+/evidence/recovery-correctness-ci-49729056836.json -text
+
+# Portable sampler regression sources and aggregate evidence.
+/platform_local/benchmark.py text eol=lf
+/tests/test_sampler_evidence.py text eol=lf
+/tests/test_quality_evaluation.py text eol=lf
+/evidence/sampler-*-2026-12-16.json -text
+/evidence/recovery-deadline-ci-49730617909.json -text
+
+/tests/test_failed_admission_evidence.py text eol=lf
+/evidence/kubernetes-retirement-failure-49733447519.zip -text
+/evidence/promotion-traffic-block-49733447519.json -text
+/evidence/retirement-gate-block-49733447519.json -text
+/evidence/sampler-evidence-ci-49733447440.json -text
+/evidence/failed-rehearsal-audits-2026-12-16.json -text
+
+/evidence/failure-path-audits-ci-49735454895.json -text
+/evidence/portfolio-readme-provenance-2026-12-16.json -text
+
+/rehearsal/documentation_links.py text eol=lf
+/tests/test_documentation_links.py text eol=lf
+/.github/workflows/engineering-quality.yml text eol=lf
+/evidence/documentation-links-*-2026-12-16.json -text
+/evidence/portfolio-readme-ci-49737423463.json -text
+
+/tests/test_readiness_quality_criteria.py text eol=lf
+/evidence/readiness-criteria-provenance-2026-12-16.json -text
+/evidence/documentation-links-ci-49739601552.json -text
+
+/rehearsal/compare_hosting.py text eol=lf
+/tests/test_hosting_comparison.py text eol=lf
+/tests/test_load_correctness_evidence.py text eol=lf
+/evidence/load-correctness-parent-replay-2026-12-16.py text eol=lf
+/evidence/load-correctness-provenance-2026-12-16.json -text
+/evidence/readiness-criteria-ci-49742419918.json -text
+
+/tests/test_load_performance_consistency.py text eol=lf
+/evidence/load-performance-provenance-2026-12-16.json -text
+/evidence/load-correctness-ci-49745223393.json -text
+
+/rehearsal/replay_outcome.py text eol=lf
+/tests/test_replay_outcome.py text eol=lf
+/evidence/replay-outcome-provenance-2026-12-16.json -text
+/evidence/load-performance-ci-49749388815.json -text
+
+/tests/test_quality_summary_counts.py text eol=lf
+/evidence/quality-summary-provenance-2026-12-16.json -text
+/evidence/replay-outcome-ci-49758512415.json -text
+
+/tests/test_quality_threshold_precision.py text eol=lf
+/evidence/quality-threshold-provenance-2026-12-16.json -text
+/evidence/quality-summary-ci-49766333686.json -text
+
+/tests/test_quality_decision_consistency.py text eol=lf
+/evidence/quality-decision-provenance-2026-12-16.json -text
+/evidence/quality-threshold-ci-49773450546.json -text
+
+/tests/test_quality_cycle_inputs.py text eol=lf
+/evidence/quality-cycle-input-provenance-2026-12-16.json -text
+/evidence/quality-decision-ci-49777330365.json -text
+
+/tests/test_quality_rollback_confirmation.py text eol=lf
+/evidence/quality-rollback-provenance-2026-12-16.json -text
+/evidence/quality-cycle-input-ci-49779280955.json -text
+
+/tests/test_workload_failure_accounting.py text eol=lf
+/evidence/workload-failure-provenance-2026-12-17.json -text
+/evidence/quality-rollback-ci-49781290196.json -text
+
+/rehearsal/workload_journal.py text eol=lf
+/tests/test_workload_journal.py text eol=lf
+/evidence/workload-journal-provenance-2026-12-17.json -text
+/evidence/workload-failure-ci-49981824900.json -text
+
+/rehearsal/inspect_workload_journal.py text eol=lf
+/tests/test_workload_journal_inspection.py text eol=lf
+/evidence/journal-inspection-provenance-2026-12-17.json -text
+/evidence/workload-journal-ci-49983470507.json -text
+
+/tests/test_quality_phase_journals.py text eol=lf
+/evidence/phase-journal-provenance-2026-12-17.json -text
+/evidence/journal-inspection-ci-49985839657.json -text
+
+/tests/test_restore_manifest_schema.py text eol=lf
+/evidence/restore-manifest-provenance-2026-12-17.json -text
+/evidence/phase-journal-ci-49987741257.json -text
+
+/tests/test_release_control_receipts.py text eol=lf
+/evidence/release-receipt-provenance-2026-12-17.json -text
+/evidence/restore-manifest-ci-49990985922.json -text
+
+/tests/test_restore_report_intake.py text eol=lf
+/evidence/restore-intake-provenance-2026-12-17.json -text
+/evidence/release-receipt-ci-49994764911.json -text
+
+/tests/test_gpu_intake_criteria.py text eol=lf
+/evidence/gpu-intake-provenance-2026-12-17.json -text
+/evidence/restore-intake-ci-49998255576.json -text
+/evidence/gpu-intake-ci-50005141143.json -text
+/evidence/acceptance-checkpoint-quality-2026-12-17.json -text
+/evidence/acceptance-checkpoint-audit-2026-12-17.json -text
+/evidence/acceptance-checkpoint-provenance-2026-12-17.json -text
+
+/tests/test_switchback_failure_evidence.py text eol=lf
+/evidence/kubernetes-switchback-failure-50007490994.zip -text
+/evidence/acceptance-checkpoint-ci-50007490994.json -text
+/evidence/switchback-gate-block-50007490994.json -text
+/evidence/switchback-capture-provenance-2026-12-17.json -text
+
+/rehearsal/collect_correlation_body.sh text eol=lf
+/tests/test_correlation_capture_bounds.py text eol=lf
+/evidence/correlation-bounds-provenance-2026-12-17.json -text
+/evidence/switchback-capture-ci-50009640324.json -text
+/evidence/correlation-bounds-failed-ci-50014517060.json -text
+/evidence/correlation-bounds-fix-provenance-2026-12-17.json -text
+/evidence/correlation-bounds-signal-ci-50015219933.json -text
+/evidence/correlation-bounds-final-provenance-2026-12-17.json -text
+
+/tests/test_capture_marker_audits.py text eol=lf
+/evidence/capture-marker-provenance-2026-12-17.json -text
+/evidence/correlation-bounds-ci-50015769589.json -text
+
+/platform_local/development_plan.py text eol=lf
+/platform_local/operations_ui/development-plan.js text eol=lf
+/tests/test_development_phase_ui.py text eol=lf
+/evidence/development-plan-ui-provenance-2026-12-17.json -text
+/evidence/capture-marker-ci-50018866957.json -text
+
+/tests/test_approval_policy_visibility.py text eol=lf
+/evidence/approval-policy-visibility-provenance-2026-12-17.json -text
+/evidence/development-plan-ui-ci-50052554850.json -text
+
+/evidence/windows-fault-cleanup-provenance-2026-12-21.json -text
+/evidence/approval-policy-visibility-ci-50056179908.json -text
+
+/evidence/watchdog-finalization-provenance-2026-12-21.json -text
+/evidence/windows-fault-cleanup-ci-50734688687.json -text
+
+/evidence/bridge-scope-drain-provenance-2026-12-21.json -text
+/evidence/watchdog-finalization-ci-50738202319.json -text
+
+/evidence/cgroup-abort-cancellation-provenance-2026-12-21.json -text
+/evidence/bridge-scope-drain-ci-50739858362.json -text
+
+/evidence/bridge-cleanup-cancellation-provenance-2026-12-21.json -text
+/evidence/cgroup-abort-cancellation-ci-50741419681.json -text
+/evidence/observer-stop-provenance-2026-12-21.json -text
+/evidence/observer-stop-native-2026-12-21.json -text
+/evidence/observer-stop-native-harness-2026-12-21.py -text
+/evidence/bridge-cleanup-cancellation-ci-50743118560.json -text
+
+/evidence/helper-cleanup-lifecycle-provenance-2026-12-21.json -text
+/evidence/observer-stop-ci-50745150326.json -text
+
+/evidence/helper-finalization-provenance-2026-12-21.json -text
+/evidence/helper-cleanup-lifecycle-ci-50746973501.json -text
+
+/evidence/cgroup-creation-provenance-2026-12-21.json -text
+/evidence/helper-finalization-ci-50749385820.json -text
+
+/evidence/startup-pipe-provenance-2026-12-21.json -text
+/evidence/cgroup-creation-ci-50752426876.json -text
+
+/evidence/delivery-deadline-provenance-2026-12-21.json -text
+/evidence/startup-pipe-ci-50755040071.json -text
+
+/evidence/basic-readiness-provenance-2026-12-21.json -text
+/evidence/delivery-deadline-ci-50759285317.json -text
+
+/evidence/durable-replay-intent-provenance-2026-12-21.json -text
+/evidence/basic-readiness-ci-50761680045.json -text
+
+/evidence/backup-portability-provenance-2026-12-21.json -text
+/evidence/backup-fsync-native-2026-12-21.json -text
+/evidence/durable-replay-intent-ci-50785377635.json -text
+/evidence/backup-copy-budget-provenance-2026-12-21.json -text
+/evidence/backup-copy-budget-probe-2026-12-21.json -text
+/evidence/backup-portability-ci-50788967506.json -text
+/evidence/restore-copy-budget-probe-2026-12-21.json -text
+/evidence/restore-copy-budget-provenance-2026-12-21.json -text
+/evidence/backup-copy-budget-ci-50792250703.json -text
+/evidence/sqlite-restore-integrity-probe-2026-12-21.json -text
+/evidence/sqlite-restore-integrity-provenance-2026-12-21.json -text
+/evidence/restore-copy-budget-ci-50796397201.json -text
+/evidence/staging-response-contract-probe-2026-12-21.json -text
+/evidence/staging-response-contract-provenance-2026-12-21.json -text
+/evidence/sqlite-restore-integrity-ci-50800193539.json -text
+/evidence/staging-intake-probe-2026-12-21.json -text
+/evidence/staging-intake-provenance-2026-12-21.json -text
+/evidence/staging-response-contract-ci-50803297558.json -text
+/evidence/kubernetes-admission-failure-50807079501.zip -text
+/evidence/kubernetes-admission-failure-50807079501.audit.json -text
+/evidence/kubernetes-admission-failure-50807079501.provenance.json -text
+/evidence/staging-intake-ci-50807079803.json -text

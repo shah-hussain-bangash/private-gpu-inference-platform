@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "source_revision": "c0991a615f367f4325a279aa48f3dae3f342b20c",
+  "tested_merge_revision": "e332ac1b0a3169e25d98a5f5c2dd01b2af5fa659",
+  "scope": "Software/CPU/PostgreSQL/Kubernetes fixtures, not model or staging acceptance",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50738202319,
+      "conclusion": "success",
+      "tests": 1034,
+      "seconds": 86.149,
+      "skipped": 4,
+      "coverage_percent": 79,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50738202322,
+      "conclusion": "success",
+      "tests": 1034,
+      "seconds": 71.166,
+      "skipped": 4,
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.293,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback",
+          "tests": 2,
+          "seconds": 1.301,
+          "skipped": 0
+        },
+        {
+          "scope": "revocation",
+          "tests": 2,
+          "seconds": 0.301,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50738202325,
+      "conclusion": "success",
+      "tests": 1034,
+      "seconds": 53.532,
+      "skipped": 7,
+      "kubernetes_rehearsal": "passed",
+      "followup_audits": {
+        "isolated": "passed",
+        "replacement": "passed",
+        "promotion_traffic": "passed"
+      },
+      "historical_workstation_audit_step": "passed",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "native_windows": {
+    "before": {
+      "tests": 3,
+      "seconds": 0.052,
+      "failures": 3,
+      "skipped": 0
+    },
+    "after": {
+      "tests": 68,
+      "seconds": 0.706,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 10
+    },
+    "classification": "simulated coordinator/helper/observer faults and real temporary files; no WSL start"
+  },
+  "documentation": {
+    "source_files": 114,
+    "local_links": 1486,
+    "external_skipped": 164,
+    "errors": 0
+  },
+  "preserved_prior_artifacts": 216,
+  "heldout_review": "pending 0/30",
+  "final_inference": "paused",
+  "release_decision": "block",
+  "new_real_model_measurements": false,
+  "limitations": [
+    "No model supervision or kernel-containment acceptance",
+    "Historical network failure cause unresolved",
+    "Persistent approval restart/dual-write limitation unchanged",
+    "No new model quality, load, recovery or cost result",
+    "Private staging unavailable; PR draft and unmerged"
+  ]
+}

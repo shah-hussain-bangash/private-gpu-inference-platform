@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-23",
+  "scope": "Historical CPU fixture archive inspected offline; not a new serving run",
+  "audit": {
+    "source_revision": "16e741d47e1e9dc0bee5ad49c681addf40119295",
+    "tested_merge_revision": "c88d48d32c188e62599684c0fdff749985b494cf",
+    "pull_request": 32,
+    "run_id": 51261947778,
+    "job_id": 158345897291,
+    "url": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/51261947778",
+    "conclusion": "success",
+    "original_gate_expected_exit": 1,
+    "original_gate_observed_exit": 1,
+    "archive_digest_and_crc_checks": "passed",
+    "sanitized_output_artifact": {
+      "id": 17633251354,
+      "bytes": 1915,
+      "github_reported_digest": "sha256:d641f5489310a1993c5300fd57d1a1fac6b0cea6933f40f400b3055f4cebf6a0",
+      "expires_at": "2027-03-23T06:03:20Z"
+    }
+  },
+  "observed_summary": {
+    "schema_version": 1,
+    "scope": "Pinned original synthetic incident; offline audit, not a new serving run",
+    "original_run_id": 50982445492,
+    "original_source_revision": "ed0ad088cb7b88286423ed3b793f05bef8b12ea0",
+    "archive_sha256": "e6524371e93442a7de0cf5c4a6844d7861ef11001868c1e1eeed2fbb1df1c363",
+    "archive_bytes": 842031,
+    "member_count": 156,
+    "crc_checked": true,
+    "selected_sha256": {
+      "promotion-caller-observations.json": "db173c7db801eb3a8603db74dc1bf73a51ae584953c6623cb1d512e64453ae7f",
+      "promotion-correlation/kind-promotion-phases.progress.jsonl": "749dd728344a3651be2211a71e1aaffb2a2956d9c4de80748c8aa5b7e1d69e63"
+    },
+    "original_source_gate_replayed": true,
+    "original_gate_decision": "block",
+    "expected_gate_exit": 1,
+    "failed_gate_checks": [
+      "all_requests_complete"
+    ],
+    "request_count": 352,
+    "request_outcomes": {
+      "completed": 351,
+      "client_timeout": 1
+    },
+    "by_language": {
+      "en": {
+        "attempted": 176,
+        "completed": 175,
+        "matched": 175
+      },
+      "ar": {
+        "attempted": 176,
+        "completed": 176,
+        "matched": 176
+      }
+    },
+    "failure": {
+      "language": "en",
+      "case_id": "holdout-source-01-en",
+      "worker": 1,
+      "probe_id": "035cb5575c59435d9f025d6967250c3c",
+      "outcome": "client_timeout",
+      "exact_match": false,
+      "started_seconds": 4.5432,
+      "completed_seconds": 5.5447,
+      "duration_ms_from_rounded_timestamps": 1001.5,
+      "window_by_request_start": "baseline",
+      "pair_ended_before_or_at_promotion_request": true,
+      "events_dropped": 0,
+      "caller_events": [
+        {
+          "event": "connection.connect_tcp.started",
+          "elapsed_ms": 0.5769
+        },
+        {
+          "event": "connection.connect_tcp.failed",
+          "elapsed_ms": 1001.2115,
+          "exception_type": "ConnectTimeout"
+        },
+        {
+          "event": "caller.failure",
+          "elapsed_ms": 1001.4666,
+          "exception_type": "ConnectTimeout"
+        }
+      ]
+    },
+    "server_correlation_performed": false,
+    "root_cause_established": false,
+    "limits": "Caller trace only; no server/packet cause, model quality, GPU or private-staging acceptance."
+  },
+  "interpretation": {
+    "confirmed": "English holdout-source-01-en, worker 1, probe 035cb5575c59435d9f025d6967250c3c recorded ConnectTimeout during connection.connect_tcp. Caller event failed at elapsed 1001.2115 ms; request start/end are rounded and imply 1001.5 ms duration. The incomplete pair ended at or before the promotion request marker.",
+    "not_established": [
+      "Server-side receipt/correlation",
+      "Packet loss, routing, network-policy or resource-contention cause",
+      "A causal repair, new model quality, GPU or private-staging acceptance"
+    ],
+    "sample_scope": "176 requests per language repeatedly use one exposed synthetic source case per language; not 176 independent quality cases."
+  },
+  "preservation": {
+    "raw_zip_or_logs_published": false,
+    "original_failure_overridden": false,
+    "serving_workload_retried": false,
+    "local_or_gpu_execution": false,
+    "model_prompt_dataset_or_threshold_changed": false,
+    "deploy_or_merge": false
+  },
+  "acceptance": {
+    "original_gate": "block",
+    "independent_labels": "0/30 pending",
+    "final_heldout": "paused",
+    "private_staging": "pending"
+  }
+}

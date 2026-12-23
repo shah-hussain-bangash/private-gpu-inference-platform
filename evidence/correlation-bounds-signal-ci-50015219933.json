@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "source": "9d547f556be09282e18a71733a0c87b457c50973",
+  "tested_merge": "41013293d9c8f4e5b20903e96b49f1327311de95",
+  "runs": [
+    50015219933,
+    50015219942,
+    50015219903
+  ],
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "id": 154174537950,
+      "tests": [
+        "Ran 1007 tests in 61.302s"
+      ],
+      "outcome": [
+        "FAILED (failures=2, skipped=4)"
+      ]
+    },
+    {
+      "id": 154174538345,
+      "tests": [
+        "Ran 1007 tests in 54.644s"
+      ],
+      "outcome": [
+        "FAILED (failures=2, skipped=4)"
+      ]
+    },
+    {
+      "id": 154174537826,
+      "tests": [
+        "Ran 1007 tests in 69.637s"
+      ],
+      "outcome": [
+        "FAILED (failures=2, skipped=7)"
+      ]
+    }
+  ],
+  "remaining_failures": "Two signal-representation assertions: Python directly observed SIGKILL as -9, tests expected shell status137",
+  "observations": "All other new process tests passed; stalled and TERM-ignoring child returned at shortened2s deadline with -9; no test deadline raised",
+  "correction": "Assert exact -signal.SIGKILL in Python; shell caller status remains137",
+  "unchanged_retry": false
+}

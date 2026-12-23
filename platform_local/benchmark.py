@@ -11,6 +11,7 @@ from time import perf_counter
 import httpx
 
 from platform_local.vllm_backend import event_data, validated_origin
+from rehearsal.evidence_json import strict_loads
 
 
 FIXTURES = (
@@ -19,28 +20,72 @@ FIXTURES = (
 )
 
 
-async def sample(client, fixture, *, observe_output=None, observe_event=None, max_tokens=16):
+async def sample(client, fixture, *, observe_output=None, observe_event=None, observe_response=None,
+                 observe_failure=None, request_headers=None, request_trace=None, max_tokens=16, model="local-test"):
     language, prompt, expected = fixture
     started = perf_counter()
     first = None
     text = []
+    standard_finished = False
     payload = {
-        "model": "local-test", "stream": True, "max_tokens": max_tokens,
+        "model": model, "stream": True, "max_tokens": max_tokens,
         "messages": [{"role": "user", "content": prompt}],
     }
+    options = {}
+    if request_headers is not None:
+        options['headers'] = request_headers
+    if request_trace is not None:
+        options['extensions'] = {'trace': request_trace}
     try:
-        async with client.stream("POST", "/v1/chat/completions", json=payload) as response:
+        async with client.stream("POST", "/v1/chat/completions", json=payload, **options) as response:
+            if observe_response is not None:
+                observe_response(response.status_code, response.headers)
             if not response.is_success:
                 return language, f"http_{response.status_code}", None, None, False
             async for data in event_data(response):
-                event = json.loads(data)
+                if data == "[DONE]":
+                    if not standard_finished:
+                        return language, "incomplete_stream", None, None, False
+                    event = {"type": "completed"}
+                else:
+                    event = strict_loads(data)
+                    if not isinstance(event, dict):
+                        raise ValueError("Expected an event object.")
+                    if "error" in event:
+                        event = {"type": "backend_failure"}
+                    elif event.get("object") == "chat.completion.chunk":
+                        choices = event.get("choices")
+                        if not isinstance(choices, list) or len(choices) > 1:
+                            raise ValueError("Expected at most one completion choice.")
+                        if not choices:
+                            continue
+                        choice = choices[0]
+                        if (not isinstance(choice, dict) or type(choice.get("index")) is not int
+                                or choice["index"] != 0 or not isinstance(choice.get("delta"), dict)):
+                            raise ValueError("Invalid completion choice.")
+                        delta = choice["delta"].get("content")
+                        if delta is not None:
+                            if not isinstance(delta, str):
+                                raise ValueError("Expected text content.")
+                            delta.encode("utf-8")
+                        if choice.get("finish_reason") in {"stop", "length"}:
+                            standard_finished = True
+                        if not delta:
+                            continue
+                        event = {"type": "delta", "delta": delta}
                 kind = event["type"]
                 if kind == "delta":
+                    delta = event["delta"]
+                    if not isinstance(delta, str):
+                        raise ValueError("Expected text content.")
+                    delta.encode("utf-8")
+                    if not delta:
+                        continue
                     if first is None:
                         first = perf_counter() - started
                         if observe_event is not None:
                             observe_event("first_delta")
-                    text.append(event["delta"])
+                    text.append(delta)
                 elif kind == "completed":
                     if first is None:
                         return language, "empty_output", None, None, False
@@ -54,9 +99,13 @@ async def sample(client, fixture, *, observe_output=None, observe_event=None, ma
                 else:
                     terminal = kind if kind in {"generation_timeout", "backend_failure"} else "unexpected_event"
                     return language, terminal, None, None, False
-    except httpx.TimeoutException:
+    except httpx.TimeoutException as error:
+        if observe_failure is not None:
+            observe_failure(type(error).__name__)
         return language, "client_timeout", None, None, False
     except (httpx.HTTPError, ValueError, TypeError, KeyError) as error:
+        if observe_failure is not None:
+            observe_failure(type(error).__name__)
         if observe_event is not None and isinstance(error, httpx.NetworkError):
             observe_event("network_error")
         return language, "transport_or_protocol_error", None, None, False

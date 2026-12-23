@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "scope": "host-event arithmetic; no inference or release decision",
+  "historical_commit_observations": [
+    {
+      "commit_limit_bytes": 126959747072,
+      "commit_charge_bytes": 126693232640,
+      "remaining_commit_bytes": 266514432,
+      "remaining_commit_mib": 254.16796875,
+      "commit_percent": 99.79007958179938,
+      "event_at_utc": "2026-12-11T12:24:26.7763104Z",
+      "raw_xml_sha256": "1d84cbb19b99c21b87c3e9206e96afe6baa5720457b7410d5d52ab85f282df9f",
+      "notification_to_event_seconds": 17.245648
+    }
+  ],
+  "post_incident_commit_points": [
+    {
+      "commit_limit_bytes": 122606034944,
+      "commit_charge_bytes": 107712860160,
+      "remaining_commit_bytes": 14893174784,
+      "remaining_commit_mib": 14203.23828125,
+      "commit_percent": 87.85282079238398,
+      "at_utc": "2026-12-11T12:44:13.1098387Z"
+    },
+    {
+      "commit_limit_bytes": 122606034944,
+      "commit_charge_bytes": 107754323968,
+      "remaining_commit_bytes": 14851710976,
+      "remaining_commit_mib": 14163.6953125,
+      "commit_percent": 87.88663952571055,
+      "at_utc": "2026-12-11T12:44:14.1268571Z"
+    },
+    {
+      "commit_limit_bytes": 122606034944,
+      "commit_charge_bytes": 107718283264,
+      "remaining_commit_bytes": 14887751680,
+      "remaining_commit_mib": 14198.06640625,
+      "commit_percent": 87.857243987378,
+      "at_utc": "2026-12-11T12:44:15.1344907Z"
+    }
+  ],
+  "minimum_post_incident_headroom_bytes": 14851710976,
+  "finding": "host commit pressure recorded",
+  "restart_cause": "unconfirmed",
+  "earlier_gpu_cache_oom_cause": "unresolved",
+  "model_attributable_memory": "not measured",
+  "memory_leak": "not established",
+  "release_decision": "not evaluated",
+  "startup_authorization": "none; post-incident points cannot authorize a retry",
+  "input_observation_sha256": "02b58946d2b5046ee8fcc8964a3f61492de93d03dc798b96ecebbd9812723392"
+}

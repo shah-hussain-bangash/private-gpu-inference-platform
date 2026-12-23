@@ -1,0 +1,107 @@
+{
+  "captured_at_utc": "2026-12-07T08:33:57.211926+00:00",
+  "software_tested_revision": "05e341d764568c6fdaa12b281008bf32e68131bf",
+  "model_tested_revisions": {
+    "bilingual-fields-v3-dev": "63d10209bd98508d24d3e5069e4c4af70db331c4",
+    "bilingual-fields-v4-dev": "0a9591cb2a7b754c6efbc0004fdb437689d05d41"
+  },
+  "tests": {
+    "run": 155,
+    "passed": 154,
+    "skipped": 1,
+    "seconds": 69.725,
+    "skip_reason": "isolated PostgreSQL integration DSN not configured"
+  },
+  "checks": {
+    "unit-tests": {
+      "exit_code": 0,
+      "log": "quality-fields-development-unit-tests.log"
+    },
+    "coverage": {
+      "exit_code": 0,
+      "log": "quality-fields-development-coverage.log"
+    },
+    "types": {
+      "exit_code": 0,
+      "log": "quality-fields-development-types.log"
+    },
+    "lint": {
+      "exit_code": 0,
+      "log": "quality-fields-development-lint.log"
+    },
+    "dependencies": {
+      "exit_code": 0,
+      "log": "quality-fields-development-dependencies.log"
+    }
+  },
+  "coverage": {
+    "displayed_percent": 65,
+    "minimum_unchanged": 64,
+    "passed": true
+  },
+  "development_results": [
+    {
+      "candidate": "bilingual-fields-v3-dev",
+      "development_objective_passed": false,
+      "paired_requests": 120,
+      "completed_requests": 120,
+      "regressed_cases": [
+        "fresh-quantity-ar"
+      ],
+      "recovered_cases": [
+        "holdout-number-02-ar"
+      ],
+      "source_unchanged": true
+    },
+    {
+      "candidate": "bilingual-fields-v4-dev",
+      "development_objective_passed": true,
+      "paired_requests": 120,
+      "completed_requests": 120,
+      "regressed_cases": [],
+      "recovered_cases": [
+        "holdout-number-02-ar"
+      ],
+      "source_unchanged": true
+    }
+  ],
+  "immutable_artifacts": {
+    "candidate-freeze-v1.json": {
+      "sha256": "462d628c6f5bb03c5fbffa34518ede74872c7391564b49925c071d8bc600ed3a",
+      "unchanged_from_5d20420": true
+    },
+    "workstation-quality-policy-v1.json": {
+      "sha256": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+      "unchanged_from_5d20420": true
+    },
+    "bilingual-heldout-v2.json": {
+      "sha256": "e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa",
+      "unchanged_from_5d20420": true
+    },
+    "heldout-review-v2.json": {
+      "sha256": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8",
+      "unchanged_from_5d20420": true
+    }
+  },
+  "frozen_release_candidate": "bilingual-fewshot-v1",
+  "fresh_heldout": "pending; not queried",
+  "successors_eligible_for_existing_release_contract": false,
+  "overall_release": "block",
+  "push_merge_deploy_or_credential_change": false,
+  "not_run": [
+    "fresh held-out evaluation by owner request",
+    "load, latency, recovery or cost measurement for successor variants",
+    "browser checks: no UI changed",
+    "Docker/Kubernetes/shared PostgreSQL",
+    "private staging and enterprise acceptance",
+    "external CI"
+  ],
+  "commands": [
+    "coverage run --branch --source=platform_local,rehearsal -m unittest discover -s tests -q",
+    "coverage report --fail-under=64",
+    "mypy --follow-imports=silent --check-untyped-defs platform_local/operations_migrations.py platform_local/operations_store.py",
+    "ruff check --target-version py311 --select E9,F63,F7,F82 platform_local rehearsal deploy tests",
+    "existing bootstrap pip check with target interpreter",
+    "workstation_runner: exact command and dataset scope in quantity-development report"
+  ]
+}

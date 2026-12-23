@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "parent": {
+    "source_revision": "fde9bb506b4316ef18131afded8d5876a0e92552",
+    "scope": "synthetic records deliberately declaring an approved environment; no actual environment, credentials, model or database used",
+    "findings": [
+      {
+        "controlled_record": "schema_preserved-false",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "passed"
+      },
+      {
+        "controlled_record": "logical_content_preserved-false",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "passed"
+      },
+      {
+        "controlled_record": "sequences_preserved-false",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "passed"
+      },
+      {
+        "controlled_record": "legacy-structural-only",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "passed"
+      },
+      {
+        "controlled_record": "zero-release-state-count",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "passed"
+      },
+      {
+        "controlled_record": "missing-generation",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "passed"
+      },
+      {
+        "controlled_record": "boolean-row-count",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "passed"
+      },
+      {
+        "controlled_record": "unaccounted-tables",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "passed"
+      },
+      {
+        "controlled_record": "unsupported-scope",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "passed"
+      },
+      {
+        "controlled_record": "boolean-row-limit",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "passed"
+      },
+      {
+        "controlled_record": "boolean-schema-version",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "passed"
+      },
+      {
+        "controlled_record": "non-object-identity",
+        "outcome": "raised",
+        "error_type": "AttributeError"
+      },
+      {
+        "controlled_record": "non-object-restore",
+        "outcome": "raised",
+        "error_type": "AttributeError"
+      }
+    ]
+  },
+  "candidate": {
+    "measured_git_revision": null,
+    "parent_git_revision": "fde9bb506b4316ef18131afded8d5876a0e92552",
+    "scope": "synthetic records deliberately declaring an approved environment; no actual environment, credentials, model or database used",
+    "findings": [
+      {
+        "controlled_record": "schema_preserved-false",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "failed"
+      },
+      {
+        "controlled_record": "logical_content_preserved-false",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "failed"
+      },
+      {
+        "controlled_record": "sequences_preserved-false",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "failed"
+      },
+      {
+        "controlled_record": "legacy-structural-only",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "failed"
+      },
+      {
+        "controlled_record": "zero-release-state-count",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "failed"
+      },
+      {
+        "controlled_record": "missing-generation",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "failed"
+      },
+      {
+        "controlled_record": "boolean-row-count",
+        "outcome": "raised",
+        "error_type": "ValueError"
+      },
+      {
+        "controlled_record": "unaccounted-tables",
+        "outcome": "returned",
+        "identity_status": "passed",
+        "restore_status": "failed"
+      },
+      {
+        "controlled_record": "unsupported-scope",
+        "outcome": "raised",
+        "error_type": "ValueError"
+      },
+      {
+        "controlled_record": "boolean-row-limit",
+        "outcome": "raised",
+        "error_type": "ValueError"
+      },
+      {
+        "controlled_record": "boolean-schema-version",
+        "outcome": "raised",
+        "error_type": "ValueError"
+      },
+      {
+        "controlled_record": "non-object-identity",
+        "outcome": "raised",
+        "error_type": "ValueError"
+      },
+      {
+        "controlled_record": "non-object-restore",
+        "outcome": "raised",
+        "error_type": "ValueError"
+      }
+    ]
+  }
+}

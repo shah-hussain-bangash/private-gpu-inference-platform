@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "source_revision": "5ce55d32f2c660beaa2cb99efc1b90bea6e12d85",
+  "tested_merge_revision": "e6236b9b020ebb6864e159c1c3e680f32fc36418",
+  "classification": "software and CPU/database/Kubernetes fixtures; not real-model or private-staging acceptance",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50734688687,
+      "conclusion": "success",
+      "tests": 1031,
+      "seconds": 84.586,
+      "skipped": 4,
+      "coverage_percent": 79,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50734688695,
+      "conclusion": "success",
+      "tests": 1031,
+      "seconds": 56.579,
+      "skipped": 4,
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.261,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback",
+          "tests": 2,
+          "seconds": 0.265,
+          "skipped": 0
+        },
+        {
+          "scope": "revocation",
+          "tests": 2,
+          "seconds": 0.235,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50734688764,
+      "conclusion": "success",
+      "tests": 1031,
+      "seconds": 60.479,
+      "skipped": 7,
+      "kubernetes_rehearsal": "passed",
+      "followup_audits": {
+        "isolated": "passed",
+        "replacement": "passed",
+        "promotion_traffic": "passed"
+      }
+    }
+  ],
+  "native_windows": [
+    {
+      "selection": "test_approval_policy_visibility test_operations_platform test_process_approval",
+      "tests": 38,
+      "seconds": 10.913,
+      "skipped": 1,
+      "errors": 0
+    },
+    {
+      "selection": "test_evidence_fence",
+      "tests": 14,
+      "seconds": 12.137,
+      "skipped": 1,
+      "errors": 0
+    }
+  ],
+  "documentation": {
+    "source_files": 113,
+    "local_links": 1478,
+    "external_skipped": 163,
+    "errors": 0
+  },
+  "audit": {
+    "status": "verified",
+    "release_decision": "block",
+    "heldout_review": "pending",
+    "exit_code": 1
+  },
+  "limitations": [
+    "Retained historical network timeouts unresolved",
+    "No new GPU quality, load, recovery or cost measurements",
+    "Independent held-out label review remains 0/30; final inference paused",
+    "Default persistent approval restart/dual-write limitation unchanged",
+    "Private staging unavailable; PR draft and unmerged"
+  ],
+  "preserved_prior_artifacts": 214
+}

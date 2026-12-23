@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "source_revision": "3ff580042902d905fcb2a77df326809003516462",
+  "ci_merge_revision": "81fdf083722615a74f998e42567b281b90ab0335",
+  "run_id": 47818759130,
+  "job_id": 146627543455,
+  "workflow_url": "https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/47818759130",
+  "conclusion": "failure",
+  "failed_step": "Verify Kubernetes admission, network policy and release rollback",
+  "assertion": "correct_pairs == sample_pairs > 0",
+  "artifact_id": 16057854812,
+  "artifact_name": "kubernetes-admission-evidence",
+  "artifact_zip_sha256": "72022909e51e24520e51d027326e9f39c1a34a4c7c196049316ab182e03dfba8",
+  "downloaded_archive_digest_verified": true,
+  "caller_trace_sha256": "87c3ef21607bdc20018a7d51f76d4560e697b47feb5ecc554870782d437922f6",
+  "scenario": "isolated",
+  "request_timeout_seconds": 1.0,
+  "summary": {
+    "sample_pairs": 41,
+    "incomplete_pairs": 1,
+    "incorrect_pairs": 0,
+    "correct_pairs": 40,
+    "request_outcomes": {
+      "completed": 81,
+      "client_timeout": 1
+    },
+    "rollback_marker_to_correct_pair_seconds": null
+  },
+  "phase_elapsed_seconds": {
+    "stable": 0.0,
+    "candidate_requested": 1.1485,
+    "candidate_rejected": 11.4753,
+    "finished": 13.5955
+  },
+  "failed_pairs": [
+    {
+      "worker": 1,
+      "started_seconds": 5.7699,
+      "completed_seconds": 6.8001,
+      "requests": [
+        {
+          "language": "en",
+          "outcome": "client_timeout",
+          "exact_match": false,
+          "started_seconds": 5.7699,
+          "completed_seconds": 6.7721
+        },
+        {
+          "language": "ar",
+          "outcome": "completed",
+          "exact_match": true,
+          "started_seconds": 6.7721,
+          "completed_seconds": 6.8001
+        }
+      ]
+    }
+  ],
+  "route_snapshots": {
+    "before": {
+      "service_uid": "6ba68f20-8253-4f4f-8e7b-f2f95e4f691c",
+      "selector": {
+        "app": "private-inference"
+      },
+      "deployment_revision": "3",
+      "ready_pod_uid": "729b55f7-649a-416c-8a39-81a5a07832f0"
+    },
+    "during": {
+      "service_uid": "6ba68f20-8253-4f4f-8e7b-f2f95e4f691c",
+      "selector": {
+        "app": "private-inference"
+      },
+      "deployment_revision": "3",
+      "ready_pod_uid": "729b55f7-649a-416c-8a39-81a5a07832f0"
+    },
+    "after": {
+      "service_uid": "6ba68f20-8253-4f4f-8e7b-f2f95e4f691c",
+      "selector": {
+        "app": "private-inference"
+      },
+      "deployment_revision": "3",
+      "ready_pod_uid": "729b55f7-649a-416c-8a39-81a5a07832f0"
+    }
+  },
+  "interpretation": "One English client timeout during candidate isolation; 81/82 requests completed and 40/41 pairs correct. Stable route and pod unchanged. Cause unresolved; no retries hidden, timeout/continuity thresholds unchanged.",
+  "scope": "Disposable CPU Kubernetes protocol fixture; no private staging, GPU or production availability acceptance."
+}

@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "parent": {
+    "source_revision": "e6f3772b1af4cf58837a36a37a03aea1fc03faa9",
+    "scope": "synthetic MockTransport; no network/database/model requests",
+    "findings": [
+      {
+        "controlled_response": "truthy-array-result",
+        "target_flag": "application_identity_served",
+        "outcome": "returned",
+        "target_flag_value": true
+      },
+      {
+        "controlled_response": "truthy-number-result",
+        "target_flag": "application_identity_served",
+        "outcome": "returned",
+        "target_flag_value": true
+      },
+      {
+        "controlled_response": "whitespace-result",
+        "target_flag": "application_identity_served",
+        "outcome": "returned",
+        "target_flag_value": true
+      },
+      {
+        "controlled_response": "wrong-model-and-request-id",
+        "target_flag": "application_identity_served",
+        "outcome": "returned",
+        "target_flag_value": true
+      },
+      {
+        "controlled_response": "duplicate-result",
+        "target_flag": "application_identity_served",
+        "outcome": "returned",
+        "target_flag_value": true
+      },
+      {
+        "controlled_response": "truthy-array-active",
+        "target_flag": "operator_identity_can_read_release",
+        "outcome": "returned",
+        "target_flag_value": true
+      },
+      {
+        "controlled_response": "boolean-generation",
+        "target_flag": "operator_identity_can_read_release",
+        "outcome": "returned",
+        "target_flag_value": true
+      },
+      {
+        "controlled_response": "accepted-status-not-completed",
+        "target_flag": "operator_identity_can_read_release",
+        "outcome": "returned",
+        "target_flag_value": true
+      },
+      {
+        "controlled_response": "duplicate-ready-status",
+        "target_flag": "upstream_ready",
+        "outcome": "returned",
+        "target_flag_value": true
+      },
+      {
+        "controlled_response": "non-object-readiness",
+        "target_flag": "upstream_ready",
+        "outcome": "raised",
+        "error_type": "AttributeError"
+      },
+      {
+        "controlled_response": "non-object-application",
+        "target_flag": "application_identity_served",
+        "outcome": "raised",
+        "error_type": "AttributeError"
+      },
+      {
+        "controlled_response": "non-object-release",
+        "target_flag": "operator_identity_can_read_release",
+        "outcome": "raised",
+        "error_type": "AttributeError"
+      }
+    ]
+  },
+  "candidate": {
+    "measured_git_revision": null,
+    "parent_git_revision": "e6f3772b1af4cf58837a36a37a03aea1fc03faa9",
+    "scope": "synthetic MockTransport; no network/database/model requests",
+    "findings": [
+      {
+        "controlled_response": "truthy-array-result",
+        "target_flag": "application_identity_served",
+        "outcome": "returned",
+        "target_flag_value": false
+      },
+      {
+        "controlled_response": "truthy-number-result",
+        "target_flag": "application_identity_served",
+        "outcome": "returned",
+        "target_flag_value": false
+      },
+      {
+        "controlled_response": "whitespace-result",
+        "target_flag": "application_identity_served",
+        "outcome": "returned",
+        "target_flag_value": false
+      },
+      {
+        "controlled_response": "wrong-model-and-request-id",
+        "target_flag": "application_identity_served",
+        "outcome": "returned",
+        "target_flag_value": false
+      },
+      {
+        "controlled_response": "duplicate-result",
+        "target_flag": "application_identity_served",
+        "outcome": "returned",
+        "target_flag_value": false
+      },
+      {
+        "controlled_response": "truthy-array-active",
+        "target_flag": "operator_identity_can_read_release",
+        "outcome": "returned",
+        "target_flag_value": false
+      },
+      {
+        "controlled_response": "boolean-generation",
+        "target_flag": "operator_identity_can_read_release",
+        "outcome": "returned",
+        "target_flag_value": false
+      },
+      {
+        "controlled_response": "accepted-status-not-completed",
+        "target_flag": "operator_identity_can_read_release",
+        "outcome": "returned",
+        "target_flag_value": false
+      },
+      {
+        "controlled_response": "duplicate-ready-status",
+        "target_flag": "upstream_ready",
+        "outcome": "returned",
+        "target_flag_value": false
+      },
+      {
+        "controlled_response": "non-object-readiness",
+        "target_flag": "upstream_ready",
+        "outcome": "returned",
+        "target_flag_value": false
+      },
+      {
+        "controlled_response": "non-object-application",
+        "target_flag": "application_identity_served",
+        "outcome": "returned",
+        "target_flag_value": false
+      },
+      {
+        "controlled_response": "non-object-release",
+        "target_flag": "operator_identity_can_read_release",
+        "outcome": "returned",
+        "target_flag_value": false
+      }
+    ]
+  }
+}

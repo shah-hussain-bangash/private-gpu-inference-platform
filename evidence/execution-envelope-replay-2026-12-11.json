@@ -1,0 +1,352 @@
+{
+  "schema_version": 1,
+  "scope": "versioned offline historical replay and fabricated execution-metadata fixtures; no inference or label approval",
+  "pre_fix_revision": "e7fe237b02073a245dc80dee668f166a834ffed2",
+  "compiler_revision": "pre-fix revision plus exact tested source/test LF digests below; publication revision recorded by PR CI",
+  "source_lf_sha256": {
+    "rehearsal/workstation_provenance.py": "acfbfdacf483b5f9ac987e068602a8abcc181d115227df3151d8bce1648f014d",
+    "tests/test_execution_envelope.py": "9b9941d40d86af524a0317262e05220886268628709204174318887dc692b128",
+    "tests/test_workstation_provenance.py": "d1f10136feab68ff4981a8fb1c304de7c75878c6fa22a24c5a7b08d6b1b704ad",
+    "tests/test_final_report_retention.py": "efd8508f1312b2e368c2ddb027ee15d181910340fbd26f4ba15163f2f5a4f917"
+  },
+  "input_report": {
+    "path": "evidence/workstation-serving-2026-12-11.json",
+    "sha256": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c",
+    "measurement_revision": "7c8e6c993227b6029a39aabfe42b0c3336c26254"
+  },
+  "original_decision": {
+    "path": "evidence/workstation-quality-decision-2026-12-11.json",
+    "sha256": "3e7fc1eaef5369b3ab0081d61c2c901429375575a781af7511d3eaeb0714a539",
+    "decision": "block"
+  },
+  "changed_gates": {
+    "execution_completed": {
+      "previous": {
+        "passed": true
+      },
+      "current": {
+        "passed": false
+      }
+    }
+  },
+  "current_decision": {
+    "policy": "workstation-quality-v1",
+    "policy_sha256": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+    "candidate_prompt_sha256": "c8b8b5341fe2b674db89fc00b344de7c7c79620503b0d50abbbe1c3c74612e2a",
+    "git_revision": "7c8e6c993227b6029a39aabfe42b0c3336c26254",
+    "gates": {
+      "challenge": {
+        "dataset_sha256": "acc5abb0c5a63fa6fb8e242dc11ea3115e50cbe384d04707c3f6b281e7cec6df",
+        "passed": true,
+        "by_language": {
+          "en": {
+            "all": {
+              "cases": 9,
+              "baseline_matches": 8,
+              "candidate_matches": 9,
+              "required_matches": 8,
+              "all_completed": true,
+              "baseline_all_completed": true,
+              "passed": true
+            },
+            "citation": {
+              "cases": 3,
+              "baseline_matches": 2,
+              "candidate_matches": 3,
+              "required_matches": 3,
+              "all_completed": true,
+              "baseline_all_completed": true,
+              "passed": true
+            },
+            "abstention": {
+              "cases": 3,
+              "baseline_matches": 3,
+              "candidate_matches": 3,
+              "required_matches": 3,
+              "all_completed": true,
+              "baseline_all_completed": true,
+              "passed": true
+            }
+          },
+          "ar": {
+            "all": {
+              "cases": 9,
+              "baseline_matches": 5,
+              "candidate_matches": 9,
+              "required_matches": 8,
+              "all_completed": true,
+              "baseline_all_completed": true,
+              "passed": true
+            },
+            "citation": {
+              "cases": 3,
+              "baseline_matches": 1,
+              "candidate_matches": 3,
+              "required_matches": 3,
+              "all_completed": true,
+              "baseline_all_completed": true,
+              "passed": true
+            },
+            "abstention": {
+              "cases": 3,
+              "baseline_matches": 2,
+              "candidate_matches": 3,
+              "required_matches": 3,
+              "all_completed": true,
+              "baseline_all_completed": true,
+              "passed": true
+            }
+          }
+        },
+        "regressed_cases": [],
+        "recovered_cases": [
+          "fresh-supplier-ar",
+          "fresh-inspection-en",
+          "fresh-inspection-ar",
+          "fresh-approval-ar",
+          "fresh-confirmed-ar"
+        ]
+      },
+      "heldout": {
+        "passed": false,
+        "status": "pending-independent-review",
+        "detail": "Independent label review is pending or does not match the exact 30-pair corpus."
+      },
+      "source_integrity": {
+        "passed": true
+      },
+      "label_review_capture": {
+        "passed": false,
+        "status": "pending-or-invalid-review-capture"
+      },
+      "baseline_prompt_identity": {
+        "passed": false,
+        "current_prompt_matches_archive": true,
+        "captured_reference_matches": false,
+        "reference": "evidence/quality-serving-recovery.json",
+        "reference_sha256": "59f32a67aa64514fd5056af583512832f2cb96a81ca296e091dd1d69451fcd09",
+        "measurement_git_revision": "8355e6889fd921fc8b55f594fbed9f34e282b1b4",
+        "prompt_variant": "task-routed",
+        "prompt_rules_sha256": "0d90f2be2e35f4806b277280b37dff85116212d0864e1fe141033fbc9c690c36",
+        "archived_runs": 3
+      },
+      "generation_observations": {
+        "passed": false,
+        "status": "observed-metadata-consistency-only",
+        "required_runs": 4,
+        "missing_required_runs": 2,
+        "duplicate_required_runs": 0,
+        "ignored_other_runs": 4,
+        "length_finish_policy": "Reported separately; no additional stop-only quality threshold.",
+        "profiles": [
+          {
+            "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+            "prompt_variant": "task-routed",
+            "case_inventory_valid": true,
+            "passed": false,
+            "by_language": {
+              "en": {
+                "expected_cases": 9,
+                "cases_seen": 9,
+                "valid_observations": 0,
+                "invalid_observations": 9,
+                "invalid_reasons": {
+                  "missing_generation": 9
+                },
+                "valid_finish_reasons": {
+                  "stop": 0,
+                  "length": 0
+                },
+                "maximum_prompt_tokens": null,
+                "maximum_completion_tokens": null
+              },
+              "ar": {
+                "expected_cases": 9,
+                "cases_seen": 9,
+                "valid_observations": 0,
+                "invalid_observations": 9,
+                "invalid_reasons": {
+                  "missing_generation": 9
+                },
+                "valid_finish_reasons": {
+                  "stop": 0,
+                  "length": 0
+                },
+                "maximum_prompt_tokens": null,
+                "maximum_completion_tokens": null
+              }
+            }
+          },
+          {
+            "dataset": "synthetic-procurement-bilingual-workstation-challenge-v1",
+            "prompt_variant": "bilingual-fewshot-v1",
+            "case_inventory_valid": true,
+            "passed": false,
+            "by_language": {
+              "en": {
+                "expected_cases": 9,
+                "cases_seen": 9,
+                "valid_observations": 0,
+                "invalid_observations": 9,
+                "invalid_reasons": {
+                  "missing_generation": 9
+                },
+                "valid_finish_reasons": {
+                  "stop": 0,
+                  "length": 0
+                },
+                "maximum_prompt_tokens": null,
+                "maximum_completion_tokens": null
+              },
+              "ar": {
+                "expected_cases": 9,
+                "cases_seen": 9,
+                "valid_observations": 0,
+                "invalid_observations": 9,
+                "invalid_reasons": {
+                  "missing_generation": 9
+                },
+                "valid_finish_reasons": {
+                  "stop": 0,
+                  "length": 0
+                },
+                "maximum_prompt_tokens": null,
+                "maximum_completion_tokens": null
+              }
+            }
+          },
+          {
+            "dataset": "synthetic-procurement-bilingual-heldout-v2",
+            "prompt_variant": "task-routed",
+            "case_inventory_valid": false,
+            "passed": false,
+            "by_language": {
+              "en": {
+                "expected_cases": 30,
+                "cases_seen": 0,
+                "valid_observations": 0,
+                "invalid_observations": 0,
+                "invalid_reasons": {},
+                "valid_finish_reasons": {
+                  "stop": 0,
+                  "length": 0
+                },
+                "maximum_prompt_tokens": null,
+                "maximum_completion_tokens": null
+              },
+              "ar": {
+                "expected_cases": 30,
+                "cases_seen": 0,
+                "valid_observations": 0,
+                "invalid_observations": 0,
+                "invalid_reasons": {},
+                "valid_finish_reasons": {
+                  "stop": 0,
+                  "length": 0
+                },
+                "maximum_prompt_tokens": null,
+                "maximum_completion_tokens": null
+              }
+            }
+          },
+          {
+            "dataset": "synthetic-procurement-bilingual-heldout-v2",
+            "prompt_variant": "bilingual-fewshot-v1",
+            "case_inventory_valid": false,
+            "passed": false,
+            "by_language": {
+              "en": {
+                "expected_cases": 30,
+                "cases_seen": 0,
+                "valid_observations": 0,
+                "invalid_observations": 0,
+                "invalid_reasons": {},
+                "valid_finish_reasons": {
+                  "stop": 0,
+                  "length": 0
+                },
+                "maximum_prompt_tokens": null,
+                "maximum_completion_tokens": null
+              },
+              "ar": {
+                "expected_cases": 30,
+                "cases_seen": 0,
+                "valid_observations": 0,
+                "invalid_observations": 0,
+                "invalid_reasons": {},
+                "valid_finish_reasons": {
+                  "stop": 0,
+                  "length": 0
+                },
+                "maximum_prompt_tokens": null,
+                "maximum_completion_tokens": null
+              }
+            }
+          }
+        ]
+      },
+      "baseline_artifacts": {
+        "passed": false,
+        "reference": "evidence/quality-serving-recovery.json",
+        "reference_sha256": "59f32a67aa64514fd5056af583512832f2cb96a81ca296e091dd1d69451fcd09"
+      },
+      "inference_settings": {
+        "passed": true
+      },
+      "baseline_runtime_hardware": {
+        "passed": false
+      },
+      "runtime_hardware_stability": {
+        "passed": false
+      },
+      "execution_completed": {
+        "passed": false
+      }
+    },
+    "decision": "block",
+    "production_acceptance": "not established"
+  },
+  "cli_exit_code": 1,
+  "before": {
+    "tests_run": 3,
+    "failed_test_methods": 2,
+    "unittest_failure_results": 18,
+    "exit_code": 1,
+    "private_log_sha256": "f55145854631dae06fcef1fd574e69c43b6bb47ce5fc4de41a09f94c76c20a7c"
+  },
+  "after": {
+    "tests_run": 320,
+    "passed": 319,
+    "skipped": 1,
+    "skip_reason": "Requires isolated PostgreSQL service.",
+    "seconds": 104.499,
+    "exit_code": 0,
+    "private_log_sha256": "ab44c418800e9902730ba809264eda8ce4adf1b456d893e13be25585a3739041",
+    "project_lint": "passed"
+  },
+  "frozen_inputs_sha256": {
+    "workstation-quality-policy-v1.json": "5e8a01db85f68a75dca99d168984f2df1abaaee93e8bfd7e4d8ff557347121f3",
+    "candidate-freeze-v1.json": "462d628c6f5bb03c5fbffa34518ede74872c7391564b49925c071d8bc600ed3a",
+    "bilingual-heldout-v2.json": "e3e7b739df6ee42522704f35221ee50c33497078047bdbbc95ccc2858776bbfa",
+    "heldout-review-v2.json": "66b0bdb2d9bd2f1f381fc124e5c7f0c9ab93e0d2933084f287b70f1785936fe8"
+  },
+  "prior_gpu_artifacts_sha256": {
+    "evidence/workstation-harness-2026-12-11.json": "0e77291b7906ed101615c826795e0c5679398b753cfe00b338c954e8704a96ac",
+    "evidence/workstation-postflight-2026-12-11.json": "7f543b388a60f7221dd4fd2913a47186b1883cd81f4ed1289fa0c7f749bf5de1",
+    "evidence/workstation-preflight-2026-12-11.json": "b0ee6a4ef72ac84526e7994abe7507645e870ca8a04339ca6c15e58e0ddd90c7",
+    "evidence/workstation-quality-decision-2026-12-11.json": "3e7fc1eaef5369b3ab0081d61c2c901429375575a781af7511d3eaeb0714a539",
+    "evidence/workstation-quality-errors-2026-12-11.json": "b0aa45025d91ff05431aa86f467af7c2241d70c76c6904cb5d50036dc79739ed",
+    "evidence/workstation-serving-2026-12-11.json": "8db6c5e70a0361ce0478f1d9a534bee06f23b31f5a57e433fb58291dc674562c",
+    "evidence/workstation-verification-2026-12-11.json": "332a96d764c067549eb6b5df3dc7ae90bb96c6a72e990108ff30e95cdadcb984"
+  },
+  "paired_error_analysis": "unchanged",
+  "actual_review_status": "pending",
+  "fresh_heldout_requests": 0,
+  "limits": [
+    "A complete fabricated envelope passes only execution metadata, not a release decision.",
+    "New failed historical execution gate means missing final metadata, not failed historical inference.",
+    "No original artifact is overwritten or missing telemetry backfilled.",
+    "No new quality, serving, GPU-memory, recovery or cost measurement; staging/enterprise acceptance remain pending.",
+    "Checksums establish consistency, not independent authenticity, worker identity or cleanup proof."
+  ]
+}

@@ -10,16 +10,11 @@ import re
 from pydantic import ValidationError
 
 from platform_local.production_evidence import CHECKS, EvidenceCheck, ProductionReview
-from rehearsal.compare_hosting import compare, inspect_side, number
-from rehearsal.evaluate import DATASETS
+from rehearsal.compare_hosting import canonical_decimal, compare, inspect_side, number
+from rehearsal.evaluate import DATASETS, parse_threshold
 from rehearsal.release_gate import add_category_threshold_options, assess, configured_category_minima
-
-
-IDENTITY_CHECKS = {
-    "upstream_ready", "application_identity_served", "operator_identity_can_read_release",
-    "anonymous_denied", "invalid_identity_denied", "application_release_denied", "operator_inference_denied",
-}
-RESTORE_CHECKS = {"integrity_ok", "foreign_keys_ok", "release_state_preserved"}
+from rehearsal.evidence_json import strict_loads
+from rehearsal.staging_evidence import IDENTITY_CHECKS, RESTORE_CHECKS, assess_staging
 
 
 def read_file(path: Path | None):
@@ -29,7 +24,7 @@ def read_file(path: Path | None):
         raw = stream.read(2_000_001)
     if len(raw) > 2_000_000:
         raise ValueError("Evidence document exceeds 2 MB.")
-    data = json.loads(raw)
+    data = strict_loads(raw)
     if not isinstance(data, dict):
         raise ValueError("Evidence must be a JSON object.")
     return data, sha256(raw).hexdigest()
@@ -74,6 +69,21 @@ def compile_review(args, *, private=None, quality=None, managed=None, managed_qu
 
     if private:
         category_minima = configured_category_minima(args)
+        operator_minima = {}
+        for language, field in (("en", "minimum_english"), ("ar", "minimum_arabic")):
+            value = getattr(args, field, None)
+            if value is None:
+                raise ValueError("Set explicit English and Arabic quality criteria.")
+            minimum = parse_threshold(str(value))
+            if minimum <= 0:
+                raise ValueError("Quality criteria must be positive and at most one.")
+            operator_minima[language] = minimum
+        quality_policy = {
+            "minimum_by_language": {key: canonical_decimal(value) for key, value in operator_minima.items()},
+            "category_minima": {key: canonical_decimal(parse_threshold(str(value)))
+                                for key, value in category_minima.items()},
+        }
+        policy_hash = sha256(json.dumps(quality_policy, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         session, session_hash = private
         quality_report, high = quality
         if session["git_revision"] != args.revision:
@@ -102,13 +112,13 @@ def compile_review(args, *, private=None, quality=None, managed=None, managed_qu
                session_hash)
 
         def gate_quality(report):
-            minimum = report["min_exact_match_each_language"]
-            if minimum is None or number(minimum, "Quality threshold", positive=True) > 1:
+            minimum = parse_threshold(str(report["min_exact_match_each_language"]))
+            if minimum <= 0:
                 raise ValueError("Set a positive bilingual quality threshold up to 1.")
             return assess(
                 report, dataset_path=DATASETS[args.dataset], revision=args.revision,
                 environment="operator-approved-endpoint", max_output_tokens=report["max_output_tokens"],
-                minima={lang: minimum for lang in ("en", "ar")},
+                minima={lang: max(minimum, operator_minima[lang]) for lang in ("en", "ar")},
                 category_minima=category_minima,
             )
 
@@ -124,17 +134,20 @@ def compile_review(args, *, private=None, quality=None, managed=None, managed_qu
                 result = f"{lang.upper()} {score['matched']}/{score['attempted']}"
                 if not score["all_requests_completed"] or not score["accuracy_threshold_met"]:
                     result += " (failed)"
+                result += f" (min {score['minimum_exact_match']})"
                 results.append(result)
             details.append(f"{group.capitalize()} " + ", ".join(results))
-        metric(checks, "Bilingual model quality", quality_passed, " · ".join(details), high)
+        metric(checks, "Bilingual model quality", quality_passed, " · ".join(details), source_digest(high, policy_hash))
         concurrent = session["profiles"][1]
         completion = concurrent["p95_completion_ms"]
-        passed = (summary["load_completed"] and summary["p95_threshold_met"] and summary["throughput_threshold_met"]
+        passed = (summary["load_completed"] and summary["load_outputs_correct"]
+                  and summary["p95_threshold_met"] and summary["throughput_threshold_met"]
                   and completion is not None and number(completion, "Completion p95") <= completion_limit)
         passed_capacity = passed
         metric(checks, "Capacity targets", passed_capacity,
                f"Concurrent p95 first text {concurrent['p95_time_to_first_delta_ms']} ms · "
-               f"completion {completion} ms · {concurrent['successful_requests_per_second']} successful req/s.", checks_hash)
+               f"completion {completion} ms · {concurrent['successful_requests_per_second']} completed req/s · "
+               f"known load answers {'correct' if summary['load_outputs_correct'] else 'incomplete or incorrect'}.", checks_hash)
 
         if recovery:
             result, digest = recovery
@@ -152,21 +165,31 @@ def compile_review(args, *, private=None, quality=None, managed=None, managed_qu
                 and ordered[0] < ordered[1] <= ordered[2] <= ordered[3]
                 and elapsed is not None and abs(float(elapsed) - (ordered[3] - ordered[1])) <= .001
             )
+            baseline_verified = (result.get("baseline_probe_outcome") == "completed"
+                                 and result.get("baseline_probe_exact_match") is True)
+            correct_recovery = (result.get("recovery_probe_outcome") == "completed"
+                                and result.get("recovery_probe_exact_match") is True)
+            deadline_valid = result.get("deadline_exceeded", False) is False
             passed = (
-                result.get("status") == "recovered" and result.get("recovery_probe_exact_match") is True
-                and coherent and elapsed <= number(args.max_recovery_seconds, "Recovery target", positive=True)
+                baseline_verified and result.get("status") == "recovered" and correct_recovery
+                and deadline_valid and coherent
+                and elapsed <= number(args.max_recovery_seconds, "Recovery target", positive=True)
             )
-            detail = (f"Observed upstream unready to successful inference: {duration} seconds."
-                      if elapsed is not None else "No successful post-outage timing was recorded.")
+            detail = ("Baseline answer correctness is missing or failed." if not baseline_verified else
+                      "No completed correct post-outage inference was recorded." if not correct_recovery else
+                      "Observer deadline was exceeded or its flag is ambiguous." if not deadline_valid else
+                      "Recovery checkpoints or duration are inconsistent." if not coherent else
+                      f"Observed upstream unready to correct inference: {duration} seconds.")
             metric(checks, "Timed serving recovery", passed, detail, digest)
 
         if managed:
             managed_report, managed_hash = managed
             managed_eval, eval_hash = managed_quality
-            managed_quality_passed = gate_quality(managed_eval)["decision"] == "allow"
+            managed_decision = gate_quality(managed_eval)
+            managed_quality_passed = managed_decision["decision"] == "allow"
             result = compare(session, quality_report, managed_report, managed_eval,
                              max_p95=p95_limit, min_throughput=throughput_limit)
-            digest = source_digest(session_hash, high, managed_hash, eval_hash)
+            digest = source_digest(session_hash, high, managed_hash, eval_hash, policy_hash)
             managed_completion = managed_report["profiles"][1]["p95_completion_ms"]
             valid = (
                 quality_passed and managed_quality_passed
@@ -174,12 +197,19 @@ def compile_review(args, *, private=None, quality=None, managed=None, managed_qu
                 and managed_completion is not None and number(managed_completion, "Managed completion p95") <= completion_limit
             )
             comparison_detail = result["status"].replace("_", " ").capitalize() + "."
+            comparison_detail += (
+                f" Operator quality: private {'passed' if quality_passed else 'failed'},"
+                f" managed {'passed' if managed_quality_passed else 'failed'}; managed minima "
+                + ", ".join(f"{lang.upper()} {score['minimum_exact_match']}"
+                            for lang, score in managed_decision["by_language"].items()) + "."
+            )
             failed_quality = [
                 side for side, passed in (("Private", quality_passed), ("Managed", managed_quality_passed))
                 if not passed
             ]
             if failed_quality:
-                comparison_detail = " and ".join(failed_quality) + " hosting failed the bilingual quality policy."
+                comparison_detail = (" and ".join(failed_quality) + " hosting failed the bilingual quality policy. "
+                                     + comparison_detail)
             metric(checks, "Matched hosting comparison", valid, comparison_detail, digest)
             cost = result["cost_per_1000_measured_successes"]
             costs_valid = cost is not None and valid and all(number(cost[key], "Cost") > 0 for key in ("private", "managed"))
@@ -191,15 +221,15 @@ def compile_review(args, *, private=None, quality=None, managed=None, managed_qu
 
     if staging:
         report, digest = staging
+        if not isinstance(report, dict):
+            raise ValueError("Invalid staging evidence record.")
         bound(report, args)
         if report.get("environment") != "operator-approved-staging":
             raise ValueError("CPU fixture reports cannot satisfy staging.")
-        identity = report["identity"]
-        restore = report["restore"]
-        metric(checks, "Staging identity", all(identity.get(key) is True for key in IDENTITY_CHECKS),
-               "Gateway authentication, denied callers, operator scope, and upstream readiness checked.", digest)
-        metric(checks, "State backup and restore", all(restore.get(key) is True for key in RESTORE_CHECKS),
-               f"Separate SQLite restore checked · release generation {restore.get('generation')}.", digest)
+        identity_passed, restore_passed, restore_detail = assess_staging(report)
+        metric(checks, "Staging identity", identity_passed,
+               "Reported role/readiness flags; intended environment and endpoint provenance require acceptance.", digest)
+        metric(checks, "State backup and restore", restore_passed, restore_detail, digest)
 
     if attestations:
         report, digest = attestations
@@ -223,6 +253,8 @@ def main():
     parser.add_argument("--deployment", required=True)
     parser.add_argument("--dataset", choices=tuple(DATASETS), default="bilingual-holdout-v1")
     add_category_threshold_options(parser)
+    parser.add_argument("--minimum-english", help="Explicit quality floor; required with private quality evidence.")
+    parser.add_argument("--minimum-arabic", help="Explicit quality floor; required with private quality evidence.")
     for key in ("private-session", "private-quality", "managed-session", "managed-quality", "recovery", "staging", "attestations"):
         parser.add_argument("--" + key, type=Path)
     for key, fallback in (("max-p95-first-delta-ms", "1500"), ("max-p95-completion-ms", "8000"),

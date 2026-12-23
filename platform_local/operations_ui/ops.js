@@ -1,9 +1,19 @@
 const el = (id) => document.getElementById(id);
-const base = new URL("../", window.location.href);
+let base = new URL("../", window.location.href);
 let token = "";
 let demoSignedIn = false;
 let browserSession = false;
 let flags = {};
+let dashboardControls = null;
+let dashboardControlsRequest = 0;
+let currentPermissions = {read: false, operate: false, validate: false, promote: false};
+let budgetDirty = false;
+let budgetVersion = 0;
+let documentReviewCases = [];
+let selectedDocumentReview = null;
+let documentReviewVersion = null;
+
+
 let overview;
 let overviewIncidents = null;
 let overviewOpenGates = null;
@@ -133,6 +143,7 @@ function action(label, callback, disabled = false) {
   button.type = "button";
   button.textContent = label;
   button.disabled = disabled;
+  if (["Validate", "Promote", "Rollback"].includes(label)) button.dataset.permission = label === "Validate" ? "validate" : "promote";
   button.addEventListener("click", callback);
   return button;
 }
@@ -219,22 +230,55 @@ function drawTraffic(data) {
     : "Authorized requests by time bucket";
 }
 
+function approvalPolicy(snapshot) {
+  const policy = snapshot.approval_policy;
+  if (!policy || !["persistent-evidence", "gateway-process"].includes(policy.scope) ||
+      ["approval_present", "process_rebuild_required", "requires_revalidation", "candidate_routing_paused_by_owner"].some(key => typeof policy[key] !== "boolean") ||
+      (policy.scope === "gateway-process" ? typeof policy.owner_matches !== "boolean" : policy.owner_matches !== null)) return null;
+  return policy;
+}
+
+function showApprovalPolicy(snapshot) {
+  const policy = approvalPolicy(snapshot);
+  let state = "unavailable", summary = "Approval ownership unavailable", detail = "Wait for current gateway policy before starting a canary or promoting. Ownership is separate from quality and readiness.";
+  if (policy?.scope === "persistent-evidence") {
+    state = "limited"; summary = "Persistent evidence approval · restart limitation";
+    detail = "Simultaneous revocation-persistence failures are not covered across gateway restarts or replicas. This mode does not provide process ownership. Evidence, TTL, readiness and quality gates still apply.";
+  } else if (policy?.process_rebuild_required) {
+    state = "held"; summary = "Gateway process rebuild required";
+    detail = "This gateway inherited another process context. Rebuild it through its application factory before issuing a new validation. Stored state is preserved.";
+  } else if (policy?.requires_revalidation) {
+    state = "held"; summary = "Fresh validation required after gateway change";
+    detail = "The stored approval belongs to another gateway instance. Candidate traffic is held by ownership. Stop any stored canary and obtain fresh validation after storage faults are resolved.";
+  } else if (policy?.scope === "gateway-process") {
+    state = "scoped"; summary = policy.approval_present ? "Current gateway owns the stored approval" : "Current-process policy · validation required";
+    detail = "One active local gateway per release store. Fresh validation is required after reconstruction. Ownership alone does not pass evidence, TTL, readiness or quality gates.";
+  }
+  el("approval-policy-status").dataset.state = state;
+  el("approval-policy-summary").textContent = summary;
+  el("approval-policy-detail").textContent = detail;
+}
+
 function showCanary(snapshot) {
   const state = snapshot.release.canary;
   const approval = snapshot.release.approval;
+  const policy = approvalPolicy(snapshot);
+  const ownerHeld = !policy || policy.process_rebuild_required || policy.requires_revalidation;
   const {max_percent: maximum, evidence, expired} = snapshot.canary || {};
   el("canary-control").hidden = !maximum && !state;
   const field = el("canary-percent");
   const limit = maximum ? (state ? maximum : Math.min(maximum, 5)) : 1;
   field.max = limit;
   if (Number(field.value) > limit) field.value = limit;
-  field.disabled = busy || !maximum || !approval || expired;
+  field.disabled = busy || !maximum || !approval || expired || ownerHeld;
   el("set-canary").textContent = state ? "Update split" : "Start canary";
   el("set-canary").disabled = field.disabled || !snapshot.health.find(item => item.revision === approval?.revision)?.ready;
   el("stop-canary").disabled = busy || !state;
+  el("stop-canary").textContent = policy?.candidate_routing_paused_by_owner ? "Stop stored canary" : "Stop canary";
   el("canary-summary").textContent = state
-    ? state.revision + " · " + (expired ? "Window expired" : state.percent + "% of new requests")
-    : approval ? "Approved candidate · " + approval.revision : "Validate a candidate to start a rollout.";
+    ? state.revision + " · " + (policy?.candidate_routing_paused_by_owner ? "Stored canary · traffic held by ownership"
+      : !policy ? "Stored canary · ownership unavailable" : expired ? "Window expired" : state.percent + "% configured split")
+    : approval ? (ownerHeld ? "Stored approval · fresh validation required · " : "Approved candidate · ") + approval.revision : "Validate a candidate to start a rollout.";
   el("canary-evidence").textContent = evidence
     ? evidence.samples + " / " + evidence.minimum_samples + " required samples · " +
       (evidence.success_percent === null ? "—" : evidence.success_percent.toFixed(1) + "% success") + " · " +
@@ -245,6 +289,7 @@ function showCanary(snapshot) {
 
 function showOverview(snapshot) {
   const {release, telemetry: t, slo, health} = snapshot;
+  showApprovalPolicy(snapshot);
   showCanary(snapshot);
   const activeReady = health.some(item => item.revision === release.active && item.ready);
   el("active").textContent = release.active;
@@ -294,19 +339,22 @@ function showOverview(snapshot) {
     actions.className = "toolbar";
     const revision = item.revision;
     if (revision !== release.active) {
-      actions.append(action("Validate", () => releaseAction("validate", revision), busy || !item.ready || !!release.canary));
+      const policy = approvalPolicy(snapshot);
+      const ownerHeld = !policy || policy.process_rebuild_required || policy.requires_revalidation;
+      actions.append(action("Validate", () => releaseAction("validate", revision), busy || !item.ready || !!release.canary || !policy || policy.process_rebuild_required));
       if (release.approval?.revision === revision) {
         const requiresCanary = snapshot.canary?.max_percent > 0;
         const readyToPromote = !requiresCanary || (release.canary?.revision === revision
           && !snapshot.canary.expired && snapshot.canary.evidence?.passed);
-        actions.append(action("Promote", () => releaseAction("promote", revision), busy || !item.ready || !readyToPromote));
+        actions.append(action("Promote", () => releaseAction("promote", revision), busy || !item.ready || !readyToPromote || ownerHeld));
       }
     }
     if (revision === release.previous) {
       actions.append(action("Rollback", () => releaseAction("rollback", revision), busy || !item.ready));
     }
     const route = revision === release.active ? "Active"
-      : revision === release.canary?.revision && !snapshot.canary.expired ? "Canary · " + release.canary.percent + "%"
+      : revision === release.canary?.revision && !snapshot.canary.expired
+        ? (!approvalPolicy(snapshot) ? "Stored canary · ownership unavailable" : snapshot.approval_policy.candidate_routing_paused_by_owner ? "Stored canary · ownership held" : "Canary · " + release.canary.percent + "%")
       : revision === release.previous ? "Rollback target" : "Inactive";
     return row(revision, item.ready ? "Ready" : "Unavailable", route, actions);
   });
@@ -622,6 +670,7 @@ async function loadReleaseActivity(generation) {
     const validation = rejected ? [blockedLabel, "bell", "pending"] : ["Candidate validated", "check", "passed"];
     const [title, icon, state] = ({
       validate: validation,
+      validate_start: ["Prior approval cleared", "refresh", "pending"],
       promote: ["Candidate promoted", "layers", "passed"],
       rollback: ["Revision restored", "refresh", "passed"],
       canary_set: ["Canary traffic updated", "pulse", "attested"],
@@ -656,6 +705,8 @@ async function refresh() {
   el("window").disabled = true;
   try {
     if (!overview) showTelemetryState("waiting", "Loading telemetry");
+    await loadDashboardControls();
+    await loadDevelopmentPlan();
     const snapshot = await request("internal/operations/overview?minutes=" + minutes);
     showOverview(snapshot);
     overview = snapshot;
@@ -663,7 +714,7 @@ async function refresh() {
     el("export-handover").disabled = false;
     const sections = await Promise.allSettled([
       request("internal/operations/benchmarks").then(payload => showReports(payload.reports)),
-      loadAudit(), loadReleaseActivity(snapshot.release.generation), loadIncidents(), loadRequests(), loadReadiness(), loadWorkloads(),
+      loadAudit(), loadReleaseActivity(snapshot.release.generation), loadIncidents(), loadRequests(), loadReadiness(), loadWorkloads(), loadDocumentReviews(),
     ]);
     const failed = sections.find(result => result.status === "rejected");
     if (failed) {
@@ -683,6 +734,7 @@ async function refresh() {
     refreshing = false;
     el("refresh").disabled = false;
     el("window").disabled = false;
+    el("dashboard-model").disabled = !dashboardControls || dashboardControls.models.length < 2 || busy;
   }
 }
 
@@ -840,14 +892,15 @@ function mountOperatorForm() {
     const credential = operatorInput.value.trim();
     const feedback = el("access-feedback");
     if (!credential) {
-      feedback.textContent = "Enter your release-operator token.";
+      feedback.textContent = "Enter your workspace access token.";
       operatorInput.focus();
       return;
     }
     button.disabled = true;
     feedback.textContent = "Checking operator access…";
     try {
-      await request("internal/operations/session", {credential, validatingSession: true});
+      const session = await request("internal/operations/session", {credential, validatingSession: true});
+      setDashboardPermissions(session.permissions);
       token = credential;
       operatorInput.value = "";
       togglePassword(operatorInput, tokenVisibility, "token");
@@ -856,7 +909,7 @@ function mountOperatorForm() {
     } catch (error) {
       operatorInput.value = "";
       togglePassword(operatorInput, tokenVisibility, "token");
-      feedback.textContent = error.status === 401 ? "This token could not sign in. Check the token and release-operator scope."
+      feedback.textContent = error.status === 401 ? "This token could not sign in. Check the token and workspace permissions."
         : "The sign-in service could not verify your token. Try again.";
       operatorInput.focus();
     } finally {
@@ -908,6 +961,8 @@ function mountDemoForm() {
         body: JSON.stringify({username: el("demo-username").value.trim(), password: demoPassword.value}),
       });
       demoSignedIn = true;
+      const session = await request("internal/operations/session", {validatingSession: true});
+      setDashboardPermissions(session.permissions);
       event.target.reset();
       togglePassword(demoPassword, demoToggle, "password");
       feedback.textContent = "";
@@ -1596,6 +1651,11 @@ function showReportFields() {
   if (!type) return;
   el("intake-first-label").textContent = type.files[0];
   const paired = type.files.length === 2;
+  const gpu = type.kind === "gpu";
+  el("intake-quality-criteria").hidden = !gpu;
+  el("intake-quality-criteria").disabled = !gpu;
+  el("intake-minimum-english").required = gpu;
+  el("intake-minimum-arabic").required = gpu;
   el("intake-second-label").hidden = !paired;
   if (paired) el("intake-second-label").textContent = type.files[1];
   el("intake-second").hidden = !paired;
@@ -1621,10 +1681,14 @@ el("intake-form").addEventListener("submit", async event => {
       throw new Error("Choose the required JSON files with a combined size below 500 KB.");
     }
     const reports = await Promise.all(files.map(async file => JSON.parse(await file.text())));
+    const qualityCriteria = el("intake-kind").value === "gpu"
+      ? Object.fromEntries(["english", "arabic", "citation", "extraction", "abstention"].map(name =>
+          ["minimum_" + name, el("intake-minimum-" + name).value.trim() || null]))
+      : undefined;
     await request("internal/operations/production-review/intake", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({git_revision: review.deployed_git_revision, deployment: el("intake-deployment").value,
-        kind: el("intake-kind").value, base_review: review.latest?.id || null, reports}),
+        kind: el("intake-kind").value, base_review: review.latest?.id || null, reports, quality_criteria: qualityCriteria}),
     });
     el("intake-first").value = "";
     el("intake-second").value = "";
@@ -1867,13 +1931,13 @@ async function initialize() {
     el("status-environment").textContent = demo ? "CPU demo" : "Managed gateway";
     el("access-description").textContent = demo
       ? "Use the sample credentials to explore the CPU demo workspace."
-      : "Use your organization’s sign-in or a release-operator token.";
+      : "Use your organization’s sign-in or a workspace access token.";
     el("organization-sign-in").hidden = !flags.browser_sso;
     if (demo) mountDemoForm();
     else mountOperatorForm();
     el("access-support-context").textContent = demo
       ? "Use the sample demo credentials provided on this page. If you’re in a private Codespace, GitHub controls access to its forwarded port."
-      : "Contact your platform administrator for a release-operator token or to replace an expired token.";
+      : "Contact your platform administrator for a workspace access token or to replace an expired token.";
     el("sign-out").hidden = false;
     el("sign-out").textContent = demo ? "Return to sign-in" : "Sign out";
     el("demo-home").hidden = !demo;
@@ -1895,6 +1959,7 @@ async function initialize() {
         const session = await request("internal/operations/session", {validatingSession: true});
         if (session.browser_session) {
           browserSession = true;
+          setDashboardPermissions(session.permissions);
           openConsole();
         }
       } catch (error) {
@@ -2100,7 +2165,7 @@ function wireFilters(filterName, statusName, countId, noun, search, noMatches) {
 }
 
 wireFilters("capability-filter", "capability-status", "capability-count", "capabilities", el("capability-search"), el("capability-empty"));
-wireFilters("roadmap-filter", "roadmap-stage", "roadmap-count", "work items");
+
 
 const finder = el("view-finder");
 const finderQuery = el("finder-query");
@@ -2169,3 +2234,207 @@ document.addEventListener("keydown", event => {
     openFinder();
   }
 });
+
+function setDashboardPermissions(permissions) {
+  currentPermissions = {read: false, operate: false, validate: false, promote: false, ...permissions};
+  for (const [key, value] of Object.entries(currentPermissions)) document.body.dataset["can" + key[0].toUpperCase() + key.slice(1)] = String(value);
+  el("permission-badge").textContent = currentPermissions.operate ? "Operator access"
+    : currentPermissions.validate || currentPermissions.promote ? "Scoped release access" : "Read-only access";
+  const labels = {read: "Read operations", operate: "Edit budgets and review documents", validate: "Validate candidates", promote: "Promote, canary and roll back"};
+  el("access-permissions").replaceChildren(...Object.entries(labels).map(([key, label]) => {
+    const group = document.createElement("div");
+    const title = document.createElement("dt"); title.textContent = label;
+    const value = document.createElement("dd"); value.textContent = currentPermissions[key] ? "Allowed" : "Not granted";
+    group.append(title, value); return group;
+  }));
+  for (const id of ["budget-workload", "budget-minute", "budget-day", "budget-note"]) el(id).disabled = !currentPermissions.operate;
+}
+
+function controlCard(label, value, detail = "") {
+  const card = document.createElement("article"); card.className = "control-card";
+  const title = document.createElement("h4"); title.textContent = label;
+  const amount = document.createElement("strong"); amount.textContent = value;
+  const note = document.createElement("p"); note.className = "muted"; note.textContent = detail;
+  card.append(title, amount, note); return card;
+}
+
+function renderBudgetEditor() {
+  const item = dashboardControls?.workloads.find(item => item.name === el("budget-workload").value);
+  el("save-budget").disabled = !item || !currentPermissions.operate;
+  if (!item || budgetDirty) return;
+  budgetVersion = item.version;
+  el("budget-minute").value = item.tokens_per_minute ?? "";
+  el("budget-day").value = item.tokens_per_day ?? "";
+  el("budget-ceilings").textContent = "Approved ceilings · minute: " + (item.ceilings.tokens_per_minute ?? "not capped") + " · day: " + (item.ceilings.tokens_per_day ?? "not capped");
+}
+
+function budgetMeter(label, used, limit) {
+  const wrapper = document.createElement("div"); wrapper.className = "budget-meter";
+  const text = document.createElement("span"); text.textContent = label + " · " + used.toLocaleString() + " / " + (limit === null ? "not capped" : limit.toLocaleString());
+  wrapper.append(text);
+  if (limit !== null) {
+    const meter = document.createElement("meter"); meter.min = 0; meter.max = limit; meter.value = Math.min(used, limit);
+    meter.setAttribute("aria-label", label + ": " + used + " of " + limit); wrapper.append(meter);
+    if (used > limit) wrapper.append(Object.assign(document.createElement("p"), {textContent: "Budget exceeded; new admissions are blocked."}));
+  }
+  return wrapper;
+}
+
+function renderLocalEvidence(evidence, matches) {
+  el("download-current-evidence").disabled = !evidence;
+  if (!evidence) {
+    el("current-evidence-provenance").textContent = "No current local measurement archive is installed.";
+    el("current-evidence-cards").replaceChildren(); return;
+  }
+  el("current-evidence-provenance").textContent = evidence.model + " · " + dateText(evidence.captured_at) + " · " + evidence.provenance;
+  const cards = [];
+  for (const [language, label] of [["en", "English document challenge"], ["ar", "Arabic document challenge"]]) {
+    const result = evidence.quality[language];
+    cards.push(controlCard(label, result.matched + " / " + result.attempted, "Real model · existing synthetic regression cases"));
+  }
+  const gate = controlCard("Model promotion", evidence.quality_gate_passed ? "Quality gate passed" : "Blocked by quality", "This measurement does not authorize production traffic.");
+  gate.dataset.state = evidence.quality_gate_passed ? "passed" : "failed"; cards.push(gate);
+  cards.push(controlCard("Real vLLM process recovery", evidence.recovery.observed_unready_to_success_seconds.toFixed(1) + " seconds", "One owned local process restart; gateway stayed reachable."));
+  const count = evidence.profiles.reduce((sum, item) => sum + (item.outcomes.completed || 0), 0);
+  cards.push(controlCard("Real-model load probes", count + " / " + evidence.profiles.reduce((sum, item) => sum + item.requests, 0), "Short synthetic responses; separate from document quality."));
+  cards.push(controlCard("Deterministic fixture checks", evidence.fixtures.quality.en.matched + "/" + evidence.fixtures.quality.en.attempted + " EN · " + evidence.fixtures.quality.ar.matched + "/" + evidence.fixtures.quality.ar.attempted + " AR", "Protocol verification only · no GPU inference."));
+  el("current-evidence-cards").replaceChildren(...cards);
+  el("current-evidence-revision").textContent = "Measured revision " + evidence.git_revision.slice(0, 12) + (matches ? " · matches this deployment." : " · differs from this deployment; fresh acceptance is required for changed code.") + " Staging: pending.";
+}
+
+async function loadDashboardControls() {
+  const requestId = ++dashboardControlsRequest;
+  const data = await request("internal/operations/controls");
+  if (requestId !== dashboardControlsRequest) return;
+  dashboardControls = data;
+  setDashboardPermissions(data.permissions);
+  const selector = el("dashboard-model");
+  selector.replaceChildren(...data.models.map(item => new Option(item.id, item.id)));
+  selector.value = data.model; selector.disabled = data.models.length < 2 || busy || refreshing;
+  el("model-control-state").textContent = data.model + (data.models.length === 1 ? " · One model deployment is configured." : " · Select a model in the header to switch its operational workspace.");
+  el("model-limit-cards").replaceChildren(
+    controlCard("Selected model", data.model, "Release controls apply to this model deployment."),
+    controlCard("Context window", data.context_window_tokens === null ? "Runtime default" : data.context_window_tokens.toLocaleString() + " tokens", data.context_window_tokens === null ? "A gateway context limit is not configured." : "Input plus reserved output is checked before generation."),
+    controlCard("Output maximum", data.max_output_tokens + " tokens", "Approved per-request maximum"),
+    controlCard("Gateway concurrency", data.max_concurrent, data.quota_storage),
+  );
+  el("token-usage-basis").textContent = "Units: " + data.usage_basis + ". Usage includes active reservations and settled consumption over rolling windows. Unknown usage is not estimated. " + (data.quota_storage === "shared PostgreSQL" ? "Shared usage survives gateway restarts." : "Local usage counters reset on restart.");
+  const cards = data.workloads.map(item => {
+    const card = controlCard(item.name, "Token budget", item.allowed_models === null ? "Configured models permitted" : "Allowed models: " + (item.allowed_models.join(", ") || "none"));
+    card.append(budgetMeter("Last minute", item.tokens_last_minute, item.tokens_per_minute), budgetMeter("Last 24 hours", item.tokens_last_day, item.tokens_per_day));
+    return card;
+  });
+  el("token-budget-cards").replaceChildren(...cards);
+  if (!cards.length) el("token-budget-cards").textContent = "No workload policies are configured for this model.";
+  const selected = el("budget-workload").value;
+  el("budget-workload").replaceChildren(...data.workloads.map(item => new Option(item.name, item.name)));
+  if (data.workloads.some(item => item.name === selected)) el("budget-workload").value = selected;
+  renderBudgetEditor();
+  el("api-feature-coverage").replaceChildren(...data.api_features.map(item => controlCard(item.name, item.status === "implemented" ? "Available" : "Not implemented")));
+  el("document-review-context").textContent = data.review_queue.synthetic
+    ? "Synthetic document claims with independently authored evidence. Decisions persist in this local workspace."
+    : data.review_queue.configured ? "Application-supplied reviewed facts. Decisions are verified before acceptance."
+      : "No application review adapter is configured. Connect authorized, independently reviewed source facts to populate this queue.";
+  renderLocalEvidence(data.local_evidence, data.evidence_matches_revision);
+  const history = await request("internal/operations/controls/budget-history");
+  if (requestId !== dashboardControlsRequest) return;
+  el("budget-history").replaceChildren(...history.events.map(item => row(item.workload, dateText(item.changed_at * 1000), item.actor, item.detail.note)));
+  if (!history.events.length) empty(el("budget-history"), 4, "No budget changes recorded.");
+}
+
+function renderDocumentReview() {
+  const filter = el("document-review-filter").value;
+  const cases = documentReviewCases.filter(item => filter === "all" || item.status === filter);
+  if (!cases.some(item => item.id === selectedDocumentReview)) { selectedDocumentReview = cases[0]?.id ?? null; documentReviewVersion = null; }
+  el("document-review-count").textContent = cases.length + " claims · " + documentReviewCases.filter(item => item.status === "pending").length + " awaiting review";
+  el("document-review-list").replaceChildren(...cases.map(item => {
+    const li = document.createElement("li");
+    const button = document.createElement("button"); button.type = "button";
+    button.textContent = item.claim.record_id + " · " + item.language.toUpperCase() + " · " + item.status;
+    button.setAttribute("aria-pressed", String(item.id === selectedDocumentReview));
+    button.addEventListener("click", () => { selectedDocumentReview = item.id; documentReviewVersion = null; renderDocumentReview(); el("document-review-detail-title").focus(); });
+    li.append(button); return li;
+  }));
+  const item = cases.find(item => item.id === selectedDocumentReview);
+  el("save-document-review").disabled = !item || item.status !== "pending" || !currentPermissions.operate;
+  for (const key of ["decision", "source", "note"]) el("document-review-" + key).disabled = !item || item.status !== "pending" || !currentPermissions.operate;
+  if (!item) {
+    el("document-review-detail-title").textContent = "No claims in this queue";
+    el("document-review-claim").textContent = ""; el("document-review-reference").textContent = "";
+    el("document-review-facts").replaceChildren(); el("document-review-note").value = ""; return;
+  }
+  el("document-review-detail-title").textContent = item.claim.record_id + " · " + item.language.toUpperCase();
+  el("document-review-claim").textContent = item.claim.field.replaceAll("_", " ") + " = " + item.claim.value;
+  el("document-review-reference").textContent = item.source_reference + " · " + item.provenance + (item.actor ? " · " + item.status + " by " + item.actor : "");
+  el("document-review-facts").replaceChildren(...item.evidence.map(source => row(source.source_id, source.fact.record_id, source.fact.field, source.fact.value)));
+  if (documentReviewVersion !== item.version) {
+    documentReviewVersion = item.version;
+    el("document-review-source").replaceChildren(new Option("Select a source", ""), ...[...new Set(item.evidence.map(source => source.source_id))].map(source => new Option(source, source)));
+    el("document-review-source").value = item.selected_source || "";
+    el("document-review-note").value = item.note || "";
+    el("document-review-decision").value = item.status === "rejected" ? "reject" : "accept";
+  }
+}
+
+async function loadDocumentReviews() {
+  const result = await request("internal/operations/controls/reviews");
+  documentReviewCases = result.cases; renderDocumentReview();
+}
+
+el("budget-workload").addEventListener("change", () => {budgetDirty = false; el("budget-note").value = ""; renderBudgetEditor();});
+for (const key of ["budget-minute", "budget-day", "budget-note"]) el(key).addEventListener("input", () => {budgetDirty = true;});
+el("reload-controls").addEventListener("click", () => {budgetDirty = false; loadDashboardControls().catch(error => notice(error.message, true));});
+el("budget-editor").addEventListener("submit", event => {
+  event.preventDefault();
+  if (!currentPermissions.operate || !dashboardControls) return;
+  const body = {version: budgetVersion, tokens_per_minute: el("budget-minute").value ? Number(el("budget-minute").value) : null,
+    tokens_per_day: el("budget-day").value ? Number(el("budget-day").value) : null, note: el("budget-note").value.trim()};
+  busyAction(async () => {
+    await request("internal/operations/controls/workloads/" + encodeURIComponent(el("budget-workload").value) + "/budget", {method: "PATCH", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    budgetDirty = false; el("budget-note").value = ""; await loadDashboardControls(); el("budget-feedback").textContent = "Budget saved. New admissions use these limits.";
+  });
+});
+el("document-review-filter").addEventListener("change", renderDocumentReview);
+el("reload-document-reviews").addEventListener("click", () => loadDocumentReviews().catch(error => notice(error.message, true)));
+el("document-review-form").addEventListener("submit", event => {
+  event.preventDefault();
+  if (!currentPermissions.operate || !selectedDocumentReview) return;
+  const body = {version: documentReviewVersion, decision: el("document-review-decision").value, source: el("document-review-source").value || null, note: el("document-review-note").value.trim()};
+  busyAction(async () => {
+    await request("internal/operations/controls/reviews/" + selectedDocumentReview, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    el("document-review-feedback").textContent = "Review decision recorded."; await loadDocumentReviews();
+  });
+});
+el("download-current-evidence").addEventListener("click", () => {if (dashboardControls?.local_evidence) downloadJson(dashboardControls.local_evidence, "local-validation-evidence.json");});
+el("dashboard-model").addEventListener("change", () => busyAction(async () => {
+  const model = dashboardControls?.models.find(item => item.id === el("dashboard-model").value);
+  if (!model?.console_path || model.id === dashboardControls.model) return;
+  if (budgetDirty || el("document-review-note").value.trim()) throw new Error("Finish or clear the current budget or review draft before switching models.");
+  const destination = new URL(model.console_path, location.origin);
+  if (destination.origin !== location.origin) throw new Error("Model switching requires the same private gateway origin.");
+  const previousBase = base;
+  try {
+    base = new URL("../", destination);
+    const session = await request("internal/operations/session", {validatingSession: true});
+    flags = await request("operations/config"); setDashboardPermissions(session.permissions);
+    history.replaceState(null, "", destination.href + "#model-controls");
+    overview = undefined; auditCursors = [0]; qualityEvents = []; qualitySelection = null; benchmarkReports = [];
+    workstationArchive = undefined; documentReviewCases = []; selectedDocumentReview = null; documentReviewVersion = null;
+    el("revisions").replaceChildren(); showWorkspace();
+  } catch (error) {base = previousBase; throw error;}
+}));
+
+let developmentPlanSignature = "";
+async function loadDevelopmentPlan() {
+  try {
+    const plan = await request("internal/operations/development-plan");
+    const signature = JSON.stringify(plan);
+    if (signature !== developmentPlanSignature) {
+      window.renderDevelopmentPlan(el("development-plan-dashboard"), plan, "", 2);
+      developmentPlanSignature = signature;
+    }
+  } catch (error) {
+    developmentPlanSignature = "";
+    el("development-plan-dashboard").textContent = "Development plan unavailable. " + error.message;
+  }
+}

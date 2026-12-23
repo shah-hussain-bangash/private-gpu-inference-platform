@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "source_revision": "5401132c973c999761fed1c4b5d232257ff93adf",
+  "tested_merge_revision": "93febb6dc53c7722e690470fc16669e2fbb2c45b",
+  "scope": "Software and CPU/PostgreSQL/Kubernetes fixtures, plus separately hash-bound native observer stop checks; no model/private-staging acceptance",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50745150326,
+      "conclusion": "success",
+      "tests": 1064,
+      "seconds": 60.657,
+      "skipped": 4,
+      "coverage_percent": 79,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50745150261,
+      "conclusion": "success",
+      "tests": 1064,
+      "seconds": 64.372,
+      "skipped": 4,
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.292,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback",
+          "tests": 2,
+          "seconds": 0.342,
+          "skipped": 0
+        },
+        {
+          "scope": "revocation",
+          "tests": 2,
+          "seconds": 0.304,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50745150387,
+      "conclusion": "success",
+      "tests": 1064,
+      "seconds": 59.238,
+      "skipped": 7,
+      "kubernetes_rehearsal": "passed",
+      "followup_audits": {
+        "isolated": "passed",
+        "replacement": "passed",
+        "promotion_traffic": "passed"
+      },
+      "historical_workstation_audit_step": "passed",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "native_windows_units": {
+    "before": {
+      "tests": 3,
+      "seconds": 0.005,
+      "failures": 3,
+      "skipped": 0
+    },
+    "after": {
+      "tests": 118,
+      "seconds": 0.79,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 30
+    },
+    "classification": "simulated observer/bridge/cgroup failures and prior fixtures"
+  },
+  "native_observer_checks": {
+    "artifact": "evidence/observer-stop-native-2026-12-21.json",
+    "measured_git_revision": null,
+    "source_state": "Uncommitted source with exact raw/LF hashes and source-stability checks",
+    "normal_stop_seconds": 0.002707,
+    "injected_cancellation_stop_seconds": 3.012577,
+    "owned_children_exited": true,
+    "parent_logs_closed": true,
+    "post_stop_guards": "hold",
+    "rescue_cleanup_needed": false,
+    "classification": "Actual new read-only native observers; injected Python termination-call cancellation, not OS Ctrl-C or model recovery"
+  },
+  "documentation": {
+    "source_files": 118,
+    "local_links": 1526,
+    "external_skipped": 168,
+    "errors": 0
+  },
+  "preserved_prior_artifacts": 224,
+  "heldout_review": "pending 0/30",
+  "final_inference": "paused",
+  "release_decision": "block",
+  "new_real_model_measurements": false,
+  "limitations": [
+    "Observer intervals are individual scoped trials, not worker/service RTO or percentile/capacity evidence",
+    "No actual delegated containment or real-model supervision acceptance",
+    "Historical network failure cause and persistent approval restart/dual-write limitation unchanged",
+    "No new model quality, serving, GPU memory, worker recovery or cost measurement",
+    "Private staging unavailable; PR draft and unmerged"
+  ]
+}

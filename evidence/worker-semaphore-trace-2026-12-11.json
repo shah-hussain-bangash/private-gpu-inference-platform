@@ -1,0 +1,745 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-12-11T05:55:01.015089+00:00",
+  "source_revision": "c14443e64ad71f49fdb36654e74f7fcbd62e4550",
+  "source_sha256": "3c1c2a9671d6e71009cf6e77abd69049037ce5bda7e6247ea87b0047ca99b8e2",
+  "scope": "instrumented real local GPU worker startup/shutdown only; zero inference requests, not quality/load/RTO measurement",
+  "hook_source_sha256": "b2cff4f376bb9023d3db765c349f23907548f63ef5cae02f174b4a60a4013b41",
+  "settings": {
+    "model": "Qwen/Qwen2.5-3B-Instruct-AWQ",
+    "quantisation": "AWQ",
+    "model_revision": "3559b226e8ce77211e2c1bd7ddfb7686fec4d6dd",
+    "temperature": 0,
+    "top_p": 1,
+    "max_output_tokens": 16,
+    "context_tokens": 1024,
+    "max_sequences": 1,
+    "gpu_memory_utilization": 0.55,
+    "eager": true
+  },
+  "budget_seconds": 300,
+  "worker_ready_observed": true,
+  "errors": {},
+  "before_visible_named_semaphores": 0,
+  "instrumentation": "temporary owned-child PYTHONPATH/sitecustomize wrappers; original operations called; no installed-file/warning-filter changes",
+  "api_process_hook_observed": true,
+  "during_visible_named_semaphores": 1,
+  "events": [
+    {
+      "kind": "hook_loaded",
+      "resource_type": null,
+      "resource_sha256": null,
+      "visible_named_semaphore": null,
+      "stack": [
+        {
+          "module": "importlib._bootstrap",
+          "function": "_call_with_frames_removed",
+          "line": 488
+        },
+        {
+          "module": "importlib._bootstrap_external",
+          "function": "exec_module",
+          "line": 999
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_load_unlocked",
+          "line": 935
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_find_and_load_unlocked",
+          "line": 1331
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_find_and_load",
+          "line": 1360
+        },
+        {
+          "module": "site",
+          "function": "execsitecustomize",
+          "line": 568
+        },
+        {
+          "module": "site",
+          "function": "main",
+          "line": 629
+        },
+        {
+          "module": "site",
+          "function": "<module>",
+          "line": 636
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "exec_module",
+          "line": 1176
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_load_unlocked",
+          "line": 935
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_find_and_load_unlocked",
+          "line": 1331
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_find_and_load",
+          "line": 1360
+        }
+      ],
+      "error_type": null,
+      "process": "process-1",
+      "relative_seconds": 0.0
+    },
+    {
+      "kind": "hook_loaded",
+      "resource_type": null,
+      "resource_sha256": null,
+      "visible_named_semaphore": null,
+      "stack": [
+        {
+          "module": "importlib._bootstrap",
+          "function": "_call_with_frames_removed",
+          "line": 488
+        },
+        {
+          "module": "importlib._bootstrap_external",
+          "function": "exec_module",
+          "line": 999
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_load_unlocked",
+          "line": 935
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_find_and_load_unlocked",
+          "line": 1331
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_find_and_load",
+          "line": 1360
+        },
+        {
+          "module": "site",
+          "function": "execsitecustomize",
+          "line": 568
+        },
+        {
+          "module": "site",
+          "function": "main",
+          "line": 629
+        },
+        {
+          "module": "site",
+          "function": "<module>",
+          "line": 636
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "exec_module",
+          "line": 1176
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_load_unlocked",
+          "line": 935
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_find_and_load_unlocked",
+          "line": 1331
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_find_and_load",
+          "line": 1360
+        }
+      ],
+      "error_type": null,
+      "process": "process-2",
+      "relative_seconds": 8.663796
+    },
+    {
+      "kind": "hook_loaded",
+      "resource_type": null,
+      "resource_sha256": null,
+      "visible_named_semaphore": null,
+      "stack": [
+        {
+          "module": "importlib._bootstrap",
+          "function": "_call_with_frames_removed",
+          "line": 488
+        },
+        {
+          "module": "importlib._bootstrap_external",
+          "function": "exec_module",
+          "line": 999
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_load_unlocked",
+          "line": 935
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_find_and_load_unlocked",
+          "line": 1331
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_find_and_load",
+          "line": 1360
+        },
+        {
+          "module": "site",
+          "function": "execsitecustomize",
+          "line": 568
+        },
+        {
+          "module": "site",
+          "function": "main",
+          "line": 629
+        },
+        {
+          "module": "site",
+          "function": "<module>",
+          "line": 636
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "exec_module",
+          "line": 1176
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_load_unlocked",
+          "line": 935
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_find_and_load_unlocked",
+          "line": 1331
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_find_and_load",
+          "line": 1360
+        }
+      ],
+      "error_type": null,
+      "process": "process-3",
+      "relative_seconds": 18.058753
+    },
+    {
+      "kind": "hook_loaded",
+      "resource_type": null,
+      "resource_sha256": null,
+      "visible_named_semaphore": null,
+      "stack": [
+        {
+          "module": "importlib._bootstrap",
+          "function": "_call_with_frames_removed",
+          "line": 488
+        },
+        {
+          "module": "importlib._bootstrap_external",
+          "function": "exec_module",
+          "line": 999
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_load_unlocked",
+          "line": 935
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_find_and_load_unlocked",
+          "line": 1331
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_find_and_load",
+          "line": 1360
+        },
+        {
+          "module": "site",
+          "function": "execsitecustomize",
+          "line": 568
+        },
+        {
+          "module": "site",
+          "function": "main",
+          "line": 629
+        },
+        {
+          "module": "site",
+          "function": "<module>",
+          "line": 636
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "exec_module",
+          "line": 1176
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_load_unlocked",
+          "line": 935
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_find_and_load_unlocked",
+          "line": 1331
+        },
+        {
+          "module": "importlib._bootstrap",
+          "function": "_find_and_load",
+          "line": 1360
+        }
+      ],
+      "error_type": null,
+      "process": "process-4",
+      "relative_seconds": 18.05881
+    },
+    {
+      "kind": "register_sent",
+      "resource_type": "semaphore",
+      "resource_sha256": "a5d2d3bade41105e102f47921f70ca4d63d96fa5b7bdeef02a386abae4be802f",
+      "visible_named_semaphore": true,
+      "stack": [
+        {
+          "module": "multiprocessing.synchronize",
+          "function": "__init__",
+          "line": 80
+        },
+        {
+          "module": "multiprocessing.synchronize",
+          "function": "__init__",
+          "line": 169
+        },
+        {
+          "module": "multiprocessing.context",
+          "function": "Lock",
+          "line": 68
+        },
+        {
+          "module": "vllm.v1.executor.uniproc_executor",
+          "function": "_init_executor",
+          "line": 62
+        },
+        {
+          "module": "vllm.v1.executor.abstract",
+          "function": "__init__",
+          "line": 121
+        },
+        {
+          "module": "vllm.tracing.otel",
+          "function": "sync_wrapper",
+          "line": 175
+        },
+        {
+          "module": "vllm.v1.engine.core",
+          "function": "__init__",
+          "line": 164
+        },
+        {
+          "module": "vllm.v1.engine.core",
+          "function": "__init__",
+          "line": 1399
+        },
+        {
+          "module": "vllm.tracing.otel",
+          "function": "sync_wrapper",
+          "line": 175
+        },
+        {
+          "module": "vllm.v1.engine.core",
+          "function": "run_engine_core",
+          "line": 1728
+        },
+        {
+          "module": "multiprocessing.process",
+          "function": "run",
+          "line": 108
+        },
+        {
+          "module": "multiprocessing.process",
+          "function": "_bootstrap",
+          "line": 314
+        }
+      ],
+      "error_type": null,
+      "process": "process-4",
+      "relative_seconds": 24.231018
+    },
+    {
+      "kind": "unregister_sent",
+      "resource_type": "semaphore",
+      "resource_sha256": "a5d2d3bade41105e102f47921f70ca4d63d96fa5b7bdeef02a386abae4be802f",
+      "visible_named_semaphore": false,
+      "stack": [
+        {
+          "module": "multiprocessing.synchronize",
+          "function": "_cleanup",
+          "line": 88
+        },
+        {
+          "module": "multiprocessing.util",
+          "function": "__call__",
+          "line": 227
+        },
+        {
+          "module": "vllm.tracing.otel",
+          "function": "sync_wrapper",
+          "line": 175
+        },
+        {
+          "module": "vllm.v1.executor.uniproc_executor",
+          "function": "_init_executor",
+          "line": 68
+        },
+        {
+          "module": "vllm.v1.executor.abstract",
+          "function": "__init__",
+          "line": 121
+        },
+        {
+          "module": "vllm.tracing.otel",
+          "function": "sync_wrapper",
+          "line": 175
+        },
+        {
+          "module": "vllm.v1.engine.core",
+          "function": "__init__",
+          "line": 164
+        },
+        {
+          "module": "vllm.v1.engine.core",
+          "function": "__init__",
+          "line": 1399
+        },
+        {
+          "module": "vllm.tracing.otel",
+          "function": "sync_wrapper",
+          "line": 175
+        },
+        {
+          "module": "vllm.v1.engine.core",
+          "function": "run_engine_core",
+          "line": 1728
+        },
+        {
+          "module": "multiprocessing.process",
+          "function": "run",
+          "line": 108
+        },
+        {
+          "module": "multiprocessing.process",
+          "function": "_bootstrap",
+          "line": 314
+        }
+      ],
+      "error_type": null,
+      "process": "process-4",
+      "relative_seconds": 24.5801
+    },
+    {
+      "kind": "register_sent",
+      "resource_type": "semaphore",
+      "resource_sha256": "ec82566cdaf3b277636a72ae558f54b6a88238aed82f49f0e14b99a6cdf23906",
+      "visible_named_semaphore": true,
+      "stack": [
+        {
+          "module": "multiprocessing.synchronize",
+          "function": "__init__",
+          "line": 80
+        },
+        {
+          "module": "multiprocessing.synchronize",
+          "function": "__init__",
+          "line": 194
+        },
+        {
+          "module": "multiprocessing.context",
+          "function": "RLock",
+          "line": 73
+        },
+        {
+          "module": "tqdm.std",
+          "function": "create_mp_lock",
+          "line": 119
+        },
+        {
+          "module": "tqdm.std",
+          "function": "__init__",
+          "line": 95
+        },
+        {
+          "module": "tqdm.std",
+          "function": "get_lock",
+          "line": 770
+        },
+        {
+          "module": "tqdm.std",
+          "function": "__new__",
+          "line": 666
+        },
+        {
+          "module": "vllm.model_executor.model_loader.weight_utils",
+          "function": "safetensors_weights_iterator",
+          "line": 1214
+        },
+        {
+          "module": "vllm.model_executor.model_loader.default_loader",
+          "function": "<genexpr>",
+          "line": 378
+        },
+        {
+          "module": "vllm.model_executor.model_loader.default_loader",
+          "function": "get_all_weights",
+          "line": 393
+        },
+        {
+          "module": "vllm.model_executor.models.utils",
+          "function": "apply",
+          "line": 163
+        },
+        {
+          "module": "vllm.model_executor.models.utils",
+          "function": "_filter_skipped",
+          "line": 492
+        }
+      ],
+      "error_type": null,
+      "process": "process-4",
+      "relative_seconds": 26.38087
+    },
+    {
+      "kind": "tracker_cleanup_before",
+      "resource_type": "semaphore",
+      "resource_sha256": "ec82566cdaf3b277636a72ae558f54b6a88238aed82f49f0e14b99a6cdf23906",
+      "visible_named_semaphore": true,
+      "stack": [
+        {
+          "module": "multiprocessing.resource_tracker",
+          "function": "main",
+          "line": 290
+        },
+        {
+          "module": "__main__",
+          "function": "<module>",
+          "line": 1
+        }
+      ],
+      "error_type": null,
+      "process": "process-3",
+      "relative_seconds": 44.332693
+    },
+    {
+      "kind": "tracker_cleanup_returned",
+      "resource_type": "semaphore",
+      "resource_sha256": "ec82566cdaf3b277636a72ae558f54b6a88238aed82f49f0e14b99a6cdf23906",
+      "visible_named_semaphore": false,
+      "stack": [
+        {
+          "module": "multiprocessing.resource_tracker",
+          "function": "main",
+          "line": 290
+        },
+        {
+          "module": "__main__",
+          "function": "<module>",
+          "line": 1
+        }
+      ],
+      "error_type": null,
+      "process": "process-3",
+      "relative_seconds": 44.334726
+    }
+  ],
+  "event_counts": {
+    "hook_loaded": 4,
+    "register_sent": 2,
+    "unregister_sent": 1,
+    "tracker_cleanup_before": 1,
+    "tracker_cleanup_returned": 1
+  },
+  "resources": [
+    {
+      "resource_sha256": "a5d2d3bade41105e102f47921f70ca4d63d96fa5b7bdeef02a386abae4be802f",
+      "event_counts": {
+        "register_sent": 1,
+        "unregister_sent": 1
+      },
+      "creator_stacks": [
+        [
+          {
+            "module": "multiprocessing.synchronize",
+            "function": "__init__",
+            "line": 80
+          },
+          {
+            "module": "multiprocessing.synchronize",
+            "function": "__init__",
+            "line": 169
+          },
+          {
+            "module": "multiprocessing.context",
+            "function": "Lock",
+            "line": 68
+          },
+          {
+            "module": "vllm.v1.executor.uniproc_executor",
+            "function": "_init_executor",
+            "line": 62
+          },
+          {
+            "module": "vllm.v1.executor.abstract",
+            "function": "__init__",
+            "line": 121
+          },
+          {
+            "module": "vllm.tracing.otel",
+            "function": "sync_wrapper",
+            "line": 175
+          },
+          {
+            "module": "vllm.v1.engine.core",
+            "function": "__init__",
+            "line": 164
+          },
+          {
+            "module": "vllm.v1.engine.core",
+            "function": "__init__",
+            "line": 1399
+          },
+          {
+            "module": "vllm.tracing.otel",
+            "function": "sync_wrapper",
+            "line": 175
+          },
+          {
+            "module": "vllm.v1.engine.core",
+            "function": "run_engine_core",
+            "line": 1728
+          },
+          {
+            "module": "multiprocessing.process",
+            "function": "run",
+            "line": 108
+          },
+          {
+            "module": "multiprocessing.process",
+            "function": "_bootstrap",
+            "line": 314
+          }
+        ]
+      ],
+      "cleanup_returned_name_absent": false
+    },
+    {
+      "resource_sha256": "ec82566cdaf3b277636a72ae558f54b6a88238aed82f49f0e14b99a6cdf23906",
+      "event_counts": {
+        "register_sent": 1,
+        "tracker_cleanup_before": 1,
+        "tracker_cleanup_returned": 1
+      },
+      "creator_stacks": [
+        [
+          {
+            "module": "multiprocessing.synchronize",
+            "function": "__init__",
+            "line": 80
+          },
+          {
+            "module": "multiprocessing.synchronize",
+            "function": "__init__",
+            "line": 194
+          },
+          {
+            "module": "multiprocessing.context",
+            "function": "RLock",
+            "line": 73
+          },
+          {
+            "module": "tqdm.std",
+            "function": "create_mp_lock",
+            "line": 119
+          },
+          {
+            "module": "tqdm.std",
+            "function": "__init__",
+            "line": 95
+          },
+          {
+            "module": "tqdm.std",
+            "function": "get_lock",
+            "line": 770
+          },
+          {
+            "module": "tqdm.std",
+            "function": "__new__",
+            "line": 666
+          },
+          {
+            "module": "vllm.model_executor.model_loader.weight_utils",
+            "function": "safetensors_weights_iterator",
+            "line": 1214
+          },
+          {
+            "module": "vllm.model_executor.model_loader.default_loader",
+            "function": "<genexpr>",
+            "line": 378
+          },
+          {
+            "module": "vllm.model_executor.model_loader.default_loader",
+            "function": "get_all_weights",
+            "line": 393
+          },
+          {
+            "module": "vllm.model_executor.models.utils",
+            "function": "apply",
+            "line": 163
+          },
+          {
+            "module": "vllm.model_executor.models.utils",
+            "function": "_filter_skipped",
+            "line": 492
+          }
+        ]
+      ],
+      "cleanup_returned_name_absent": true
+    }
+  ],
+  "private_log_sha256": "0abf207b02f3d615ecf52619fc6ec2d9e18248ae287170a96b57afb00ab1208a",
+  "semaphore_warning_counts": [
+    1
+  ],
+  "named_cleanup_error_lines_observed": 0,
+  "after_visible_named_semaphores": 0,
+  "traced_processes_present_after": 0,
+  "private_trace_file_hashes": [
+    "43377cfff0de58552f2a5c44e620314439f97aba62724efa88de0bf5ef81abd3",
+    "ed4e5419fb9aeb970a0714ce0403ef9da503a3bf2ba78f00d7122adf9c6c56f8",
+    "46c2c0df2c5ed3e22f1801420e2a9d706159ab69fc4e620b43970ba56c9591a3",
+    "46afbc6cdb7d683e590a3d0ecd6f33327940b1e616fbd5bd0015debd05bea1fd"
+  ],
+  "source_unchanged": true,
+  "finished_at": "2026-12-11T05:55:48.273061+00:00",
+  "inference_requests_sent": 0,
+  "limits": [
+    "Instrumentation may perturb startup/shutdown; no performance/quality/recovery claims.",
+    "Wrapped calls are observed, not an exhaustive audit of every possible registration path.",
+    "Hashed identities/process aliases correlate this run only; original uninstrumented identities remain unknown.",
+    "No manual shared-memory unlink; only the unchanged owned-worker stop implementation sends signals.",
+    "No installed-package patch, warning suppression, existing-service restart, deployment or final held-out run."
+  ]
+}

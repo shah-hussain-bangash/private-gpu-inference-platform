@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "head": "f64d8cf269cb77064d4d063ac04184a233b6437f",
+  "tested_merge": "9d072ec4c68d0a7b71d9316df6e021eccbd5428c",
+  "run_id": 49279911439,
+  "job_id": 151619732747,
+  "artifact_id": 16747984611,
+  "artifact_sha256": "89080bef9913430901a4d07896718d3c5800e2a0c3c9ea8f9ca3ebd65d74fc78",
+  "input_sha256": {
+    "network-counters-before.jsonl": "4eacf742e1cbeb0c639d91ef044ad21bb0cd0ef83fa70b6f81ccee8697a3d155",
+    "network-counters-after.jsonl": "c88f22a7fad18b6d53826d9f4801f2c402830e563ca6ea61a4c31e472fbadcbf",
+    "network-counter-deltas.json": "2c94b14b6a2e1d1bda00b0dff7fe3585c7c4470d1bd050fe1a1c00ce978c4767"
+  },
+  "records": {
+    "network-counters-before.jsonl": [
+      {
+        "available": true,
+        "collected_at_utc": "2026-12-14T11:55:31.173560+00:00",
+        "counters": {
+          "ListenDrops": 0,
+          "ListenOverflows": 0,
+          "SyncookiesFailed": 0,
+          "SyncookiesRecv": 0,
+          "SyncookiesSent": 0,
+          "TCPBacklogDrop": 0,
+          "TCPReqQFullDoCookies": 0,
+          "TCPReqQFullDrop": 0,
+          "TCPSynRetrans": 0,
+          "TCPTimeouts": 0
+        },
+        "missing": [],
+        "namespace_sha256": "5a48a0f9b58c1ec22ac4160bc270fe747b2952a29583985c26cfed7b227c6408",
+        "schema_version": 1,
+        "scope": "Linux network-namespace aggregate diagnostics; not per-request attribution or recovery acceptance",
+        "source": "caller"
+      },
+      {
+        "available": true,
+        "collected_at_utc": "2026-12-14T11:55:31.301106+00:00",
+        "counters": {
+          "ListenDrops": 0,
+          "ListenOverflows": 0,
+          "SyncookiesFailed": 0,
+          "SyncookiesRecv": 0,
+          "SyncookiesSent": 0,
+          "TCPBacklogDrop": 0,
+          "TCPReqQFullDoCookies": 0,
+          "TCPReqQFullDrop": 0,
+          "TCPSynRetrans": 0,
+          "TCPTimeouts": 0
+        },
+        "missing": [],
+        "namespace_sha256": "1f1c5ef591bedb50a383bbfef410f67a2586985f71208e5f7880c03c3e739106",
+        "schema_version": 1,
+        "scope": "Linux network-namespace aggregate diagnostics; not per-request attribution or recovery acceptance",
+        "source": "gateway-private-inference-5d66cc7fc8-bgr4j"
+      },
+      {
+        "available": true,
+        "collected_at_utc": "2026-12-14T11:55:31.354626+00:00",
+        "counters": {
+          "ListenDrops": 0,
+          "ListenOverflows": 0,
+          "SyncookiesFailed": 3,
+          "SyncookiesRecv": 0,
+          "SyncookiesSent": 0,
+          "TCPBacklogDrop": 0,
+          "TCPReqQFullDoCookies": 0,
+          "TCPReqQFullDrop": 0,
+          "TCPSynRetrans": 0,
+          "TCPTimeouts": 0
+        },
+        "missing": [],
+        "namespace_sha256": "eb4e91edc34f0c8e51144e10b5c22906998bd7a007f0bc0634342663c3421ac7",
+        "schema_version": 1,
+        "scope": "Linux network-namespace aggregate diagnostics; not per-request attribution or recovery acceptance",
+        "source": "node"
+      }
+    ],
+    "network-counters-after.jsonl": [
+      {
+        "available": true,
+        "collected_at_utc": "2026-12-14T11:55:45.721506+00:00",
+        "counters": {
+          "ListenDrops": 0,
+          "ListenOverflows": 0,
+          "SyncookiesFailed": 0,
+          "SyncookiesRecv": 0,
+          "SyncookiesSent": 0,
+          "TCPBacklogDrop": 0,
+          "TCPReqQFullDoCookies": 0,
+          "TCPReqQFullDrop": 0,
+          "TCPSynRetrans": 0,
+          "TCPTimeouts": 0
+        },
+        "missing": [],
+        "namespace_sha256": "5a48a0f9b58c1ec22ac4160bc270fe747b2952a29583985c26cfed7b227c6408",
+        "schema_version": 1,
+        "scope": "Linux network-namespace aggregate diagnostics; not per-request attribution or recovery acceptance",
+        "source": "caller"
+      },
+      {
+        "available": true,
+        "collected_at_utc": "2026-12-14T11:55:45.843609+00:00",
+        "counters": {
+          "ListenDrops": 0,
+          "ListenOverflows": 0,
+          "SyncookiesFailed": 0,
+          "SyncookiesRecv": 0,
+          "SyncookiesSent": 0,
+          "TCPBacklogDrop": 0,
+          "TCPReqQFullDoCookies": 0,
+          "TCPReqQFullDrop": 0,
+          "TCPSynRetrans": 0,
+          "TCPTimeouts": 0
+        },
+        "missing": [],
+        "namespace_sha256": "1f1c5ef591bedb50a383bbfef410f67a2586985f71208e5f7880c03c3e739106",
+        "schema_version": 1,
+        "scope": "Linux network-namespace aggregate diagnostics; not per-request attribution or recovery acceptance",
+        "source": "gateway-private-inference-5d66cc7fc8-bgr4j"
+      },
+      {
+        "available": true,
+        "collected_at_utc": "2026-12-14T11:55:45.896084+00:00",
+        "counters": {
+          "ListenDrops": 0,
+          "ListenOverflows": 0,
+          "SyncookiesFailed": 4,
+          "SyncookiesRecv": 0,
+          "SyncookiesSent": 0,
+          "TCPBacklogDrop": 0,
+          "TCPReqQFullDoCookies": 0,
+          "TCPReqQFullDrop": 0,
+          "TCPSynRetrans": 0,
+          "TCPTimeouts": 0
+        },
+        "missing": [],
+        "namespace_sha256": "eb4e91edc34f0c8e51144e10b5c22906998bd7a007f0bc0634342663c3421ac7",
+        "schema_version": 1,
+        "scope": "Linux network-namespace aggregate diagnostics; not per-request attribution or recovery acceptance",
+        "source": "node"
+      }
+    ]
+  },
+  "comparison": {
+    "schema_version": 1,
+    "scope": "Linux network-namespace aggregate diagnostics; not per-request attribution or recovery acceptance",
+    "sources": {
+      "caller": {
+        "status": "comparable",
+        "deltas": {
+          "ListenDrops": 0,
+          "ListenOverflows": 0,
+          "SyncookiesFailed": 0,
+          "SyncookiesRecv": 0,
+          "SyncookiesSent": 0,
+          "TCPBacklogDrop": 0,
+          "TCPReqQFullDoCookies": 0,
+          "TCPReqQFullDrop": 0,
+          "TCPSynRetrans": 0,
+          "TCPTimeouts": 0
+        },
+        "missing": []
+      },
+      "gateway-private-inference-5d66cc7fc8-bgr4j": {
+        "status": "comparable",
+        "deltas": {
+          "ListenDrops": 0,
+          "ListenOverflows": 0,
+          "SyncookiesFailed": 0,
+          "SyncookiesRecv": 0,
+          "SyncookiesSent": 0,
+          "TCPBacklogDrop": 0,
+          "TCPReqQFullDoCookies": 0,
+          "TCPReqQFullDrop": 0,
+          "TCPSynRetrans": 0,
+          "TCPTimeouts": 0
+        },
+        "missing": []
+      },
+      "node": {
+        "status": "comparable",
+        "deltas": {
+          "ListenDrops": 0,
+          "ListenOverflows": 0,
+          "SyncookiesFailed": 1,
+          "SyncookiesRecv": 0,
+          "SyncookiesSent": 0,
+          "TCPBacklogDrop": 0,
+          "TCPReqQFullDoCookies": 0,
+          "TCPReqQFullDrop": 0,
+          "TCPSynRetrans": 0,
+          "TCPTimeouts": 0
+        },
+        "missing": []
+      }
+    },
+    "attribution": "not established",
+    "historical_timeout_cause": "unresolved"
+  },
+  "replay": "exact comparison and byte reconstruction passed",
+  "reconstruction": "For each input array, join json.dumps(row,sort_keys=True) with newline and append a final newline; comparison is json.dumps(comparison,sort_keys=True)+newline."
+}

@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "source_revision": "99976164474860faf828b18bc8546f9645a492f8",
+  "tested_merge_revision": "5392da9d428c5f0ecc4c560d23f9ff57b252d67e",
+  "scope": "Software and CPU/PostgreSQL/Kubernetes fixtures; no actual delegated containment, model or private-staging acceptance",
+  "workflows": [
+    {
+      "name": "Engineering quality",
+      "run_id": 50743118560,
+      "conclusion": "success",
+      "tests": 1055,
+      "seconds": 63.301,
+      "skipped": 4,
+      "coverage_percent": 79,
+      "browser": "passed",
+      "lint": "passed",
+      "configured_types": "passed",
+      "documentation": "passed",
+      "image_security": "passed"
+    },
+    {
+      "name": "Enterprise staging rehearsal",
+      "run_id": 50743118477,
+      "conclusion": "success",
+      "tests": 1055,
+      "seconds": 60.112,
+      "skipped": 4,
+      "dedicated_postgres": [
+        {
+          "scope": "quota",
+          "tests": 2,
+          "seconds": 0.275,
+          "skipped": 0
+        },
+        {
+          "scope": "rollback",
+          "tests": 2,
+          "seconds": 0.322,
+          "skipped": 0
+        },
+        {
+          "scope": "revocation",
+          "tests": 2,
+          "seconds": 0.27,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "name": "CPU rehearsal",
+      "run_id": 50743118470,
+      "conclusion": "success",
+      "tests": 1055,
+      "seconds": 66.188,
+      "skipped": 7,
+      "kubernetes_rehearsal": "passed",
+      "followup_audits": {
+        "isolated": "passed",
+        "replacement": "passed",
+        "promotion_traffic": "passed"
+      },
+      "historical_workstation_audit_step": "passed",
+      "failed_startup_quality_decision": "block"
+    }
+  ],
+  "native_windows": {
+    "before": {
+      "tests": 2,
+      "seconds": 0.003,
+      "failures": 2,
+      "skipped": 0
+    },
+    "after": {
+      "tests": 109,
+      "seconds": 1.77,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 30
+    },
+    "classification": "simulated launcher/RPC/reader/pipes and prior fixture tests; no real launcher or WSL started by new tests"
+  },
+  "documentation": {
+    "source_files": 117,
+    "local_links": 1517,
+    "external_skipped": 167,
+    "errors": 0
+  },
+  "preserved_prior_artifacts": 222,
+  "heldout_review": "pending 0/30",
+  "final_inference": "paused",
+  "release_decision": "block",
+  "new_real_model_measurements": false,
+  "limitations": [
+    "Guarded Python cancellation does not establish uninterruptible cleanup, remote-scope cleanup or real-model supervision",
+    "Historical network failure cause unresolved",
+    "Persistent approval restart/dual-write limitation unchanged",
+    "No new model quality, serving, GPU memory, recovery or cost measurement",
+    "Private staging unavailable; PR draft and unmerged"
+  ]
+}

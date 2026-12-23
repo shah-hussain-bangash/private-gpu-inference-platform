@@ -1,0 +1,23 @@
+{
+  "recorded_at_utc": "2026-12-07T08:28:54.502997+00:00",
+  "experiment": "bilingual-fields-v4-dev",
+  "baseline": "bilingual-conflict-v2-dev",
+  "hypothesis": "v3 selected quarantined instead of accepted within the SAME record. Add a contrasting accepted-versus-quarantined example to balance field/position selection; reasoning mechanism is not established.",
+  "previous_experiment": "bilingual-fields-v3-dev recovered holdout-number-02-ar but regressed fresh-quantity-ar (236 expected, 74 observed), failing the unchanged no-regression objective",
+  "change_scope": "extraction prefix only; citation and abstention unchanged; v3 kept as failed experiment",
+  "datasets": [
+    "bilingual-v1",
+    "bilingual-holdout-v1",
+    "bilingual-workstation-challenge-v1"
+  ],
+  "success_checks": [
+    "recover holdout-number-02-ar to exact 184",
+    "retain correct fresh-quantity-ar at 236",
+    "no lost v2-baseline-correct cases across exposed datasets",
+    "preserve corrected conflict abstention and all challenge matches",
+    "all 120 paired requests complete"
+  ],
+  "release_status": "development-only; no replacement of frozen v1 release contract",
+  "fresh_heldout": "pending and not queried; never retarget existing v1-bound corpus",
+  "thresholds_changed": false
+}
