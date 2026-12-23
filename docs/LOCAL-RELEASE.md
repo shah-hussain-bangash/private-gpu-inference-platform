@@ -1,6 +1,6 @@
 # Local validation, promotion and rollback
 
-This rehearsal uses two deterministic backend revisions in one gateway process. It verifies routing decisions, separate operator access and continuity of in-flight requests. It uses synthetic English and Arabic requests to check each candidate returns nonempty text. Model quality, Kubernetes rollout and GPU reload time require separate tests.
+This rehearsal uses two deterministic backend revisions in one gateway process. It verifies routing decisions, separate operator access and continuity of in-flight requests. It uses synthetic English and Arabic requests to require a nonblank first delta and successful completion of each bounded backend invocation. Model quality, Kubernetes rollout and GPU reload time require separate tests.
 
 ## Rehearse on loopback
 
@@ -15,8 +15,12 @@ Start the server as described in the [README](../README.md), with `LOCAL_RELEASE
 
 Read the current generation before each change. A stale generation receives HTTP 409. A failed candidate check blocks promotion. Rollback clears the approval, so the candidate must be checked again before another promotion. An admitted request keeps its original revision to completion. Release endpoints are disabled when no operator token is configured. Release state resets to stable on process restart.
 
-## Verified evidence
+## Historical initial verification
 
 Nine automated tests passed, including four release-specific tests. They cover separate application and operator credentials, stale generation rejection, blocked promotion after a failed Arabic smoke case, and an in-flight candidate stream completing during rollback while new traffic returned to stable. A separate loopback HTTP run observed stable after validation, candidate after promotion, and stable after rollback.
 
 For hosted operation, persist release state and event records, use organization-issued identity, atomically coordinate multiple serving replicas, pin model artifacts by digest, and measure GPU reload and rollout behavior. A single-GPU rehearsal can exercise sequential switching. A traffic-split canary needs independently verified capacity for both revisions.
+
+## Complete-probe validation
+
+The local probe now consumes both backend invocations to completion under the existing timeout and output cap, with at most 1,024 deltas. A good prefix followed by a failure or truncated upstream stream does not approve promotion. Existing first-delta, identity and generation rules remain unchanged. See [regressions, reproduction and limits](COMPLETE-LOCAL-RELEASE-PROBES.md); the focused PR records current source-bound CI. This remains a serving smoke check rather than model-quality acceptance.

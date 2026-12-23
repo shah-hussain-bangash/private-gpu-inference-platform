@@ -21,6 +21,7 @@ from platform_local.workloads import SharedWorkloadLimiter, WorkloadLimiter
 LOG = logging.getLogger("platform_local.gateway")
 BODY_LIMIT = 16_384
 OUTPUT_LIMIT = 32_768
+PROBE_DELTA_LIMIT = 1024
 
 
 class Message(BaseModel):
@@ -93,6 +94,16 @@ async def probe_revision(revision: Revision) -> bool:
             first = await anext(source, "")
             if not isinstance(first, str) or not first.strip():
                 return False
+            output_size, deltas = len(first.encode("utf-8")), 1
+            if output_size > OUTPUT_LIMIT:
+                return False
+            async for delta in source:
+                if not isinstance(delta, str):
+                    return False
+                deltas += 1
+                output_size += len(delta.encode("utf-8"))
+                if deltas > PROBE_DELTA_LIMIT or output_size > OUTPUT_LIMIT:
+                    return False
     return True
 
 

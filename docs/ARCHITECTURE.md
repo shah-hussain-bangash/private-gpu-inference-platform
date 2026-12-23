@@ -44,3 +44,7 @@ A frozen synthetic Arabic–English dataset, evaluation rules and load profile p
 | Availability | One GPU is the test scope. Production node-loss recovery needs a replacement-capacity plan or redundant capacity, with the chosen design justified against the required recovery objective. |
 
 References · [vLLM serving](https://docs.vllm.ai/en/latest/serving/online_serving/) · [Kubernetes probe behavior](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
+
+## Complete local release probes
+
+The in-process release controller consumes English/Arabic smoke backends to completion while retaining its original first-delta criterion, token budget, timeout and output cap. A 1,024-delta bound prevents accepting unbounded observed chunk sequences. Managed/durable release paths are unchanged; see [scope and limits](COMPLETE-LOCAL-RELEASE-PROBES.md).
