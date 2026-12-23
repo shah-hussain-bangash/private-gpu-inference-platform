@@ -55,3 +55,8 @@ Overall release stays **blocked**. Prior network failures remain unresolved; rea
 ## Derived baseline localization — 22 December 2026
 
 The retained aggregate and exact interval implementation imply that this run's sole incomplete pair ended at or before the promotion-request marker. This is a conditional aggregate-derived phase bound; raw ZIP contents, failed request identity/language and network cause remain unverified. The failed gate remains blocked. See the [derivation, source links and limits](PROMOTION-BASELINE-LOCALIZATION-2026-12-22.md) and [machine-readable checks](../evidence/promotion-baseline-localization-50982445492.json). No CI rerun, inference or runtime change was made for this documentation-only finding.
+
+
+## Saved caller inspected offline — 23 December 2026
+
+The pinned archive has now passed digest/CRC verification in a separate offline CI audit. The saved failed probe is English holdout-source-01-en, with a caller-side TCP ConnectTimeout before promotion was requested. Replaying the original gate still returns block/exit 1, with only all_requests_complete false. This observation supersedes the earlier archive-inspection limitation without rewriting that historical record. See the [actual caller finding, source/run bindings and remaining limits](RETAINED-TIMEOUT-OBSERVATION-2026-12-23.md) and [sanitized observation](../evidence/retained-timeout-observation-50982445492.json). No server/packet cause or repair is established.

@@ -37,3 +37,8 @@ GitHub metadata was rechecked: artifact `17514344315` is available, 842,031 byte
 The next diagnostic step remains inspection of the original caller observations, strict gate/checkpoint inputs and matching bounded correlation records. Confirm the failed request identity/language/timestamps and where its transport stopped. Absence from a bounded server log alone cannot establish where a request was lost. The current GitHub metadata/text read tools have not supplied that archive-content inspection, and workstation execution remains unavailable.
 
 No code, timeout, retry, assertion, threshold, prompt, model or dataset changed. This evidence-only commit uses [skip ci]; it is not a new CI pass or an unchanged retry of the failed run. No real-model, GPU, latency, throughput, full-service recovery or cost measurement was made. Independent review remains 0/30, final held-out inference stays paused, private staging remains pending, and no merge/deployment occurred.
+
+
+## Saved caller inspected offline — 23 December 2026
+
+The pinned archive has now passed digest/CRC verification in a separate offline CI audit. The saved failed probe is English holdout-source-01-en, with a caller-side TCP ConnectTimeout before promotion was requested. Replaying the original gate still returns block/exit 1, with only all_requests_complete false. This observation supersedes the earlier archive-inspection limitation without rewriting that historical record. See the [actual caller finding, source/run bindings and remaining limits](RETAINED-TIMEOUT-OBSERVATION-2026-12-23.md) and [sanitized observation](../evidence/retained-timeout-observation-50982445492.json). No server/packet cause or repair is established.
