@@ -50,3 +50,8 @@ Separately, single-replica synthetic Pod loss recorded 40 requests: 24 completed
 The [new Kubernetes artifact](https://github.com/shah-hussain-bangash/private-gpu-inference-platform/actions/runs/50982445492/artifacts/17514344315) is 842,031 bytes with GitHub-reported SHA-256 `e6524371e93442a7de0cf5c4a6844d7861ef11001868c1e1eeed2fbb1df1c363`; expiry is 29 December 2026. Its upstream manifest is retained, but ZIP bytes have not been copied into Git, independently hashed/CRC-checked or inspected during this access outage. Archive retention and detailed request correlation remain pending. No unchanged CI retry was made.
 
 Overall release stays **blocked**. Prior network failures remain unresolved; real-model comparison and GPU measurements are unchanged. Independent labels remain 0/30 and final held-out evaluation paused. This evidence-only update does not rerun unchanged implementation or waive any gate.
+
+
+## Derived baseline localization — 22 December 2026
+
+The retained aggregate and exact interval implementation imply that this run's sole incomplete pair ended at or before the promotion-request marker. This is a conditional aggregate-derived phase bound; raw ZIP contents, failed request identity/language and network cause remain unverified. The failed gate remains blocked. See the [derivation, source links and limits](PROMOTION-BASELINE-LOCALIZATION-2026-12-22.md) and [machine-readable checks](../evidence/promotion-baseline-localization-50982445492.json). No CI rerun, inference or runtime change was made for this documentation-only finding.

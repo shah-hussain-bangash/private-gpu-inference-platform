@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-22",
+  "scope": "Derived from retained CI aggregate plus exact source interval rule; original ZIP not inspected",
+  "incident_run_id": 50982445492,
+  "implementation_revision": "ed0ad088cb7b88286423ed3b793f05bef8b12ea0",
+  "tested_merge_revision": "8c9ec8101755f8ab78d005d7f5dce4f0fb1914ba",
+  "aggregate_revision": "1777c664f6f3a793294f0334b1aef238f66d8d84",
+  "inputs": {
+    "aggregate": {
+      "path": "evidence/promotion-route-capture-ci-50982445465.json",
+      "blob_sha": "e1f54389a3f9def81cbbe1bc73e216b4e15d13cd",
+      "json_pointer": "/cpu_rehearsal/continuous_promotion"
+    },
+    "interval_source": {
+      "path": "rehearsal/kind_network.sh",
+      "blob_sha": "b02b437e99ce39521ab1beb04c4d48c4c5f16fae",
+      "implementation_blob_matches_aggregate_revision": true,
+      "overlap_line": 1048,
+      "rule": "pair.started_seconds < window.end && pair.completed_seconds > window.start"
+    }
+  },
+  "reported_observations": {
+    "request_count": 352,
+    "request_outcomes": {
+      "completed": 351,
+      "client_timeout": 1
+    },
+    "pair_count": 176,
+    "correct_pairs": 175,
+    "noncorrect_pairs_by_overlapping_window": {
+      "baseline": 1,
+      "promotion": 0,
+      "promoted": 0,
+      "switchback": 0,
+      "restored": 0
+    },
+    "promotion_window_seconds": 0.4601
+  },
+  "consistency_checks": {
+    "one_incomplete_request": true,
+    "no_completed_wrong_answers": true,
+    "one_incorrect_or_incomplete_pair": true,
+    "baseline_has_the_bad_pair": true,
+    "other_windows_have_no_bad_pair": true,
+    "promotion_window_positive": true,
+    "source_uses_strict_overlap": true
+  },
+  "derivation": [
+    "There is exactly one noncorrect pair; the only incomplete request is client_timeout and no completed request is wrong.",
+    "The baseline window has one noncorrect overlapping pair; promotion and every later window have zero.",
+    "Baseline overlap implies pair start s < promotion_requested a. The positive promotion window ends at b > a, so s < b.",
+    "Because that pair does not overlap promotion, not(s < b and e > a) holds. Thus its end e <= a."
+  ],
+  "conclusion": "Under the reported aggregate and source overlap rule, the sole incomplete pair ended at or before promotion_requested. Its client timeout belongs to that pair; this finding does not identify a network cause, failed language, probe identity, exact timing or server-side event.",
+  "not_established": [
+    "Exact failed request timing, probe ID, language or transport exception subtype",
+    "Server-side trace correlation, packet loss, network-policy or routing cause",
+    "A causal repair or passing acceptance for this run"
+  ],
+  "archive": {
+    "artifact_id": 17514344315,
+    "size_in_bytes": 842031,
+    "github_reported_sha256": "e6524371e93442a7de0cf5c4a6844d7861ef11001868c1e1eeed2fbb1df1c363",
+    "expires_at": "2026-12-29T05:42:16Z",
+    "metadata_rechecked": true,
+    "expired": false,
+    "independent_hash_crc_extract_or_replay_performed": false
+  },
+  "verification": {
+    "method": "JavaScript arithmetic/source-rule consistency checks using GitHub-fetched immutable inputs",
+    "passed_checks": 7,
+    "unit_tests_run": false,
+    "ci_rerun": false,
+    "original_revision_cli_executed": false,
+    "raw_archive_inspected": false
+  },
+  "acceptance": {
+    "original_traffic_gate": "block; unchanged",
+    "independent_labels": "0/30; pending",
+    "final_heldout": "paused",
+    "gpu_and_private_staging": "pending",
+    "deployment_or_merge": "none"
+  }
+}
